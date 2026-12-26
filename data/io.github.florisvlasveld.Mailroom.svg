@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- Mailroom: a wooden sorting rack of four pigeonholes with letters standing in them, and one being put in. -->
+<style>.o{paint-order:stroke;stroke:#1b1b1f;stroke-width:1.2;stroke-linejoin:round}</style>
+<defs>
+<radialGradient id="shadow" cx="33" cy="60" r="26" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 51.6) scale(1 .14)"><stop offset="0" stop-opacity=".34"/><stop offset="1" stop-opacity="0"/></radialGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#eab068"/><stop offset="1" stop-color="#b9722a"/></linearGradient>
+<linearGradient id="side" x1="0" y1="18" x2="0" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a5662a"/><stop offset="1" stop-color="#6f3d10"/></linearGradient>
+<linearGradient id="top" x1="12" y1="20" x2="54" y2="12" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fbdca6"/><stop offset="1" stop-color="#eebb74"/></linearGradient>
+<linearGradient id="hole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#321b06"/><stop offset="1" stop-color="#6b3f14"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde2ee"/></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5aa2f0"/><stop offset="1" stop-color="#1f5fb8"/></linearGradient>
+</defs>
+<ellipse cx="33" cy="59.5" rx="26" ry="3.6" fill="url(#shadow)"/>
+<path class="o" fill="url(#top)" d="M9.5 18.5L46 9L55.5 13.9L18.5 23.6Z"/>
+<path class="o" fill="url(#side)" d="M9.5 18.5L18.5 23.6V59L9.5 53.6Z"/>
+<g transform="matrix(1 -.262 0 1 18.5 23.6)">
+<rect class="o" width="37" height="35.4" fill="url(#wood)"/>
+<path fill="none" stroke="#ffdca8" stroke-width=".9" d="M.9 35V1H36.5"/>
+<g fill="url(#hole)"><rect x="2.8" y="2.8" width="14.4" height="13.8"/><rect x="19.8" y="2.8" width="14.4" height="13.8"/><rect x="2.8" y="19" width="14.4" height="13.8"/><rect x="19.8" y="19" width="14.4" height="13.8"/></g>
+<g fill="url(#paper)"><path d="M4 6.2H7.2V16.6H4Z"/><path d="M11.4 5H15V16.6H11.4Z"/><path d="M4 23.4H7.4V32.8H4Z"/><path d="M21.2 22.4H24.8V32.8H21.2Z"/></g>
+<path fill="#f2c53d" d="M7.9 8.2H10.7V16.6H7.9Z"/><path fill="#e2574a" d="M25.5 24.4H28.6V32.8H25.5Z"/>
+<!-- The one that is being put in. -->
+<rect class="o" x="14.5" y="1.6" width="28" height="18.4" rx="1" fill="url(#paper)"/>
+<rect x="14.5" y="16.2" width="28" height="3.8" rx="1" fill="url(#blue)"/>
+<path fill="none" stroke="#8f99b1" stroke-width="1.5" stroke-linejoin="round" d="M15.5 2.8L28.5 11.8L41.5 2.8"/>
+</g>
+</svg>

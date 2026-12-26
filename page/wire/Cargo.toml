@@ -1,0 +1,12 @@
+[package]
+name = "mailroom-wire"
+description = "What Mailroom and its page process say to each other"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+rustix = { version = "1.1", features = ["fs", "net"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

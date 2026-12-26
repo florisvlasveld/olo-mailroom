@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Packs a built Mailroom as a release's archive.
+#
+#   tools/package BIN ENGINE TREE RELEASE ARCH OUT
+#
+# BIN      the program tools/build made (a release build)
+# ENGINE   the folder tools/engine made (work/engine), with `libraries` and
+#          `page` done
+# TREE     the Olo checkout it was built in (for Olo's licence and tag)
+# RELEASE  the Mailroom release it is for, such as v2026.12.23-1
+# ARCH     x86_64 or aarch64
+# OUT      the folder the archive and its SHA-256 go into
+#
+# The archive, mailroom-RELEASE-ARCH.tar.zst (RELEASE without its v), holds
+# one folder, mailroom/: bin/mailroom with its debug information taken out
+# (its symbols kept, so a crash report names functions, as Olo's own
+# programs do), the engine that draws mail in lib/mailroom with the licences
+# of what is in it, the desktop entry and the icon under share/, install.sh,
+# uninstall.sh, the README, Mailroom's licence and Olo's (whose code is
+# built into it), and BUILT-FOR, the Olo release tag and commit.
+set -euo pipefail
+[ $# -eq 6 ] || { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 2; }
+BIN=$1 ENGINE=$2 TREE=$3 REL=$4 ARCH=$5 OUT=$6
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+ID=io.github.florisvlasveld.Mailroom
+no() { echo "package: $*" >&2; exit 1; }
+for f in lib/libWPEWebKit-2.0.so.1 lib/libicuuc.so.77 libexec/mailroom-page libexec/WPEWebProcess share/licenses/wpewebkit/PACKAGE; do
+    [ -e "$ENGINE/$f" ] || no "$ENGINE has no $f (tools/engine install, libraries and page)"
+done
+# (One for trying things on a person's own mail isn't for others.)
+case $("$BIN" --version) in *read-only*|*label*) no "$BIN is a build for trying, not for a release" ;; esac
+STAGE=$(mktemp -d "${TMPDIR:-/var/tmp}/mailroom-package.XXXXXX")
+trap 'rm -rf "$STAGE"' EXIT
+S="$STAGE/mailroom"
+install -Dm755 "$BIN" "$S/bin/mailroom"
+objcopy --strip-debug "$S/bin/mailroom"
+mkdir -p "$S/lib"
+cp -a "$ENGINE" "$S/lib/mailroom"
+install -Dm644 "$REPO/data/$ID.desktop" "$S/share/applications/$ID.desktop"
+install -Dm644 "$REPO/data/$ID.svg" "$S/share/icons/hicolor/scalable/apps/$ID.svg"
+install -Dm755 "$REPO/tools/install.sh" "$S/install.sh"
+install -Dm755 "$REPO/tools/uninstall.sh" "$S/uninstall.sh"
+install -Dm644 "$REPO/README.md" "$S/README.md"
+install -Dm644 "$REPO/LICENSE" "$S/LICENSE"
+install -Dm644 "$TREE/LICENSE" "$S/LICENSE-OLO"
+printf 'Olo %s %s\n' "$(git -C "$TREE" describe --tags --exact-match HEAD 2> /dev/null || echo unknown)" "$(git -C "$TREE" rev-parse HEAD)" > "$S/BUILT-FOR"
+mkdir -p "$OUT"
+NAME="mailroom-${REL#v}-$ARCH.tar.zst"
+tar -C "$STAGE" --owner=0 --group=0 --numeric-owner -cf - mailroom | zstd -19 -T0 -q -o "$OUT/$NAME" -f
+(cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256")
+echo "$OUT/$NAME"

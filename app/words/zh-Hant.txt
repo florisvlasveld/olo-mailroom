@@ -1,0 +1,1936 @@
+# Mailroom in zh-Hant: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+unread
+未讀
+
+Done with {n}
+other: 完成 {n} 個對話
+
+Remove Star
+移除星號
+
+Add Label
+加上標籤
+
+Remove Label
+移除標籤
+
+Move
+移動
+
+Mark as Spam
+標為垃圾郵件
+
+Snooze
+延後
+
+Mute
+忽略
+
+Unmute
+取消忽略
+
+Unblock
+解除封鎖
+
+Send and Done
+傳送並完成
+
+Invitations
+邀請
+
+Newsletters
+電子報
+
+Spam
+垃圾郵件
+
+Label {}
+加上標籤「{}」
+
+Remove label {}
+移除標籤「{}」
+
+Label
+標籤
+
+No labels in this account
+此帳號沒有標籤
+
+Quit Mailroom
+結束 Mailroom
+
+Find in This Mail…
+在此郵件中尋找…
+
+Zoom In on This Sender
+放大此寄件者的郵件
+
+Zoom Out on This Sender
+縮小此寄件者的郵件
+
+Usual Size
+預設大小
+
+Darken This Mail
+調暗此郵件
+
+Label…
+標籤…
+
+Make a Task…
+建立任務…
+
+It isn’t on this computer.
+它不在這台電腦上。
+
+starred
+已加星號
+
+No Answer Yet
+等待回覆
+
+All Mail
+所有郵件
+
+New Senders
+新寄件者
+
+The copy on this computer can’t be used: {}
+無法使用這台電腦上的副本：{}
+
+This draft isn’t there any more.
+此草稿已不存在。
+
+This draft isn’t on this computer yet.
+此草稿尚未下載到這台電腦。
+
+This mail isn’t there any more.
+此郵件已不存在。
+
+as last time with {}
+與上次和 {} 聯絡時相同
+
+This mail isn’t on this computer yet.
+此郵件尚未下載到這台電腦。
+
+From
+寄件者
+
+To
+收件者
+
+Cc
+副本
+
+Forwarded message
+轉寄的郵件
+
+On {}, {} wrote:
+{1} 於 {0} 寫道：
+
+“{}” isn’t on this computer yet, and Gmail can’t be reached.
+「{}」尚未下載到這台電腦，而且無法連線到 Gmail。
+
+What the other program wrote is gone there by now.
+其他 App 寫入的內容現在已不在 Gmail 中。
+
+“{}” can’t be added: {}
+無法加入「{}」：{}
+
+from
+寄件者
+
+Google doesn’t give this permission any more. Try again to ask for it.
+Google 已不再授予此權限。請再試一次，以便重新要求授權。
+
+Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.
+Google 不再接受此帳號的登入。您可以在「偏好設定」的「服務整合」中重新登入。
+
+The Gmail API is off for this account.
+此帳號的 Gmail API 尚未啟用。
+
+Mailroom is read-only now.
+Mailroom 目前為唯讀。
+
+Gmail’s answer: {}
+Gmail 的回應：{}
+
+Gmail refused it and didn’t say why.
+Gmail 拒絕了，但沒有說明原因。
+
+Gmail wants a pause. Try again in a minute.
+Gmail 要求稍候。請一分鐘後再試一次。
+
+Gmail can’t be reached now.
+目前無法連線到 Gmail。
+
+Doesn’t have: {}
+不包含：{}
+
+Has: {}
+包含：{}
+
+Subject: {}
+主旨：{}
+
+To {}
+寄給 {}
+
+Has a file
+有附件
+
+All mail
+所有郵件
+
+Larger than {}
+大於 {}
+
+Smaller than {}
+小於 {}
+
+Delete it
+刪除
+
+Mark as important
+標為重要
+
+Skip the inbox
+略過收件匣
+
+Never send to Spam
+永不歸為垃圾郵件
+
+Never mark as important
+永不標為重要
+
+Mark as read
+標為已讀
+
+Mark as unread
+標為未讀
+
+Remove the star
+移除星號
+
+Star it
+加上星號
+
+Send a copy to {}
+傳送一份給 {}
+
+Permission for Filters
+篩選器權限
+
+Google says that you didn’t give this permission. Nothing was changed.
+Google 表示您沒有授予此權限。未做任何變更。
+
+You gave it for {}. Mailroom needs it for {}, so it kept nothing.
+您授予的是 {} 的權限。Mailroom 需要的是 {} 的權限，因此沒有儲存任何內容。
+
+Olo has no sign-in for this account. You can sign in again in Preferences, under Integrations.
+Olo 沒有此帳號的登入資訊。您可以在「偏好設定」的「服務整合」中重新登入。
+
+Google can’t be reached now.
+目前無法連線到 Google。
+
+It didn’t work: {}
+沒有成功：{}
+
+Open Google’s Page
+開啟 Google 頁面
+
+Open It Again
+重新開啟
+
+Google may say that it hasn’t checked the app. That is the one you made for Olo yourself.
+Google 可能會提示此 App 未經驗證。那是您自己為 Olo 建立的 App。
+
+Mailroom waits for your answer on Google’s page…
+Mailroom 正在等待您在 Google 頁面上的答覆…
+
+To change filters, Gmail wants a permission that Olo’s sign-in doesn’t have. Google asks you for it on a page of its own, for {}.
+若要變更篩選器，Gmail 需要一項 Olo 的登入所沒有的權限。Google 會在自己的頁面上請您為 {} 授予此權限。
+
+Mailroom uses it for filters and nothing else, and keeps it in your keyring. Forget Permission, in the window Filters, takes it off this computer again.
+Mailroom 只將此權限用於篩選器，並儲存在您的鑰匙圈中。在「篩選器」視窗中選擇「移除權限」，即可將它從這台電腦上移除。
+
+Filters
+篩選器
+
+Gmail won’t do this any more with new mail. What came in before stays as it is.
+Gmail 不會再對新郵件執行此動作。之前收到的郵件維持不變。
+
+Remove Filter
+移除篩選器
+
+The filter is still there. {}
+篩選器仍然存在。{}
+
+Mailroom takes its permission for the filters of {} off this computer. The filters stay, and go on working. To change one again, Google asks you again.
+Mailroom 會從這台電腦上移除它對 {} 的篩選器的權限。篩選器會保留並繼續運作。再次變更時，Google 會重新請您授權。
+
+Forget
+移除
+
+Forget Permission
+移除權限
+
+Asking Gmail…
+正在詢問 Gmail…
+
+This account has no filters. One sorts mail at Gmail as it comes in, also when this computer is off.
+此帳號沒有篩選器。篩選器會在郵件送達時由 Gmail 進行分類，這台電腦關機時也一樣。
+
+Mailroom is read-only for this account.
+Mailroom 對此帳號為唯讀。
+
+It sends copies, so you change it at Gmail.
+此篩選器會另外傳送一份郵件，因此請在 Gmail 中變更。
+
+Edit…
+編輯…
+
+New Filter…
+新增篩選器…
+
+Edit Filter…
+編輯篩選器…
+
+Remove Filter…
+移除篩選器…
+
+Forget Permission…
+移除權限…
+
+Doesn’t have:
+不包含：
+
+Has:
+包含：
+
+Subject:
+主旨：
+
+Such as: invoice OR receipt
+例如：發票 OR 收據
+
+Such as: news@example.org, or example.org
+例如：news@example.org 或 example.org
+
+Edit Filter
+編輯篩選器
+
+New Filter
+新增篩選器
+
+The new filter is there, and so is the old one. {}
+新篩選器已建立，但舊篩選器也還在。{}
+
+Label:
+標籤：
+
+For mail that comes in at {}.
+適用於 {} 收到的郵件。
+
+No Label
+無標籤
+
+What Gmail does with it
+Gmail 執行的動作
+
+It also has this, which stays: {}.
+它還包含以下內容，將會保留：{}。
+
+Telling Gmail…
+正在通知 Gmail…
+
+Gmail does this from now on, also when this computer is off. Mail that is there already stays as it is.
+從現在起，Gmail 會執行此動作，這台電腦關機時也一樣。已有的郵件維持不變。
+
+Choose which mail it is about, and what Gmail does with it.
+請選擇適用於哪些郵件，以及 Gmail 要執行的動作。
+
+Gmail doesn’t block {} any more.
+Gmail 不再封鎖 {}。
+
+Gmail throws away what {} writes, also when this computer is off.
+Gmail 會將 {} 寄來的郵件移到垃圾桶，這台電腦關機時也一樣。
+
+Gmail doesn’t block {} yet. {}
+Gmail 尚未封鎖 {}。{}
+
+Gmail still blocks {}. {}
+Gmail 仍在封鎖 {}。{}
+
+Block in Gmail Too
+也在 Gmail 中封鎖
+
+In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}
+Mailroom 已不再封鎖 {}，但 {} 的 Gmail 仍會將其郵件移到垃圾桶。{}
+
+Still Blocked at Gmail
+在 Gmail 中仍被封鎖
+
+Search all mail
+搜尋所有郵件
+
+What do you want to do?
+您想做什麼？
+
+From: {}
+寄件者：{}
+
+File: {}
+檔案：{}
+
+Label: {}
+標籤：{}
+
+After {}
+{} 之後
+
+Before {}
+{} 之前
+
+Not {}
+排除 {}
+
+Choose mail of one account for this
+請選擇同一帳號的郵件
+
+Choose a mail first
+請先選擇郵件
+
+No label with that name
+沒有這個名稱的標籤
+
+Mail from “{}”
+來自「{}」的郵件
+
+For this conversation
+對此對話
+
+For {n} conversations
+other: 對這 {n} 個對話
+
+Search all mail for “{}”
+在所有郵件中搜尋「{}」
+
+Such as: friday 9, tomorrow, in 3 days
+例如：friday 9, tomorrow, in 3 days
+
+where {}’s mail went before
+{} 的郵件之前移到這裡
+
+Mail from
+寄件者
+
+saved search
+已儲存的搜尋
+
+the last 7 days
+過去 7 天
+
+this year, {}
+今年（{} 年）
+
+contains “{}”
+包含「{}」
+
+File name
+檔案名稱
+
+File Name
+檔案名稱
+
+{n} conversations
+other: {n} 個對話
+
+Heading
+標題
+
+Their mail stands on top of the inbox until it’s done, also when you’ve read it.
+在您將其完成之前，他們的郵件會一直顯示在收件匣頂端，已讀的也一樣。
+
+The people you write to most appear here once Mailroom has your sent mail.
+Mailroom 取得您已傳送的郵件後，您最常寫信的人會顯示在這裡。
+
+These are the people you write to most. For anyone else, use the card of the sender.
+這些是您最常寫信的人。其他人請在寄件者卡片中設定。
+
+People with Priority
+優先聯絡人
+
+Save Search
+儲存搜尋
+
+It stands in the sidebar, under Saved Searches.
+它會顯示在側邊欄的「已儲存的搜尋」下。
+
+Name of This Account
+此帳號的名稱
+
+Only Mailroom uses this name. Without one it shows the address.
+只有 Mailroom 使用此名稱。留空則顯示地址。
+
+A page on the web, or an address to write to.
+輸入網頁，或用來寫信的電子郵件地址。
+
+Empty it to take the link away.
+清空即可移除連結。
+
+example.org
+example.org
+
+Save as Template
+儲存為範本
+
+Words in [brackets] are blanks. Mailroom asks you to fill them in.
+[方括號] 中的文字是空白處，Mailroom 會請您填寫。
+
+Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+例如：tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+
+This isn’t a moment ahead.
+這不是未來的時間。
+
+Send Later
+稍後傳送
+
+It comes back {}.
+將於{} 重新出現。
+
+It goes to {} with your answer.
+會隨您的回覆一起傳送給 {}。
+
+Answer with a Note
+回覆並附言
+
+Such as: I’ll be ten minutes late
+例如：我會晚到十分鐘
+
+Tickbox didn’t add it: {}
+Tickbox 未能加入：{}
+
+Add Task
+新增任務
+
+A date, #project, @label and p1 work here as they do in Tickbox.
+日期、#project、@label 和 p1 的用法與 Tickbox 中相同。
+
+With a link to this mail
+附上此郵件的連結
+
+Make a Task
+建立任務
+
+Task
+任務
+
+(no subject)
+（無主旨）
+
+Gmail didn’t say why.
+Gmail 沒有說明原因。
+
+Gmail refused this change. Until you choose, your mail shows it as done.
+Gmail 拒絕了此變更。在您做出選擇之前，您的郵件會顯示為已變更。
+
+Gmail refused these changes. Until you choose, your mail shows them as done.
+Gmail 拒絕了這些變更。在您做出選擇之前，您的郵件會顯示為已變更。
+
+Discard Change
+捨棄變更
+
+Discard Changes
+捨棄變更
+
+Your mail shows again as Gmail has it
+您的郵件會恢復為 Gmail 中的狀態
+
+Refused Changes
+被拒絕的變更
+
+The next mail
+下一封郵件
+
+The previous one
+上一封郵件
+
+Back to the list
+返回清單
+
+The next message in it
+對話中的下一封郵件
+
+The previous message
+對話中的上一封郵件
+
+Select more
+選擇更多
+
+Every command
+所有指令
+
+The inbox
+收件匣
+
+Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label
+已加星號。B 為已延後，T 為已傳送，D 為草稿，A 為所有郵件，L 為標籤
+
+New mail
+新增郵件
+
+Reply to the sender. ⇧R in a window
+回覆寄件者。在視窗中為 ⇧R
+
+Reply to everyone. ⇧A in a window
+全部回覆。在視窗中為 ⇧A
+
+Forward. ⇧F in a window
+轉寄。在視窗中為 ⇧F
+
+Done, and to the previous or the next
+完成，並前往上一封或下一封
+
+Set aside
+移到一旁
+
+Snooze…
+延後…
+
+Move…
+移動…
+
+The sender’s card
+寄件者卡片
+
+Make a task
+建立任務
+
+These keys work while you aren’t typing. They follow Gmail’s own.
+不在輸入文字時可以使用這些按鍵。它們與 Gmail 的按鍵一致。
+
+Single Keys
+單一按鍵
+
+A mail client, Gmail first. Neither Google nor the makers of Olo made it.
+優先支援 Gmail 的郵件用戶端。它並非由 Google 或 Olo 的開發者製作。
+
+(no title)
+（無標題）
+
+{} to {}
+{} 至 {}
+
+{}, {} to {}
+{} {} 至 {}
+
+{}, {} to {}, {}
+{} {} 至 {} {}
+
+{}, and more times
+{}，以及其他時間
+
+You’re free
+您有空
+
+You have something else then
+您那時有其他安排
+
+You have “{}” then
+您那時有「{}」
+
+You have “{}” and {n} others then
+other: 您那時有「{}」和另外 {n} 個行程
+
+You have {n} other things then
+other: 您那時有另外 {n} 個行程
+
+{} is coming
+{} 會參加
+
+{} isn’t coming
+{} 不參加
+
+{} may come
+{} 可能參加
+
+This was cancelled
+此行程已取消
+
+This has been
+此行程已結束
+
+You said yes, but Datebook didn’t write it down
+您已回覆參加，但 Datebook 沒有記錄下來
+
+You said maybe, but Datebook didn’t write it down
+您已回覆可能參加，但 Datebook 沒有記錄下來
+
+You said no, but Datebook didn’t write it down
+您已回覆不參加，但 Datebook 沒有記錄下來
+
+You said yes
+您已回覆參加
+
+You said maybe
+您已回覆可能參加
+
+You said no
+您已回覆不參加
+
+Your day, from Datebook.
+您當天的行程，來自 Datebook。
+
+Answers from {} to {}
+以 {} 回覆給 {}
+
+Answers from {}
+以 {} 回覆
+
+None of your addresses was invited.
+您的地址都沒有受到邀請。
+
+Add a Note…
+加上附言…
+
+Datebook
+Datebook
+
+Open in Datebook
+在 Datebook 中開啟
+
+This one
+此行程
+
+New Mail
+新增郵件
+
+Nothing on this computer.
+這台電腦上沒有結果。
+
+Older mail can’t be searched while you’re offline.
+離線時無法搜尋較早的郵件。
+
+Nothing more at Gmail.
+Gmail 中沒有更多結果。
+
+Sending “{}”…
+正在傳送「{}」…
+
+Sending “{}” in {}
+{1} 秒後傳送「{0}」
+
+Send Now
+立即傳送
+
+Back to the Inbox
+放回收件匣
+
+{n} new senders
+other: {n} 位新寄件者
+
+Their mail waits here and doesn’t notify.
+他們的郵件暫留在這裡，不會發出通知。
+
+Their mail waits here and doesn’t notify. What a blocked sender writes goes to Trash.
+他們的郵件暫留在這裡，不會發出通知。已封鎖的寄件者寄來的郵件會移到垃圾桶。
+
+Show All {n}
+other: 顯示全部 {n} 個
+
+Seen
+已讀
+
+complete since {}
+{}起的郵件完整
+
+Older, Found at Gmail
+在 Gmail 中找到的較早郵件
+
+Show More from Gmail
+從 Gmail 顯示更多
+
+Mark All Done: {}
+全部完成：{}
+
+{}, not the address you know, {}
+{}，不是您認識的地址，{}
+
+as {}
+歸入「{}」
+
+Goes To
+歸入
+
+No time
+未設時間
+
+came back
+已重新出現
+
+back {}
+{} 重新出現
+
+no time
+未設時間
+
+with files
+有附件
+
+{n} messages
+other: {n} 封郵件
+
+No answer for {n} days
+other: {n} 天沒有回覆
+
+Type a word, a name or a label
+輸入字詞、姓名或標籤
+
+Getting your mail from Gmail…
+正在從 Gmail 取得您的郵件…
+
+The inbox is empty
+收件匣是空的
+
+No spam
+沒有垃圾郵件
+
+The Trash is empty
+垃圾桶是空的
+
+Nothing is set aside
+沒有移到一旁的郵件
+
+Nothing is snoozed
+沒有已延後的郵件
+
+You aren’t waiting for an answer
+沒有等待回覆的郵件
+
+Nobody new
+沒有新寄件者
+
+No mail here
+這裡沒有郵件
+
+Mark All Done
+全部完成
+
+Show Among People’s Mail
+與個人郵件一起顯示
+
+Mail from {}
+來自 {} 的郵件
+
+Another Time…
+其他時間…
+
+Tickbox isn’t on this computer.
+這台電腦上沒有 Tickbox。
+
+The task is in Tickbox.
+任務已加入 Tickbox。
+
+Mailroom asks “{}” to take you off this list. Nothing else is sent, and no page opens.
+Mailroom 會請「{}」將您從此清單中移除。不會傳送其他任何內容，也不會開啟網頁。
+
+Unsubscribe
+取消訂閱
+
+“{}” has a page of its own to unsubscribe on, at {}. You go on there.
+「{}」有自己的取消訂閱頁面，位於 {}。請在那裡繼續操作。
+
+Send this mail to be taken off the list.
+傳送此郵件即可從清單中移除。
+
+Mailroom is read-only now, so it asks nothing.
+Mailroom 目前為唯讀，因此不會發出要求。
+
+“{}” doesn’t say how to unsubscribe. Block keeps this mail away.
+「{}」沒有說明如何取消訂閱。「封鎖」可以擋住這些郵件。
+
+“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.
+「{}」沒有接受要求。您可以稍後再試一次，或封鎖此寄件者，之後其郵件會移到垃圾桶。
+
+Still on the List
+仍在清單中
+
+You’re off the list of “{}”. A last mail may still come.
+您已從「{}」的清單中移除。可能還會收到最後一封郵件。
+
+Your inbox has {n} mails of “{}”. Are they done too?
+other: 收件匣中有 {n} 封來自「{}」的郵件。也要完成它們嗎？
+
+Off the List
+已從清單中移除
+
+Goes to {} because you put this sender there.
+歸入「{}」，因為您將此寄件者放在那裡。
+
+Goes to {} because you wrote to this address before.
+歸入「{}」，因為您以前寫過信給此地址。
+
+Goes to {} because it is an invitation.
+歸入「{}」，因為這是邀請。
+
+Goes to {} because Gmail counts it as promotions.
+歸入「{}」，因為 Gmail 將其歸為「促銷內容」。
+
+Goes to {} because Gmail counts it as updates.
+歸入「{}」，因為 Gmail 將其歸為「最新快訊」。
+
+Goes to {} because it is a mailing list.
+歸入「{}」，因為這是郵寄清單。
+
+Goes to {} because no other rule fits.
+歸入「{}」，因為沒有其他規則適用。
+
+This draft was sent or thrown away in another program.
+此草稿已在其他 App 中傳送或捨棄。
+
+Discard Draft
+捨棄草稿
+
+a mail without a subject
+無主旨的郵件
+
+The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
+Gmail 中草稿的收件者與此視窗顯示的不同。請檢查收件者，然後重新傳送。
+
+It is larger than the 35 MB that Gmail takes.
+超過了 Gmail 的 35 MB 上限。
+
+Nobody is named to send it to.
+沒有指定收件者。
+
+One of its files is no longer on this computer.
+其中一個檔案已不在這台電腦上。
+
+Changes are off, so nothing is sent.
+變更已關閉，因此不會傳送任何內容。
+
+Gmail refused it: {}
+Gmail 拒絕了：{}
+
+Did this go? {}
+這封寄出去了嗎？{}
+
+“{}” goes {}
+「{}」將於{} 傳送
+
+Goes {}, if Mailroom is open.
+將於{} 傳送，前提是 Mailroom 已開啟。
+
+Goes {}, if this computer is on.
+將於{} 傳送，前提是這台電腦已開機。
+
+This Evening
+今天晚上
+
+Tomorrow Morning
+明天早上
+
+Tomorrow Afternoon
+明天下午
+
+Monday Morning
+星期一早上
+
+The Day in the Mail
+郵件中提到的日期
+
+Quoted text
+引用的文字
+
+The engine that draws mail stopped twice on this one.
+郵件顯示引擎在處理此郵件時停止了兩次。
+
+Quoted text left out
+已省略引用的文字
+
+The mail couldn’t be prepared for printing.
+無法準備此郵件的列印。
+
+This mail has no page {}.
+此郵件沒有第 {} 頁。
+
+Sent to {}.
+已傳送到 {}。
+
+It wasn’t printed: {}
+未能列印：{}
+
+“{}” wasn’t saved: {}
+未能儲存「{}」：{}
+
+you
+您
+
+to {} and {n} others
+other: 寄給 {} 和另外 {n} 人
+
+to {}
+寄給 {}
+
+You
+您
+
+Goes {}
+傳送時間：{}
+
+blind copy to {}
+密件副本給 {}
+
+copy to {}
+副本給 {}
+
+{n} earlier messages
+other: {n} 封較早的郵件
+
+Getting this message from Gmail…
+正在從 Gmail 取得此郵件…
+
+The draft was sent or thrown away in another program.
+草稿已在其他 App 中傳送或捨棄。
+
+Reply to All
+全部回覆
+
+Forward
+轉寄
+
+This isn’t on this computer yet, and Gmail can’t be reached.
+尚未下載到這台電腦，而且無法連線到 Gmail。
+
+Gmail doesn’t have this any more.
+Gmail 中已沒有它。
+
+Gmail doesn’t accept the sign-in. Sign in again in Integrations.
+Gmail 不接受登入。請在「服務整合」中重新登入。
+
+Gmail didn’t send this: {}
+未能從 Gmail 取得：{}
+
+Print
+列印
+
+Preparing the pages…
+正在準備頁面…
+
+“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.
+「{}」是程式，因此不能從郵件中開啟。如果您信任寄件者，請將其儲存。
+
+“{}” can’t be opened: {}
+無法開啟「{}」：{}
+
+Saved {n} files in {}.
+other: 已將 {n} 個檔案儲存到「{}」。
+
+Copied the mail’s address at Gmail.
+已複製此郵件在 Gmail 中的連結。
+
+This message isn’t on this computer yet.
+此郵件尚未下載到這台電腦。
+
+Save Mail
+儲存郵件
+
+Find in This Mail
+在此郵件中尋找
+
+Find in this mail
+在此郵件中尋找
+
+The mail shows “{}”, but the link goes to {}.
+郵件中顯示的是「{}」，但連結指向 {}。
+
+Open Anyway
+仍要開啟
+
+This link leads somewhere else
+此連結指向別處
+
+New Mail to This Address
+寫郵件給此地址
+
+Save All in Downloads
+全部儲存到「下載」
+
+Show This Label
+顯示此標籤
+
+{n} places
+other: {n} 處
+
+Previous Place
+上一處
+
+Next Place
+下一處
+
+You blocked this sender. Their mail goes to Trash.
+您已封鎖此寄件者。其郵件會移到垃圾桶。
+
+The name is {}’s, the address isn’t.
+名字是 {}，但地址不是。
+
+The name shows another address than it came from.
+名稱中顯示的地址與實際寄件地址不同。
+
+Show Both
+顯示兩者
+
+Its picture is held back.
+其中的圖片未載入。
+
+Its pictures are held back.
+other: 其中的 {n} 張圖片未載入。
+
+It waits until you decide.
+在您決定之前會暫留。
+
+First mail from this address.
+來自此地址的第一封郵件。
+
+First mail
+第一封郵件
+
+Don’t Wait
+不再等待
+
+It comes back {} when nobody answers.
+如果沒有人回覆，將於{} 重新出現。
+
+Muted. Answers don’t come in the inbox.
+已忽略。回覆不會進入收件匣。
+
+You’re on Bcc. The others don’t see that you got this.
+您是密件副本收件者。其他人看不到您收到了此郵件。
+
+This mail doesn’t name you. The others may not know that you got it.
+此郵件的收件者中沒有您。其他人可能不知道您收到了它。
+
+Sender
+寄件者
+
+You left this list on {}.
+您已於{}取消訂閱此清單。
+
+Mailing list from
+郵寄清單
+
+Unsubscribe…
+取消訂閱…
+
+{n} pictures from the internet are held back.
+other: {n} 張來自網際網路的圖片未載入。
+
+Always for These Senders
+對這些寄件者一律顯示
+
+Always for This Sender
+對此寄件者一律顯示
+
+The name says {}. The mail came from {}.
+名稱顯示為 {}。郵件來自 {}。
+
+You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.
+您寫信給 {} 時用的是 {}。此郵件來自 {}。如果不確定，請透過其他方式向對方確認。
+
+Trust This Address
+信任此地址
+
+Two Addresses
+兩個地址
+
+You’re on Bcc, so the others don’t see that you got this mail. An answer to everyone tells them.
+您是密件副本收件者，因此其他人看不到您收到了此郵件。如果全部回覆，他們就會知道。
+
+This mail doesn’t name you, so the others may not know that you got it. An answer to everyone tells them.
+此郵件的收件者中沒有您，因此其他人可能不知道您收到了它。如果全部回覆，他們就會知道。
+
+Reply to Everyone
+全部回覆
+
+{} and {} others
+{} 和另外 {} 人
+
+{} These are its words without the layout.
+{}以下是不含版面的文字。
+
+Replace All
+全部替換
+
+Insert Picture
+插入圖片
+
+The engine that draws mail didn’t start: {}
+郵件顯示引擎未能啟動：{}
+
+“{}” isn’t on this computer.
+「{}」不在這台電腦上。
+
+The engine that draws mail stopped.
+郵件顯示引擎已停止。
+
+Mail can’t be shown safely here: {}
+無法在這裡安全地顯示郵件：{}
+
+Nothing from this address in a year.
+一年內沒有來自此地址的郵件。
+
+{n} mails in a year. You opened none.
+other: 一年內 {n} 封郵件。您一封也沒有開啟。
+
+{n} mails in a year. You opened all of them.
+other: 一年內 {n} 封郵件。您全部開啟過。
+
+{} mails in a year. You opened {}.
+一年內 {} 封郵件。您開啟過 {} 封。
+
+As the Rules Have It
+依照規則
+
+Always
+一律
+
+Blocked. What this sender writes goes to Trash.
+已封鎖。此寄件者的郵件會移到垃圾桶。
+
+Block in Gmail too
+也在 Gmail 中封鎖
+
+Gmail then does it by itself, also when this computer is off
+之後由 Gmail 自行處理，這台電腦關機時也一樣
+
+On top of the inbox
+顯示在收件匣頂端
+
+Goes to
+歸入
+
+As in View
+與「檢視」設定相同
+
+As for Its Group
+與所屬群組相同
+
+Notify
+通知
+
+You left its list on {}.
+您已於{}取消訂閱其清單。
+
+Back: {}
+重新出現：{}
+
+No answer from {} for {n} days
+other: {} 已 {n} 天沒有回覆
+
+{n} others
+other: 另外 {n} 人
+
+{n} mails are back
+other: {n} 封郵件重新出現
+
+{n} new mails
+other: {n} 封新郵件
+
+Focused List
+重點清單
+
+Unread Cards
+未讀卡片
+
+Simple List
+簡易清單
+
+May not be read
+沒有讀取權限
+
+The Gmail API is off
+Gmail API 尚未啟用
+
+Its copy can’t be read
+無法讀取副本
+
+Labels
+標籤
+
+Saved Searches
+已儲存的搜尋
+
+Spam, Trash
+垃圾郵件、垃圾桶
+
+Remove Saved Search
+移除已儲存的搜尋
+
+Accounts…
+帳號…
+
+Name and Colour…
+名稱和顏色…
+
+Labels and More
+標籤及更多
+
+Templates
+範本
+
+New Signature
+新增簽名
+
+New Template
+新增範本
+
+(no name)
+（無名稱）
+
+Gmail’s
+Gmail 簽名
+
+No Signature
+無簽名
+
+Add a signature to put it under your letters.
+新增簽名，即可將其放在您的郵件末尾。
+
+Add a text that you send more often.
+新增您經常傳送的文字。
+
+Remove Signature
+移除簽名
+
+Remove Template
+移除範本
+
+All read
+全部已讀
+
+{} from people
+{} 封來自個人
+
+{} automatic
+{} 封自動郵件
+
+{} from people, {} automatic
+{} 封來自個人，{} 封自動郵件
+
+Sidebar
+側邊欄
+
+Accept All
+全部接受
+
+Save Search…
+儲存搜尋…
+
+Open Mail Over the List
+開啟郵件時覆蓋清單
+
+Looking at Gmail too…
+也正在 Gmail 中尋找…
+
+{n} found
+other: 找到 {n} 個
+
+Open in Its Own Window
+在獨立視窗中開啟
+
+{}, {}
+{}，{}
+
+{n} unread
+other: {n} 個未讀
+
+Open Integrations
+開啟服務整合
+
+Try Now
+立即重試
+
+the copy on this computer can’t be used: {}
+無法使用這台電腦上的副本：{}
+
+Olo may not read this account’s mail.
+Olo 無權讀取此帳號的郵件。
+
+sign in again.
+請重新登入。
+
+Turn On…
+啟用…
+
+the Gmail API is off for this account.
+此帳號的 Gmail API 尚未啟用。
+
+Trying again in a moment.
+即將重試。
+
+Trying again in {n} minutes.
+other: {n} 分鐘後重試。
+
+Gmail can’t be reached. {}
+無法連線到 Gmail。{}
+
+Gmail refused the last check.
+Gmail 拒絕了上次檢查。
+
+Gmail refused the last check: {}
+Gmail 拒絕了上次檢查：{}
+
+Gmail refused {n} changes.
+other: Gmail 拒絕了 {n} 項變更。
+
+Offline. {n} changes go to Gmail when you’re back.
+other: 離線。恢復連線後會將 {n} 項變更傳送到 Gmail。
+
+Offline. {n} mails go out when you’re back.
+other: 離線。恢復連線後會傳送 {n} 封郵件。
+
+Offline. {} and {} go to Gmail when you’re back.
+離線。恢復連線後會將 {} 和 {} 傳送到 Gmail。
+
+{n} changes
+other: {n} 項變更
+
+{n} mails
+other: {n} 封郵件
+
+Offline.
+離線。
+
+Offline. Last checked at {}.
+離線。上次檢查：{}。
+
+This version only reads. Nothing changes at Gmail.
+此版本僅供讀取。Gmail 中不會有任何變更。
+
+Read-only. Changes are off.
+唯讀。變更已關閉。
+
+Turn Off…
+關閉唯讀…
+
+read-only. Changes are off.
+唯讀。變更已關閉。
+
+Mailroom’s own file can’t be used
+無法使用 Mailroom 自己的檔案
+
+Opening your mail
+正在開啟您的郵件
+
+1 Month
+1 個月
+
+1 Year
+1 年
+
+{n} Years
+other: {n} 年
+
+{n} Months
+other: {n} 個月
+
+Grey
+灰色
+
+Olo may not read this account’s mail. Sign in again and allow Gmail.
+Olo 無權讀取此帳號的郵件。請重新登入並允許存取 Gmail。
+
+Getting its mail…
+正在取得郵件…
+
+Ready. {}
+已就緒。{}
+
+Ready. No messages
+已就緒。沒有郵件
+
+Ready to read. Older mail follows when the battery is charged
+可以閱讀了。較早的郵件會在電池充好電後取得
+
+Ready to read. Older mail follows on a network that isn’t metered
+可以閱讀了。較早的郵件會在非計量付費的網路上取得
+
+Ready to read. Older mail follows
+可以閱讀了。較早的郵件會隨後取得
+
+Ready to read. Older mail follows: {} of {}
+可以閱讀了。正在取得較早的郵件：{} / {}
+
+{}. Read-only
+{}。唯讀
+
+Keep complete mail of the last
+完整郵件保留期限
+
+Keep Complete Mail Of
+完整郵件保留期限
+
+Older mail stays at Gmail
+較早的郵件保留在 Gmail 中
+
+Keep Files Too
+同時保留附件
+
+Name…
+名稱…
+
+Olo has no Google accounts yet
+Olo 還沒有 Google 帳號
+
+Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
+Mailroom 會顯示您在「服務整合」中登入的 Google 帳號的郵件。請在那裡登入並允許存取 Gmail。
+
+Your mail, from the accounts Olo already has
+您的郵件，來自 Olo 已有的帳號
+
+You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
+您不需要再次登入。Mailroom 只讀取「偏好設定 ▸ 服務整合」中的清單，從不變更它。
+
+Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
+較早的郵件保留在 Gmail 中。搜尋可以找到它們，連線時即可閱讀。
+
+Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
+「啟用…」會在瀏覽器中開啟該帳號的 Google 頁面。請在那裡點按「啟用」。如果 Google 要求選擇專案，請選擇 Olo 使用的那個。您回來後，Mailroom 會再檢查一次。
+
+Whose mail comes first?
+誰的郵件排在最前面？
+
+These are the people you write to most. Tick whose mail stands on top of the inbox until it’s done.
+這些是您最常寫信的人。勾選後，對方的郵件會一直顯示在收件匣頂端，直到您將其完成。
+
+Mailroom notifies you of new mail, and so does Olo’s Mail. To hear of it once, quit Olo’s Mail there with Mail ▸ Quit. Leave Mail ticked under Integrations: Olo fills in one-time codes from your mail through it.
+Mailroom 會通知您有新郵件，Olo 的 Mail 也會。若只想收到一次通知，請在 Olo 的 Mail 中選擇「Mail ▸ 結束」將其結束。請在「服務整合」中保持勾選「Mail」：Olo 透過它填入您郵件中的一次性驗證碼。
+
+If you use Olo’s Mail too
+如果您也使用 Olo 的 Mail
+
+Open the Inbox
+開啟收件匣
+
+Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+Gmail 中不會有任何變更：不標記已讀，不變更標籤，不傳送郵件。您可以在「{}」選單中開啟或關閉唯讀。
+
+Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
+之後 Mailroom 可以變更 {} 在 Gmail 中的郵件：已讀標記、標籤，以及您傳送的郵件。
+
+Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
+之後 Mailroom 可以變更您在 Gmail 中的郵件：已讀標記、標籤，以及您傳送的郵件。
+
+Turn Off Read-only
+關閉唯讀
+
+Single Keys…
+單一按鍵…
+
+Filters…
+篩選器…
+
+Check with No Window Open
+沒有開啟視窗時也檢查
+
+Select All in This Mail
+全選此郵件內容
+
+Select All Mail
+選擇所有郵件
+
+Commands…
+指令…
+
+Open Mail
+郵件開啟位置
+
+Beside the List
+清單旁邊
+
+Over the List
+覆蓋清單
+
+Groups
+群組
+
+Priority Shows
+優先郵件顯示數量
+
+Invitations in One Line
+邀請顯示為一行
+
+Always Under Today
+一律顯示在「今天」下方
+
+People with Priority…
+優先聯絡人…
+
+Hidden
+隱藏
+
+Narrow
+窄
+
+Switch
+切換
+
+Preview Lines
+預覽行數
+
+Pictures from the Internet
+來自網際網路的圖片
+
+Always Show
+一律顯示
+
+Ask for Each Sender
+每位寄件者都詢問
+
+Show for Senders I Know
+對認識的寄件者顯示
+
+Usual Text Size
+預設文字大小
+
+{} Points
+{} 點
+
+Compact
+緊湊
+
+Roomy
+寬鬆
+
+Animations
+動畫
+
+Single Keys Do Things
+用單一按鍵操作
+
+{n} selected
+other: 已選擇 {n} 個
+
+About Mailroom
+關於 Mailroom
+
+Keyboard Shortcuts…
+鍵盤快速鍵…
+
+Signatures…
+簽名…
+
+Templates…
+範本…
+
+New Mail from Anywhere
+在任何 App 中新增郵件
+
+They need Mailroom to run with no window open.
+若要使用這組按鍵，Mailroom 需要在沒有開啟視窗時也保持執行。
+
+You said no to these keys. Choose them again to be asked again.
+您拒絕了這組按鍵。再選一次就會重新詢問。
+
+Another app has these keys.
+這組按鍵已由其他 App 使用。
+
+Undo Send
+取消傳送
+
+{} seconds
+{} 秒
+
+Don’t Hold
+不暫留
+
+Hold
+暫留
+
+Hold and Notify
+暫留並通知
+
+As for All Accounts
+與所有帳號相同
+
+Sender…
+寄件者…
+
+Accept This Sender
+接受此寄件者
+
+Unblock This Sender
+解除封鎖此寄件者
+
+Block This Sender
+封鎖此寄件者
+
+Filter Mail Like This…
+為此類郵件建立篩選器…
+
+This Sender Goes To
+此寄件者歸入
+
+Never Show
+從不顯示
+
+Pictures of This Sender
+此寄件者的圖片
+
+Notify of This Sender
+此寄件者的通知
+
+Give This Mail Priority
+將此郵件設為優先
+
+Remove Priority from This Mail
+取消此郵件的優先
+
+Open in Gmail
+在 Gmail 中開啟
+
+Copy Link to This Mail
+複製此郵件的連結
+
+Save as File…
+儲存為檔案…
+
+Earlier This Month
+本月稍早
+
+{}, outside {}
+{}，在 {} 之外
+
+Move to Bcc
+移到密件副本
+
+Move to Cc
+移到副本
+
+Move to To
+移到收件者
+
+{} more
+還有 {} 人
+
+Bcc
+密件副本
+
+Add {}
+加入 {}
+
+Add {} others
+加入另外 {} 人
+
+Go On in Its Own Window
+在獨立視窗中繼續
+
+Answer
+回覆
+
+Addresses and Subject
+地址和主旨
+
+Signature
+簽名
+
+Quotation
+引用
+
+Picture…
+圖片…
+
+Another Signature
+其他簽名
+
+Quote the Original
+引用原始郵件
+
+The Original
+原始郵件
+
+The original goes along below this
+原始郵件會附在下方
+
+Leave It Out
+不附上
+
+Show the Original
+顯示原始郵件
+
+Turn into Text
+轉為文字
+
+Open. The cross takes it away.
+點按即可開啟。按叉號可移除。
+
+Another program changed this draft.
+其他 App 變更了此草稿。
+
+Keep Mine
+保留我的版本
+
+Take Theirs
+使用另一個版本
+
+Its moment has passed while this computer was off. Send it now, or choose another moment.
+這台電腦關機期間已錯過傳送時間。請立即傳送，或選擇其他時間。
+
+Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+Gmail 沒有回應，因此無法確定此郵件是否已送出。重新傳送之前，請先查看「已傳送」。
+
+Saved {}
+儲存於 {}
+
+Tell me in {n} days
+other: {n} 天後提醒我
+
+Tell Me When Nobody Answers
+沒有人回覆時提醒我
+
+Tell Me When Nobody Answers in {n} Days
+other: {n} 天沒有人回覆時提醒我
+
+This draft is open in another window.
+此草稿已在另一個視窗中開啟。
+
+“{}” isn’t an address.
+「{}」不是電子郵件地址。
+
+Another program sent this draft or threw it away. What you write now is a new one.
+其他 App 已傳送或捨棄此草稿。您現在寫的是一份新草稿。
+
+Add its files again.
+請重新加入附件。
+
+This couldn’t be kept: {}
+未能儲存：{}
+
+Who is it for?
+要寄給誰？
+
+There is no account to send it from. Sign in to one under Integrations in Preferences.
+沒有可用於傳送的帳號。請在「偏好設定」的「服務整合」中登入一個帳號。
+
+The text says “{}”, and there is no file with it.
+內文中提到「{}」，但沒有附件。
+
+It has no subject.
+沒有主旨。
+
+“{}” is still empty.
+「{}」仍是空白。
+
+You never wrote to {}. You did write to {}.
+您從未寫信給 {}。您曾寫信給 {}。
+
+Send Anyway
+仍要傳送
+
+Send This Mail?
+要傳送此郵件嗎？
+
+Template
+範本
+
+“{}” is a folder. Make one file of it first.
+「{}」是資料夾。請先將它打包成一個檔案。
+
+Picture.png
+圖片.png
+
+“{}” isn’t a picture that can stand in a mail.
+「{}」不是可以放在郵件中的圖片。
+
+Original as Text
+將原始郵件轉為文字
+
+In {n} Days
+other: {n} 天後
+
+Don’t Tell Me
+不提醒我
+
+Save as Template…
+儲存為範本…
+
+Align
+對齊
+
+Centre
+置中
+
+Add Row
+新增列
+
+Add Column
+新增欄
+
+Format
+格式
+
+Strikethrough
+刪除線
+
+Without Looks
+清除格式
+
+Default Font
+預設字型
+
+Fixed Width
+等寬
+
+Change Link…
+變更連結…
+
+Paste Without Look
+貼上為純文字
+
+With its files this mail is {}, and Gmail takes 35 MB.
+連同附件，此郵件大小為 {}，而 Gmail 的上限是 35 MB。
+
+Full
+寬
+
+File
+檔案
+
+From:
+寄件者：
+
+To:
+收件者：
+
+From {}
+來自 {}
+
+Set Aside [mailbox]
+已移到一旁
+
+{} in One Line
+{}顯示為一行
+
+People
+個人
+
+Priority
+優先
+
+Inbox
+收件匣
+
+Reply
+回覆
+
+Reply to {}
+回覆 {}
+
+Signatures
+簽名
+
+Mail
+郵件

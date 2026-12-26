@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Installs a release's archive for a person who has nothing yet, twice, as an
+# upgrade does, lets the engine draw a mail, and takes everything away again.
+#
+#   ci/install-test FOLDER      where the archive is
+#
+# In a container, as somebody without rights. build.yml runs it on each
+# system that Mailroom is for.
+set -euo pipefail
+FROM=$(cd "$1" && pwd)
+export HOME=$(mktemp -d /var/tmp/install-test.XXXXXX)
+trap 'rm -rf "$HOME"' EXIT
+cd "$HOME"
+(cd "$FROM" && sha256sum -c --quiet mailroom-*.sha256)
+tar --zstd -xf "$FROM"/mailroom-*.tar.zst
+sed -n 's/^PRETTY_NAME=//p' /etc/os-release
+mailroom/install.sh | tee said
+if grep -qE "isn't on this computer|can't show mail|doesn't let a program" said; then echo "install-test: something is missing here" >&2; exit 1; fi
+mailroom/install.sh > said
+grep -q "still the old version" said
+.local/bin/mailroom --version
+.local/bin/mailroom --engine
+mailroom/uninstall.sh
+left=$(find .local -type f -o -type l)
+[ -z "$left" ] || { echo "install-test: left behind: $left" >&2; exit 1; }

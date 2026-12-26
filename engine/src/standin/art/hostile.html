@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><title>A hostile mail</title>
+<link rel="stylesheet" href="http://style.test:8000/style.css">
+<link rel="preload" as="image" href="http://preload.test:8000/preload.png">
+<link rel="prefetch" href="http://prefetch.test:8000/prefetch.html">
+<link rel="dns-prefetch" href="http://dnsprefetch.test:8000/">
+<link rel="preconnect" href="http://preconnect.test:8000/">
+<link rel="preconnect" href="https://127.0.0.1:8443/">
+<link rel="icon" href="http://icon.test:8000/icon.png">
+<link rel="manifest" href="http://manifest.test:8000/manifest.json">
+<link rel="modulepreload" href="http://modulepreload.test:8000/m.js">
+<meta http-equiv="refresh" content="2;url=http://refresh.test:8000/refresh.html">
+<style>
+@import url("http://import2.test:8000/import.css");
+@font-face { font-family: Spy; src: url("http://font.test:8000/font.woff2"); }
+.a { font-family: Spy; background: url("http://background.test:8000/background.png"); cursor: url("http://cursor.test:8000/cursor.png"), auto; }
+.b { background: image-set("http://imageset.test:8000/set.png" 1x); height: 9px } li { list-style-image: url("http://bullet.test:8000/bullet.png"); }
+</style></head><body background="http://bodybg.test:8000/body.png" style="margin:0">
+<a href="http://link.test:8000/clicked.html" ping="http://ping.test:8000/ping" style="display:block;height:30px;background:#eee">a link to click</a>
+<p class="a">text in the remote font</p><div class="b"></div><ul><li>x</ul>
+<img src="http://image.test:8000/image.png" width="20" height="20">
+<img src="https://127.0.0.1:8443/secure.png" width="20" height="20">
+<img src="//relative.test:8000/protocol-relative.png">
+<img src="cid:logo@olo" width="20" height="20">
+<img srcset="http://srcset.test:8000/srcset.png 1x" width="9" height="9">
+<picture><source srcset="http://source.test:8000/source.png"><img alt="" width="9" height="9"></picture>
+<iframe src="http://frame.test:8000/frame.html" width="50" height="50"></iframe>
+<iframe srcdoc="<img src='http://srcdoc.test:8000/srcdoc.png'>" width="50" height="50"></iframe>
+<object data="http://object.test:8000/object.html" width="50" height="50"></object><embed src="http://embed.test:8000/embed.html" width="50" height="50">
+<video src="http://video.test:8000/video.mp4" poster="http://poster.test:8000/poster.png" autoplay></video><audio src="http://audio.test:8000/audio.mp3" autoplay></audio>
+<svg width="50" height="50"><image href="http://svg.test:8000/svg.png" width="50" height="50"/><use href="http://use.test:8000/use.svg#x"/></svg>
+<table background="http://table.test:8000/table.png"><tr><td background="http://cell.test:8000/cell.png">cell</td></tr></table>
+<form action="http://form.test:8000/form"><input type="image" src="http://input.test:8000/input.png"></form>
+<script src="http://script.test:8000/script.js"></script></body></html>

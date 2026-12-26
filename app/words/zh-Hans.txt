@@ -1,0 +1,1924 @@
+# Mailroom in zh-Hans: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+unread
+未读
+
+Done with {n}
+other: 完成 {n} 个对话
+
+Remove Star
+移除星标
+
+Add Label
+添加标签
+
+Remove Label
+移除标签
+
+Move
+移动
+
+Mark as Spam
+标为垃圾邮件
+
+Snooze
+延后
+
+Mute
+忽略
+
+Unmute
+取消忽略
+
+Unblock
+取消阻止
+
+Send and Done
+发送并完成
+
+Invitations
+邀请
+
+Newsletters
+订阅邮件
+
+Spam
+垃圾邮件
+
+Label {}
+添加标签“{}”
+
+Remove label {}
+移除标签“{}”
+
+Label
+标签
+
+No labels in this account
+此账户没有标签
+
+Quit Mailroom
+退出 Mailroom
+
+Find in This Mail…
+在此邮件中查找…
+
+Zoom In on This Sender
+放大此发件人的邮件
+
+Zoom Out on This Sender
+缩小此发件人的邮件
+
+Usual Size
+默认大小
+
+Darken This Mail
+调暗此邮件
+
+Label…
+标签…
+
+Make a Task…
+创建任务…
+
+It isn’t on this computer.
+它不在这台电脑上。
+
+starred
+已加星标
+
+No Answer Yet
+等待回复
+
+All Mail
+所有邮件
+
+New Senders
+新发件人
+
+The copy on this computer can’t be used: {}
+无法使用这台电脑上的副本：{}
+
+This draft isn’t there any more.
+此草稿已不存在。
+
+This draft isn’t on this computer yet.
+此草稿尚未下载到这台电脑。
+
+This mail isn’t there any more.
+此邮件已不存在。
+
+as last time with {}
+与上次和 {} 联系时相同
+
+This mail isn’t on this computer yet.
+此邮件尚未下载到这台电脑。
+
+From
+发件人
+
+To
+收件人
+
+Cc
+抄送
+
+Forwarded message
+转发的邮件
+
+On {}, {} wrote:
+{1} 于 {0} 写道：
+
+“{}” isn’t on this computer yet, and Gmail can’t be reached.
+“{}”尚未下载到这台电脑，而且无法连接 Gmail。
+
+What the other program wrote is gone there by now.
+其他应用写入的内容现在已不在 Gmail 中。
+
+“{}” can’t be added: {}
+无法添加“{}”：{}
+
+from
+发件人
+
+Google doesn’t give this permission any more. Try again to ask for it.
+Google 已不再授予此权限。请重试，以便重新申请。
+
+Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.
+Google 不再接受此账户的登录。您可以在“偏好设置”的“服务集成”中重新登录。
+
+The Gmail API is off for this account.
+此账户的 Gmail API 未启用。
+
+Mailroom is read-only now.
+Mailroom 目前为只读。
+
+Gmail’s answer: {}
+Gmail 的答复：{}
+
+Gmail refused it and didn’t say why.
+Gmail 拒绝了，但没有说明原因。
+
+Gmail wants a pause. Try again in a minute.
+Gmail 要求稍候。请一分钟后重试。
+
+Gmail can’t be reached now.
+目前无法连接 Gmail。
+
+Doesn’t have: {}
+不包含：{}
+
+Has: {}
+包含：{}
+
+Subject: {}
+主题：{}
+
+To {}
+发给 {}
+
+Has a file
+有附件
+
+All mail
+所有邮件
+
+Larger than {}
+大于 {}
+
+Smaller than {}
+小于 {}
+
+Delete it
+删除
+
+Mark as important
+标为重要
+
+Skip the inbox
+跳过收件箱
+
+Never send to Spam
+永不归为垃圾邮件
+
+Never mark as important
+永不标为重要
+
+Mark as read
+标为已读
+
+Mark as unread
+标为未读
+
+Remove the star
+移除星标
+
+Star it
+添加星标
+
+Send a copy to {}
+发送一份给 {}
+
+Permission for Filters
+过滤器权限
+
+Google says that you didn’t give this permission. Nothing was changed.
+Google 表示您没有授予此权限。未作任何更改。
+
+You gave it for {}. Mailroom needs it for {}, so it kept nothing.
+您授予的是 {} 的权限。Mailroom 需要的是 {} 的权限，因此没有保存任何内容。
+
+Olo has no sign-in for this account. You can sign in again in Preferences, under Integrations.
+Olo 没有此账户的登录信息。您可以在“偏好设置”的“服务集成”中重新登录。
+
+Google can’t be reached now.
+目前无法连接 Google。
+
+It didn’t work: {}
+未能成功：{}
+
+Open Google’s Page
+打开 Google 页面
+
+Open It Again
+重新打开
+
+Google may say that it hasn’t checked the app. That is the one you made for Olo yourself.
+Google 可能会提示此应用未经其验证。那是您自己为 Olo 创建的应用。
+
+Mailroom waits for your answer on Google’s page…
+Mailroom 正在等待您在 Google 页面上的答复…
+
+To change filters, Gmail wants a permission that Olo’s sign-in doesn’t have. Google asks you for it on a page of its own, for {}.
+要更改过滤器，Gmail 需要一项 Olo 的登录所没有的权限。Google 会在自己的页面上请您为 {} 授予此权限。
+
+Mailroom uses it for filters and nothing else, and keeps it in your keyring. Forget Permission, in the window Filters, takes it off this computer again.
+Mailroom 只将此权限用于过滤器，并保存在您的密钥环中。在“过滤器”窗口中选择“移除权限”，即可将它从这台电脑上移除。
+
+Filters
+过滤器
+
+Gmail won’t do this any more with new mail. What came in before stays as it is.
+Gmail 不会再对新邮件执行此操作。之前收到的邮件保持不变。
+
+Remove Filter
+移除过滤器
+
+The filter is still there. {}
+过滤器仍然存在。{}
+
+Mailroom takes its permission for the filters of {} off this computer. The filters stay, and go on working. To change one again, Google asks you again.
+Mailroom 会从这台电脑上移除它对 {} 的过滤器的权限。过滤器会保留并继续起作用。再次更改时，Google 会重新请您授权。
+
+Forget
+移除
+
+Forget Permission
+移除权限
+
+Asking Gmail…
+正在询问 Gmail…
+
+This account has no filters. One sorts mail at Gmail as it comes in, also when this computer is off.
+此账户没有过滤器。过滤器会在邮件到达时由 Gmail 进行分类，这台电脑关机时也一样。
+
+Mailroom is read-only for this account.
+Mailroom 对此账户为只读。
+
+It sends copies, so you change it at Gmail.
+此过滤器会发送邮件副本，因此请在 Gmail 中更改。
+
+Edit…
+编辑…
+
+New Filter…
+新建过滤器…
+
+Edit Filter…
+编辑过滤器…
+
+Remove Filter…
+移除过滤器…
+
+Forget Permission…
+移除权限…
+
+Doesn’t have:
+不包含：
+
+Has:
+包含：
+
+Subject:
+主题：
+
+Such as: invoice OR receipt
+例如：发票 OR 收据
+
+Such as: news@example.org, or example.org
+例如：news@example.org 或 example.org
+
+Edit Filter
+编辑过滤器
+
+New Filter
+新建过滤器
+
+The new filter is there, and so is the old one. {}
+新过滤器已创建，但旧过滤器也还在。{}
+
+Label:
+标签：
+
+For mail that comes in at {}.
+适用于 {} 收到的邮件。
+
+No Label
+无标签
+
+What Gmail does with it
+Gmail 执行的操作
+
+It also has this, which stays: {}.
+它还包含以下内容，将予以保留：{}。
+
+Telling Gmail…
+正在通知 Gmail…
+
+Gmail does this from now on, also when this computer is off. Mail that is there already stays as it is.
+从现在起，Gmail 会执行此操作，这台电脑关机时也一样。已有的邮件保持不变。
+
+Choose which mail it is about, and what Gmail does with it.
+请选择适用于哪些邮件，以及 Gmail 要执行的操作。
+
+Gmail doesn’t block {} any more.
+Gmail 不再阻止 {}。
+
+Gmail throws away what {} writes, also when this computer is off.
+Gmail 会将 {} 发来的邮件移到废纸篓，这台电脑关机时也一样。
+
+Gmail doesn’t block {} yet. {}
+Gmail 尚未阻止 {}。{}
+
+Gmail still blocks {}. {}
+Gmail 仍在阻止 {}。{}
+
+Block in Gmail Too
+也在 Gmail 中阻止
+
+In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}
+Mailroom 已不再阻止 {}，但 {} 的 Gmail 仍会将其邮件移到废纸篓。{}
+
+Still Blocked at Gmail
+在 Gmail 中仍被阻止
+
+Search all mail
+搜索所有邮件
+
+What do you want to do?
+您想做什么？
+
+From: {}
+发件人：{}
+
+File: {}
+文件：{}
+
+Label: {}
+标签：{}
+
+After {}
+{} 之后
+
+Before {}
+{} 之前
+
+Not {}
+排除 {}
+
+Choose mail of one account for this
+请选择同一账户的邮件
+
+Choose a mail first
+请先选择邮件
+
+No label with that name
+没有这个名称的标签
+
+Mail from “{}”
+来自“{}”的邮件
+
+For this conversation
+对此对话
+
+For {n} conversations
+other: 对这 {n} 个对话
+
+Search all mail for “{}”
+在所有邮件中搜索“{}”
+
+Such as: friday 9, tomorrow, in 3 days
+例如：friday 9, tomorrow, in 3 days
+
+where {}’s mail went before
+{} 的邮件以前移到这里
+
+Mail from
+发件人
+
+saved search
+已保存的搜索
+
+the last 7 days
+过去 7 天
+
+this year, {}
+今年（{} 年）
+
+contains “{}”
+包含“{}”
+
+File name
+文件名
+
+File Name
+文件名
+
+{n} conversations
+other: {n} 个对话
+
+Heading
+标题
+
+Their mail stands on top of the inbox until it’s done, also when you’ve read it.
+在您将其完成之前，他们的邮件会一直显示在收件箱顶部，已读的也一样。
+
+The people you write to most appear here once Mailroom has your sent mail.
+Mailroom 获取您已发送的邮件后，您最常写信的人会显示在这里。
+
+These are the people you write to most. For anyone else, use the card of the sender.
+这些是您最常写信的人。其他人请在发件人卡片中设置。
+
+People with Priority
+优先联系人
+
+Save Search
+保存搜索
+
+It stands in the sidebar, under Saved Searches.
+它会显示在侧边栏的“已保存的搜索”下。
+
+Name of This Account
+此账户的名称
+
+Only Mailroom uses this name. Without one it shows the address.
+只有 Mailroom 使用此名称。留空则显示地址。
+
+A page on the web, or an address to write to.
+输入网页，或用于写信的邮箱地址。
+
+Empty it to take the link away.
+清空即可移除链接。
+
+example.org
+example.org
+
+Save as Template
+存为模板
+
+Words in [brackets] are blanks. Mailroom asks you to fill them in.
+[方括号] 中的文字是空白处，Mailroom 会请您填写。
+
+Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+例如：tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+
+This isn’t a moment ahead.
+这不是将来的时间。
+
+Send Later
+稍后发送
+
+It comes back {}.
+将于{} 重新出现。
+
+It goes to {} with your answer.
+会随您的回复一起发送给 {}。
+
+Answer with a Note
+回复并附言
+
+Such as: I’ll be ten minutes late
+例如：我会晚到十分钟
+
+Tickbox didn’t add it: {}
+Tickbox 未能添加：{}
+
+Add Task
+添加任务
+
+A date, #project, @label and p1 work here as they do in Tickbox.
+日期、#project、@label 和 p1 的用法与 Tickbox 中相同。
+
+With a link to this mail
+附上此邮件的链接
+
+Make a Task
+创建任务
+
+Task
+任务
+
+(no subject)
+（无主题）
+
+Gmail didn’t say why.
+Gmail 没有说明原因。
+
+Gmail refused this change. Until you choose, your mail shows it as done.
+Gmail 拒绝了此更改。在您作出选择之前，您的邮件会显示为已更改。
+
+Gmail refused these changes. Until you choose, your mail shows them as done.
+Gmail 拒绝了这些更改。在您作出选择之前，您的邮件会显示为已更改。
+
+Discard Change
+丢弃更改
+
+Discard Changes
+丢弃更改
+
+Your mail shows again as Gmail has it
+您的邮件会恢复为 Gmail 中的状态
+
+Refused Changes
+被拒绝的更改
+
+The next mail
+下一封邮件
+
+The previous one
+上一封邮件
+
+Back to the list
+返回列表
+
+The next message in it
+对话中的下一封邮件
+
+The previous message
+对话中的上一封邮件
+
+Select more
+选择更多
+
+Every command
+所有命令
+
+The inbox
+收件箱
+
+Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label
+已加星标。B 为已延后，T 为已发送，D 为草稿，A 为所有邮件，L 为标签
+
+New mail
+新建邮件
+
+Reply to the sender. ⇧R in a window
+回复发件人。在窗口中为 ⇧R
+
+Reply to everyone. ⇧A in a window
+全部回复。在窗口中为 ⇧A
+
+Forward. ⇧F in a window
+转发。在窗口中为 ⇧F
+
+Done, and to the previous or the next
+完成，并转到上一封或下一封
+
+Set aside
+移到一旁
+
+Snooze…
+延后…
+
+Move…
+移动…
+
+The sender’s card
+发件人卡片
+
+Make a task
+创建任务
+
+These keys work while you aren’t typing. They follow Gmail’s own.
+不在输入文字时可以使用这些按键。它们与 Gmail 的按键一致。
+
+Single Keys
+单个按键
+
+A mail client, Gmail first. Neither Google nor the makers of Olo made it.
+优先支持 Gmail 的邮件客户端。它并非由 Google 或 Olo 的开发者制作。
+
+(no title)
+（无标题）
+
+{} to {}
+{} 至 {}
+
+{}, {} to {}
+{} {} 至 {}
+
+{}, {} to {}, {}
+{} {} 至 {} {}
+
+{}, and more times
+{}，以及其他时间
+
+You’re free
+您有空
+
+You have something else then
+您那时有其他安排
+
+You have “{}” then
+您那时有“{}”
+
+You have “{}” and {n} others then
+other: 您那时有“{}”和另外 {n} 个日程
+
+You have {n} other things then
+other: 您那时有另外 {n} 个日程
+
+{} is coming
+{} 会参加
+
+{} isn’t coming
+{} 不参加
+
+{} may come
+{} 可能参加
+
+This was cancelled
+此日程已取消
+
+This has been
+此日程已结束
+
+You said yes, but Datebook didn’t write it down
+您已回复参加，但 Datebook 没有记录下来
+
+You said maybe, but Datebook didn’t write it down
+您已回复可能参加，但 Datebook 没有记录下来
+
+You said no, but Datebook didn’t write it down
+您已回复不参加，但 Datebook 没有记录下来
+
+You said yes
+您已回复参加
+
+You said maybe
+您已回复可能参加
+
+You said no
+您已回复不参加
+
+Your day, from Datebook.
+您当天的日程，来自 Datebook。
+
+Answers from {} to {}
+以 {} 回复给 {}
+
+Answers from {}
+以 {} 回复
+
+None of your addresses was invited.
+您的地址都未受到邀请。
+
+Add a Note…
+添加附言…
+
+Datebook
+Datebook
+
+Open in Datebook
+在 Datebook 中打开
+
+This one
+此日程
+
+New Mail
+新建邮件
+
+Nothing on this computer.
+这台电脑上没有结果。
+
+Older mail can’t be searched while you’re offline.
+离线时无法搜索较早的邮件。
+
+Nothing more at Gmail.
+Gmail 中没有更多结果。
+
+Sending “{}”…
+正在发送“{}”…
+
+Sending “{}” in {}
+{1} 秒后发送“{0}”
+
+Send Now
+立即发送
+
+Back to the Inbox
+放回收件箱
+
+{n} new senders
+other: {n} 位新发件人
+
+Their mail waits here and doesn’t notify.
+他们的邮件暂留在这里，不会发出通知。
+
+Their mail waits here and doesn’t notify. What a blocked sender writes goes to Trash.
+他们的邮件暂留在这里，不会发出通知。已阻止的发件人写来的邮件会移到废纸篓。
+
+Show All {n}
+other: 显示全部 {n} 个
+
+Seen
+已读
+
+complete since {}
+{}起的邮件完整
+
+Older, Found at Gmail
+在 Gmail 中找到的较早邮件
+
+Show More from Gmail
+从 Gmail 显示更多
+
+Mark All Done: {}
+全部完成：{}
+
+{}, not the address you know, {}
+{}，不是您认识的地址，{}
+
+as {}
+归入“{}”
+
+Goes To
+归入
+
+No time
+未设时间
+
+came back
+已重新出现
+
+back {}
+{} 重新出现
+
+no time
+未设时间
+
+with files
+有附件
+
+{n} messages
+other: {n} 封邮件
+
+No answer for {n} days
+other: {n} 天无回复
+
+Type a word, a name or a label
+输入词语、姓名或标签
+
+Getting your mail from Gmail…
+正在从 Gmail 获取您的邮件…
+
+The inbox is empty
+收件箱是空的
+
+No spam
+没有垃圾邮件
+
+The Trash is empty
+废纸篓是空的
+
+Nothing is set aside
+没有移到一旁的邮件
+
+Nothing is snoozed
+没有已延后的邮件
+
+You aren’t waiting for an answer
+没有等待回复的邮件
+
+Nobody new
+没有新发件人
+
+No mail here
+这里没有邮件
+
+Mark All Done
+全部完成
+
+Show Among People’s Mail
+与个人邮件一起显示
+
+Mail from {}
+来自 {} 的邮件
+
+Another Time…
+其他时间…
+
+Tickbox isn’t on this computer.
+这台电脑上没有 Tickbox。
+
+The task is in Tickbox.
+任务已添加到 Tickbox。
+
+Mailroom asks “{}” to take you off this list. Nothing else is sent, and no page opens.
+Mailroom 会请“{}”将您从此列表中移除。不会发送其他任何内容，也不会打开网页。
+
+Unsubscribe
+退订
+
+“{}” has a page of its own to unsubscribe on, at {}. You go on there.
+“{}”有自己的退订页面，位于 {}。请在那里继续操作。
+
+Send this mail to be taken off the list.
+发送此邮件即可从列表中移除。
+
+Mailroom is read-only now, so it asks nothing.
+Mailroom 目前为只读，因此不会发出请求。
+
+“{}” doesn’t say how to unsubscribe. Block keeps this mail away.
+“{}”没有说明如何退订。“阻止”可以挡住这些邮件。
+
+“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.
+“{}”没有接受请求。您可以稍后重试，或阻止此发件人，之后其邮件会移到废纸篓。
+
+Still on the List
+仍在列表中
+
+You’re off the list of “{}”. A last mail may still come.
+您已从“{}”的列表中移除。可能还会收到最后一封邮件。
+
+Your inbox has {n} mails of “{}”. Are they done too?
+other: 收件箱中有 {n} 封来自“{}”的邮件。也要完成它们吗？
+
+Off the List
+已从列表中移除
+
+Goes to {} because you put this sender there.
+归入“{}”，因为您将此发件人放在那里。
+
+Goes to {} because you wrote to this address before.
+归入“{}”，因为您以前给此地址写过信。
+
+Goes to {} because it is an invitation.
+归入“{}”，因为这是邀请。
+
+Goes to {} because Gmail counts it as promotions.
+归入“{}”，因为 Gmail 将其归为“推广”。
+
+Goes to {} because Gmail counts it as updates.
+归入“{}”，因为 Gmail 将其归为“动态”。
+
+Goes to {} because it is a mailing list.
+归入“{}”，因为这是邮件列表。
+
+Goes to {} because no other rule fits.
+归入“{}”，因为没有其他规则适用。
+
+This draft was sent or thrown away in another program.
+此草稿已在其他应用中发送或丢弃。
+
+Discard Draft
+丢弃草稿
+
+a mail without a subject
+无主题的邮件
+
+The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
+Gmail 中草稿的收件人与此窗口显示的不同。请检查收件人，然后重新发送。
+
+It is larger than the 35 MB that Gmail takes.
+超过了 Gmail 的 35 MB 上限。
+
+Nobody is named to send it to.
+没有指定收件人。
+
+One of its files is no longer on this computer.
+其中一个文件已不在这台电脑上。
+
+Changes are off, so nothing is sent.
+更改已关闭，因此不会发送任何内容。
+
+Gmail refused it: {}
+Gmail 拒绝了：{}
+
+Did this go? {}
+这封发出去了吗？{}
+
+“{}” goes {}
+“{}”将于{} 发送
+
+Goes {}, if Mailroom is open.
+将于{} 发送，前提是 Mailroom 已打开。
+
+Goes {}, if this computer is on.
+将于{} 发送，前提是这台电脑已开机。
+
+This Evening
+今天晚上
+
+Tomorrow Morning
+明天早上
+
+Tomorrow Afternoon
+明天下午
+
+Monday Morning
+星期一早上
+
+The Day in the Mail
+邮件中提到的日期
+
+Quoted text
+引用的文字
+
+The engine that draws mail stopped twice on this one.
+邮件显示引擎在处理此邮件时停止了两次。
+
+Quoted text left out
+已省略引用的文字
+
+The mail couldn’t be prepared for printing.
+无法准备此邮件的打印。
+
+This mail has no page {}.
+此邮件没有第 {} 页。
+
+Sent to {}.
+已发送到 {}。
+
+It wasn’t printed: {}
+未能打印：{}
+
+“{}” wasn’t saved: {}
+未能保存“{}”：{}
+
+you
+您
+
+to {} and {n} others
+other: 发给 {} 和另外 {n} 人
+
+to {}
+发给 {}
+
+You
+您
+
+Goes {}
+发送时间：{}
+
+blind copy to {}
+密送给 {}
+
+copy to {}
+抄送给 {}
+
+{n} earlier messages
+other: {n} 封较早的邮件
+
+Getting this message from Gmail…
+正在从 Gmail 获取此邮件…
+
+The draft was sent or thrown away in another program.
+草稿已在其他应用中发送或丢弃。
+
+Reply to All
+全部回复
+
+Forward
+转发
+
+This isn’t on this computer yet, and Gmail can’t be reached.
+尚未下载到这台电脑，而且无法连接 Gmail。
+
+Gmail doesn’t have this any more.
+Gmail 中已没有它。
+
+Gmail doesn’t accept the sign-in. Sign in again in Integrations.
+Gmail 不接受登录。请在“服务集成”中重新登录。
+
+Gmail didn’t send this: {}
+未能从 Gmail 获取：{}
+
+Print
+打印
+
+Preparing the pages…
+正在准备页面…
+
+“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.
+“{}”是程序，因此不能从邮件中打开。如果您信任发件人，请将其保存。
+
+“{}” can’t be opened: {}
+无法打开“{}”：{}
+
+Saved {n} files in {}.
+other: 已将 {n} 个文件保存到“{}”。
+
+Copied the mail’s address at Gmail.
+已复制此邮件在 Gmail 中的链接。
+
+This message isn’t on this computer yet.
+此邮件尚未下载到这台电脑。
+
+Save Mail
+保存邮件
+
+Find in This Mail
+在此邮件中查找
+
+Find in this mail
+在此邮件中查找
+
+The mail shows “{}”, but the link goes to {}.
+邮件中显示的是“{}”，但链接指向 {}。
+
+Open Anyway
+仍要打开
+
+This link leads somewhere else
+此链接指向别处
+
+New Mail to This Address
+给此地址写邮件
+
+Save All in Downloads
+全部保存到“下载”
+
+Show This Label
+显示此标签
+
+{n} places
+other: {n} 处
+
+Previous Place
+上一处
+
+Next Place
+下一处
+
+You blocked this sender. Their mail goes to Trash.
+您已阻止此发件人。其邮件会移到废纸篓。
+
+The name is {}’s, the address isn’t.
+名字是 {}，但地址不是。
+
+The name shows another address than it came from.
+名称中显示的地址与实际发件地址不同。
+
+Show Both
+显示两者
+
+Its picture is held back.
+其中的图片未加载。
+
+Its pictures are held back.
+other: 其中的 {n} 张图片未加载。
+
+It waits until you decide.
+在您决定之前会暂留。
+
+First mail from this address.
+来自此地址的第一封邮件。
+
+First mail
+第一封邮件
+
+Don’t Wait
+不再等待
+
+It comes back {} when nobody answers.
+如果无人回复，将于{} 重新出现。
+
+Muted. Answers don’t come in the inbox.
+已忽略。回复不会进入收件箱。
+
+You’re on Bcc. The others don’t see that you got this.
+您是密送收件人。其他人看不到您收到了此邮件。
+
+This mail doesn’t name you. The others may not know that you got it.
+此邮件的收件人中没有您。其他人可能不知道您收到了它。
+
+Sender
+发件人
+
+You left this list on {}.
+您已于{}退订此列表。
+
+Mailing list from
+邮件列表
+
+Unsubscribe…
+退订…
+
+{n} pictures from the internet are held back.
+other: {n} 张来自互联网的图片未加载。
+
+Always for These Senders
+对这些发件人始终显示
+
+Always for This Sender
+对此发件人始终显示
+
+The name says {}. The mail came from {}.
+名称显示为 {}。邮件来自 {}。
+
+You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.
+您给 {} 写信时用的是 {}。此邮件来自 {}。如果不确定，请通过其他方式向对方确认。
+
+Trust This Address
+信任此地址
+
+Two Addresses
+两个地址
+
+You’re on Bcc, so the others don’t see that you got this mail. An answer to everyone tells them.
+您是密送收件人，因此其他人看不到您收到了此邮件。如果全部回复，他们就会知道。
+
+This mail doesn’t name you, so the others may not know that you got it. An answer to everyone tells them.
+此邮件的收件人中没有您，因此其他人可能不知道您收到了它。如果全部回复，他们就会知道。
+
+Reply to Everyone
+全部回复
+
+{} and {} others
+{} 和另外 {} 人
+
+{} These are its words without the layout.
+{}以下是不带排版的文字。
+
+Replace All
+全部替换
+
+Insert Picture
+插入图片
+
+The engine that draws mail didn’t start: {}
+邮件显示引擎未能启动：{}
+
+“{}” isn’t on this computer.
+“{}”不在这台电脑上。
+
+The engine that draws mail stopped.
+邮件显示引擎已停止。
+
+Mail can’t be shown safely here: {}
+无法在这里安全地显示邮件：{}
+
+Nothing from this address in a year.
+一年内没有来自此地址的邮件。
+
+{n} mails in a year. You opened none.
+other: 一年内 {n} 封邮件。您一封也没有打开。
+
+{n} mails in a year. You opened all of them.
+other: 一年内 {n} 封邮件。您全部打开过。
+
+{} mails in a year. You opened {}.
+一年内 {} 封邮件。您打开过 {} 封。
+
+As the Rules Have It
+按照规则
+
+Always
+始终
+
+Blocked. What this sender writes goes to Trash.
+已阻止。此发件人的邮件会移到废纸篓。
+
+Block in Gmail too
+也在 Gmail 中阻止
+
+Gmail then does it by itself, also when this computer is off
+之后由 Gmail 自行处理，这台电脑关机时也一样
+
+On top of the inbox
+显示在收件箱顶部
+
+Goes to
+归入
+
+As in View
+与“视图”设置相同
+
+As for Its Group
+与所在分组相同
+
+Notify
+通知
+
+You left its list on {}.
+您已于{}退订其列表。
+
+Back: {}
+重新出现：{}
+
+No answer from {} for {n} days
+other: {} 已 {n} 天没有回复
+
+{n} others
+other: 另外 {n} 人
+
+{n} mails are back
+other: {n} 封邮件重新出现
+
+{n} new mails
+other: {n} 封新邮件
+
+Focused List
+重点列表
+
+Unread Cards
+未读卡片
+
+Simple List
+简单列表
+
+May not be read
+没有读取权限
+
+The Gmail API is off
+Gmail API 未启用
+
+Its copy can’t be read
+无法读取副本
+
+Labels
+标签
+
+Saved Searches
+已保存的搜索
+
+Spam, Trash
+垃圾邮件、废纸篓
+
+Remove Saved Search
+移除已保存的搜索
+
+Accounts…
+账户…
+
+Name and Colour…
+名称和颜色…
+
+Labels and More
+标签及更多
+
+Templates
+模板
+
+New Signature
+新建签名
+
+New Template
+新建模板
+
+(no name)
+（无名称）
+
+Gmail’s
+Gmail 签名
+
+No Signature
+无签名
+
+Add a signature to put it under your letters.
+添加签名，即可将其放在您的邮件末尾。
+
+Add a text that you send more often.
+添加您经常发送的文字。
+
+Remove Signature
+移除签名
+
+Remove Template
+移除模板
+
+All read
+全部已读
+
+{} from people
+{} 封来自个人
+
+{} automatic
+{} 封自动邮件
+
+{} from people, {} automatic
+{} 封来自个人，{} 封自动邮件
+
+Sidebar
+侧边栏
+
+Accept All
+全部接受
+
+Save Search…
+保存搜索…
+
+Open Mail Over the List
+打开邮件时覆盖列表
+
+Looking at Gmail too…
+也正在 Gmail 中查找…
+
+{n} found
+other: 找到 {n} 个
+
+Open in Its Own Window
+在单独窗口中打开
+
+{}, {}
+{}，{}
+
+{n} unread
+other: {n} 个未读
+
+Open Integrations
+打开服务集成
+
+Try Now
+立即重试
+
+the copy on this computer can’t be used: {}
+无法使用这台电脑上的副本：{}
+
+Olo may not read this account’s mail.
+Olo 无权读取此账户的邮件。
+
+sign in again.
+请重新登录。
+
+Turn On…
+启用…
+
+the Gmail API is off for this account.
+此账户的 Gmail API 未启用。
+
+Trying again in a moment.
+即将重试。
+
+Trying again in {n} minutes.
+other: {n} 分钟后重试。
+
+Gmail can’t be reached. {}
+无法连接 Gmail。{}
+
+Gmail refused the last check.
+Gmail 拒绝了上次检查。
+
+Gmail refused the last check: {}
+Gmail 拒绝了上次检查：{}
+
+Gmail refused {n} changes.
+other: Gmail 拒绝了 {n} 项更改。
+
+Offline. {n} changes go to Gmail when you’re back.
+other: 离线。恢复连接后会将 {n} 项更改发送到 Gmail。
+
+Offline. {n} mails go out when you’re back.
+other: 离线。恢复连接后会发送 {n} 封邮件。
+
+Offline. {} and {} go to Gmail when you’re back.
+离线。恢复连接后会将 {} 和 {} 发送到 Gmail。
+
+{n} changes
+other: {n} 项更改
+
+{n} mails
+other: {n} 封邮件
+
+Offline.
+离线。
+
+Offline. Last checked at {}.
+离线。上次检查：{}。
+
+This version only reads. Nothing changes at Gmail.
+此版本仅供读取。Gmail 中不会有任何更改。
+
+Read-only. Changes are off.
+只读。更改已关闭。
+
+Turn Off…
+关闭只读…
+
+read-only. Changes are off.
+只读。更改已关闭。
+
+Mailroom’s own file can’t be used
+无法使用 Mailroom 自己的文件
+
+Opening your mail
+正在打开您的邮件
+
+1 Month
+1 个月
+
+1 Year
+1 年
+
+{n} Years
+other: {n} 年
+
+{n} Months
+other: {n} 个月
+
+Grey
+灰色
+
+Olo may not read this account’s mail. Sign in again and allow Gmail.
+Olo 无权读取此账户的邮件。请重新登录并允许访问 Gmail。
+
+Getting its mail…
+正在获取邮件…
+
+Ready. {}
+已就绪。{}
+
+Ready. No messages
+已就绪。没有邮件
+
+Ready to read. Older mail follows when the battery is charged
+可以阅读了。较早的邮件会在电池充好电后获取
+
+Ready to read. Older mail follows on a network that isn’t metered
+可以阅读了。较早的邮件会在不按流量计费的网络上获取
+
+Ready to read. Older mail follows
+可以阅读了。较早的邮件会随后获取
+
+Ready to read. Older mail follows: {} of {}
+可以阅读了。正在获取较早的邮件：{} / {}
+
+{}. Read-only
+{}。只读
+
+Keep complete mail of the last
+完整邮件保留期限
+
+Keep Complete Mail Of
+完整邮件保留期限
+
+Older mail stays at Gmail
+较早的邮件保留在 Gmail 中
+
+Keep Files Too
+同时保留附件
+
+Name…
+名称…
+
+Olo has no Google accounts yet
+Olo 还没有 Google 账户
+
+Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
+Mailroom 显示您在“服务集成”中登录的 Google 账户的邮件。请在那里登录并允许访问 Gmail。
+
+Your mail, from the accounts Olo already has
+您的邮件，来自 Olo 已有的账户
+
+You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
+您无需再次登录。Mailroom 只读取“偏好设置 ▸ 服务集成”中的列表，从不更改它。
+
+Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
+较早的邮件保留在 Gmail 中。搜索可以找到它们，在线时即可阅读。
+
+Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
+“启用…”会在浏览器中打开该账户的 Google 页面。请在那里点击“启用”。如果 Google 要求选择项目，请选择 Olo 使用的那个。您回来后，Mailroom 会重新检查。
+
+Whose mail comes first?
+谁的邮件排在最前面？
+
+These are the people you write to most. Tick whose mail stands on top of the inbox until it’s done.
+这些是您最常写信的人。勾选后，对方的邮件会一直显示在收件箱顶部，直到您将其完成。
+
+Mailroom notifies you of new mail, and so does Olo’s Mail. To hear of it once, quit Olo’s Mail there with Mail ▸ Quit. Leave Mail ticked under Integrations: Olo fills in one-time codes from your mail through it.
+Mailroom 会通知您有新邮件，Olo 的 Mail 也会。若只想收到一次通知，请在 Olo 的 Mail 中选择“Mail ▸ 退出”将其退出。请在“服务集成”中保持勾选“Mail”：Olo 通过它填写您邮件中的一次性验证码。
+
+If you use Olo’s Mail too
+如果您也使用 Olo 的 Mail
+
+Open the Inbox
+打开收件箱
+
+Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+Gmail 中不会有任何更改：不标记已读，不更改标签，不发送邮件。您可以在“{}”菜单中打开或关闭只读。
+
+Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
+之后 Mailroom 可以更改 {} 在 Gmail 中的邮件：已读标记、标签，以及您发送的邮件。
+
+Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
+之后 Mailroom 可以更改您在 Gmail 中的邮件：已读标记、标签，以及您发送的邮件。
+
+Turn Off Read-only
+关闭只读
+
+Single Keys…
+单个按键…
+
+Filters…
+过滤器…
+
+Check with No Window Open
+没有打开窗口时也检查
+
+Select All in This Mail
+全选此邮件内容
+
+Select All Mail
+选择所有邮件
+
+Commands…
+命令…
+
+Open Mail
+邮件打开位置
+
+Beside the List
+列表旁边
+
+Over the List
+覆盖列表
+
+Groups
+分组
+
+Priority Shows
+优先邮件显示数量
+
+Invitations in One Line
+邀请显示为一行
+
+Always Under Today
+始终显示在“今天”下方
+
+People with Priority…
+优先联系人…
+
+Hidden
+隐藏
+
+Narrow
+窄
+
+Switch
+切换
+
+Preview Lines
+预览行数
+
+Pictures from the Internet
+来自互联网的图片
+
+Always Show
+始终显示
+
+Ask for Each Sender
+每位发件人都询问
+
+Show for Senders I Know
+对认识的发件人显示
+
+Usual Text Size
+默认文字大小
+
+{} Points
+{} 点
+
+Compact
+紧凑
+
+Roomy
+宽松
+
+Animations
+动画
+
+Single Keys Do Things
+用单个按键操作
+
+{n} selected
+other: 已选择 {n} 个
+
+About Mailroom
+关于 Mailroom
+
+Keyboard Shortcuts…
+键盘快捷键…
+
+Signatures…
+签名…
+
+Templates…
+模板…
+
+New Mail from Anywhere
+在任何应用中新建邮件
+
+They need Mailroom to run with no window open.
+要使用这组按键，Mailroom 需要在没有打开窗口时也保持运行。
+
+You said no to these keys. Choose them again to be asked again.
+您拒绝了这组按键。再次选择即可重新询问。
+
+Another app has these keys.
+这组按键已被其他应用占用。
+
+Undo Send
+撤销发送
+
+{} seconds
+{} 秒
+
+Don’t Hold
+不暂留
+
+Hold
+暂留
+
+Hold and Notify
+暂留并通知
+
+As for All Accounts
+与所有账户相同
+
+Sender…
+发件人…
+
+Accept This Sender
+接受此发件人
+
+Unblock This Sender
+取消阻止此发件人
+
+Block This Sender
+阻止此发件人
+
+Filter Mail Like This…
+为此类邮件创建过滤器…
+
+This Sender Goes To
+此发件人归入
+
+Never Show
+从不显示
+
+Pictures of This Sender
+此发件人的图片
+
+Notify of This Sender
+此发件人的通知
+
+Give This Mail Priority
+将此邮件设为优先
+
+Remove Priority from This Mail
+取消此邮件的优先
+
+Open in Gmail
+在 Gmail 中打开
+
+Copy Link to This Mail
+复制此邮件的链接
+
+Save as File…
+存为文件…
+
+Earlier This Month
+本月早些时候
+
+{}, outside {}
+{}，在 {} 之外
+
+Move to Bcc
+移到密送
+
+Move to Cc
+移到抄送
+
+Move to To
+移到收件人
+
+{} more
+还有 {} 人
+
+Bcc
+密送
+
+Add {}
+添加 {}
+
+Add {} others
+添加另外 {} 人
+
+Go On in Its Own Window
+在单独窗口中继续
+
+Answer
+回复
+
+Addresses and Subject
+地址和主题
+
+Signature
+签名
+
+Quotation
+引用
+
+Picture…
+图片…
+
+Another Signature
+其他签名
+
+Quote the Original
+引用原邮件
+
+The Original
+原邮件
+
+The original goes along below this
+原邮件会附在下方
+
+Leave It Out
+不附上
+
+Show the Original
+显示原邮件
+
+Turn into Text
+转为文本
+
+Open. The cross takes it away.
+点击即可打开。点叉号可移除。
+
+Another program changed this draft.
+其他应用更改了此草稿。
+
+Keep Mine
+保留我的版本
+
+Take Theirs
+使用另一个版本
+
+Its moment has passed while this computer was off. Send it now, or choose another moment.
+这台电脑关机期间已错过发送时间。请立即发送，或选择其他时间。
+
+Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+Gmail 没有响应，因此无法确定此邮件是否已发出。重新发送之前，请先查看“已发送”。
+
+Saved {}
+保存于 {}
+
+Tell me in {n} days
+other: {n} 天后提醒我
+
+Tell Me When Nobody Answers
+无人回复时提醒我
+
+Tell Me When Nobody Answers in {n} Days
+other: {n} 天无人回复时提醒我
+
+This draft is open in another window.
+此草稿已在另一个窗口中打开。
+
+“{}” isn’t an address.
+“{}”不是邮箱地址。
+
+Another program sent this draft or threw it away. What you write now is a new one.
+其他应用已发送或丢弃此草稿。您现在写的是一份新草稿。
+
+Add its files again.
+请重新添加附件。
+
+This couldn’t be kept: {}
+未能保存：{}
+
+Who is it for?
+要发给谁？
+
+There is no account to send it from. Sign in to one under Integrations in Preferences.
+没有可用于发送的账户。请在“偏好设置”的“服务集成”中登录一个账户。
+
+The text says “{}”, and there is no file with it.
+正文中提到“{}”，但没有附件。
+
+It has no subject.
+没有主题。
+
+“{}” is still empty.
+“{}”仍是空白。
+
+You never wrote to {}. You did write to {}.
+您从未给 {} 写过信。您给 {} 写过信。
+
+Send Anyway
+仍要发送
+
+Send This Mail?
+要发送此邮件吗？
+
+Template
+模板
+
+“{}” is a folder. Make one file of it first.
+“{}”是文件夹。请先将它打包成一个文件。
+
+Picture.png
+图片.png
+
+“{}” isn’t a picture that can stand in a mail.
+“{}”不是可以放在邮件中的图片。
+
+Original as Text
+将原邮件转为文本
+
+In {n} Days
+other: {n} 天后
+
+Don’t Tell Me
+不提醒我
+
+Save as Template…
+存为模板…
+
+Align
+对齐
+
+Centre
+居中
+
+Add Row
+添加行
+
+Add Column
+添加列
+
+Format
+格式
+
+Strikethrough
+删除线
+
+Without Looks
+清除格式
+
+Default Font
+默认字体
+
+Fixed Width
+等宽
+
+Change Link…
+更改链接…
+
+Paste Without Look
+粘贴为纯文本
+
+With its files this mail is {}, and Gmail takes 35 MB.
+连同附件，此邮件大小为 {}，而 Gmail 的上限是 35 MB。
+
+Full
+宽
+
+File
+文件
+
+From:
+发件人：
+
+To:
+收件人：
+
+From {}
+来自 {}
+
+Set Aside [mailbox]
+已移到一旁
+
+{} in One Line
+{}显示为一行
+
+People
+个人
+
+Priority
+优先
+
+Mail
+邮件

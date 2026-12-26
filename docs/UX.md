@@ -1,0 +1,507 @@
+# Mailroom: the windows
+
+The pictures are drawings, not the program. Every name and mail in them is
+invented. Sizes are in points.
+
+All of it is built. `docs/screens/` shows the windows as they are.
+Until something works, no sign, key or menu command for it shows.
+
+## 1. The choices
+
+1. **Apple Mail's window, Spark's way of working.** Sidebar, list and mail stand beside
+   each other. In the list, machine mail folds into one line per kind.
+2. **Three lists**, one key apart: Focused List, Unread Cards and Simple List.
+3. **One word for finished: Done.** It takes a conversation out of the inbox, marks it
+   read and goes to the next. Nothing is deleted.
+4. **Rich mail looks as its sender made it**, drawn by a real browser engine. Pictures from
+   the internet wait for one click per sender, or as you choose.
+5. **You answer under the mail**, in the same place. A new mail has a window of its own.
+6. **⌘K does everything**, and shows the key that does it faster. The single keys are Gmail's.
+7. **Mailroom says what stays on this computer.** Gmail has no way in for snoozing or
+   sending later, so those need this computer to be on.
+8. **No mail leaves by accident.** Sending waits 10 seconds, and the window names everyone
+   who gets it.
+
+## 2. The main window
+
+![The window](pictures/window.png)
+
+It opens at 1240 × 780. The header is 46 high, the sidebar 208 wide and the list 344. The
+edges between them can be dragged.
+
+### Sidebar
+
+| Part | What it holds |
+| --- | --- |
+| Mailboxes | Inbox with a line per account, Starred, Set Aside, Snoozed, No Answer Yet, Drafts, Sent, All Mail. A last line unfolds Spam and Trash |
+| An account | Its labels, nested and in Gmail's colours |
+| Saved searches | Yours |
+
+- The number is what is unread. The inbox counts mail from people and Priority only: what
+  machines send doesn't call for you. At Set Aside, Snoozed, No Answer Yet and Drafts it is how
+  many there are.
+- What is in Trash or Spam shows there and nowhere else, also when it has a label.
+- Dragging mail to a label adds it. With ⌥ it also leaves the inbox.
+- Labels that Gmail hides in its own list are hidden here too.
+- ⌘S makes the sidebar a narrow strip of signs (section 4). View ▸ Sidebar also has Hidden.
+
+### The list
+
+A row has the sender, the subject and as many words of the mail as fit, with the number of
+messages, a paper clip and the time. The dot says unread. The ring around the letter has the
+colour of the account, and is left out with one account.
+
+| Do this | Result |
+| --- | --- |
+| Click | Shows the mail beside it |
+| Double-click, or ⌘O | Opens it in a window of its own |
+| Point at a row | Done, Star, Set Aside, Snooze and More, over the time |
+| ⌘-click, ⇧-click, or X | Selects several. The mail makes room for “4 selected” and what you can do. J and K go on and keep what is selected |
+| Drag | To a label or a mailbox, or into Tickbox as a task |
+| Right click | Everything of ⌘K for this conversation |
+
+### The mail
+
+A conversation is one stack, with your own answers in it. The last message is open, and so
+is every unread one. The others are a line each. Text that was quoted folds into “…”.
+
+A mail is marked as read when you chose it. One that shows by itself, when the window opens or
+the one before it went, stays unread until you do something with it. Done is there for mail in
+the inbox only.
+
+The header has Done, Star, Set Aside, Snooze, Label, Task, Delete and More. The foot has the
+answers by name: Reply to Mona, Reply to Mona and Eva, Forward. When there is one other person,
+there is one Reply. At its right end is the place in the list, “3 of 12”, with Previous and Next.
+
+**A bar under the header** holds one fact with its action, and is there only when it applies:
+
+| Fact | Action |
+| --- | --- |
+| Pictures from the internet are held back | Show, Always for This Sender |
+| It is a mailing list | Sender, Unsubscribe… |
+| First mail from this address | Accept, Block |
+| You blocked this sender | Unblock |
+| It is snoozed, or waits for an answer | Back to the Inbox, or Don't Wait |
+| It is muted | Unmute |
+| You left this list | Block |
+| The name is Mona’s, the address isn’t | Show Both, Block |
+| You are on Bcc, or the mail names only others | None: Reply to All asks first, because the others would learn that you got it |
+
+**A name with another address.** The bar comes when somebody you wrote to has this name, and an
+address at another site. It also comes when the name itself is an address, and not the one that the
+mail came from. Show Both says which address you know, with Trust This Address. Until then the
+pictures of that mail wait, whatever the setting. The card of a new sender has the sign too, and
+Accept All leaves them out. It isn't there for lists, notifications and newsletters.
+
+**Print…**, ⌘P, prints the conversation as it shows: an open message in full, a folded one as its
+line. On paper every message has its names, addresses and whole date. Quoted text that stands above
+it already is left out, and says so. No line and no picture is cut by the end of a page. The panel is
+Olo's: a printer or a PDF, the paper, copies and pages. The words of a PDF can be searched and copied.
+
+## 3. The three lists
+
+![Focused List, Unread Cards and Simple List](pictures/lists.png)
+
+The menu beside “Inbox”, View ▸ List, or ⌥⌘1, ⌥⌘2 and ⌥⌘3.
+
+| List | For |
+| --- | --- |
+| **Focused List**, at the start | Priority on top. Then people by date, and one line for each other kind, on the day of its newest mail |
+| **Unread Cards** | Only what is unread, in a card per kind. What you read moves to Seen, except in Priority |
+| **Simple List** | Everything by date, with no groups. Priority has its yellow ground |
+
+Each mailbox and account remembers its own list. The tick beside a day or a group marks all
+of it done, and ⌘Z brings it all back.
+
+**Groups.** Mail is sorted by rules that you can read, without AI. The first that applies
+wins:
+
+| | Goes to |
+| --- | --- |
+| 1. You chose it for this sender | What you chose |
+| 2. You have written to this address | People |
+| 3. An invitation, or an answer to one | People, or Invitations if you turn that group on |
+| 4. Gmail calls it Promotions | Newsletters |
+| 5. Gmail calls it Updates, Social or Forums | Notifications |
+| 6. It has an unsubscribe address | Newsletters |
+| 7. The rest | People |
+
+View ▸ Groups… says for each kind whether it is one line or shown in full, and whether the
+groups stay under Today.
+
+**Priority** is yours: a sender or one conversation. For a conversation it is I, the lightning
+sign in its row, or ⌘K; for a sender it is the sender's card. What you say about a conversation goes
+before what its sender has. Mail in Priority stays there until it is done, also when it was read.
+View ▸ Groups ▸ Priority Shows has All, 1, 3, 5 and 10. With more than that the last line says “Show
+All 8”. The first start offers the five people you write to most, and View ▸ Groups ▸ People with
+Priority… has them and everyone you chose, at any time.
+
+**Pictures from the internet.** Loading one tells the sender that you opened the mail, and
+from where. View ▸ Pictures ▸ has the choice, and a sender's card can differ:
+
+| Choice | What happens |
+| --- | --- |
+| **Ask for Each Sender**, at the start | Held back, with Show and Always for This Sender in the bar |
+| Show for Senders I Know | Shown for anyone you wrote to or let through |
+| Always Show | Shown, except in Spam and from senders who are held |
+
+Known trackers stay out with each of them.
+
+### A group, and its sender
+
+![A group, and the card of its sender](pictures/sender.png)
+
+A click opens the group in its place. **The sender's card** holds everything about that
+sender: which group, pictures, notifications, priority, unsubscribe and block. It opens from
+the bar, from a letter in the list, or with ⇧S.
+
+**Unsubscribe** does it in one step when the list offers that, and says so. Otherwise it
+opens the page or prepares the mail, which you send yourself. It then asks whether to mark
+the rest of that sender done.
+
+**Block** moves what comes to Trash. With the extra permission Gmail does it itself, also
+when this computer is off (section 9).
+
+### New senders
+
+![New senders](pictures/senders.png)
+
+Someone who never wrote to you before waits behind one line at the top. That mail doesn't
+notify. Accept puts the sender in the group beside the button, and Block refuses them. Return
+reads the mail first, so no key accepts someone by accident. Whoever wrote before Mailroom was
+there is never new.
+
+These never wait: an answer to your own mail, someone in your own organisation, a sender you
+have mail from (Mailroom asks Gmail about older years), and a mail with a one-time code.
+
+Mail ▸ New Senders ▸ has the choice, for all accounts or for each by itself:
+
+| Choice | What happens |
+| --- | --- |
+| **Hold**, at the start | Behind the line, without a notification |
+| Hold and Notify | Behind the line, and it does notify |
+| Don't Hold | In the list like other mail. The bar “First mail from this address” still shows |
+
+Someone you let through or blocked stays so when you change it. With Don't Hold, what was
+waiting goes into the list at once.
+
+## 4. Mail over the list
+
+![Mail over the list, with the small sidebar](pictures/over.png)
+
+View ▸ Open Mail ▸ Beside the List or Over the List, or ⌥⌘4. Over the list, a row is one line and the
+group names its senders. A mail then takes the whole width, with ‹ to go back. Any
+list goes with either.
+
+The strip has the same places as the sidebar. The sign for labels opens them as a list.
+
+## 5. Finding and doing
+
+### Commands
+
+![Commands](pictures/commands.png)
+
+⌘K opens over the selected mail. You type what you want, and what it needs behind it:
+“snooze friday 9”, “label museum”, “from mona”, “go sent”. Without words it lists what suits
+this mail.
+
+Times are typed in English, Dutch, German or Spanish, as in Tickbox and Datebook. The same
+field is behind Snooze, Send Later and No Answer. When the mail names a day, that is offered.
+
+**Move** offers the label where that sender's mail went before.
+
+Commands answer to the names that other mail programs give them: “archive” finds Done, “bin”
+finds Delete, “junk” finds Spam and “folder” finds Move.
+
+### Search
+
+![Search](pictures/search.png)
+
+⌘F or /. Words turn into tokens as you type: a person, a label, a file, a date. A click on a
+token changes what it means. Gmail's own words work too, such as `from:mona has:attachment`.
+
+- Results come in two parts: **On this computer**, at once, and **Older, found at Gmail**,
+  which comes after it. The first names the month from which it is complete. What is in the
+  first isn't said again in the second.
+- Offline, the second part says that it can't look.
+- Save Search puts it in the sidebar.
+
+## 6. Three ways to say later
+
+| | When | Where it waits | Key |
+| --- | --- | --- | --- |
+| **Star** | You want to find it again | Stays where it is | S |
+| **Set Aside** | Later, without a time | Set Aside, out of the inbox | W |
+| **Snooze** | Later, at a time | Snoozed. At the time it comes back on top, with a notification | B |
+
+A new answer brings a snoozed conversation back at once. The menu of Snooze begins with the day that
+the mail names, if that is still to come. It comes back in the morning of that day, or two hours
+before the time beside it.
+
+**No Answer Yet.** While writing, the arrow that turns back is Tell Me When Nobody Answers: in 1, 2,
+4, 7 or 14 days. It then says “Tell me in 4 days”. If nobody has answered by then, your mail comes
+back in the inbox at 08:00 as “No answer for 4 days”.
+
+Gmail has its own snooze, which no other program can use. Mailroom puts the label
+“Mailroom/Snoozed” or “Mailroom/Set Aside” on it, so on your phone you find it there.
+
+## 7. Writing
+
+### Answering
+
+![Answering under the mail](pictures/reply.png)
+
+R answers the sender and A everyone, as in Gmail. ⇧R and ⇧A do it in a window, and so does the
+button at the top right of an answer. When you answer the sender alone and others got the mail
+too, the line of addresses offers “Add Eva”. If you select words first, they are quoted above your text.
+
+The answer stands under the mail, and the messages above it fold. F forwards it with its files, and
+begins in To. A conversation with a draft always shows the draft like this. Return in the list puts
+the keyboard into it.
+
+- What you type right after R, A, F or Undo goes into the letter, also when it doesn't show
+  yet. Until then no letter is a command of the list.
+- The original goes along below your text, behind “…”. A click there shows it, leaves it out,
+  or turns it into text that you can cut. Pictures that only say that a mail was opened stay
+  behind.
+- **Send and Done**, ⌘Return, also finishes the conversation. ⇧⌘Return only sends. In a new
+  mail ⌘Return is Send.
+- The arrows beside the signature go through your signatures.
+
+### New mail
+
+![A new mail](pictures/new.png)
+
+C or ⌘N. **New Mail from Anywhere** in the Mail menu has keys that work in every program: ⌥⌘M, ⌃⌥M,
+⌃⌥C or ⌃⇧⌘M. They need Check with No Window Open, and are off at first.
+
+| Part | What it does |
+| --- | --- |
+| From | Chosen by who you write to: the account and alias you used with them last. It says why |
+| To | People you wrote with, the most recent first. Someone outside your organisation has an orange ground. An address that is known gets its name |
+| Text | Fonts, sizes, bold, lists, quotes, links ⇧⌘K, tables, pictures in the text and spelling. Return is one line, without room of its own. “- ” and “1. ” start a list, Return in an empty item ends it, and ⇧⌘V pastes without a look |
+| Templates | Your own, with blanks such as [name]. Mailroom doesn't send while a blank is empty |
+| Signature | Gmail's own at first. Signatures… makes others, and says which address has which. A picture from the internet in one shows as a word while you write |
+| Files | Drop them anywhere. Gmail takes 35 MB in all, and the window says so before you send |
+| Saved | Every pause on this computer, and shortly after that in Gmail's Drafts |
+
+**Before it goes** Mailroom asks only when something looks wrong: “attached” in the text and
+no file, no subject, an empty blank, or an address that is new and looks like one you know.
+
+**Undo Send.** A line at the foot counts 10 seconds, with Undo and Send Now. View ▸ Undo Send
+has 5, 10, 20 and 30. Undo, or ⌘Z, puts you back in the text where you were.
+
+**Send Later** keeps it as a draft in Gmail and sends it from this computer. The window says
+“Goes tomorrow at 08:00, if this computer is on.” Without Check with No Window Open it says “if
+Mailroom is open”. Another Time… reads words such as “friday 9”. The foot confirms it with
+Undo, and the list says “Goes Fri”. The mail itself then has Edit and Send Now.
+
+After up to two hours of delay it still goes. After more than that it comes back as a letter that
+says so, and you send it or choose another moment. The same happens when Gmail refuses a mail,
+and when nobody can tell whether it went.
+
+**While you write** nothing takes the letter or the keyboard away: not a mail that arrives, and not
+the conversation leaving the list. If another program changed the draft, the letter says so, with
+Take Theirs and Keep Mine.
+
+In the dark the text is light. The colours you choose are shown so that they can be read there,
+and go out as they are.
+
+## 8. With Tickbox and Datebook
+
+Only for programs that are on this computer.
+
+**Invitations.**
+
+![An invitation](pictures/invitation.png)
+
+The card shows your day from Datebook with the new event in it, and what it crosses. Yes, Maybe and
+No send the usual answer by mail to who invited you, with a note if you like, from the address that
+was invited. Undo Send counts for it too. An answer is for one address and one time: another day of
+the same series asks again, and so does an event that was moved. Once the mail went, Datebook notes
+the answer in your own calendar, and nobody gets a second mail about it. If Datebook doesn't want
+to, because its changes are off, the card says that it didn't write it down. When Google hasn't put
+the event there yet, Datebook is asked once more after a quarter of an hour. An older Datebook
+doesn't know this, and can go on showing the event as not answered (`DESIGN.md`, section 14).
+
+**A task.** ⇧T asks for the words of the task, with the subject filled in, and gives them to Tickbox
+with a link to the mail. A date, #project, @label and p1 work as they do there. The link also works
+on a phone, where it opens Gmail.
+
+**An event.** ⇧E opens Datebook's New Event with the subject, the day the mail names, and the account
+the mail came to. Datebook offers to invite the people the mail is between, and invites nobody by
+itself. With an older Datebook, the subject and the day go there as one line of text, and you add the
+people yourself.
+
+## 9. Accounts and settings
+
+![The first start](pictures/start.png)
+
+Mailroom uses the Google accounts in Olo's Integrations. You don't sign in again.
+
+| Account | What it says |
+| --- | --- |
+| Ready | How many messages are here, and how many follow |
+| Mail wasn't allowed at sign-in | “Olo may not read this account’s mail.” with Open Integrations |
+| The Gmail API is off | “The Gmail API is off for this account.” with Turn On… |
+| None | “Olo has no Google accounts yet.” with Open Integrations |
+
+**How far back.** Complete mail is kept for 1 month, 3 months, 1 year, 3 years or everything,
+per account. It starts at 1 year. The page says what each takes: a year of a busy account is
+about 1 GB. Attached files over 1 MB are fetched when you open them, unless you tick Keep
+Files Too. Older mail stays at Gmail, and search finds it.
+
+While the battery is under 20%, or on a metered network, only the inbox and new mail are
+fetched. The page then says what the rest waits for.
+
+A shorter period only removes copies from this computer, never mail from Gmail.
+
+**Extra permission.** Gmail's filters need a permission that Olo doesn't ask for. The first
+time you use Block in Gmail Too or Filters…, Mailroom explains it and opens Google's page.
+Everything else works without it. Mailroom keeps that permission in the keyring, apart from Olo's
+sign-in. Filters… can forget it, and it goes when the account leaves Olo. Mailroom never withdraws it at
+Google, because that would sign Olo's own Mail and Calendar out too.
+
+**Filters.** Mail ▸ Filters… lists what Gmail does with new mail, one account at a time, in plain words: which mail,
+and what happens to it. Add, change and take away are there. Message ▸ Filter Mail Like This…
+begins one from the mail that is open. Gmail can't change a filter, so Mailroom makes the new one
+first and then takes the old one away. A filter that forwards mail is shown and can only be taken away.
+
+**Read-only** is a switch on the same page and in the menu Mail. While it is on, nothing changes at
+Gmail: no read mark, no label, no mail. It starts off, except in a build that asks for it. Each
+account has the same switch for itself, in its menu on that page. The buttons for its mail are then off,
+the foot of the window says why, and a new mail goes from another account.
+
+**Settings are in the menus**, as in Tickbox and Datebook. Only Accounts…, Signatures…,
+Templates…, Groups… and Notifications… open a window.
+
+## 10. Notifications
+
+| Mail | At the start | Buttons |
+| --- | --- | --- |
+| Priority and People | “Mona Visser” “Cover, second round” and the first words | Reply, Done |
+| More than two within a minute | “4 new mails”, with their senders | Show |
+| Notifications and Newsletters | None | |
+| New senders | None. The line in the inbox says it | |
+| An invitation | Datebook tells of it. Mailroom does when Datebook isn't there, has that turned off, or hasn't done it after five minutes | Show, Done |
+| Snooze that ends, no answer | “Back: Quote for the signs” | Show, Done |
+| Send Later that couldn't go | “Not sent yet: Quote for the signs” | Send Now, Show |
+
+They come with the window closed too. Each sender, group and account can differ.
+
+**Olo's Mail beside it.** Both would notify. So on its first start Mailroom offers one step:
+quit Olo's Mail with Mail ▸ Quit, and it stays quiet until you open it again. Leave Mail
+ticked in Integrations: that tick also lets Olo fill in one-time codes from your mail, and
+those keep coming with Olo's Mail closed.
+
+A build that can't notify yet doesn't offer this.
+
+## 11. When something is wrong
+
+One line at the foot of the window, 30 high, only while it applies.
+
+| State | Line |
+| --- | --- |
+| Offline | “Offline. Last checked at 14:05.” |
+| Offline, changes waiting | “Offline. 6 changes and 1 mail go to Gmail when you’re back.” |
+| One account fails | “Harbour Studio: Gmail can’t be reached. Trying again in 1 minute.” with Try Now |
+| Sign-in no longer accepted | “Harbour Studio: sign in again.” with Open Integrations |
+| Gmail asks to slow down | Nothing for reading. “Older mail follows more slowly.” in Accounts |
+| Gmail refuses a change | What it was and why, with Try Again and Discard Change |
+| Mail refused | “Not sent: Quote for the signs.” with Show |
+| It isn't sure whether a mail went | “Did this go? Quote for the signs.” with Check, never a second mail by itself |
+| Read-only | “Read-only. Changes are off.” with Turn Off…, which asks first. For one account its name stands before it |
+
+A mail that can't be drawn shows its plain text, with Try Again.
+
+## 12. Undo
+
+⌘Z undoes each step: done, star, labels, move, delete, set aside, snooze, mute, a whole group
+at once. Sending can be undone for its 10 seconds. Delete moves to Trash, where Gmail keeps it
+for 30 days. Only Trash itself has Delete Forever, which asks first.
+
+## 13. Menus and keys
+
+- **Mail**: About Mailroom, Keyboard Shortcuts…, Single Keys…, New Mail ⌘N, Check Now ⇧⌘N, Accounts…,
+  Signatures…, Templates…, Notifications…, Filters…, New Senders ▸, New Mail from Anywhere
+  ▸, Read-only, Close ⌘W, Quit ⌘Q
+- **Edit**: Undo ⌘Z, Redo ⇧⌘Z, Cut, Copy, Paste, Paste Without Look ⇧⌘V, Select All ⌘A, Find…
+  ⌘F, Find in This Mail… ⇧⌘F
+- **Message**: Reply ⌘R, Reply to All ⇧⌘R, Forward, Done, Star, Set Aside, Snooze…, Label…,
+  Move…, Mark as Unread, Mute, Spam, Delete ⌘⌫, Make a Task, New Event…, Sender…, Show Source,
+  Save as File…, Print… ⌘P. While writing also Send and Done ⌘Return, Send ⇧⌘Return, Send Later ▸,
+  Attach Files…, Templates ▸, Discard Draft. In the window of a letter they are in **Mail**
+- **Go**: Commands… ⌘K, Inbox ⌘1, Starred ⌘2, Set Aside ⌘3, Snoozed ⌘4, Drafts ⌘5, Sent ⌘6, All
+  Mail ⌘7, Spam, Trash, Label… ⌘L, Next, Previous, New Senders
+- **Format**, while writing: Bold ⌘B, Italic ⌘I, Underline ⌘U, Strikethrough, Without Looks ⌘\,
+  Bulleted List ⇧⌘8, Numbered List ⇧⌘7, Quotation ⇧⌘9, Indent More ⌘], Indent Less ⌘[, Link… ⇧⌘K,
+  Picture…
+- **View**: List ▸, Open Mail ▸, Groups…, Sidebar ▸, Preview Lines ▸, Pictures ▸, Own Colours in
+  the Dark, Text Size ▸, Spacing ▸, Undo Send ▸, Animations, Show Done
+
+**Single keys are Gmail's**, as its own list gives them:
+
+| Key | Does | Key | Does |
+| --- | --- | --- | --- |
+| R, ⇧R | Answer the sender, in a window | J, K | Older, newer conversation |
+| A, ⇧A | Answer everyone, in a window | N, P | Next, previous message in it |
+| F, ⇧F | Forward, in a window | O or Return | Open it |
+| C, D | New mail | U | Back to the list |
+| E | Done | X | Select |
+| [ and ] | Done, and to the previous or next | L, V | Label, move |
+| S | Star | B | Snooze |
+| M | Mute | ⇧T | Make a task |
+| # | Delete | ! | Spam |
+| ⇧I, ⇧U | Read, unread | Z | Undo |
+| I | Priority, on and off | | |
+| G, then I S B T D A L | Inbox, Starred, Snoozed, Sent, Drafts, All Mail, a label | / and ? | Search, all keys |
+
+Four keys are Mailroom's own: **W** Set Aside, **I** Priority, **⇧E** New Event and **⇧S** the
+sender's card. Gmail doesn't use them. Single Keys… changes any of them, and turns them all off.
+
+## 14. Text size and spacing
+
+Text Size (11 to 16) and Spacing (Compact, Standard, Roomy) are those of Tickbox and
+Datebook. They change the sidebar, the list, the headers and plain mail. ⌥⌘+ and ⌥⌘− make the text
+bigger and smaller, and ⌥⌘0 makes it as usual again. Preview Lines has
+1, 2 or 3.
+
+A designed mail keeps its own size. ⌘+ and ⌘− over it zoom that mail, and Mailroom remembers it
+for the sender. Mail that is wider than the window is made to fit first.
+
+## 15. Narrow and tiled windows
+
+![A narrow window](pictures/narrow.png)
+
+| Width | What shows |
+| --- | --- |
+| 1040 and more | Sidebar, list and mail |
+| 760 to 1040 | The strip, list and mail |
+| 480 to 760 | The strip and the list. A mail opens over it |
+| Under 480 | The list alone. A button opens the sidebar over it |
+
+The strip shows as many signs as fit in its height. Its last one, Labels and More, has them all.
+
+It works down to Olo's smallest tile, 417 × 257. A letter gives way too. When it is narrow the
+fonts, Templates and Send Later go. When it is low the tools, the files, the original and the
+signature go, so that one line of text always stays. The Format and Message menus have what
+doesn't show, and all of it is still sent.
+
+## 16. Light, dark and other looks
+
+![Dark](pictures/dark.png)
+
+Grounds, text and lines are Olo's palette roles. Label colours from Gmail go through
+`olo_theme::readable`.
+
+Plain mail follows the look. A designed mail keeps its own colours, also in the dark, because
+repainting goes wrong too often. The moon in More darkens that one mail.
+
+## 17. What moves
+
+It takes a fifth of a second, and View ▸ Animations turns it off.
+
+- A conversation that is done slides out and the rows below it close up. ⌘Z slides it back.
+- A group opens and folds in its place.
+- A mail over the list comes from its row, and goes back to it.
+- Mail that arrives while you look takes its place without moving the row you are on.

@@ -1,0 +1,1921 @@
+# Mailroom in ko: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+unread
+읽지 않음
+
+Done with {n}
+other: {n}개 완료
+
+Remove Star
+별표 제거
+
+Add Label
+라벨 추가
+
+Remove Label
+라벨 제거
+
+Move
+이동
+
+Mark as Spam
+스팸으로 표시
+
+Snooze
+다시 알림
+
+Mute
+숨기기
+
+Unmute
+숨기기 해제
+
+Unblock
+차단 해제
+
+Send and Done
+보내고 완료
+
+Invitations
+초대
+
+Newsletters
+뉴스레터
+
+Spam
+스팸
+
+Label {}
+‘{}’ 라벨 지정
+
+Remove label {}
+‘{}’ 라벨 제거
+
+Label
+라벨
+
+No labels in this account
+이 계정에는 라벨이 없습니다
+
+Quit Mailroom
+Mailroom 종료
+
+Find in This Mail…
+이 메일에서 찾기…
+
+Zoom In on This Sender
+이 발신자의 메일 확대
+
+Zoom Out on This Sender
+이 발신자의 메일 축소
+
+Usual Size
+기본 크기
+
+Darken This Mail
+이 메일 어둡게 표시
+
+Label…
+라벨…
+
+Make a Task…
+작업 만들기…
+
+It isn’t on this computer.
+이 컴퓨터에 없습니다.
+
+starred
+별표 표시됨
+
+No Answer Yet
+아직 답장 없음
+
+All Mail
+전체보관함
+
+New Senders
+새 발신자
+
+The copy on this computer can’t be used: {}
+이 컴퓨터의 사본을 사용할 수 없습니다: {}
+
+This draft isn’t there any more.
+이 임시보관 메일은 더 이상 없습니다.
+
+This draft isn’t on this computer yet.
+이 임시보관 메일은 아직 이 컴퓨터에 없습니다.
+
+This mail isn’t there any more.
+이 메일은 더 이상 없습니다.
+
+as last time with {}
+지난번 {}님에게 보낼 때와 같음
+
+This mail isn’t on this computer yet.
+이 메일은 아직 이 컴퓨터에 없습니다.
+
+From
+보낸 사람
+
+To
+받는 사람
+
+Cc
+참조
+
+Forwarded message
+전달된 메일
+
+On {}, {} wrote:
+{}, {}님이 작성:
+
+“{}” isn’t on this computer yet, and Gmail can’t be reached.
+‘{}’이(가) 아직 이 컴퓨터에 없고 Gmail에 연결할 수 없습니다.
+
+What the other program wrote is gone there by now.
+다른 프로그램에서 쓴 내용은 이제 그곳에 없습니다.
+
+“{}” can’t be added: {}
+‘{}’을(를) 추가할 수 없습니다: {}
+
+from
+보낸 사람
+
+Google doesn’t give this permission any more. Try again to ask for it.
+Google에서 더 이상 이 권한을 허용하지 않습니다. 권한을 다시 요청해 보세요.
+
+Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.
+Google에서 더 이상 이 계정의 로그인을 받아들이지 않습니다. 설정의 ‘연동’에서 다시 로그인할 수 있습니다.
+
+The Gmail API is off for this account.
+이 계정의 Gmail API가 꺼져 있습니다.
+
+Mailroom is read-only now.
+지금 Mailroom은 읽기 전용입니다.
+
+Gmail’s answer: {}
+Gmail의 응답: {}
+
+Gmail refused it and didn’t say why.
+Gmail이 거부했지만 이유는 알려 주지 않았습니다.
+
+Gmail wants a pause. Try again in a minute.
+Gmail이 잠시 기다려 달라고 합니다. 1분 후 다시 시도하세요.
+
+Gmail can’t be reached now.
+지금은 Gmail에 연결할 수 없습니다.
+
+Doesn’t have: {}
+제외할 단어: {}
+
+Has: {}
+포함할 단어: {}
+
+Subject: {}
+제목: {}
+
+To {}
+받는 사람: {}
+
+Has a file
+파일 있음
+
+All mail
+모든 메일
+
+Larger than {}
+{}보다 큼
+
+Smaller than {}
+{}보다 작음
+
+Delete it
+삭제
+
+Mark as important
+중요 메일로 표시
+
+Skip the inbox
+받은편지함에 넣지 않기
+
+Never send to Spam
+스팸으로 보내지 않기
+
+Never mark as important
+중요 메일로 표시하지 않기
+
+Mark as read
+읽음으로 표시
+
+Mark as unread
+읽지 않음으로 표시
+
+Remove the star
+별표 제거
+
+Star it
+별표 표시
+
+Send a copy to {}
+{}(으)로 사본 보내기
+
+Permission for Filters
+필터 권한
+
+Google says that you didn’t give this permission. Nothing was changed.
+Google에 따르면 이 권한이 허용되지 않았습니다. 아무것도 변경되지 않았습니다.
+
+You gave it for {}. Mailroom needs it for {}, so it kept nothing.
+{} 계정에 허용했습니다. Mailroom에는 {} 계정의 권한이 필요하므로 아무것도 저장하지 않았습니다.
+
+Olo has no sign-in for this account. You can sign in again in Preferences, under Integrations.
+Olo에 이 계정의 로그인 정보가 없습니다. 설정의 ‘연동’에서 다시 로그인할 수 있습니다.
+
+Google can’t be reached now.
+지금은 Google에 연결할 수 없습니다.
+
+It didn’t work: {}
+완료하지 못했습니다: {}
+
+Open Google’s Page
+Google 페이지 열기
+
+Open It Again
+다시 열기
+
+Google may say that it hasn’t checked the app. That is the one you made for Olo yourself.
+Google에서 확인하지 않은 앱이라고 표시할 수 있습니다. Olo용으로 직접 만든 바로 그 앱입니다.
+
+Mailroom waits for your answer on Google’s page…
+Google 페이지에서 응답하기를 기다리는 중…
+
+To change filters, Gmail wants a permission that Olo’s sign-in doesn’t have. Google asks you for it on a page of its own, for {}.
+필터를 변경하려면 Olo의 로그인에 없는 Gmail 권한이 필요합니다. Google이 별도의 페이지에서 {} 계정의 권한을 요청합니다.
+
+Mailroom uses it for filters and nothing else, and keeps it in your keyring. Forget Permission, in the window Filters, takes it off this computer again.
+Mailroom은 이 권한을 필터에만 사용하고 키 모음에 보관합니다. ‘필터’ 창의 ‘권한 지우기’를 선택하면 이 컴퓨터에서 제거됩니다.
+
+Filters
+필터
+
+Gmail won’t do this any more with new mail. What came in before stays as it is.
+이제 Gmail이 새 메일에 이 작업을 하지 않습니다. 이미 받은 메일은 그대로 유지됩니다.
+
+Remove Filter
+필터 제거
+
+The filter is still there. {}
+필터가 아직 있습니다. {}
+
+Mailroom takes its permission for the filters of {} off this computer. The filters stay, and go on working. To change one again, Google asks you again.
+Mailroom이 이 컴퓨터에서 {}의 필터 권한을 제거합니다. 필터는 그대로 남아 계속 작동합니다. 필터를 다시 변경하려면 Google이 권한을 다시 요청합니다.
+
+Forget
+지우기
+
+Forget Permission
+권한 지우기
+
+Asking Gmail…
+Gmail에 확인하는 중…
+
+This account has no filters. One sorts mail at Gmail as it comes in, also when this computer is off.
+이 계정에는 필터가 없습니다. 필터는 이 컴퓨터가 꺼져 있어도 메일이 들어올 때 Gmail에서 분류합니다.
+
+Mailroom is read-only for this account.
+이 계정에서는 Mailroom이 읽기 전용입니다.
+
+It sends copies, so you change it at Gmail.
+사본을 보내는 필터이므로 Gmail에서 변경해야 합니다.
+
+Edit…
+편집…
+
+New Filter…
+새 필터…
+
+Edit Filter…
+필터 편집…
+
+Remove Filter…
+필터 제거…
+
+Forget Permission…
+권한 지우기…
+
+Doesn’t have:
+제외할 단어:
+
+Has:
+포함할 단어:
+
+Subject:
+제목:
+
+Such as: invoice OR receipt
+예: 청구서 OR 영수증
+
+Such as: news@example.org, or example.org
+예: news@example.org 또는 example.org
+
+Edit Filter
+필터 편집
+
+New Filter
+새 필터
+
+The new filter is there, and so is the old one. {}
+새 필터를 만들었지만 이전 필터도 남아 있습니다. {}
+
+Label:
+라벨:
+
+For mail that comes in at {}.
+{}(으)로 들어오는 메일에 적용합니다.
+
+No Label
+라벨 없음
+
+What Gmail does with it
+Gmail에서 할 작업
+
+It also has this, which stays: {}.
+다음 항목도 있으며 그대로 유지됩니다: {}.
+
+Telling Gmail…
+Gmail에 전달하는 중…
+
+Gmail does this from now on, also when this computer is off. Mail that is there already stays as it is.
+이제부터 이 컴퓨터가 꺼져 있어도 Gmail이 처리합니다. 이미 있는 메일은 그대로 유지됩니다.
+
+Choose which mail it is about, and what Gmail does with it.
+어떤 메일에 적용할지, Gmail에서 무엇을 할지 선택하세요.
+
+Gmail doesn’t block {} any more.
+이제 Gmail이 {}을(를) 차단하지 않습니다.
+
+Gmail throws away what {} writes, also when this computer is off.
+이 컴퓨터가 꺼져 있어도 Gmail이 {}의 메일을 버립니다.
+
+Gmail doesn’t block {} yet. {}
+Gmail이 아직 {}을(를) 차단하지 않습니다. {}
+
+Gmail still blocks {}. {}
+Gmail이 아직 {}을(를) 차단하고 있습니다. {}
+
+Block in Gmail Too
+Gmail에서도 차단
+
+In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}
+Mailroom에서는 {}의 차단을 해제했지만 {} 계정의 Gmail은 여전히 그 메일을 버립니다. {}
+
+Still Blocked at Gmail
+Gmail에서 아직 차단됨
+
+Search all mail
+모든 메일 검색
+
+What do you want to do?
+무엇을 할까요?
+
+From: {}
+보낸 사람: {}
+
+File: {}
+파일: {}
+
+Label: {}
+라벨: {}
+
+After {}
+{} 이후
+
+Before {}
+{} 이전
+
+Not {}
+{} 제외
+
+Choose mail of one account for this
+한 계정의 메일만 선택하세요
+
+Choose a mail first
+먼저 메일을 선택하세요
+
+No label with that name
+이 이름의 라벨이 없습니다
+
+Mail from “{}”
+‘{}’에게서 온 메일
+
+For this conversation
+이 대화
+
+For {n} conversations
+other: 대화 {n}개
+
+Search all mail for “{}”
+모든 메일에서 ‘{}’ 검색
+
+Such as: friday 9, tomorrow, in 3 days
+예: friday 9, tomorrow, in 3 days
+
+where {}’s mail went before
+전에 {}의 메일을 옮긴 곳
+
+Mail from
+보낸 사람:
+
+saved search
+저장된 검색
+
+the last 7 days
+지난 7일
+
+this year, {}
+올해, {}
+
+contains “{}”
+‘{}’ 포함
+
+File name
+파일 이름
+
+File Name
+파일 이름
+
+{n} conversations
+other: 대화 {n}개
+
+Heading
+제목
+
+Their mail stands on top of the inbox until it’s done, also when you’ve read it.
+이 사람들의 메일은 읽은 뒤에도 완료할 때까지 받은편지함 맨 위에 표시됩니다.
+
+The people you write to most appear here once Mailroom has your sent mail.
+Mailroom이 보낸 메일을 가져오면 가장 자주 메일을 보내는 사람이 여기에 표시됩니다.
+
+These are the people you write to most. For anyone else, use the card of the sender.
+가장 자주 메일을 보내는 사람들입니다. 다른 사람은 발신자 카드에서 설정하세요.
+
+People with Priority
+우선순위를 지정한 사람
+
+Save Search
+검색 저장
+
+It stands in the sidebar, under Saved Searches.
+사이드바의 ‘저장된 검색’ 아래에 표시됩니다.
+
+Name of This Account
+이 계정의 이름
+
+Only Mailroom uses this name. Without one it shows the address.
+Mailroom에서만 쓰는 이름입니다. 비워 두면 주소로 표시됩니다.
+
+A page on the web, or an address to write to.
+웹 페이지 또는 메일을 보낼 주소입니다.
+
+Empty it to take the link away.
+링크를 제거하려면 비워 두세요.
+
+example.org
+example.org
+
+Save as Template
+템플릿으로 저장
+
+Words in [brackets] are blanks. Mailroom asks you to fill them in.
+[대괄호] 안의 단어는 빈칸입니다. Mailroom에서 채워 달라고 요청합니다.
+
+Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+예: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+
+This isn’t a moment ahead.
+지금 이후의 시간이 아닙니다.
+
+Send Later
+보내기 예약
+
+It comes back {}.
+{}에 다시 표시됩니다.
+
+It goes to {} with your answer.
+응답과 함께 {}에게 전달됩니다.
+
+Answer with a Note
+메모와 함께 응답
+
+Such as: I’ll be ten minutes late
+예: 10분 늦겠습니다
+
+Tickbox didn’t add it: {}
+Tickbox에 추가하지 못했습니다: {}
+
+Add Task
+작업 추가
+
+A date, #project, @label and p1 work here as they do in Tickbox.
+날짜, #project, @label, p1을 Tickbox에서처럼 사용할 수 있습니다.
+
+With a link to this mail
+이 메일의 링크 포함
+
+Make a Task
+작업 만들기
+
+Task
+작업
+
+(no subject)
+(제목 없음)
+
+Gmail didn’t say why.
+Gmail이 이유를 알려 주지 않았습니다.
+
+Gmail refused this change. Until you choose, your mail shows it as done.
+Gmail이 이 변경 사항을 거부했습니다. 선택하기 전까지 메일에는 적용된 것으로 표시됩니다.
+
+Gmail refused these changes. Until you choose, your mail shows them as done.
+Gmail이 이 변경 사항들을 거부했습니다. 선택하기 전까지 메일에는 적용된 것으로 표시됩니다.
+
+Discard Change
+변경 사항 버리기
+
+Discard Changes
+변경 사항 버리기
+
+Your mail shows again as Gmail has it
+메일이 다시 Gmail과 같게 표시됩니다
+
+Refused Changes
+거부된 변경 사항
+
+The next mail
+다음 메일
+
+The previous one
+이전 메일
+
+Back to the list
+목록으로 돌아가기
+
+The next message in it
+대화의 다음 메일
+
+The previous message
+대화의 이전 메일
+
+Select more
+더 선택
+
+Every command
+모든 명령
+
+The inbox
+받은편지함
+
+Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label
+별표편지함. B 다시 알림, T 보냄, D 임시보관함, A 전체보관함, L 라벨
+
+New mail
+새 메일
+
+Reply to the sender. ⇧R in a window
+발신자에게 답장. 창에서는 ⇧R
+
+Reply to everyone. ⇧A in a window
+전체 답장. 창에서는 ⇧A
+
+Forward. ⇧F in a window
+전달. 창에서는 ⇧F
+
+Done, and to the previous or the next
+완료하고 이전 또는 다음 메일로
+
+Set aside
+따로 두기
+
+Snooze…
+다시 알림…
+
+Move…
+이동…
+
+The sender’s card
+발신자 카드
+
+Make a task
+작업 만들기
+
+These keys work while you aren’t typing. They follow Gmail’s own.
+글자를 입력하지 않을 때 사용할 수 있는 키입니다. Gmail의 단축키와 같습니다.
+
+Single Keys
+단일 키
+
+A mail client, Gmail first. Neither Google nor the makers of Olo made it.
+Gmail을 우선으로 하는 메일 앱입니다. Google이나 Olo 개발자가 만든 앱이 아닙니다.
+
+(no title)
+(제목 없음)
+
+{} to {}
+{}~{}
+
+{}, {} to {}
+{} {}~{}
+
+{}, {} to {}, {}
+{} {} ~ {} {}
+
+{}, and more times
+{}, 이후 반복
+
+You’re free
+비어 있는 시간입니다
+
+You have something else then
+그 시간에 다른 일정이 있습니다
+
+You have “{}” then
+그 시간에 ‘{}’ 일정이 있습니다
+
+You have “{}” and {n} others then
+other: 그 시간에 ‘{}’ 외 일정 {n}개가 있습니다
+
+You have {n} other things then
+other: 그 시간에 다른 일정 {n}개가 있습니다
+
+{} is coming
+{}님이 참석합니다
+
+{} isn’t coming
+{}님은 참석하지 않습니다
+
+{} may come
+{}님은 참석 미정입니다
+
+This was cancelled
+취소된 일정입니다
+
+This has been
+지난 일정입니다
+
+You said yes, but Datebook didn’t write it down
+‘예’라고 응답했지만 Datebook에 기록되지 않았습니다
+
+You said maybe, but Datebook didn’t write it down
+‘미정’이라고 응답했지만 Datebook에 기록되지 않았습니다
+
+You said no, but Datebook didn’t write it down
+‘아니요’라고 응답했지만 Datebook에 기록되지 않았습니다
+
+You said yes
+‘예’라고 응답했습니다
+
+You said maybe
+‘미정’이라고 응답했습니다
+
+You said no
+‘아니요’라고 응답했습니다
+
+Your day, from Datebook.
+Datebook에서 가져온 하루 일정입니다.
+
+Answers from {} to {}
+{}에서 {}(으)로 응답을 보냅니다
+
+Answers from {}
+{}에서 응답을 보냅니다
+
+None of your addresses was invited.
+초대받은 내 주소가 없습니다.
+
+Add a Note…
+메모 추가…
+
+Datebook
+Datebook
+
+Open in Datebook
+Datebook에서 열기
+
+This one
+이 일정
+
+New Mail
+새 메일
+
+Nothing on this computer.
+이 컴퓨터에 아무것도 없습니다.
+
+Older mail can’t be searched while you’re offline.
+오프라인에서는 이전 메일을 검색할 수 없습니다.
+
+Nothing more at Gmail.
+Gmail에 더 이상 없습니다.
+
+Sending “{}”…
+‘{}’ 보내는 중…
+
+Sending “{}” in {}
+‘{}’ {}초 후 보냄
+
+Send Now
+지금 보내기
+
+Back to the Inbox
+받은편지함으로 돌아가기
+
+{n} new senders
+other: 새 발신자 {n}명
+
+Their mail waits here and doesn’t notify.
+이 사람들의 메일은 알림 없이 여기에 보류됩니다.
+
+Their mail waits here and doesn’t notify. What a blocked sender writes goes to Trash.
+이 사람들의 메일은 알림 없이 여기에 보류됩니다. 차단한 발신자의 메일은 휴지통으로 이동합니다.
+
+Show All {n}
+other: {n}개 모두 표시
+
+Seen
+읽은 메일
+
+complete since {}
+{}부터 모든 메일
+
+Older, Found at Gmail
+Gmail에서 찾은 이전 메일
+
+Show More from Gmail
+Gmail에서 더 보기
+
+Mark All Done: {}
+모두 완료: {}
+
+{}, not the address you know, {}
+{}, 알고 있던 주소가 아님, {}
+
+as {}
+그룹: {}
+
+Goes To
+분류할 그룹
+
+No time
+시간 미정
+
+came back
+다시 표시됨
+
+back {}
+{}에 다시 표시
+
+no time
+시간 미정
+
+with files
+파일 있음
+
+{n} messages
+other: 메일 {n}개
+
+No answer for {n} days
+other: {n}일째 답장 없음
+
+Type a word, a name or a label
+단어, 이름 또는 라벨 입력
+
+Getting your mail from Gmail…
+Gmail에서 메일을 가져오는 중…
+
+The inbox is empty
+받은편지함이 비어 있습니다
+
+No spam
+스팸이 없습니다
+
+The Trash is empty
+휴지통이 비어 있습니다
+
+Nothing is set aside
+따로 둔 메일이 없습니다
+
+Nothing is snoozed
+다시 알림을 설정한 메일이 없습니다
+
+You aren’t waiting for an answer
+답장을 기다리는 메일이 없습니다
+
+Nobody new
+새 발신자가 없습니다
+
+No mail here
+메일이 없습니다
+
+Mark All Done
+모두 완료
+
+Show Among People’s Mail
+사람 메일과 함께 표시
+
+Mail from {}
+{}의 메일
+
+Another Time…
+다른 시간…
+
+Tickbox isn’t on this computer.
+이 컴퓨터에 Tickbox가 없습니다.
+
+The task is in Tickbox.
+작업을 Tickbox에 추가했습니다.
+
+Mailroom asks “{}” to take you off this list. Nothing else is sent, and no page opens.
+Mailroom이 ‘{}’에 수신거부를 요청합니다. 그 밖에는 아무것도 보내지 않으며 페이지도 열리지 않습니다.
+
+Unsubscribe
+수신거부
+
+“{}” has a page of its own to unsubscribe on, at {}. You go on there.
+‘{}’의 수신거부 페이지가 {}에 따로 있습니다. 그곳에서 계속하세요.
+
+Send this mail to be taken off the list.
+수신거부하려면 이 메일을 보내세요.
+
+Mailroom is read-only now, so it asks nothing.
+지금 Mailroom은 읽기 전용이므로 아무것도 요청하지 않습니다.
+
+“{}” doesn’t say how to unsubscribe. Block keeps this mail away.
+‘{}’에 수신거부 방법이 나와 있지 않습니다. ‘차단’을 선택하면 이 메일을 받지 않습니다.
+
+“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.
+‘{}’에서 요청을 받아들이지 않았습니다. 나중에 다시 시도하거나 이 발신자를 차단하세요. 차단하면 메일이 휴지통으로 이동합니다.
+
+Still on the List
+수신거부되지 않음
+
+You’re off the list of “{}”. A last mail may still come.
+‘{}’ 수신을 거부했습니다. 마지막 메일이 한 번 더 올 수 있습니다.
+
+Your inbox has {n} mails of “{}”. Are they done too?
+other: 받은편지함에 ‘{}’의 메일이 {n}개 있습니다. 이 메일도 완료할까요?
+
+Off the List
+수신거부됨
+
+Goes to {} because you put this sender there.
+이 발신자를 직접 지정했으므로 ‘{}’(으)로 분류됩니다.
+
+Goes to {} because you wrote to this address before.
+전에 이 주소로 메일을 보낸 적이 있어 ‘{}’(으)로 분류됩니다.
+
+Goes to {} because it is an invitation.
+초대이므로 ‘{}’(으)로 분류됩니다.
+
+Goes to {} because Gmail counts it as promotions.
+Gmail에서 프로모션으로 분류하므로 ‘{}’(으)로 분류됩니다.
+
+Goes to {} because Gmail counts it as updates.
+Gmail에서 업데이트로 분류하므로 ‘{}’(으)로 분류됩니다.
+
+Goes to {} because it is a mailing list.
+메일링 리스트이므로 ‘{}’(으)로 분류됩니다.
+
+Goes to {} because no other rule fits.
+해당하는 다른 규칙이 없어 ‘{}’(으)로 분류됩니다.
+
+This draft was sent or thrown away in another program.
+다른 프로그램에서 이 임시보관 메일을 보내거나 버렸습니다.
+
+Discard Draft
+임시보관 메일 버리기
+
+a mail without a subject
+제목 없는 메일
+
+The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
+Gmail에 있는 임시보관 메일의 받는 사람이 이 창에 표시된 것과 다릅니다. 받는 사람을 확인하고 다시 보내세요.
+
+It is larger than the 35 MB that Gmail takes.
+Gmail에서 허용하는 35MB보다 큽니다.
+
+Nobody is named to send it to.
+받는 사람이 없습니다.
+
+One of its files is no longer on this computer.
+파일 중 하나가 더 이상 이 컴퓨터에 없습니다.
+
+Changes are off, so nothing is sent.
+변경할 수 없는 상태이므로 아무것도 보내지 않습니다.
+
+Gmail refused it: {}
+Gmail이 거부했습니다: {}
+
+Did this go? {}
+보내졌나요? {}
+
+“{}” goes {}
+‘{}’ 발송 예정: {}
+
+Goes {}, if Mailroom is open.
+발송 예정: {}(Mailroom이 열려 있어야 함)
+
+Goes {}, if this computer is on.
+발송 예정: {}(이 컴퓨터가 켜져 있어야 함)
+
+This Evening
+오늘 저녁
+
+Tomorrow Morning
+내일 아침
+
+Tomorrow Afternoon
+내일 오후
+
+Monday Morning
+월요일 아침
+
+The Day in the Mail
+메일에 적힌 날
+
+Quoted text
+인용된 텍스트
+
+The engine that draws mail stopped twice on this one.
+메일 표시 엔진이 이 메일에서 두 번 중지되었습니다.
+
+Quoted text left out
+인용된 텍스트 생략됨
+
+The mail couldn’t be prepared for printing.
+메일 인쇄를 준비할 수 없습니다.
+
+This mail has no page {}.
+이 메일에는 {}페이지가 없습니다.
+
+Sent to {}.
+{}(으)로 보냈습니다.
+
+It wasn’t printed: {}
+인쇄하지 못했습니다: {}
+
+“{}” wasn’t saved: {}
+‘{}’을(를) 저장하지 못했습니다: {}
+
+you
+나
+
+to {} and {n} others
+other: 받는 사람: {} 외 {n}명
+
+to {}
+받는 사람: {}
+
+You
+나
+
+Goes {}
+발송: {}
+
+blind copy to {}
+숨은참조: {}
+
+copy to {}
+참조: {}
+
+{n} earlier messages
+other: 이전 메일 {n}개
+
+Getting this message from Gmail…
+Gmail에서 이 메일을 가져오는 중…
+
+The draft was sent or thrown away in another program.
+다른 프로그램에서 임시보관 메일을 보내거나 버렸습니다.
+
+Reply to All
+전체 답장
+
+Forward
+전달
+
+This isn’t on this computer yet, and Gmail can’t be reached.
+아직 이 컴퓨터에 없고 Gmail에 연결할 수 없습니다.
+
+Gmail doesn’t have this any more.
+Gmail에 더 이상 없습니다.
+
+Gmail doesn’t accept the sign-in. Sign in again in Integrations.
+Gmail이 로그인을 받아들이지 않습니다. ‘연동’에서 다시 로그인하세요.
+
+Gmail didn’t send this: {}
+Gmail에서 가져오지 못했습니다: {}
+
+Print
+인쇄
+
+Preparing the pages…
+페이지 준비 중…
+
+“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.
+‘{}’은(는) 프로그램이므로 메일에서 열리지 않습니다. 발신자를 신뢰한다면 저장하세요.
+
+“{}” can’t be opened: {}
+‘{}’을(를) 열 수 없습니다: {}
+
+Saved {n} files in {}.
+other: {}에 파일 {n}개를 저장했습니다.
+
+Copied the mail’s address at Gmail.
+Gmail에서 이 메일을 여는 링크를 복사했습니다.
+
+This message isn’t on this computer yet.
+이 메일은 아직 이 컴퓨터에 없습니다.
+
+Save Mail
+메일 저장
+
+Find in This Mail
+이 메일에서 찾기
+
+Find in this mail
+이 메일에서 찾기
+
+The mail shows “{}”, but the link goes to {}.
+메일에는 ‘{}’(으)로 표시되지만 링크는 {}(으)로 연결됩니다.
+
+Open Anyway
+그래도 열기
+
+This link leads somewhere else
+다른 곳으로 연결되는 링크입니다
+
+New Mail to This Address
+이 주소로 새 메일
+
+Save All in Downloads
+모두 다운로드에 저장
+
+Show This Label
+이 라벨 보기
+
+{n} places
+other: {n}곳
+
+Previous Place
+이전 위치
+
+Next Place
+다음 위치
+
+You blocked this sender. Their mail goes to Trash.
+차단한 발신자입니다. 메일은 휴지통으로 이동합니다.
+
+The name is {}’s, the address isn’t.
+이름은 {}님과 같지만 주소가 다릅니다.
+
+The name shows another address than it came from.
+이름에 표시된 주소가 실제로 보낸 주소와 다릅니다.
+
+Show Both
+둘 다 보기
+
+Its picture is held back.
+이 메일의 이미지를 표시하지 않았습니다.
+
+Its pictures are held back.
+other: 이 메일의 이미지 {n}개를 표시하지 않았습니다.
+
+It waits until you decide.
+결정할 때까지 기다립니다.
+
+First mail from this address.
+이 주소에서 처음 온 메일입니다.
+
+First mail
+첫 메일
+
+Don’t Wait
+기다리지 않기
+
+It comes back {} when nobody answers.
+아무도 답장하지 않으면 {}에 다시 표시됩니다.
+
+Muted. Answers don’t come in the inbox.
+숨긴 대화입니다. 답장이 받은편지함에 표시되지 않습니다.
+
+You’re on Bcc. The others don’t see that you got this.
+숨은참조로 받았습니다. 다른 사람은 내가 받은 것을 모릅니다.
+
+This mail doesn’t name you. The others may not know that you got it.
+이 메일에 내 주소가 없습니다. 내가 받은 것을 다른 사람이 모를 수 있습니다.
+
+Sender
+발신자
+
+You left this list on {}.
+{}에 이 메일을 수신거부했습니다.
+
+Mailing list from
+메일링 리스트:
+
+Unsubscribe…
+수신거부…
+
+{n} pictures from the internet are held back.
+other: 인터넷 이미지 {n}개를 표시하지 않았습니다.
+
+Always for These Senders
+이 발신자들은 항상 표시
+
+Always for This Sender
+이 발신자는 항상 표시
+
+The name says {}. The mail came from {}.
+이름에는 {}(이)라고 되어 있지만 메일은 {}에서 왔습니다.
+
+You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.
+{}님에게는 {}(으)로 메일을 보내 왔습니다. 이 메일은 {}에서 왔습니다. 확실하지 않으면 다른 방법으로 물어보세요.
+
+Trust This Address
+이 주소 신뢰
+
+Two Addresses
+서로 다른 두 주소
+
+You’re on Bcc, so the others don’t see that you got this mail. An answer to everyone tells them.
+숨은참조로 받았으므로 다른 사람은 내가 이 메일을 받은 것을 모릅니다. 전체 답장을 보내면 알게 됩니다.
+
+This mail doesn’t name you, so the others may not know that you got it. An answer to everyone tells them.
+이 메일에 내 주소가 없으므로 다른 사람은 내가 받은 것을 모를 수 있습니다. 전체 답장을 보내면 알게 됩니다.
+
+Reply to Everyone
+전체 답장
+
+{} and {} others
+{} 외 {}명
+
+{} These are its words without the layout.
+{} 레이아웃 없이 텍스트만 표시합니다.
+
+Replace All
+모두 바꾸기
+
+Insert Picture
+그림 삽입
+
+The engine that draws mail didn’t start: {}
+메일 표시 엔진을 시작하지 못했습니다: {}
+
+“{}” isn’t on this computer.
+이 컴퓨터에 ‘{}’이(가) 없습니다.
+
+The engine that draws mail stopped.
+메일 표시 엔진이 중지되었습니다.
+
+Mail can’t be shown safely here: {}
+여기에서는 메일을 안전하게 표시할 수 없습니다: {}
+
+Nothing from this address in a year.
+지난 1년 동안 이 주소에서 온 메일이 없습니다.
+
+{n} mails in a year. You opened none.
+other: 1년 동안 메일 {n}개. 하나도 열지 않았습니다.
+
+{n} mails in a year. You opened all of them.
+other: 1년 동안 메일 {n}개. 모두 열었습니다.
+
+{} mails in a year. You opened {}.
+1년 동안 메일 {}개. {}개를 열었습니다.
+
+As the Rules Have It
+규칙에 따름
+
+Always
+항상
+
+Blocked. What this sender writes goes to Trash.
+차단됨. 이 발신자의 메일은 휴지통으로 이동합니다.
+
+Block in Gmail too
+Gmail에서도 차단
+
+Gmail then does it by itself, also when this computer is off
+그러면 이 컴퓨터가 꺼져 있어도 Gmail이 알아서 처리합니다
+
+On top of the inbox
+받은편지함 맨 위에 표시
+
+Goes to
+그룹
+
+As in View
+‘보기’ 메뉴 설정에 따름
+
+As for Its Group
+그룹 설정에 따름
+
+Notify
+알림
+
+You left its list on {}.
+{}에 이 발신자의 메일을 수신거부했습니다.
+
+Back: {}
+다시 표시: {}
+
+No answer from {} for {n} days
+other: {}님이 {n}일째 답장하지 않음
+
+{n} others
+other: 다른 {n}명
+
+{n} mails are back
+other: 메일 {n}개가 다시 표시됨
+
+{n} new mails
+other: 새 메일 {n}개
+
+Focused List
+그룹별 목록
+
+Unread Cards
+읽지 않은 메일 카드
+
+Simple List
+간단한 목록
+
+May not be read
+읽기 권한 없음
+
+The Gmail API is off
+Gmail API가 꺼져 있음
+
+Its copy can’t be read
+사본을 읽을 수 없음
+
+Labels
+라벨
+
+Saved Searches
+저장된 검색
+
+Spam, Trash
+스팸, 휴지통
+
+Remove Saved Search
+저장된 검색 제거
+
+Accounts…
+계정…
+
+Name and Colour…
+이름 및 색상…
+
+Labels and More
+라벨 및 기타
+
+Templates
+템플릿
+
+New Signature
+새 서명
+
+New Template
+새 템플릿
+
+(no name)
+(이름 없음)
+
+Gmail’s
+Gmail 서명
+
+No Signature
+서명 없음
+
+Add a signature to put it under your letters.
+메일 아래에 넣을 서명을 추가하세요.
+
+Add a text that you send more often.
+자주 보내는 글을 추가하세요.
+
+Remove Signature
+서명 제거
+
+Remove Template
+템플릿 제거
+
+All read
+모두 읽음
+
+{} from people
+사람이 보낸 메일 {}개
+
+{} automatic
+자동 메일 {}개
+
+{} from people, {} automatic
+사람이 보낸 메일 {}개, 자동 메일 {}개
+
+Sidebar
+사이드바
+
+Accept All
+모두 수락
+
+Save Search…
+검색 저장…
+
+Open Mail Over the List
+목록 위에 메일 열기
+
+Looking at Gmail too…
+Gmail에서도 찾는 중…
+
+{n} found
+other: {n}개 찾음
+
+Open in Its Own Window
+별도 창에서 열기
+
+{}, {}
+{}, {}
+
+{n} unread
+other: 읽지 않음 {n}개
+
+Open Integrations
+연동 열기
+
+Try Now
+지금 시도
+
+the copy on this computer can’t be used: {}
+이 컴퓨터의 사본을 사용할 수 없습니다: {}
+
+Olo may not read this account’s mail.
+Olo에 이 계정의 메일을 읽을 권한이 없습니다.
+
+sign in again.
+다시 로그인하세요.
+
+Turn On…
+켜기…
+
+the Gmail API is off for this account.
+이 계정의 Gmail API가 꺼져 있습니다.
+
+Trying again in a moment.
+잠시 후 다시 시도합니다.
+
+Trying again in {n} minutes.
+other: {n}분 후 다시 시도합니다.
+
+Gmail can’t be reached. {}
+Gmail에 연결할 수 없습니다. {}
+
+Gmail refused the last check.
+Gmail이 마지막 확인을 거부했습니다.
+
+Gmail refused the last check: {}
+Gmail이 마지막 확인을 거부했습니다: {}
+
+Gmail refused {n} changes.
+other: Gmail이 변경 사항 {n}개를 거부했습니다.
+
+Offline. {n} changes go to Gmail when you’re back.
+other: 오프라인입니다. 다시 연결되면 변경 사항 {n}개를 Gmail로 보냅니다.
+
+Offline. {n} mails go out when you’re back.
+other: 오프라인입니다. 다시 연결되면 메일 {n}개를 보냅니다.
+
+Offline. {} and {} go to Gmail when you’re back.
+오프라인입니다. 다시 연결되면 {}, {}를 Gmail로 보냅니다.
+
+{n} changes
+other: 변경 사항 {n}개
+
+{n} mails
+other: 메일 {n}개
+
+Offline.
+오프라인입니다.
+
+Offline. Last checked at {}.
+오프라인입니다. 마지막 확인: {}.
+
+This version only reads. Nothing changes at Gmail.
+이 버전은 읽기만 합니다. Gmail에서는 아무것도 변경되지 않습니다.
+
+Read-only. Changes are off.
+읽기 전용입니다. 변경할 수 없습니다.
+
+Turn Off…
+끄기…
+
+read-only. Changes are off.
+읽기 전용입니다. 변경할 수 없습니다.
+
+Mailroom’s own file can’t be used
+Mailroom의 자체 파일을 사용할 수 없습니다
+
+Opening your mail
+메일 여는 중
+
+1 Month
+1개월
+
+1 Year
+1년
+
+{n} Years
+other: {n}년
+
+{n} Months
+other: {n}개월
+
+Grey
+회색
+
+Olo may not read this account’s mail. Sign in again and allow Gmail.
+Olo에 이 계정의 메일을 읽을 권한이 없습니다. 다시 로그인하고 Gmail 접근을 허용하세요.
+
+Getting its mail…
+메일을 가져오는 중…
+
+Ready. {}
+준비 완료. {}
+
+Ready. No messages
+준비 완료. 메일 없음
+
+Ready to read. Older mail follows when the battery is charged
+읽을 수 있습니다. 이전 메일은 배터리가 충전되면 가져옵니다
+
+Ready to read. Older mail follows on a network that isn’t metered
+읽을 수 있습니다. 이전 메일은 데이터 제한이 없는 네트워크에서 가져옵니다
+
+Ready to read. Older mail follows
+읽을 수 있습니다. 이전 메일을 가져오는 중입니다
+
+Ready to read. Older mail follows: {} of {}
+읽을 수 있습니다. 이전 메일을 가져오는 중입니다: {} / {}
+
+{}. Read-only
+{}. 읽기 전용
+
+Keep complete mail of the last
+메일 전체를 저장할 기간
+
+Keep Complete Mail Of
+메일 전체를 저장할 기간
+
+Older mail stays at Gmail
+이전 메일은 Gmail에 남아 있습니다
+
+Keep Files Too
+파일도 저장
+
+Name…
+이름…
+
+Olo has no Google accounts yet
+Olo에 아직 Google 계정이 없습니다
+
+Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
+Mailroom은 ‘연동’에서 로그인한 Google 계정의 메일을 표시합니다. ‘연동’에서 로그인하고 Gmail 접근을 허용하세요.
+
+Your mail, from the accounts Olo already has
+Olo에 이미 있는 계정의 내 메일
+
+You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
+다시 로그인하지 않아도 됩니다. Mailroom은 ‘환경설정’ ▸ ‘연동’의 목록을 읽기만 하고 변경하지 않습니다.
+
+Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
+이전 메일은 Gmail에 남아 있습니다. 검색하면 Gmail에서 찾으며, 온라인일 때 읽을 수 있습니다.
+
+Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
+‘켜기…’를 선택하면 브라우저에서 해당 계정의 Google 페이지가 열립니다. 거기서 ‘사용’을 클릭하세요. Google이 프로젝트를 물으면 Olo에서 사용하는 프로젝트를 선택하세요. 돌아오면 Mailroom이 다시 확인합니다.
+
+Whose mail comes first?
+누구의 메일을 먼저 볼까요?
+
+These are the people you write to most. Tick whose mail stands on top of the inbox until it’s done.
+가장 자주 메일을 보내는 사람들입니다. 완료할 때까지 받은편지함 맨 위에 메일을 표시할 사람을 선택하세요.
+
+Mailroom notifies you of new mail, and so does Olo’s Mail. To hear of it once, quit Olo’s Mail there with Mail ▸ Quit. Leave Mail ticked under Integrations: Olo fills in one-time codes from your mail through it.
+새 메일이 오면 Mailroom과 Olo의 Mail이 모두 알립니다. 알림을 한 번만 받으려면 Olo의 Mail에서 ‘Mail’ ▸ ‘종료’를 선택하세요. ‘연동’에서 Mail은 선택된 상태로 두세요. Olo가 이를 통해 메일의 일회용 코드를 입력합니다.
+
+If you use Olo’s Mail too
+Olo의 Mail도 사용한다면
+
+Open the Inbox
+받은편지함 열기
+
+Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+Gmail에서는 읽음 표시, 라벨, 메일 등 아무것도 변경되지 않습니다. ‘{}’ 메뉴에서 켜고 끌 수 있습니다.
+
+Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
+그러면 Mailroom이 Gmail에 있는 {}의 메일을 변경할 수 있습니다: 읽음 표시, 라벨, 보내는 메일.
+
+Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
+그러면 Mailroom이 Gmail에 있는 내 메일을 변경할 수 있습니다: 읽음 표시, 라벨, 보내는 메일.
+
+Turn Off Read-only
+읽기 전용 끄기
+
+Single Keys…
+단일 키…
+
+Filters…
+필터…
+
+Check with No Window Open
+열린 창이 없을 때도 확인
+
+Select All in This Mail
+이 메일에서 모두 선택
+
+Select All Mail
+모든 메일 선택
+
+Commands…
+명령…
+
+Open Mail
+메일 여는 위치
+
+Beside the List
+목록 옆
+
+Over the List
+목록 위
+
+Groups
+그룹
+
+Priority Shows
+우선순위 표시 개수
+
+Invitations in One Line
+초대를 한 줄로 표시
+
+Always Under Today
+항상 ‘오늘’ 아래에 표시
+
+People with Priority…
+우선순위를 지정한 사람…
+
+Hidden
+숨김
+
+Narrow
+좁게
+
+Switch
+너비 전환
+
+Preview Lines
+미리보기 줄 수
+
+Pictures from the Internet
+인터넷 이미지
+
+Always Show
+항상 표시
+
+Ask for Each Sender
+발신자마다 묻기
+
+Show for Senders I Know
+아는 발신자만 표시
+
+Usual Text Size
+텍스트 기본 크기
+
+{} Points
+{}포인트
+
+Compact
+좁게
+
+Roomy
+넓게
+
+Animations
+애니메이션
+
+Single Keys Do Things
+단일 키로 명령 실행
+
+{n} selected
+other: {n}개 선택됨
+
+About Mailroom
+Mailroom 정보
+
+Keyboard Shortcuts…
+키보드 단축키…
+
+Signatures…
+서명…
+
+Templates…
+템플릿…
+
+New Mail from Anywhere
+어디서나 새 메일
+
+They need Mailroom to run with no window open.
+열린 창이 없어도 Mailroom이 실행 중이어야 합니다.
+
+You said no to these keys. Choose them again to be asked again.
+이 키를 허용하지 않았습니다. 다시 선택하면 허용할지 다시 묻습니다.
+
+Another app has these keys.
+다른 앱에서 사용 중인 키입니다.
+
+Undo Send
+보내기 취소
+
+{} seconds
+{}초
+
+Don’t Hold
+보류 안 함
+
+Hold
+보류
+
+Hold and Notify
+보류하고 알림
+
+As for All Accounts
+모든 계정 설정에 따름
+
+Sender…
+발신자…
+
+Accept This Sender
+이 발신자 수락
+
+Unblock This Sender
+이 발신자 차단 해제
+
+Block This Sender
+이 발신자 차단
+
+Filter Mail Like This…
+비슷한 메일 필터링…
+
+This Sender Goes To
+이 발신자의 그룹
+
+Never Show
+표시 안 함
+
+Pictures of This Sender
+이 발신자의 이미지
+
+Notify of This Sender
+이 발신자의 알림
+
+Give This Mail Priority
+이 메일에 우선순위 지정
+
+Remove Priority from This Mail
+이 메일의 우선순위 해제
+
+Open in Gmail
+Gmail에서 열기
+
+Copy Link to This Mail
+이 메일의 링크 복사
+
+Save as File…
+파일로 저장…
+
+Earlier This Month
+이번 달
+
+{}, outside {}
+{}, {} 외부
+
+Move to Bcc
+숨은참조로 이동
+
+Move to Cc
+참조로 이동
+
+Move to To
+받는 사람으로 이동
+
+{} more
+{}명 더 보기
+
+Bcc
+숨은참조
+
+Add {}
+{} 추가
+
+Add {} others
+다른 {}명 추가
+
+Go On in Its Own Window
+별도 창에서 계속
+
+Answer
+답장
+
+Addresses and Subject
+주소 및 제목
+
+Signature
+서명
+
+Quotation
+인용문
+
+Picture…
+그림…
+
+Another Signature
+다른 서명
+
+Quote the Original
+원본 인용
+
+The Original
+원본
+
+The original goes along below this
+원본이 이 아래에 함께 전송됩니다
+
+Leave It Out
+포함하지 않기
+
+Show the Original
+원본 표시
+
+Turn into Text
+텍스트로 변환
+
+Open. The cross takes it away.
+열기. X 표시를 누르면 제거됩니다.
+
+Another program changed this draft.
+다른 프로그램에서 이 임시보관 메일을 변경했습니다.
+
+Keep Mine
+내 내용 유지
+
+Take Theirs
+다른 내용 사용
+
+Its moment has passed while this computer was off. Send it now, or choose another moment.
+이 컴퓨터가 꺼져 있는 동안 보낼 시간이 지났습니다. 지금 보내거나 다른 시간을 선택하세요.
+
+Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+Gmail이 응답하지 않아 메일이 보내졌는지 확실하지 않습니다. 다시 보내기 전에 ‘보냄’에서 확인하세요.
+
+Saved {}
+저장됨: {}
+
+Tell me in {n} days
+other: {n}일 후 알림
+
+Tell Me When Nobody Answers
+답장이 없으면 알림
+
+Tell Me When Nobody Answers in {n} Days
+other: {n}일 동안 답장이 없으면 알림
+
+This draft is open in another window.
+이 임시보관 메일이 다른 창에 열려 있습니다.
+
+“{}” isn’t an address.
+‘{}’은(는) 주소가 아닙니다.
+
+Another program sent this draft or threw it away. What you write now is a new one.
+다른 프로그램에서 이 임시보관 메일을 보내거나 버렸습니다. 지금 쓰는 내용은 새 임시보관 메일이 됩니다.
+
+Add its files again.
+파일을 다시 추가하세요.
+
+This couldn’t be kept: {}
+저장할 수 없습니다: {}
+
+Who is it for?
+누구에게 보낼까요?
+
+There is no account to send it from. Sign in to one under Integrations in Preferences.
+메일을 보낼 계정이 없습니다. 환경설정의 ‘연동’에서 로그인하세요.
+
+The text says “{}”, and there is no file with it.
+본문에 ‘{}’(이)라고 쓰여 있지만 첨부된 파일이 없습니다.
+
+It has no subject.
+제목이 없습니다.
+
+“{}” is still empty.
+‘{}’이(가) 아직 비어 있습니다.
+
+You never wrote to {}. You did write to {}.
+{}(으)로는 메일을 보낸 적이 없습니다. {}(으)로는 보낸 적이 있습니다.
+
+Send Anyway
+그래도 보내기
+
+Send This Mail?
+이 메일을 보낼까요?
+
+Template
+템플릿
+
+“{}” is a folder. Make one file of it first.
+‘{}’은(는) 폴더입니다. 먼저 하나의 파일로 만드세요.
+
+Picture.png
+그림.png
+
+“{}” isn’t a picture that can stand in a mail.
+‘{}’은(는) 메일에 넣을 수 있는 그림이 아닙니다.
+
+Original as Text
+원본을 텍스트로
+
+In {n} Days
+other: {n}일 후
+
+Don’t Tell Me
+알리지 않기
+
+Save as Template…
+템플릿으로 저장…
+
+Align
+정렬
+
+Centre
+가운데
+
+Add Row
+행 추가
+
+Add Column
+열 추가
+
+Format
+서식
+
+Strikethrough
+취소선
+
+Without Looks
+서식 없이
+
+Default Font
+기본 글꼴
+
+Fixed Width
+고정폭
+
+Change Link…
+링크 변경…
+
+Paste Without Look
+서식 없이 붙여넣기
+
+With its files this mail is {}, and Gmail takes 35 MB.
+파일을 포함한 이 메일의 크기는 {}이며, Gmail에서는 35MB까지 허용합니다.
+
+Full
+넓게
+
+File
+파일
+
+From:
+보낸 사람:
+
+To:
+받는 사람:
+
+From {}
+보낸 사람: {}
+
+Set Aside [mailbox]
+따로 둔 메일
+
+{} in One Line
+{} 한 줄로 표시
+
+Inbox
+받은편지함
+
+Mail
+메일

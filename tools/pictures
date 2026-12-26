@@ -1,0 +1,285 @@
+#!/bin/bash
+# Mailroom's own pictures, from the program itself on headless desktops with
+# the stand-in Gmail: docs/screens/*.png. Every name and mail is invented.
+#
+#   tools/pictures [FOLDER] [PART...]
+#
+# Run tools/build TAG first.
+set -euo pipefail
+case ${1:-} in -*) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 2 ;; esac
+cd "$(dirname "$0")/.."
+out=$(realpath -m "${1:-docs/screens}")
+[ $# -gt 0 ] && shift
+mkdir -p "$out"
+desk=tools/desk
+# What this run took. (Another one may be writing in the same folder.)
+taken=$(mktemp -p "${TMPDIR:-/var/tmp}" mailroom-pictures.XXXXXX)
+trap 'rm -f "$taken"' EXIT
+
+# begin NAME [what tools/desk start takes]: a desktop with the app on it, and
+# names for the two accounts.
+begin() {
+    local name=$1
+    shift
+    $desk start "$name" "${size:-2560x1600}" --scale "${scale:-2}" "$@" > /dev/null
+    $desk app "$name" > /dev/null
+    sleep 2
+    [ -n "${bare:-}" ] && return
+    named "$name" sam@example.org Private
+    named "$name" sam@harbour.example "Harbour Studio"
+}
+
+named() {
+    $desk do "$1" "name-account:$2" > /dev/null
+    sleep 0.4
+    $desk type "$1" "$3" > /dev/null
+    $desk key "$1" 28 > /dev/null
+    sleep 0.6
+}
+
+# Types, with Return for the ends of lines.
+written() {
+    local name=$1 rest=$2
+    while [[ $rest == *$'\n'* ]]; do
+        [ -n "${rest%%$'\n'*}" ] && $desk type "$name" "${rest%%$'\n'*}" > /dev/null
+        $desk key "$name" 28 > /dev/null
+        rest=${rest#*$'\n'}
+    done
+    [ -z "$rest" ] || $desk type "$name" "$rest" > /dev/null
+}
+
+# shot NAME PICTURE COMMAND...: the commands, and then the windows. A command
+# that begins with = is typed, one that begins with + is a key, and one with >
+# is for the window named before it.
+shot() {
+    local name=$1 to=$2 c
+    shift 2
+    for c in "$@"; do
+        case $c in
+            =*) written "$name" "${c#=}" ;;
+            *'>'*) $desk do "$name" "${c#*>}" "${c%%>*}" > /dev/null ;;
+            +*) $desk key "$name" "${c#+}" > /dev/null ;;
+            *) $desk do "$name" "$c" > /dev/null ;;
+        esac
+        sleep 0.6
+    done
+    sleep 1
+    # shellcheck disable=SC2046
+    $desk shot "$name" "$out/$to.png" $($desk frame "$name") > /dev/null
+    echo "$out/$to.png" >> "$taken"
+}
+
+# The mails that are shown: the numbers of the stand-in's.
+cover=show:19b000000000144b
+weekly=show:19b00000000015bf
+fair=show:19b00000000014a8
+
+light() {
+    begin s1 --light
+    shot s1 window $cover
+    shot s1 priority priority-mail
+    shot s1 cards priority-mail:no list:cards
+    shot s1 simple list:simple
+    shot s1 newsletter list:focused $weekly
+    shot s1 newsletter-pictures show-pictures
+    shot s1 several show:19b00000000014a8 =x =j =x =j =x
+    $desk stop s1 > /dev/null
+}
+
+find() {
+    begin s2 --light
+    shot s2 search find "=cover from:mona"
+    shot s2 found +28
+    shot s2 commands back commands =arch
+    shot s2 label +1 $cover label
+    $desk stop s2 > /dev/null
+}
+
+dark() {
+    begin s3 --dark
+    shot s3 dark $cover
+    shot s3 dark-newsletter $weekly
+    shot s3 over list:cards open-mail:over
+    shot s3 over-mail $cover
+    $desk stop s3 > /dev/null
+}
+
+sizes() {
+    begin s4 --light --set '{"text_size": 13, "spacing": "roomy"}'
+    shot s4 roomy-13 $cover
+    shot s4 compact-11 text-size:11 spacing:compact
+    $desk stop s4 > /dev/null
+}
+
+others() {
+    begin s5 --light --set '{"side": "strip"}'
+    shot s5 strip $cover
+    shot s5 trash go:trash
+    shot s5 keys go:inbox keys
+    $desk stop s5 > /dev/null
+    bare=1 begin s6 --light --fresh
+    shot s6 accounts
+    $desk stop s6 > /dev/null
+}
+
+narrow() {
+    size=1500x1300 begin s7 --light
+    shot s7 narrow
+    shot s7 narrow-mail $cover
+    $desk stop s7 > /dev/null
+}
+
+# Something to send along.
+things() {
+    mkdir -p "$1"
+    /usr/bin/python3 - "$1" << 'EOP'
+import sys
+from pathlib import Path
+from PIL import Image, ImageDraw
+to = Path(sys.argv[1])
+im = Image.new("RGB", (520, 260), "#dbe8f4")
+d = ImageDraw.Draw(im)
+d.ellipse((350, 40, 430, 120), fill="#d9482b")
+d.polygon([(250, 40), (250, 190), (130, 190)], fill="#1d4f7c")
+d.polygon([(262, 70), (262, 190), (340, 190)], fill="#3f7fb5")
+d.polygon([(110, 200), (370, 200), (330, 235), (150, 235)], fill="#23303d")
+im.save(to / "Sail B.png")
+(to / "Measures.pdf").write_bytes(b"%PDF-1.4\n" + b"0" * 48000)
+EOP
+}
+
+writing() {
+    begin s8 --light
+    local with=/var/tmp/olo-mailroom-desk/pictures-with
+    things $with
+    shot s8 forward $cover reply:forward =karim
+    shot s8 undo discard $cover reply:all "=B it is. The title has room now." send-done
+    shot s8 answer undo $'= Two things before Thursday:\n\n- a darker blue for the sail\na larger sign for the museum\n\n\nThe measures are with it.' "attach:$with/Measures.pdf"
+    shot s8 send-later send-later "=friday 9"
+    $desk stop s8 > /dev/null
+    begin s9 --light
+    shot s9 new new-mail =mona +28 =lotte +28 +15 "=The sail for the poster" +15 $'=Hi both,\n\nThis is the one with the red sun:\n' "picture:$with/Sail B.png" $'=\nIs the blue dark enough?'
+    $desk stop s9 > /dev/null
+}
+
+texts() {
+    begin s10 --light
+    shot s10 templates templates "Templates>add" "=Thanks for the proofs" +15 +15 $'=Hi [name],\n\nThank you, they look good. Please go ahead with [number] copies.'
+    shot s10 signatures "Templates>close" signatures "Signatures>add" =Short +15 "=Sam, by the water"
+    $desk stop s10 > /dev/null
+}
+
+dark_writing() {
+    begin s11 --dark
+    shot s11 dark-answer $cover reply:all "=B it is. The title has room now."
+    $desk stop s11 > /dev/null
+    size=1000x1500 begin s12 --light
+    shot s12 narrow-answer $cover reply:all "=B it is."
+    $desk stop s12 > /dev/null
+}
+
+# Two people who never wrote before.
+strangers() {
+    $desk strangers "$1"
+    $desk do "$1" sync > /dev/null
+    sleep 3
+}
+
+senders() {
+    begin s13 --light
+    strangers s13
+    shot s13 new-senders-line $cover
+    shot s13 new-senders go:new-senders
+    shot s13 sender go:inbox $weekly show-pictures sender
+    shot s13 leave +1 unsubscribe
+    $desk stop s13 > /dev/null
+}
+
+later() {
+    begin s14 --light
+    shot s14 tell-me $cover reply:all "=B it is. Can you send me the final file?" remind:4
+    shot s14 snooze discard "show:19b00000000014c7" snooze "=friday 9"
+    shot s14 snoozed +28 $cover "snooze:monday 8:00" go:snoozed
+    shot s14 set-aside go:inbox "show:19b0000000001505" set-aside go:aside
+    # (The mail goes after the time for Undo.)
+    shot s14 no-answer reply "=Hello, is there a price yet?" remind:4 send
+    sleep 11
+    shot s14 no-answer go:no-answer
+    # Four days later.
+    $desk quit s14 > /dev/null
+    MAILROOM_NOW='2027-01-17T09:30:00+01:00[Europe/Amsterdam]' $desk app s14 > /dev/null
+    sleep 4
+    shot s14 came-back go:inbox
+    $desk stop s14 > /dev/null
+}
+
+apps() {
+    begin s15 --light
+    shot s15 invitation $fair
+    shot s15 invitation-note invite-note "=I'll be ten minutes late"
+    shot s15 task +1 $cover task "=Choose the cover thursday 10:00 #Museum p2"
+    $desk stop s15 > /dev/null
+}
+
+# Priority, the two warnings, and paper.
+first() {
+    begin s18 --light
+    $desk others s18
+    $desk do s18 sync > /dev/null
+    sleep 3
+    shot s18 other-address go:new-senders
+    shot s18 two-addresses show-both
+    $desk key s18 1 > /dev/null
+    shot s18 not-named next accept go:inbox "reply:all"
+    $desk key s18 1 > /dev/null
+    shot s18 priority-in-part go:inbox $cover priority-mail $fair priority-mail first:1 $cover
+    shot s18 people-with-priority priority-people
+    $desk key s18 1 > /dev/null
+    shot s18 print $cover print
+    $desk stop s18 > /dev/null
+}
+
+filters() {
+    size=1700x1200 begin s19 --light
+    shot s19 filters-permission filters "Filters>account:sam@harbour.example" "Filters>add"
+    $desk key s19 1 > /dev/null
+    $desk filters s19
+    shot s19 filters "Filters>look"
+    shot s19 filter-edit "Filters>edit"
+    $desk key s19 1 > /dev/null
+    shot s19 filter-like-this "Filters>close" $fair filter
+    $desk key s19 1 > /dev/null
+    shot s19 blocked-at-gmail $cover block-there go:trash sender
+    $desk stop s19 > /dev/null
+}
+
+dark_later() {
+    begin s16 --dark
+    strangers s16
+    shot s16 dark-new-senders go:new-senders
+    shot s16 dark-invitation go:inbox $fair
+    $desk stop s16 > /dev/null
+    size=1500x1300 begin s17 --light
+    shot s17 narrow-invitation $fair
+    strangers s17
+    shot s17 narrow-new-senders go:new-senders
+    $desk stop s17 > /dev/null
+}
+
+[ $# -eq 0 ] && set -- light find dark sizes others narrow writing texts dark_writing senders later apps first filters dark_later
+# (Four at a time: each is a whole desktop.)
+for part in "$@"; do
+    [ "$(jobs -rp | wc -l)" -lt 4 ] || wait -n
+    $part &
+done
+while [ -n "$(jobs -rp)" ]; do wait -n; done
+# (256 colours are enough for them, and a third of the size.)
+/usr/bin/python3 - "$taken" << 'EOF'
+import sys
+from pathlib import Path
+from PIL import Image
+for f in Path(sys.argv[1]).read_text().splitlines():
+    if Image.open(f).mode != "P":
+        Image.open(f).convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f, optimize=True)
+EOF
+ls "$out"

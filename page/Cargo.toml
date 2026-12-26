@@ -1,0 +1,29 @@
+[package]
+name = "mailroom-page"
+description = "Draws mail for Mailroom with WPE WebKit, in a process of its own"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Built by itself, in the container that builds the engine: none of it is
+# Olo's, and Olo's lock file has none of these.
+[workspace]
+members = ["wire"]
+
+[dependencies]
+gio-sys = "0.22"
+glib-sys = "0.22"
+gobject-sys = "0.22"
+libc = "0.2"
+mailroom-wire = { path = "wire" }
+rustix = { version = "1.1", features = ["fs", "net", "rand", "stdio"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wpe-jsc-sys = "2.54.3"
+wpe-platform-sys = "2.54.3"
+wpe-webkit-sys = "2.54.3"
+
+[profile.release]
+lto = "thin"
+strip = true

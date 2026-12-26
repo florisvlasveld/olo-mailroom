@@ -1,0 +1,40 @@
+[Desktop Entry]
+Type=Application
+Name=Mailroom
+GenericName=Mail Client
+GenericName[de]=E-Mail-Programm
+GenericName[es]=Cliente de correo
+GenericName[fr]=Client de messagerie
+GenericName[hi]=मेल क्लाइंट
+GenericName[it]=Client email
+GenericName[ja]=メールクライアント
+GenericName[ko]=메일 클라이언트
+GenericName[nl]=Mailprogramma
+GenericName[pt_BR]=Cliente de e-mail
+GenericName[ru]=Почтовый клиент
+GenericName[zh_CN]=邮件客户端
+GenericName[zh_TW]=郵件用戶端
+Comment=Your Gmail accounts together, as they were meant to look
+Comment[de]=Ihre Gmail-Konten zusammen, und jede Mail so, wie sie gemeint ist
+Comment[es]=Tus cuentas de Gmail juntas, con los correos tal como se diseñaron
+Comment[fr]=Vos comptes Gmail réunis, et chaque mail tel qu’il a été conçu
+Comment[hi]=आपके Gmail खाते एक साथ, और मेल वैसे ही दिखें जैसे बनाए गए थे
+Comment[it]=I tuoi account Gmail insieme, con le email come sono state pensate
+Comment[ja]=複数のGmailアカウントをまとめて、メール本来の見た目で
+Comment[ko]=내 Gmail 계정을 한곳에서, 메일은 원래 모습 그대로
+Comment[nl]=Uw Gmail-accounts samen, en elke mail zoals die bedoeld is
+Comment[pt_BR]=Suas contas do Gmail juntas, com os e-mails do jeito que foram feitos para aparecer
+Comment[ru]=Все ваши учётные записи Gmail вместе, а письма выглядят так, как задумано
+Comment[zh_CN]=您的 Gmail 账户汇集一处，邮件原样呈现
+Comment[zh_TW]=您的 Gmail 帳號集中一處，郵件原貌呈現
+Exec=mailroom %u
+Icon=io.github.florisvlasveld.Mailroom
+Categories=Network;Email;Office;
+MimeType=x-scheme-handler/mailto;
+Keywords=mail;email;gmail;inbox;google;
+OnlyShowIn=Olo;
+Actions=new;
+
+[Desktop Action new]
+Name=New Mail
+Exec=mailroom --new

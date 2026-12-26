@@ -1,0 +1,1960 @@
+# Mailroom in es: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+unread
+sin leer
+
+Done with {n}
+one: {n} hecho
+other: {n} hechos
+
+Remove Star
+Quitar destacado
+
+Add Label
+Añadir etiqueta
+
+Remove Label
+Quitar etiqueta
+
+Move
+Traslado
+
+Mark as Spam
+Marcar como spam
+
+Snooze
+Posponer
+
+Mute
+Silenciar
+
+Unmute
+Dejar de silenciar
+
+Unblock
+Desbloquear
+
+Send and Done
+Enviar y hecho
+
+Invitations
+Invitaciones
+
+Newsletters
+Boletines
+
+Spam
+Spam
+
+Label {}
+Aplicar la etiqueta {}
+
+Remove label {}
+Quitar la etiqueta {}
+
+Label
+Etiqueta
+
+No labels in this account
+No hay etiquetas en esta cuenta
+
+Quit Mailroom
+Salir de Mailroom
+
+Find in This Mail…
+Buscar en este correo…
+
+Zoom In on This Sender
+Ampliar para este remitente
+
+Zoom Out on This Sender
+Reducir para este remitente
+
+Usual Size
+Tamaño normal
+
+Darken This Mail
+Oscurecer este correo
+
+Label…
+Etiqueta…
+
+Make a Task…
+Crear una tarea…
+
+It isn’t on this computer.
+No está en este ordenador.
+
+starred
+destacado
+
+No Answer Yet
+Aún sin respuesta
+
+All Mail
+Todos
+
+New Senders
+Remitentes nuevos
+
+The copy on this computer can’t be used: {}
+No se puede usar la copia de este ordenador: {}
+
+This draft isn’t there any more.
+Este borrador ya no existe.
+
+This draft isn’t on this computer yet.
+Este borrador aún no está en este ordenador.
+
+This mail isn’t there any more.
+Este correo ya no existe.
+
+as last time with {}
+como la última vez con {}
+
+This mail isn’t on this computer yet.
+Este correo aún no está en este ordenador.
+
+From
+De
+
+To
+Para
+
+Cc
+Cc
+
+Forwarded message
+Mensaje reenviado
+
+On {}, {} wrote:
+El {}, {} escribió:
+
+“{}” isn’t on this computer yet, and Gmail can’t be reached.
+«{}» aún no está en este ordenador y no se puede conectar con Gmail.
+
+What the other program wrote is gone there by now.
+Lo que escribió el otro programa ya no está allí.
+
+“{}” can’t be added: {}
+No se puede añadir «{}»: {}
+
+from
+de
+
+Google doesn’t give this permission any more. Try again to ask for it.
+Google ya no concede este permiso. Vuelve a intentarlo para pedirlo.
+
+Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.
+Google ya no acepta el inicio de sesión de esta cuenta. Puedes volver a iniciar sesión en Preferencias ▸ Integraciones.
+
+The Gmail API is off for this account.
+La API de Gmail está desactivada para esta cuenta.
+
+Mailroom is read-only now.
+Mailroom está ahora en modo de solo lectura.
+
+Gmail’s answer: {}
+Respuesta de Gmail: {}
+
+Gmail refused it and didn’t say why.
+Gmail lo rechazó y no dijo por qué.
+
+Gmail wants a pause. Try again in a minute.
+Gmail pide una pausa. Vuelve a intentarlo dentro de un minuto.
+
+Gmail can’t be reached now.
+Ahora no se puede conectar con Gmail.
+
+Doesn’t have: {}
+No contiene: {}
+
+Has: {}
+Contiene: {}
+
+Subject: {}
+Asunto: {}
+
+To {}
+Para {}
+
+Has a file
+Con adjuntos
+
+All mail
+Todos los correos
+
+Larger than {}
+Mayor de {}
+
+Smaller than {}
+Menor de {}
+
+Delete it
+Eliminar
+
+Mark as important
+Marcar como importante
+
+Skip the inbox
+Omitir la bandeja de entrada
+
+Never send to Spam
+No enviar nunca a Spam
+
+Never mark as important
+No marcar nunca como importante
+
+Mark as read
+Marcar como leído
+
+Mark as unread
+Marcar como no leído
+
+Remove the star
+Quitar destacado
+
+Star it
+Destacar
+
+Send a copy to {}
+Enviar una copia a {}
+
+Permission for Filters
+Permiso para los filtros
+
+Google says that you didn’t give this permission. Nothing was changed.
+Google dice que no diste este permiso. No se cambió nada.
+
+You gave it for {}. Mailroom needs it for {}, so it kept nothing.
+Lo diste para {}. Mailroom lo necesita para {}, así que no guardó nada.
+
+Olo has no sign-in for this account. You can sign in again in Preferences, under Integrations.
+Olo no tiene ningún inicio de sesión para esta cuenta. Puedes volver a iniciar sesión en Preferencias ▸ Integraciones.
+
+Google can’t be reached now.
+Ahora no se puede conectar con Google.
+
+It didn’t work: {}
+No funcionó: {}
+
+Open Google’s Page
+Abrir la página de Google
+
+Open It Again
+Abrirla de nuevo
+
+Google may say that it hasn’t checked the app. That is the one you made for Olo yourself.
+Puede que Google diga que no ha verificado la app. Es la que creaste tú para Olo.
+
+Mailroom waits for your answer on Google’s page…
+Mailroom espera tu respuesta en la página de Google…
+
+To change filters, Gmail wants a permission that Olo’s sign-in doesn’t have. Google asks you for it on a page of its own, for {}.
+Para cambiar filtros, Gmail exige un permiso que el inicio de sesión de Olo no tiene. Google te lo pide en su propia página, para {}.
+
+Mailroom uses it for filters and nothing else, and keeps it in your keyring. Forget Permission, in the window Filters, takes it off this computer again.
+Mailroom lo usa solo para los filtros y lo guarda en tu llavero. «Olvidar permiso», en la ventana Filtros, lo quita de este ordenador.
+
+Filters
+Filtros
+
+Gmail won’t do this any more with new mail. What came in before stays as it is.
+Gmail dejará de hacerlo con los correos nuevos. Lo que llegó antes se queda como está.
+
+Remove Filter
+Quitar filtro
+
+The filter is still there. {}
+El filtro sigue ahí. {}
+
+Mailroom takes its permission for the filters of {} off this computer. The filters stay, and go on working. To change one again, Google asks you again.
+Mailroom quita de este ordenador su permiso para los filtros de {}. Los filtros se conservan y siguen funcionando. Para volver a cambiar uno, Google te lo pedirá de nuevo.
+
+Forget
+Olvidar
+
+Forget Permission
+Olvidar permiso
+
+Asking Gmail…
+Preguntando a Gmail…
+
+This account has no filters. One sorts mail at Gmail as it comes in, also when this computer is off.
+Esta cuenta no tiene filtros. Un filtro ordena los correos en Gmail según llegan, también con este ordenador apagado.
+
+Mailroom is read-only for this account.
+Mailroom está en modo de solo lectura para esta cuenta.
+
+It sends copies, so you change it at Gmail.
+Envía copias, así que se cambia en Gmail.
+
+Edit…
+Editar…
+
+New Filter…
+Nuevo filtro…
+
+Edit Filter…
+Editar filtro…
+
+Remove Filter…
+Quitar filtro…
+
+Forget Permission…
+Olvidar permiso…
+
+Doesn’t have:
+No contiene:
+
+Has:
+Contiene:
+
+Subject:
+Asunto:
+
+Such as: invoice OR receipt
+Por ejemplo: factura OR recibo
+
+Such as: news@example.org, or example.org
+Por ejemplo: news@example.org o example.org
+
+Edit Filter
+Editar filtro
+
+New Filter
+Nuevo filtro
+
+The new filter is there, and so is the old one. {}
+El nuevo filtro ya está, pero el antiguo sigue ahí. {}
+
+Label:
+Etiqueta:
+
+For mail that comes in at {}.
+Para los correos que llegan a {}.
+
+No Label
+Sin etiqueta
+
+What Gmail does with it
+Qué hace Gmail con ellos
+
+It also has this, which stays: {}.
+También tiene esto, que se mantiene: {}.
+
+Telling Gmail…
+Avisando a Gmail…
+
+Gmail does this from now on, also when this computer is off. Mail that is there already stays as it is.
+Gmail lo hará a partir de ahora, también con este ordenador apagado. Los correos que ya están ahí se quedan como están.
+
+Choose which mail it is about, and what Gmail does with it.
+Elige a qué correos se aplica y qué hace Gmail con ellos.
+
+Gmail doesn’t block {} any more.
+Gmail ya no bloquea a {}.
+
+Gmail throws away what {} writes, also when this computer is off.
+Gmail elimina lo que escribe {}, también con este ordenador apagado.
+
+Gmail doesn’t block {} yet. {}
+Gmail aún no bloquea a {}. {}
+
+Gmail still blocks {}. {}
+Gmail sigue bloqueando a {}. {}
+
+Block in Gmail Too
+Bloquear también en Gmail
+
+In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}
+En Mailroom ya no se bloquea a {}, pero Gmail sigue eliminando esos correos para {}. {}
+
+Still Blocked at Gmail
+Sigue el bloqueo en Gmail
+
+Search all mail
+Buscar en todos los correos
+
+What do you want to do?
+¿Qué quieres hacer?
+
+From: {}
+De: {}
+
+File: {}
+Archivo: {}
+
+Label: {}
+Etiqueta: {}
+
+After {}
+Después del {}
+
+Before {}
+Antes del {}
+
+Not {}
+Excepto {}
+
+Choose mail of one account for this
+Para esto, elige correos de una sola cuenta
+
+Choose a mail first
+Primero elige un correo
+
+No label with that name
+Ninguna etiqueta con ese nombre
+
+Mail from “{}”
+Correos de «{}»
+
+For this conversation
+Para esta conversación
+
+For {n} conversations
+one: Para {n} conversación
+other: Para {n} conversaciones
+
+Search all mail for “{}”
+Buscar «{}» en todos los correos
+
+Such as: friday 9, tomorrow, in 3 days
+Por ejemplo: viernes 9, mañana, en 3 días
+
+where {}’s mail went before
+adonde ya fueron correos de {}
+
+Mail from
+Correos de
+
+saved search
+búsqueda guardada
+
+the last 7 days
+los últimos 7 días
+
+this year, {}
+este año, {}
+
+contains “{}”
+contiene «{}»
+
+File name
+Nombre de archivo
+
+File Name
+Nombre de archivo
+
+{n} conversations
+one: {n} conversación
+other: {n} conversaciones
+
+Heading
+Título
+
+Their mail stands on top of the inbox until it’s done, also when you’ve read it.
+Sus correos se quedan arriba en la bandeja de entrada hasta que los marques como hechos, aunque ya los hayas leído.
+
+The people you write to most appear here once Mailroom has your sent mail.
+Las personas a las que más escribes aparecerán aquí cuando Mailroom tenga tus correos enviados.
+
+These are the people you write to most. For anyone else, use the card of the sender.
+Estas son las personas a las que más escribes. Para cualquier otra persona, usa la ficha del remitente.
+
+People with Priority
+Personas con prioridad
+
+Save Search
+Guardar búsqueda
+
+It stands in the sidebar, under Saved Searches.
+Aparece en la barra lateral, en Búsquedas guardadas.
+
+Name of This Account
+Nombre de esta cuenta
+
+Only Mailroom uses this name. Without one it shows the address.
+Solo Mailroom usa este nombre. Si no hay ninguno, muestra la dirección.
+
+A page on the web, or an address to write to.
+Una página web o una dirección a la que escribir.
+
+Empty it to take the link away.
+Déjalo vacío para quitar el enlace.
+
+example.org
+example.org
+
+Save as Template
+Guardar como plantilla
+
+Words in [brackets] are blanks. Mailroom asks you to fill them in.
+Las palabras entre [corchetes] son huecos. Mailroom te pide que los rellenes.
+
+Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+Por ejemplo: mañana 9:00, viernes 14:30, en 2 horas, 3 de marzo.
+
+This isn’t a moment ahead.
+Tiene que ser un momento futuro.
+
+Send Later
+Enviar más tarde
+
+It comes back {}.
+Volverá: {}.
+
+It goes to {} with your answer.
+Se envía a {} con tu respuesta.
+
+Answer with a Note
+Responder con una nota
+
+Such as: I’ll be ten minutes late
+Por ejemplo: llegaré diez minutos tarde
+
+Tickbox didn’t add it: {}
+Tickbox no la añadió: {}
+
+Add Task
+Añadir tarea
+
+A date, #project, @label and p1 work here as they do in Tickbox.
+Una fecha, #project, @label y p1 funcionan aquí igual que en Tickbox.
+
+With a link to this mail
+Con un enlace a este correo
+
+Make a Task
+Crear una tarea
+
+Task
+Tarea
+
+(no subject)
+(sin asunto)
+
+Gmail didn’t say why.
+Gmail no dijo por qué.
+
+Gmail refused this change. Until you choose, your mail shows it as done.
+Gmail rechazó este cambio. Hasta que elijas, tu correo lo muestra como aplicado.
+
+Gmail refused these changes. Until you choose, your mail shows them as done.
+Gmail rechazó estos cambios. Hasta que elijas, tu correo los muestra como aplicados.
+
+Discard Change
+Descartar cambio
+
+Discard Changes
+Descartar cambios
+
+Your mail shows again as Gmail has it
+Tu correo se muestra otra vez como está en Gmail
+
+Refused Changes
+Cambios rechazados
+
+The next mail
+El correo siguiente
+
+The previous one
+El anterior
+
+Back to the list
+Volver a la lista
+
+The next message in it
+El mensaje siguiente del correo
+
+The previous message
+El mensaje anterior
+
+Select more
+Seleccionar más
+
+Every command
+Todos los comandos
+
+The inbox
+La bandeja de entrada
+
+Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label
+Destacados. B para Pospuestos, T para Enviado, D para Borradores, A para Todos, L para una etiqueta
+
+New mail
+Correo nuevo
+
+Reply to the sender. ⇧R in a window
+Responder al remitente. ⇧R en una ventana
+
+Reply to everyone. ⇧A in a window
+Responder a todos. ⇧A en una ventana
+
+Forward. ⇧F in a window
+Reenviar. ⇧F en una ventana
+
+Done, and to the previous or the next
+Hecho, y al anterior o al siguiente
+
+Set aside
+Apartar
+
+Snooze…
+Posponer…
+
+Move…
+Mover…
+
+The sender’s card
+La ficha del remitente
+
+Make a task
+Crear una tarea
+
+These keys work while you aren’t typing. They follow Gmail’s own.
+Estas teclas funcionan mientras no estás escribiendo. Siguen las de Gmail.
+
+Single Keys
+Teclas sueltas
+
+A mail client, Gmail first. Neither Google nor the makers of Olo made it.
+Un cliente de correo, ante todo para Gmail. No lo han creado ni Google ni los autores de Olo.
+
+(no title)
+(sin título)
+
+{} to {}
+{} a {}
+
+{}, {} to {}
+{}, de {} a {}
+
+{}, {} to {}, {}
+{}, {} a {}, {}
+
+{}, and more times
+{}, y más fechas
+
+You’re free
+Estás libre
+
+You have something else then
+Tienes otra cosa a esa hora
+
+You have “{}” then
+Tienes «{}» a esa hora
+
+You have “{}” and {n} others then
+one: Tienes «{}» y {n} más a esa hora
+other: Tienes «{}» y {n} más a esa hora
+
+You have {n} other things then
+one: Tienes {n} cosa más a esa hora
+other: Tienes otras {n} cosas a esa hora
+
+{} is coming
+{} asistirá
+
+{} isn’t coming
+{} no asistirá
+
+{} may come
+Quizá asista {}
+
+This was cancelled
+Se canceló
+
+This has been
+Ya ha pasado
+
+You said yes, but Datebook didn’t write it down
+Dijiste que sí, pero Datebook no lo anotó
+
+You said maybe, but Datebook didn’t write it down
+Dijiste que quizá, pero Datebook no lo anotó
+
+You said no, but Datebook didn’t write it down
+Dijiste que no, pero Datebook no lo anotó
+
+You said yes
+Dijiste que sí
+
+You said maybe
+Dijiste que quizá
+
+You said no
+Dijiste que no
+
+Your day, from Datebook.
+Tu día, según Datebook.
+
+Answers from {} to {}
+Respuesta de {} a {}
+
+Answers from {}
+Respuesta de {}
+
+None of your addresses was invited.
+Ninguna de tus direcciones está invitada.
+
+Add a Note…
+Añadir nota…
+
+Datebook
+Datebook
+
+Open in Datebook
+Abrir en Datebook
+
+This one
+Este
+
+New Mail
+Correo nuevo
+
+Nothing on this computer.
+Nada en este ordenador.
+
+Older mail can’t be searched while you’re offline.
+Sin conexión no se puede buscar en los correos más antiguos.
+
+Nothing more at Gmail.
+Nada más en Gmail.
+
+Sending “{}”…
+Enviando «{}»…
+
+Sending “{}” in {}
+«{}» se enviará en {} s
+
+Send Now
+Enviar ahora
+
+Back to the Inbox
+Volver a la bandeja de entrada
+
+{n} new senders
+one: {n} remitente nuevo
+other: {n} remitentes nuevos
+
+Their mail waits here and doesn’t notify.
+Sus correos esperan aquí, sin avisos.
+
+Their mail waits here and doesn’t notify. What a blocked sender writes goes to Trash.
+Sus correos esperan aquí, sin avisos. Lo que escribe un remitente bloqueado va a la papelera.
+
+Show All {n}
+one: Mostrar todo ({n})
+other: Mostrar todo ({n})
+
+Seen
+Vistos
+
+complete since {}
+completo desde {}
+
+Older, Found at Gmail
+Más antiguos, encontrados en Gmail
+
+Show More from Gmail
+Mostrar más de Gmail
+
+Mark All Done: {}
+Marcar todo como hecho: {}
+
+{}, not the address you know, {}
+{}, no es la dirección que conoces, {}
+
+as {}
+como {}
+
+Goes To
+Va a
+
+No time
+Sin fecha
+
+came back
+ha vuelto
+
+back {}
+vuelve: {}
+
+no time
+sin fecha
+
+with files
+con adjuntos
+
+{n} messages
+one: {n} mensaje
+other: {n} mensajes
+
+No answer for {n} days
+one: Sin respuesta desde hace {n} día
+other: Sin respuesta desde hace {n} días
+
+Type a word, a name or a label
+Escribe una palabra, un nombre o una etiqueta
+
+Getting your mail from Gmail…
+Obteniendo tus correos de Gmail…
+
+The inbox is empty
+La bandeja de entrada está vacía
+
+No spam
+No hay spam
+
+The Trash is empty
+La papelera está vacía
+
+Nothing is set aside
+No hay nada apartado
+
+Nothing is snoozed
+No hay nada pospuesto
+
+You aren’t waiting for an answer
+No esperas ninguna respuesta
+
+Nobody new
+Nadie nuevo
+
+No mail here
+No hay correos aquí
+
+Mark All Done
+Marcar todo como hecho
+
+Show Among People’s Mail
+Mostrar entre los correos de Personas
+
+Mail from {}
+Correo de {}
+
+Another Time…
+Otro momento…
+
+Tickbox isn’t on this computer.
+Tickbox no está en este ordenador.
+
+The task is in Tickbox.
+La tarea está en Tickbox.
+
+Mailroom asks “{}” to take you off this list. Nothing else is sent, and no page opens.
+Mailroom le pide a «{}» que te quite de esta lista. No se envía nada más ni se abre ninguna página.
+
+Unsubscribe
+Cancelar suscripción
+
+“{}” has a page of its own to unsubscribe on, at {}. You go on there.
+«{}» tiene su propia página para cancelar la suscripción, en {}. Continúas allí.
+
+Send this mail to be taken off the list.
+Envía este correo para que te quiten de la lista.
+
+Mailroom is read-only now, so it asks nothing.
+Mailroom está ahora en modo de solo lectura, así que no pide nada.
+
+“{}” doesn’t say how to unsubscribe. Block keeps this mail away.
+«{}» no dice cómo cancelar la suscripción. Con «Bloquear» no volverás a ver estos correos.
+
+“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.
+«{}» no aceptó la solicitud. Puedes volver a intentarlo más tarde o bloquear a este remitente: entonces sus correos irán a la papelera.
+
+Still on the List
+Sigues en la lista
+
+You’re off the list of “{}”. A last mail may still come.
+Ya no estás en la lista de «{}». Puede que llegue un último correo.
+
+Your inbox has {n} mails of “{}”. Are they done too?
+one: Tu bandeja de entrada tiene {n} correo de «{}». ¿Quieres marcarlo también como hecho?
+other: Tu bandeja de entrada tiene {n} correos de «{}». ¿Quieres marcarlos también como hechos?
+
+Off the List
+Suscripción cancelada
+
+Goes to {} because you put this sender there.
+Va a {} porque pusiste ahí a este remitente.
+
+Goes to {} because you wrote to this address before.
+Va a {} porque ya has escrito a esta dirección.
+
+Goes to {} because it is an invitation.
+Va a {} porque es una invitación.
+
+Goes to {} because Gmail counts it as promotions.
+Va a {} porque Gmail lo incluye en Promociones.
+
+Goes to {} because Gmail counts it as updates.
+Va a {} porque Gmail lo incluye en Actualizaciones.
+
+Goes to {} because it is a mailing list.
+Va a {} porque es una lista de correo.
+
+Goes to {} because no other rule fits.
+Va a {} porque no encaja en ninguna otra regla.
+
+This draft was sent or thrown away in another program.
+Este borrador se envió o se descartó en otro programa.
+
+Discard Draft
+Descartar borrador
+
+a mail without a subject
+un correo sin asunto
+
+The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
+El borrador de Gmail va dirigido a otras personas que las que mostraba esta ventana. Mira quién lo recibe y vuelve a enviarlo.
+
+It is larger than the 35 MB that Gmail takes.
+Supera los 35 MB que admite Gmail.
+
+Nobody is named to send it to.
+No tiene ningún destinatario.
+
+One of its files is no longer on this computer.
+Uno de sus archivos ya no está en este ordenador.
+
+Changes are off, so nothing is sent.
+Los cambios están desactivados, así que no se envía nada.
+
+Gmail refused it: {}
+Gmail lo rechazó: {}
+
+Did this go? {}
+¿Se envió este correo? {}
+
+“{}” goes {}
+Envío de «{}»: {}
+
+Goes {}, if Mailroom is open.
+Envío: {}, si Mailroom está abierto.
+
+Goes {}, if this computer is on.
+Envío: {}, si este ordenador está encendido.
+
+This Evening
+Esta tarde
+
+Tomorrow Morning
+Mañana por la mañana
+
+Tomorrow Afternoon
+Mañana por la tarde
+
+Monday Morning
+El lunes por la mañana
+
+The Day in the Mail
+El día que dice el correo
+
+Quoted text
+Texto citado
+
+The engine that draws mail stopped twice on this one.
+El motor que muestra los correos se detuvo dos veces con este.
+
+Quoted text left out
+Texto citado omitido
+
+The mail couldn’t be prepared for printing.
+No se pudo preparar el correo para imprimirlo.
+
+This mail has no page {}.
+Este correo no tiene página {}.
+
+Sent to {}.
+Enviado a {}.
+
+It wasn’t printed: {}
+No se imprimió: {}
+
+“{}” wasn’t saved: {}
+«{}» no se guardó: {}
+
+you
+ti
+
+to {} and {n} others
+one: para {} y {n} más
+other: para {} y {n} más
+
+to {}
+para {}
+
+You
+Tú
+
+Goes {}
+Envío: {}
+
+blind copy to {}
+copia oculta para {}
+
+copy to {}
+copia para {}
+
+{n} earlier messages
+one: {n} mensaje anterior
+other: {n} mensajes anteriores
+
+Getting this message from Gmail…
+Obteniendo este mensaje de Gmail…
+
+The draft was sent or thrown away in another program.
+El borrador se envió o se descartó en otro programa.
+
+Reply to All
+Responder a todos
+
+Forward
+Reenviar
+
+This isn’t on this computer yet, and Gmail can’t be reached.
+Esto aún no está en este ordenador y no se puede conectar con Gmail.
+
+Gmail doesn’t have this any more.
+Gmail ya no tiene esto.
+
+Gmail doesn’t accept the sign-in. Sign in again in Integrations.
+Gmail no acepta el inicio de sesión. Vuelve a iniciar sesión en Integraciones.
+
+Gmail didn’t send this: {}
+Gmail no envió esto: {}
+
+Print
+Imprimir
+
+Preparing the pages…
+Preparando las páginas…
+
+“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.
+«{}» es un programa, así que no se abre desde un correo. Guárdalo si te fías del remitente.
+
+“{}” can’t be opened: {}
+No se puede abrir «{}»: {}
+
+Saved {n} files in {}.
+one: Se guardó {n} archivo en {}.
+other: Se guardaron {n} archivos en {}.
+
+Copied the mail’s address at Gmail.
+Se copió la dirección del correo en Gmail.
+
+This message isn’t on this computer yet.
+Este mensaje aún no está en este ordenador.
+
+Save Mail
+Guardar correo
+
+Find in This Mail
+Buscar en este correo
+
+Find in this mail
+Buscar en este correo
+
+The mail shows “{}”, but the link goes to {}.
+El correo muestra «{}», pero el enlace lleva a {}.
+
+Open Anyway
+Abrir de todos modos
+
+This link leads somewhere else
+Este enlace lleva a otro sitio
+
+New Mail to This Address
+Nuevo correo a esta dirección
+
+Save All in Downloads
+Guardar todo en Descargas
+
+Show This Label
+Mostrar esta etiqueta
+
+{n} places
+one: {n} resultado
+other: {n} resultados
+
+Previous Place
+Resultado anterior
+
+Next Place
+Resultado siguiente
+
+You blocked this sender. Their mail goes to Trash.
+Bloqueaste a este remitente. Sus correos van a la papelera.
+
+The name is {}’s, the address isn’t.
+El nombre es de {}, la dirección no.
+
+The name shows another address than it came from.
+El nombre muestra una dirección distinta de la que lo envió.
+
+Show Both
+Mostrar ambas
+
+Its picture is held back.
+Su imagen no se ha cargado.
+
+Its pictures are held back.
+one: Su imagen no se ha cargado.
+other: Sus {n} imágenes no se han cargado.
+
+It waits until you decide.
+Espera hasta que decidas.
+
+First mail from this address.
+Primer correo de esta dirección.
+
+First mail
+Primer correo
+
+Don’t Wait
+No esperar
+
+It comes back {} when nobody answers.
+Si nadie responde, volverá: {}.
+
+Muted. Answers don’t come in the inbox.
+Silenciada. Las respuestas no llegan a la bandeja de entrada.
+
+You’re on Bcc. The others don’t see that you got this.
+Estás en Cco. Los demás no ven que lo recibiste.
+
+This mail doesn’t name you. The others may not know that you got it.
+Este correo no te menciona. Puede que los demás no sepan que lo recibiste.
+
+Sender
+Remitente
+
+You left this list on {}.
+Saliste de esta lista el {}.
+
+Mailing list from
+Lista de correo de
+
+Unsubscribe…
+Cancelar suscripción…
+
+{n} pictures from the internet are held back.
+one: No se ha cargado {n} imagen de internet.
+other: No se han cargado {n} imágenes de internet.
+
+Always for These Senders
+Siempre para estos remitentes
+
+Always for This Sender
+Siempre para este remitente
+
+The name says {}. The mail came from {}.
+El nombre dice {}. El correo vino de {}.
+
+You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.
+A {} le escribes a {}. Este correo vino de {}. Si tienes dudas, pregúntale por otra vía.
+
+Trust This Address
+Confiar en esta dirección
+
+Two Addresses
+Dos direcciones
+
+You’re on Bcc, so the others don’t see that you got this mail. An answer to everyone tells them.
+Estás en Cco, así que los demás no ven que recibiste este correo. Si respondes a todos, lo sabrán.
+
+This mail doesn’t name you, so the others may not know that you got it. An answer to everyone tells them.
+Este correo no te menciona, así que puede que los demás no sepan que lo recibiste. Si respondes a todos, lo sabrán.
+
+Reply to Everyone
+Responder a todos
+
+{} and {} others
+{} y {} más
+
+{} These are its words without the layout.
+{} Este es su texto, sin el diseño.
+
+Replace All
+Reemplazar todo
+
+Insert Picture
+Insertar imagen
+
+The engine that draws mail didn’t start: {}
+El motor que muestra los correos no se inició: {}
+
+“{}” isn’t on this computer.
+«{}» no está en este ordenador.
+
+The engine that draws mail stopped.
+El motor que muestra los correos se detuvo.
+
+Mail can’t be shown safely here: {}
+Aquí no se pueden mostrar los correos de forma segura: {}
+
+Nothing from this address in a year.
+Nada de esta dirección en un año.
+
+{n} mails in a year. You opened none.
+one: {n} correo en un año. No lo abriste.
+other: {n} correos en un año. No abriste ninguno.
+
+{n} mails in a year. You opened all of them.
+one: {n} correo en un año. Lo abriste.
+other: {n} correos en un año. Los abriste todos.
+
+{} mails in a year. You opened {}.
+{} correos en un año. Abriste {}.
+
+As the Rules Have It
+Según las reglas
+
+Always
+Siempre
+
+Blocked. What this sender writes goes to Trash.
+Bloqueado. Lo que escribe este remitente va a la papelera.
+
+Block in Gmail too
+Bloquear también en Gmail
+
+Gmail then does it by itself, also when this computer is off
+Entonces Gmail lo hace por sí solo, también con este ordenador apagado
+
+On top of the inbox
+Arriba en la bandeja de entrada
+
+Goes to
+Va a
+
+As in View
+Según Visualización
+
+As for Its Group
+Como su grupo
+
+Notify
+Avisar
+
+You left its list on {}.
+Saliste de su lista el {}.
+
+Back: {}
+Ha vuelto: {}
+
+No answer from {} for {n} days
+one: Sin respuesta de {} desde hace {n} día
+other: Sin respuesta de {} desde hace {n} días
+
+{n} others
+one: {n} más
+other: {n} más
+
+{n} mails are back
+one: Ha vuelto {n} correo
+other: Han vuelto {n} correos
+
+{n} new mails
+one: {n} correo nuevo
+other: {n} correos nuevos
+
+Focused List
+Lista por grupos
+
+Unread Cards
+Tarjetas sin leer
+
+Simple List
+Lista simple
+
+May not be read
+Sin permiso de lectura
+
+The Gmail API is off
+API de Gmail desactivada
+
+Its copy can’t be read
+No se puede leer su copia
+
+Labels
+Etiquetas
+
+Saved Searches
+Búsquedas guardadas
+
+Spam, Trash
+Spam, Papelera
+
+Remove Saved Search
+Quitar búsqueda guardada
+
+Accounts…
+Cuentas…
+
+Name and Colour…
+Nombre y color…
+
+Labels and More
+Etiquetas y más
+
+Templates
+Plantillas
+
+New Signature
+Nueva firma
+
+New Template
+Nueva plantilla
+
+(no name)
+(sin nombre)
+
+Gmail’s
+La de Gmail
+
+No Signature
+Sin firma
+
+Add a signature to put it under your letters.
+Añade una firma para ponerla al final de tus correos.
+
+Add a text that you send more often.
+Añade un texto que envíes a menudo.
+
+Remove Signature
+Quitar firma
+
+Remove Template
+Quitar plantilla
+
+All read
+Todo leído
+
+{} from people
+{} de personas
+
+{} automatic
+{} automáticos
+
+{} from people, {} automatic
+{} de personas, {} automáticos
+
+Sidebar
+Barra lateral
+
+Accept All
+Aceptar todos
+
+Save Search…
+Guardar búsqueda…
+
+Open Mail Over the List
+Abrir correos sobre la lista
+
+Looking at Gmail too…
+Buscando también en Gmail…
+
+{n} found
+one: {n} encontrado
+other: {n} encontrados
+
+Open in Its Own Window
+Abrir en su propia ventana
+
+{}, {}
+{}, {}
+
+{n} unread
+one: {n} sin leer
+other: {n} sin leer
+
+Open Integrations
+Abrir Integraciones
+
+Try Now
+Intentar ahora
+
+the copy on this computer can’t be used: {}
+no se puede usar la copia de este ordenador: {}
+
+Olo may not read this account’s mail.
+Olo no tiene permiso para leer los correos de esta cuenta.
+
+sign in again.
+vuelve a iniciar sesión.
+
+Turn On…
+Activar…
+
+the Gmail API is off for this account.
+la API de Gmail está desactivada para esta cuenta.
+
+Trying again in a moment.
+Nuevo intento en un momento.
+
+Trying again in {n} minutes.
+one: Nuevo intento en {n} minuto.
+other: Nuevo intento en {n} minutos.
+
+Gmail can’t be reached. {}
+No se puede conectar con Gmail. {}
+
+Gmail refused the last check.
+Gmail rechazó la última comprobación.
+
+Gmail refused the last check: {}
+Gmail rechazó la última comprobación: {}
+
+Gmail refused {n} changes.
+one: Gmail rechazó {n} cambio.
+other: Gmail rechazó {n} cambios.
+
+Offline. {n} changes go to Gmail when you’re back.
+one: Sin conexión. {n} cambio irá a Gmail cuando vuelvas a tener conexión.
+other: Sin conexión. {n} cambios irán a Gmail cuando vuelvas a tener conexión.
+
+Offline. {n} mails go out when you’re back.
+one: Sin conexión. {n} correo se enviará cuando vuelvas a tener conexión.
+other: Sin conexión. {n} correos se enviarán cuando vuelvas a tener conexión.
+
+Offline. {} and {} go to Gmail when you’re back.
+Sin conexión. {} y {} irán a Gmail cuando vuelvas a tener conexión.
+
+{n} changes
+one: {n} cambio
+other: {n} cambios
+
+{n} mails
+one: {n} correo
+other: {n} correos
+
+Offline.
+Sin conexión.
+
+Offline. Last checked at {}.
+Sin conexión. Última comprobación: {}.
+
+This version only reads. Nothing changes at Gmail.
+Esta versión solo lee. No cambia nada en Gmail.
+
+Read-only. Changes are off.
+Solo lectura. Los cambios están desactivados.
+
+Turn Off…
+Desactivar…
+
+read-only. Changes are off.
+solo lectura. Los cambios están desactivados.
+
+Mailroom’s own file can’t be used
+No se puede usar el archivo propio de Mailroom
+
+Opening your mail
+Abriendo tus correos
+
+1 Month
+1 mes
+
+1 Year
+1 año
+
+{n} Years
+one: {n} año
+other: {n} años
+
+{n} Months
+one: {n} mes
+other: {n} meses
+
+Grey
+Gris
+
+Olo may not read this account’s mail. Sign in again and allow Gmail.
+Olo no tiene permiso para leer los correos de esta cuenta. Vuelve a iniciar sesión y permite el acceso a Gmail.
+
+Getting its mail…
+Obteniendo sus correos…
+
+Ready. {}
+Listo. {}
+
+Ready. No messages
+Listo. Sin mensajes
+
+Ready to read. Older mail follows when the battery is charged
+Ya puedes leer. Los correos más antiguos llegarán cuando la batería esté cargada
+
+Ready to read. Older mail follows on a network that isn’t metered
+Ya puedes leer. Los correos más antiguos llegarán con una red sin límite de datos
+
+Ready to read. Older mail follows
+Ya puedes leer. Los correos más antiguos están llegando
+
+Ready to read. Older mail follows: {} of {}
+Ya puedes leer. Los correos más antiguos están llegando: {} de {}
+
+{}. Read-only
+{}. Solo lectura
+
+Keep complete mail of the last
+Conservar correos completos de
+
+Keep Complete Mail Of
+Conservar correos completos de
+
+Older mail stays at Gmail
+Los correos más antiguos se quedan en Gmail
+
+Keep Files Too
+Conservar también los archivos
+
+Name…
+Nombre…
+
+Olo has no Google accounts yet
+Olo aún no tiene cuentas de Google
+
+Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
+Mailroom muestra los correos de las cuentas de Google con las que inicias sesión en Integraciones. Inicia sesión allí y permite el acceso a Gmail.
+
+Your mail, from the accounts Olo already has
+Tus correos, de las cuentas que Olo ya tiene
+
+You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
+No hace falta que vuelvas a iniciar sesión. Mailroom lee la lista de Preferencias ▸ Integraciones y nunca la cambia.
+
+Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
+Los correos más antiguos se quedan en Gmail. La búsqueda los encuentra allí y puedes leerlos cuando tengas conexión.
+
+Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
+«Activar…» abre en el navegador la página de Google para esa cuenta. Haz clic allí en «Habilitar». Si Google te pide un proyecto, elige el que usa Olo. Mailroom lo comprueba de nuevo cuando vuelves.
+
+Whose mail comes first?
+¿Quién tiene prioridad?
+
+These are the people you write to most. Tick whose mail stands on top of the inbox until it’s done.
+Estas son las personas a las que más escribes. Marca aquellas cuyos correos deben quedarse arriba en la bandeja de entrada hasta que estén hechos.
+
+Mailroom notifies you of new mail, and so does Olo’s Mail. To hear of it once, quit Olo’s Mail there with Mail ▸ Quit. Leave Mail ticked under Integrations: Olo fills in one-time codes from your mail through it.
+Mailroom te avisa de los correos nuevos, y el Mail de Olo también. Para recibir un solo aviso, sal del Mail de Olo con Mail ▸ Salir. Deja «Mail» marcado en Integraciones: así Olo puede rellenar los códigos de un solo uso que llegan a tu correo.
+
+If you use Olo’s Mail too
+Si también usas el Mail de Olo
+
+Open the Inbox
+Abrir la bandeja de entrada
+
+Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+No cambia nada en Gmail: ni marcas de lectura, ni etiquetas, ni correos. Puedes activarlo y desactivarlo en el menú {}.
+
+Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
+Entonces Mailroom podrá cambiar los correos de {} en Gmail: marcas de lectura, etiquetas y lo que envíes.
+
+Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
+Entonces Mailroom podrá cambiar tus correos en Gmail: marcas de lectura, etiquetas y lo que envíes.
+
+Turn Off Read-only
+Desactivar «Solo lectura»
+
+Single Keys…
+Teclas sueltas…
+
+Filters…
+Filtros…
+
+Check with No Window Open
+Comprobar sin ventanas abiertas
+
+Select All in This Mail
+Seleccionar todo en este correo
+
+Select All Mail
+Seleccionar todos los correos
+
+Commands…
+Comandos…
+
+Open Mail
+Abrir correos
+
+Beside the List
+Junto a la lista
+
+Over the List
+Sobre la lista
+
+Groups
+Grupos
+
+Priority Shows
+Mostrar en Prioridad
+
+Invitations in One Line
+Invitaciones en una línea
+
+Always Under Today
+Siempre debajo de Hoy
+
+People with Priority…
+Personas con prioridad…
+
+Hidden
+Oculta
+
+Narrow
+Estrecha
+
+Switch
+Alternar
+
+Preview Lines
+Líneas de vista previa
+
+Pictures from the Internet
+Imágenes de internet
+
+Always Show
+Mostrar siempre
+
+Ask for Each Sender
+Preguntar para cada remitente
+
+Show for Senders I Know
+Mostrar las de remitentes que conozco
+
+Usual Text Size
+Texto de tamaño normal
+
+{} Points
+{} puntos
+
+Compact
+Compacto
+
+Roomy
+Amplio
+
+Animations
+Animaciones
+
+Single Keys Do Things
+Usar teclas sueltas
+
+{n} selected
+one: {n} seleccionado
+other: {n} seleccionados
+
+About Mailroom
+Acerca de Mailroom
+
+Keyboard Shortcuts…
+Atajos de teclado…
+
+Signatures…
+Firmas…
+
+Templates…
+Plantillas…
+
+New Mail from Anywhere
+Correo nuevo desde cualquier app
+
+They need Mailroom to run with no window open.
+Para usarlas, Mailroom tiene que funcionar sin ventanas abiertas.
+
+You said no to these keys. Choose them again to be asked again.
+Rechazaste estas teclas. Elígelas otra vez para que se te vuelva a preguntar.
+
+Another app has these keys.
+Otra app ya usa estas teclas.
+
+Undo Send
+Deshacer envío
+
+{} seconds
+{} segundos
+
+Don’t Hold
+No retener
+
+Hold
+Retener
+
+Hold and Notify
+Retener y avisar
+
+As for All Accounts
+Como en todas las cuentas
+
+Sender…
+Remitente…
+
+Accept This Sender
+Aceptar a este remitente
+
+Unblock This Sender
+Desbloquear a este remitente
+
+Block This Sender
+Bloquear a este remitente
+
+Filter Mail Like This…
+Filtrar correos como este…
+
+This Sender Goes To
+Este remitente va a
+
+Never Show
+No mostrar nunca
+
+Pictures of This Sender
+Imágenes de este remitente
+
+Notify of This Sender
+Avisos de este remitente
+
+Give This Mail Priority
+Dar prioridad a este correo
+
+Remove Priority from This Mail
+Quitar prioridad a este correo
+
+Open in Gmail
+Abrir en Gmail
+
+Copy Link to This Mail
+Copiar enlace a este correo
+
+Save as File…
+Guardar como archivo…
+
+Earlier This Month
+Anteriores de este mes
+
+{}, outside {}
+{}, fuera de {}
+
+Move to Bcc
+Mover a Cco
+
+Move to Cc
+Mover a Cc
+
+Move to To
+Mover a «Para»
+
+{} more
+{} más
+
+Bcc
+Cco
+
+Add {}
+Añadir a {}
+
+Add {} others
+Añadir a {} más
+
+Go On in Its Own Window
+Seguir en su propia ventana
+
+Answer
+Respuesta
+
+Addresses and Subject
+Direcciones y asunto
+
+Signature
+Firma
+
+Quotation
+Cita
+
+Picture…
+Imagen…
+
+Another Signature
+Otra firma
+
+Quote the Original
+Citar el original
+
+The Original
+El original
+
+The original goes along below this
+El original va incluido debajo
+
+Leave It Out
+No incluirlo
+
+Show the Original
+Mostrar el original
+
+Turn into Text
+Convertir en texto sin formato
+
+Open. The cross takes it away.
+Abrir. La cruz lo quita.
+
+Another program changed this draft.
+Otro programa cambió este borrador.
+
+Keep Mine
+Usar la mía
+
+Take Theirs
+Usar la otra
+
+Its moment has passed while this computer was off. Send it now, or choose another moment.
+Su momento pasó mientras este ordenador estaba apagado. Envíalo ahora o elige otro momento.
+
+Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+Gmail no respondió, así que no es seguro que esto se haya enviado. Mira en Enviado antes de volver a enviarlo.
+
+Saved {}
+Guardado: {}
+
+Tell me in {n} days
+one: Avisarme en {n} día
+other: Avisarme en {n} días
+
+Tell Me When Nobody Answers
+Avisarme si nadie responde
+
+Tell Me When Nobody Answers in {n} Days
+one: Avisarme si nadie responde en {n} día
+other: Avisarme si nadie responde en {n} días
+
+This draft is open in another window.
+Este borrador está abierto en otra ventana.
+
+“{}” isn’t an address.
+«{}» no es una dirección.
+
+Another program sent this draft or threw it away. What you write now is a new one.
+Otro programa envió o descartó este borrador. Lo que escribes ahora es uno nuevo.
+
+Add its files again.
+Vuelve a añadir sus archivos.
+
+This couldn’t be kept: {}
+No se pudo guardar esto: {}
+
+Who is it for?
+¿Para quién es?
+
+There is no account to send it from. Sign in to one under Integrations in Preferences.
+No hay ninguna cuenta desde la que enviarlo. Inicia sesión en una en Preferencias ▸ Integraciones.
+
+The text says “{}”, and there is no file with it.
+El texto dice «{}», pero no hay ningún archivo adjunto.
+
+It has no subject.
+No tiene asunto.
+
+“{}” is still empty.
+«{}» sigue vacío.
+
+You never wrote to {}. You did write to {}.
+Nunca has escrito a {}. Sí has escrito a {}.
+
+Send Anyway
+Enviar de todos modos
+
+Send This Mail?
+¿Enviar este correo?
+
+Template
+Plantilla
+
+“{}” is a folder. Make one file of it first.
+«{}» es una carpeta. Conviértela antes en un solo archivo.
+
+Picture.png
+Imagen.png
+
+“{}” isn’t a picture that can stand in a mail.
+«{}» no es una imagen que se pueda poner en un correo.
+
+Original as Text
+Original como texto
+
+In {n} Days
+one: En {n} día
+other: En {n} días
+
+Don’t Tell Me
+No avisarme
+
+Save as Template…
+Guardar como plantilla…
+
+Align
+Alinear
+
+Centre
+Centro
+
+Add Row
+Añadir fila
+
+Add Column
+Añadir columna
+
+Format
+Formato
+
+Strikethrough
+Tachado
+
+Without Looks
+Quitar formato
+
+Default Font
+Tipo de letra predeterminado
+
+Fixed Width
+Ancho fijo
+
+Change Link…
+Cambiar enlace…
+
+Paste Without Look
+Pegar sin formato
+
+With its files this mail is {}, and Gmail takes 35 MB.
+Con sus archivos, este correo ocupa {}, y Gmail admite 35 MB.
+
+Full
+Completa
+
+File
+Archivo
+
+From:
+De:
+
+To:
+Para:
+
+From {}
+De {}
+
+Set Aside [mailbox]
+Apartados
+
+{} in One Line
+{} en una línea
+
+Inbox
+Bandeja de entrada
+
+Move to Inbox
+Mover a la bandeja de entrada
+
+Mail
+Correo

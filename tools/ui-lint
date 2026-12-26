@@ -1,0 +1,251 @@
+#!/usr/bin/python3
+"""Olo's layout lint (tools/dev/ui-lint in the Olo checkout), for Mailroom.
+
+  tools/ui-lint [the options of Olo's ui-lint] [ENTRY...]
+
+Each entry is a window of Mailroom in a state worth a look, with a
+stand-in Gmail of its own. It lints the checkout that tools/build made
+(OLO_TREE, or work/olo-TAG), its debug build, and keeps nothing between
+runs. `--list` names the entries, `--help` says the options. The runs
+before a release:
+
+  tools/ui-lint --review --screen 2560x1600 --scales 1,1.25,1.5,1.75,2
+  tools/ui-lint --tiles --screen 2560x1600 --scales 2
+
+--text 11..16 and --spacing compact|standard|roomy open every window in
+those sizes. The runs above are in the usual ones; the smallest and the
+largest are worth one each.
+
+It needs Olo's app_server and olo-fakesound built beside Mailroom.
+"""
+import atexit, importlib.machinery, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time
+from pathlib import Path
+
+desk = importlib.util.module_from_spec(importlib.util.spec_from_loader("desk", importlib.machinery.SourceFileLoader("desk", str(Path(__file__).resolve().parent / "desk"))))
+desk.__spec__.loader.exec_module(desk)
+
+COVER, WEEKLY, POSTER, FAIR = "show:19b000000000144b", "show:19b00000000015bf", "show:19b0000000001752", "show:19b00000000014a8"
+STUDIO = "sam@harbour.example"
+# Whose accounts, and what is done in the window before it is looked at.
+ENTRIES = {
+    "Inbox": ("ordinary", [COVER]),
+    "Priority": ("ordinary", ["priority-mail"]),
+    "Priority, Shown in Part": ("ordinary", ["priority-mail", FAIR, "priority-mail", "first:1", COVER]),
+    "People with Priority": ("ordinary", ["priority-people"]),
+    "Print": ("ordinary", [COVER, "print"]),
+    # ("!" are accounts where someone with a known name wrote from another
+    # address, and one mail names others only.)
+    "Another Address": ("ordinary!", ["go:new-senders"]),
+    "Two Addresses": ("ordinary!", ["go:new-senders", "show-both"]),
+    # ("=" has filters at Gmail, and the permission to change them.)
+    "Filters": ("ordinary=", ["filters", "close", f"Filters>account:{STUDIO}"]),
+    "Edit Filter": ("ordinary=", ["filters", "close", f"Filters>account:{STUDIO}", "Filters>edit"]),
+    "Permission for Filters": ("ordinary", ["filters", "close", "Filters>add"]),
+    "Blocked at Gmail": ("ordinary=", [COVER, "block-there", "go:trash", "sender"]),
+    "Not Named": ("ordinary!", ["go:new-senders", "next", "accept", "go:inbox"]),
+    "One Account Read-only": ("ordinary", ["read-only:yes:sam@harbour.example", COVER]),
+    "Unread Cards": ("ordinary", ["list:cards"]),
+    "Simple List": ("ordinary", ["list:simple"]),
+    "Newsletter": ("ordinary", [WEEKLY]),
+    "Small Sidebar": ("ordinary", ["sidebar:strip", COVER]),
+    "No Sidebar": ("ordinary", ["sidebar:hidden", COVER]),
+    "Over the List": ("ordinary", ["open-mail:over"]),
+    "Over the List, Cards": ("ordinary", ["open-mail:over", "list:cards"]),
+    "Over the List, Mail": ("ordinary", ["open-mail:over", COVER]),
+    "Drafts": ("ordinary", ["go:drafts"]),
+    "Trash": ("ordinary", ["go:trash"]),
+    "All Mail": ("ordinary", ["go:all"]),
+    "Found": ("ordinary", ["go:search:cover from:mona"]),
+    "Nothing Found": ("ordinary", ["go:search:zeppelin"]),
+    "Accounts": ("ordinary", ["accounts"]),
+    "Empty Inbox": ("empty", []),
+    "Turned Off": ("off", []),
+    "No Accounts": ("none", []),
+    # (The window it came from closes: the desktop stacks the two, and only
+    # the front one of a stack can be tiled.)
+    "Own Window": ("ordinary", [COVER, "open-window", "close"]),
+    "Answer": ("ordinary", [COVER, "reply:all"]),
+    "Answer, Every Field": ("ordinary", [COVER, "reply:all", "addresses", "show-row:1", "show-row:2"]),
+    "Answer, Quote": ("ordinary", [COVER, "reply", "quote-show"]),
+    "Answer Over the List": ("ordinary", ["open-mail:over", COVER, "reply:all"]),
+    "Forward": ("ordinary", [COVER, "reply:forward"]),
+    "Draft": ("ordinary", ["go:drafts", POSTER]),
+    "Goes Later": ("ordinary", [COVER, "reply:all", "send-at:1799935500", "go:drafts", COVER]),
+    "New Mail": ("ordinary", ["new-mail", "close"]),
+    "Answer, Own Window": ("ordinary", [COVER, "reply:all", "to-window", "close"]),
+    # ("+" are accounts where two new senders wrote.)
+    "Inbox, New Senders": ("ordinary+", [COVER]),
+    "Unread Cards, New Senders": ("ordinary+", ["list:cards"]),
+    "New Senders": ("ordinary+", ["go:new-senders"]),
+    "New Senders, Nobody": ("ordinary", ["go:new-senders"]),
+    "New Senders Over the List": ("ordinary+", ["open-mail:over", "go:new-senders"]),
+    "Invitation": ("ordinary", [FAIR]),
+    "Invitation, Own Window": ("ordinary", [FAIR, "open-window", "close"]),
+    "Sender": ("ordinary", [WEEKLY, "sender"]),
+    "Mailing List": ("ordinary", [WEEKLY, "show-pictures"]),
+    "Snoozed": ("ordinary", [COVER, "snooze:friday 9", "go:snoozed"]),
+    "Set Aside": ("ordinary", [COVER, "set-aside", "go:aside"]),
+    "No Answer Yet": ("ordinary", ["go:no-answer"]),
+    "Snooze": ("ordinary", [COVER, "snooze"]),
+    "Make a Task": ("ordinary", [COVER, "task"]),
+    "Add a Note": ("ordinary", [FAIR, "invite-note"]),
+    "Tell Me": ("ordinary", ["new-mail", "New Mail>remind:4", "close"]),
+    "Signatures": ("ordinary", ["signatures", "Signatures>add", "close"]),
+    "Templates": ("ordinary", ["templates", "Templates>add", "close"]),
+    "No Templates": ("ordinary", ["templates", "close"]),
+    "Single Keys": ("ordinary", ["keys"]),
+    "About": ("ordinary", ["about-app"]),
+}
+# These open a window of their own.
+WINDOWS = {"open-window", "keys", "about-app", "new-mail", "to-window", "signatures", "templates", "snooze", "task", "invite-note", "priority-people", "print", "show-both", "filters", "edit"}
+WORK = Path(tempfile.mkdtemp(prefix="ui-lint-", dir=desk.DESKS))
+STANDINS = []
+SIZES = {}
+TO_DO = {}
+
+
+def end():
+    for p in STANDINS:
+        p.terminate()
+        p.wait(10)
+    shutil.rmtree(WORK)
+
+
+def entry(name):
+    accounts, then = ENTRIES[name]
+    accounts, strangers, others, filters = accounts.rstrip("+!="), accounts.endswith("+"), accounts.endswith("!"), accounts.endswith("=")
+    here = WORK / name.lower().replace(" ", "-").replace(",", "")
+    (here / "google").mkdir(parents=True, mode=0o700)
+    (here / "config/mailroom").mkdir(parents=True)
+    # (No service: it would outlive the window that is looked at.)
+    (here / "config/mailroom/settings.json").write_text(json.dumps({"background": False, "welcomed": True} | SIZES))
+    log = open(here / "standin.log", "w")
+    server = subprocess.Popen([desk.BIN / "examples/standin", accounts, str(desk.free_port()), here / "google", here / "data/datebook"], env=os.environ | {"MAILROOM_NOW": desk.NOW}, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
+    STANDINS.append(server)
+    desk.until("the stand-in", lambda: server.poll() is not None or "}" in (here / "standin.log").read_text())
+    env = json.loads((here / "standin.log").read_text().splitlines()[0]) | {
+        "XDG_DATA_HOME": str(here / "data"), "XDG_CONFIG_HOME": str(here / "config"), "XDG_CACHE_HOME": str(here / "cache"),
+        "MAILROOM_NOW": desk.NOW, "MAILROOM_ENGINE": str(desk.HERE / "work/engine"), "MAILROOM_APPS": str(here / "apps"),
+    }
+    desk.stubs(here / "apps", here / "asked")
+    # (The inbox is there when the window opens, as on every day but the first.)
+    if accounts not in ("off", "none"):
+        if filters:
+            desk.filters(env)
+        for new in (False, True)[: 1 + (strangers or others)]:
+            if new:
+                (desk.others if others else desk.strangers)(env["OLO_GOOGLE_API"])
+            subprocess.run([desk.BIN / "mailroom", "--sync"], env=os.environ | env, check=True, timeout=60, stdout=subprocess.DEVNULL)
+        # (A program that takes over the filling waits for Gmail's minute to
+        # be over. Here nobody counts it.)
+        for f in (here / "data/mailroom").glob("*/filling"):
+            f.unlink()
+    if then:
+        TO_DO[env["OLO_GOOGLE_API"]] = then
+    return (name, ["mailroom"], env, False)
+
+
+def begin(lint, pid):
+    """Runs an entry's commands, once, in the window that has just opened,
+    and waits for the one they open."""
+    env = dict(e.split("=", 1) for e in Path(f"/proc/{pid}/environ").read_text().split("\0") if "=" in e)
+    todo = TO_DO.pop(env.get("OLO_GOOGLE_API"), [])
+    trees = lambda: lint.ask_app(pid, {"tree": True}) or []
+    text = lambda: any(n["role"] == "TextInput" and not n.get("name") for w in trees() for n in w["nodes"])
+    for c in todo:
+        # ("Title>command" is for another window than the first.)
+        title, c = c.rsplit(">", 1) if ">" in c else ("Mailroom", c)
+        title = desk.said(title, env.get("OLO_LANGUAGE"))
+        def takes():
+            window = next((w for w in trees() if w["title"] == title), None)
+            gives = lambda c: (window and lint.ask_app(pid, {"invoke_in": {"surface": window["surface"], "command": c}}) or {}).get("ok")
+            if gives(c):
+                return True
+            # (Whose name it is shows in the mail that was sent, and that may
+            # come after this one was opened.)
+            if c == "show-both":
+                gives("go:inbox")
+                time.sleep(0.3)
+                gives("go:new-senders")
+                time.sleep(0.5)
+        # (What it is about may still be on its way.)
+        desk.until(f"a window that takes {c}", takes)
+        if c in WINDOWS:
+            desk.until(f"the window of {c}", lambda: len(trees()) > 1)
+        # (An answer needs the mail it answers.)
+        if c.startswith("show:"):
+            desk.until("the mail", lambda: text() or any(n["role"] == "Document" and n.get("value") for w in trees() for n in w["nodes"]))
+        if c.startswith("reply") or c in ("new-mail", "to-window") or c == "add" and title != desk.said("Filters", env.get("OLO_LANGUAGE")):
+            desk.until("a text to write in", text)
+        if c.startswith("send-at"):
+            desk.until("the letter to go", lambda: not text())
+        if c == "close":
+            desk.until("the end of the first window", lambda: len(trees()) == 1)
+
+
+def main():
+    path = desk.TREE / "tools/dev/ui-lint"
+    for flag, key, read in (("--text", "text_size", int), ("--spacing", "spacing", str)):
+        if flag in sys.argv:
+            i = sys.argv.index(flag)
+            SIZES[key] = read(sys.argv[i + 1])
+            del sys.argv[i : i + 2]
+    # (It reads which build it looks at while it loads.)
+    sys.argv[:] = [str(path), "--dev", *sys.argv[1:]]
+    lint = importlib.util.module_from_spec(importlib.util.spec_from_loader("olo_ui_lint", importlib.machinery.SourceFileLoader("olo_ui_lint", str(path))))
+    lint.__spec__.loader.exec_module(lint)
+    # (Olo's own results, in the person's home, stay as they are.)
+    lint.CACHE = str(WORK / "cache.json")
+    atexit.register(end)
+    said = [a for a in sys.argv[1:] if a in ENTRIES]
+    names = said or list(ENTRIES)
+    listed = {"--list", "--help", "-h"} & set(sys.argv)
+    made = [(n, ["mailroom"], {}, False) for n in ENTRIES] if listed else [entry(n) for n in names]
+    lint.apps = lambda home: made
+    drawn = lint.drawn
+
+    def ours(pid, *a, **k):
+        """Without what isn't Mailroom's to mend, Olo's keyboard profiles list
+        Olo's own apps alone, and without what is meant. Done over a mail is
+        what Gmail calls archive, and ends no group of a form. The beginning
+        of a mail's text follows its subject, wherever that ends. The letter
+        in a person's circle is beside two lines and level with neither, and
+        the sidebar's headings belong to no line of the mail. A file is as
+        wide as its name, and so is a label, and ends where it likes. The day on an invitation's
+        leaf stands beside three lines. And in Unread Cards the kinds'
+        headings and Show All stand between rows."""
+        found = drawn(pid, *a, **k)
+        if found is not None and TO_DO:
+            begin(lint, pid)
+            found = drawn(pid, *a, **k)
+        code = Path(f"/proc/{pid}/environ").read_text().split("OLO_LANGUAGE=")[1:]
+        in_words = lambda english: desk.said(english, code[0].split("\0")[0] if code else None)
+        free = f"(You’re |{re.escape(in_words('You’re free'))})"
+        cards = any(n["role"] == "Heading" and n.get("name") == in_words("Newsletters") for w in lint.ask_app(pid, {"tree": True}) or [] for n in w["nodes"])
+
+        def meant(f):
+            kind, text = f["kind"], f["text"]
+            return (
+                kind == "menus" and "keyboard profile" in text
+                or kind == "after-commit" and 'Button "Done"' in text
+                or kind == "near-edge" and re.search("…” \\(x .*…” under it", text)
+                or kind == "near-level" and (re.match(r"“.” and “\D", text) or re.match(r"“[A-Z@.]+” and ", text) or re.match(rf"“\d\d?” and “{free}", text))
+                or kind == "uneven-rows" and cards
+                # (The leaf's month, in a language that writes it longer.)
+                or kind == "near-level" and "” and “Plan the spring fair”" in text
+                # (Bcc's word ends where the fields do. The room around it that
+                # takes a click is a little wider.)
+                or kind == "control-edges" and f'Button "{in_words("Bcc")}"' in text
+                # (What, when and "You're free" are the lines of one text.)
+                or kind == "crowded" and re.search('"(Plan the spring fair|Tomorrow, [^"]*)" and Label "(Tomorrow, |You’re free)', text)
+                or kind == "control-edges" and "on the right" in text and re.search(r'Button "([^"]+\.pdf|Trade fair|Clients / Museum)"', text)
+            )
+
+        return found and [(t, f) for t, f in found if not meant(f)]
+
+    lint.drawn = ours
+    return lint.main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

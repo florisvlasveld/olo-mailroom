@@ -1,0 +1,109 @@
+# Builds WPE WebKit, the engine that draws mail, for x86_64 and aarch64, as
+# tools/engine has it, and keeps it as a release of its own, engine-VERSION.
+# build.yml takes it from there: the engine takes hours, and Mailroom minutes.
+#
+# By hand, after VERSION in tools/engine has changed. A part of the build may
+# not take more than 6 hours at GitHub, and an x86_64 machine there has 4
+# processors, so what was compiled is kept (ccache). When a run ends too
+# soon, start it again: it goes on from there.
+#
+# The source goes with it, as the LGPL asks: the very file it was built from.
+name: Engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Keep it as a release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: engine
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  ENGINE_DIR: /mnt/engine
+  ENGINE_TOOL: docker
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Room for the build
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo mkdir -p "$ENGINE_DIR"
+          sudo chown "$(id -u):$(id -g)" "$ENGINE_DIR"
+          df -h / "$ENGINE_DIR"
+          nproc; free -g
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.ENGINE_DIR }}/ccache
+          key: engine-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: engine-${{ matrix.arch }}-
+      - run: tools/engine configure
+      # (It stops in time to keep what it has.)
+      - id: compile
+        run: |
+          jobs=$(nproc) memory=$(free -g | awk '/^Mem:/ { print $2 - 2 }')
+          if ENGINE_JOBS=$jobs ENGINE_MEMORY=${memory}g timeout 300m tools/engine build; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The engine isn't finished. Start this run again: it goes on from here."
+          fi
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ${{ env.ENGINE_DIR }}/ccache
+          key: engine-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Finished
+        run: test "${{ steps.compile.outputs.done }}" = true
+      - name: What ships
+        run: |
+          tools/engine install
+          tools/engine libraries
+          tools/engine page
+          tools/engine page test --release --workspace
+          tools/engine pack ${{ matrix.arch }} dist
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-${{ matrix.arch }}
+          path: dist/*
+
+  publish:
+    needs: build
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: engine-*
+          merge-multiple: true
+          path: dist
+      - run: |
+          set -euo pipefail
+          name=$(tools/engine version)
+          cat > notes.md <<'NOTES'
+          The browser engine that Mailroom ships, WPE WebKit, as it was released, built by `tools/engine`. Nobody has to install this: it is in each archive of Mailroom.
+
+          The source it was built from is here too.
+          NOTES
+          gh release create "$name" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "The engine: ${name#engine-}" --notes-file notes.md --latest=false --prerelease dist/*

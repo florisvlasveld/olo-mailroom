@@ -1,0 +1,1993 @@
+# Mailroom in ru: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+unread
+непрочитанное
+
+Done with {n}
+one: Готово ({n})
+few: Готово ({n})
+many: Готово ({n})
+
+Remove Star
+Снять звёздочку
+
+Add Label
+Добавить ярлык
+
+Remove Label
+Снять ярлык
+
+Move
+Переместить
+
+Mark as Spam
+Отметить как спам
+
+Snooze
+Отложить
+
+Mute
+Игнорировать
+
+Unmute
+Не игнорировать
+
+Unblock
+Разблокировать
+
+Send and Done
+Отправить и готово
+
+Invitations
+Приглашения
+
+Newsletters
+Рассылки
+
+Spam
+Спам
+
+Label {}
+Ярлык «{}»
+
+Remove label {}
+Снять ярлык «{}»
+
+Label
+Ярлык
+
+No labels in this account
+В этой учётной записи нет ярлыков
+
+Quit Mailroom
+Завершить Mailroom
+
+Find in This Mail…
+Найти в этом письме…
+
+Zoom In on This Sender
+Крупнее для этого отправителя
+
+Zoom Out on This Sender
+Мельче для этого отправителя
+
+Usual Size
+Обычный размер
+
+Darken This Mail
+Затемнить это письмо
+
+Label…
+Ярлык…
+
+Make a Task…
+Создать задачу…
+
+It isn’t on this computer.
+Этого нет на компьютере.
+
+starred
+помеченное
+
+No Answer Yet
+Пока без ответа
+
+All Mail
+Вся почта
+
+New Senders
+Новые отправители
+
+The copy on this computer can’t be used: {}
+Копию на этом компьютере нельзя использовать: {}
+
+This draft isn’t there any more.
+Этого черновика больше нет.
+
+This draft isn’t on this computer yet.
+Этого черновика ещё нет на компьютере.
+
+This mail isn’t there any more.
+Этого письма больше нет.
+
+as last time with {}
+как в прошлый раз: {}
+
+This mail isn’t on this computer yet.
+Этого письма ещё нет на компьютере.
+
+From
+От
+
+To
+Кому
+
+Cc
+Копия
+
+Forwarded message
+Пересылаемое сообщение
+
+On {}, {} wrote:
+{}, {} пишет:
+
+“{}” isn’t on this computer yet, and Gmail can’t be reached.
+«{}» ещё нет на этом компьютере, а Gmail недоступен.
+
+What the other program wrote is gone there by now.
+Того, что написала другая программа, там уже нет.
+
+“{}” can’t be added: {}
+Не удалось добавить «{}»: {}
+
+from
+от
+
+Google doesn’t give this permission any more. Try again to ask for it.
+Google больше не даёт это разрешение. Попробуйте запросить его снова.
+
+Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.
+Google больше не принимает вход для этой учётной записи. Войти снова можно в «Настройках», в разделе «Интеграции».
+
+The Gmail API is off for this account.
+Для этой учётной записи Gmail API выключен.
+
+Mailroom is read-only now.
+Mailroom сейчас только читает почту.
+
+Gmail’s answer: {}
+Ответ Gmail: {}
+
+Gmail refused it and didn’t say why.
+Gmail отклонил запрос и не сообщил причину.
+
+Gmail wants a pause. Try again in a minute.
+Gmail просит подождать. Попробуйте снова через минуту.
+
+Gmail can’t be reached now.
+Gmail сейчас недоступен.
+
+Doesn’t have: {}
+Не содержит: {}
+
+Has: {}
+Содержит: {}
+
+Subject: {}
+Тема: {}
+
+To {}
+Кому: {}
+
+Has a file
+Есть файл
+
+All mail
+Все письма
+
+Larger than {}
+Больше {}
+
+Smaller than {}
+Меньше {}
+
+Delete it
+Удалить
+
+Mark as important
+Отметить как важное
+
+Skip the inbox
+Не помещать во «Входящие»
+
+Never send to Spam
+Никогда не отправлять в спам
+
+Never mark as important
+Никогда не отмечать как важное
+
+Mark as read
+Отметить как прочитанное
+
+Mark as unread
+Отметить как непрочитанное
+
+Remove the star
+Снять звёздочку
+
+Star it
+Отметить звёздочкой
+
+Send a copy to {}
+Отправить копию на {}
+
+Permission for Filters
+Разрешение для фильтров
+
+Google says that you didn’t give this permission. Nothing was changed.
+Google сообщает, что вы не дали это разрешение. Ничего не изменено.
+
+You gave it for {}. Mailroom needs it for {}, so it kept nothing.
+Вы дали его для {}. Mailroom оно нужно для {}, поэтому ничего не сохранено.
+
+Olo has no sign-in for this account. You can sign in again in Preferences, under Integrations.
+У Olo нет входа для этой учётной записи. Войти снова можно в «Настройках», в разделе «Интеграции».
+
+Google can’t be reached now.
+Google сейчас недоступен.
+
+It didn’t work: {}
+Не получилось: {}
+
+Open Google’s Page
+Открыть страницу Google
+
+Open It Again
+Открыть ещё раз
+
+Google may say that it hasn’t checked the app. That is the one you made for Olo yourself.
+Google может предупредить, что не проверял приложение. Это то приложение, которое вы сами создали для Olo.
+
+Mailroom waits for your answer on Google’s page…
+Mailroom ждёт вашего ответа на странице Google…
+
+To change filters, Gmail wants a permission that Olo’s sign-in doesn’t have. Google asks you for it on a page of its own, for {}.
+Чтобы менять фильтры, Gmail требует разрешение, которого нет у входа Olo. Google запросит его на своей странице, для {}.
+
+Mailroom uses it for filters and nothing else, and keeps it in your keyring. Forget Permission, in the window Filters, takes it off this computer again.
+Mailroom использует его только для фильтров и хранит в вашей связке ключей. Команда «Забыть разрешение» в окне «Фильтры» удалит его с этого компьютера.
+
+Filters
+Фильтры
+
+Gmail won’t do this any more with new mail. What came in before stays as it is.
+Gmail больше не будет делать это с новыми письмами. Всё, что пришло раньше, останется как есть.
+
+Remove Filter
+Удалить фильтр
+
+The filter is still there. {}
+Фильтр остался. {}
+
+Mailroom takes its permission for the filters of {} off this computer. The filters stay, and go on working. To change one again, Google asks you again.
+Mailroom удалит с этого компьютера своё разрешение на фильтры {}. Фильтры останутся и продолжат работать. Когда вы снова захотите изменить фильтр, Google спросит вас ещё раз.
+
+Forget
+Забыть
+
+Forget Permission
+Забыть разрешение
+
+Asking Gmail…
+Запрос к Gmail…
+
+This account has no filters. One sorts mail at Gmail as it comes in, also when this computer is off.
+У этой учётной записи нет фильтров. Фильтр разбирает новую почту прямо в Gmail, даже когда этот компьютер выключен.
+
+Mailroom is read-only for this account.
+Для этой учётной записи Mailroom только читает почту.
+
+It sends copies, so you change it at Gmail.
+Этот фильтр отправляет копии, поэтому изменить его можно только в Gmail.
+
+Edit…
+Изменить…
+
+New Filter…
+Новый фильтр…
+
+Edit Filter…
+Изменить фильтр…
+
+Remove Filter…
+Удалить фильтр…
+
+Forget Permission…
+Забыть разрешение…
+
+Doesn’t have:
+Не содержит:
+
+Has:
+Содержит:
+
+Subject:
+Тема:
+
+Such as: invoice OR receipt
+Например: счёт OR квитанция
+
+Such as: news@example.org, or example.org
+Например: news@example.org или example.org
+
+Edit Filter
+Изменить фильтр
+
+New Filter
+Новый фильтр
+
+The new filter is there, and so is the old one. {}
+Новый фильтр создан, но и старый остался. {}
+
+Label:
+Ярлык:
+
+For mail that comes in at {}.
+Для писем, которые приходят на {}.
+
+No Label
+Без ярлыка
+
+What Gmail does with it
+Что Gmail с ними сделает
+
+It also has this, which stays: {}.
+В фильтре есть и другое, оно останется: {}.
+
+Telling Gmail…
+Передаём Gmail…
+
+Gmail does this from now on, also when this computer is off. Mail that is there already stays as it is.
+Теперь Gmail будет делать это всегда, даже когда этот компьютер выключен. Письма, которые уже пришли, останутся как есть.
+
+Choose which mail it is about, and what Gmail does with it.
+Выберите, для каких писем этот фильтр и что Gmail с ними сделает.
+
+Gmail doesn’t block {} any more.
+Gmail больше не блокирует {}.
+
+Gmail throws away what {} writes, also when this computer is off.
+Gmail удаляет всё, что пишет {}, даже когда этот компьютер выключен.
+
+Gmail doesn’t block {} yet. {}
+Gmail ещё не блокирует {}. {}
+
+Gmail still blocks {}. {}
+Gmail всё ещё блокирует {}. {}
+
+Block in Gmail Too
+Заблокировать и в Gmail
+
+In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}
+В Mailroom адрес {} больше не заблокирован, но Gmail по-прежнему удаляет эти письма для учётной записи {}. {}
+
+Still Blocked at Gmail
+Всё ещё заблокировано в Gmail
+
+Search all mail
+Искать во всей почте
+
+What do you want to do?
+Что вы хотите сделать?
+
+From: {}
+От: {}
+
+File: {}
+Файл: {}
+
+Label: {}
+Ярлык: {}
+
+After {}
+После {}
+
+Before {}
+До {}
+
+Not {}
+Не {}
+
+Choose mail of one account for this
+Выберите для этого письма одной учётной записи
+
+Choose a mail first
+Сначала выберите письмо
+
+No label with that name
+Нет ярлыка с таким названием
+
+Mail from “{}”
+Письма от «{}»
+
+For this conversation
+Для этой беседы
+
+For {n} conversations
+one: Для {n} беседы
+few: Для {n} бесед
+many: Для {n} бесед
+
+Search all mail for “{}”
+Искать «{}» во всей почте
+
+Such as: friday 9, tomorrow, in 3 days
+Например: friday 9, tomorrow, in 3 days
+
+where {}’s mail went before
+сюда уже попадали письма от {}
+
+Mail from
+Письма от
+
+saved search
+сохранённый запрос
+
+the last 7 days
+последние 7 дней
+
+this year, {}
+этот год, {}
+
+contains “{}”
+содержит «{}»
+
+File name
+Имя файла
+
+File Name
+Имя файла
+
+{n} conversations
+one: {n} беседа
+few: {n} беседы
+many: {n} бесед
+
+Heading
+Заголовок
+
+Their mail stands on top of the inbox until it’s done, also when you’ve read it.
+Их письма стоят вверху «Входящих», пока вы не нажмёте «Готово», даже если вы их уже прочитали.
+
+The people you write to most appear here once Mailroom has your sent mail.
+Люди, которым вы пишете чаще всего, появятся здесь, когда Mailroom загрузит вашу отправленную почту.
+
+These are the people you write to most. For anyone else, use the card of the sender.
+Это люди, которым вы пишете чаще всего. Для остальных есть карточка отправителя.
+
+People with Priority
+Люди с приоритетом
+
+Save Search
+Сохранить запрос
+
+It stands in the sidebar, under Saved Searches.
+Он появится на боковой панели, в разделе «Сохранённые запросы».
+
+Name of This Account
+Имя этой учётной записи
+
+Only Mailroom uses this name. Without one it shows the address.
+Это имя видно только в Mailroom. Без него показывается адрес.
+
+A page on the web, or an address to write to.
+Страница в интернете или адрес, на который можно написать.
+
+Empty it to take the link away.
+Очистите поле, чтобы убрать ссылку.
+
+example.org
+example.org
+
+Save as Template
+Сохранить как шаблон
+
+Words in [brackets] are blanks. Mailroom asks you to fill them in.
+Слова в [скобках] обозначают пропуски. Mailroom попросит вас их заполнить.
+
+Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+Например: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+
+This isn’t a moment ahead.
+Нужно время в будущем.
+
+Send Later
+Отправить позже
+
+It comes back {}.
+Вернётся: {}.
+
+It goes to {} with your answer.
+Заметку вместе с вашим ответом получит {}.
+
+Answer with a Note
+Ответить с заметкой
+
+Such as: I’ll be ten minutes late
+Например: опоздаю на десять минут
+
+Tickbox didn’t add it: {}
+Tickbox не добавил задачу: {}
+
+Add Task
+Добавить задачу
+
+A date, #project, @label and p1 work here as they do in Tickbox.
+Дата, #project, @label и p1 работают здесь так же, как в Tickbox.
+
+With a link to this mail
+Со ссылкой на это письмо
+
+Make a Task
+Создать задачу
+
+Task
+Задача
+
+(no subject)
+(без темы)
+
+Gmail didn’t say why.
+Gmail не сообщил причину.
+
+Gmail refused this change. Until you choose, your mail shows it as done.
+Gmail отклонил это изменение. Пока вы не решите, что с ним делать, ваша почта показывает его как выполненное.
+
+Gmail refused these changes. Until you choose, your mail shows them as done.
+Gmail отклонил эти изменения. Пока вы не решите, что с ними делать, ваша почта показывает их как выполненные.
+
+Discard Change
+Отбросить изменение
+
+Discard Changes
+Отбросить изменения
+
+Your mail shows again as Gmail has it
+Ваша почта снова выглядит так, как в Gmail
+
+Refused Changes
+Отклонённые изменения
+
+The next mail
+Следующее письмо
+
+The previous one
+Предыдущее письмо
+
+Back to the list
+Назад к списку
+
+The next message in it
+Следующее письмо в беседе
+
+The previous message
+Предыдущее письмо в беседе
+
+Select more
+Выбрать ещё
+
+Every command
+Все команды
+
+The inbox
+Входящие
+
+Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label
+Помеченные. B: Отложенные, T: Отправлено, D: Черновики, A: Вся почта, L: ярлык
+
+New mail
+Новое письмо
+
+Reply to the sender. ⇧R in a window
+Ответить отправителю. В окне: ⇧R
+
+Reply to everyone. ⇧A in a window
+Ответить всем. В окне: ⇧A
+
+Forward. ⇧F in a window
+Переслать. В окне: ⇧F
+
+Done, and to the previous or the next
+Готово, затем предыдущее или следующее
+
+Set aside
+Оставить на потом
+
+Snooze…
+Отложить…
+
+Move…
+Переместить…
+
+The sender’s card
+Карточка отправителя
+
+Make a task
+Создать задачу
+
+These keys work while you aren’t typing. They follow Gmail’s own.
+Эти клавиши работают, пока вы не вводите текст. Они такие же, как в Gmail.
+
+Single Keys
+Одиночные клавиши
+
+A mail client, Gmail first. Neither Google nor the makers of Olo made it.
+Почтовая программа, в первую очередь для Gmail. Её создали не Google и не авторы Olo.
+
+(no title)
+(без названия)
+
+{} to {}
+{} - {}
+
+{}, {} to {}
+{}, {} - {}
+
+{}, {} to {}, {}
+{}, {} - {}, {}
+
+{}, and more times
+{}, повторяется
+
+You’re free
+Вы свободны
+
+You have something else then
+В это время у вас другое событие
+
+You have “{}” then
+В это время у вас «{}»
+
+You have “{}” and {n} others then
+one: В это время у вас «{}» и ещё {n} событие
+few: В это время у вас «{}» и ещё {n} события
+many: В это время у вас «{}» и ещё {n} событий
+
+You have {n} other things then
+one: В это время у вас {n} другое событие
+few: В это время у вас {n} других события
+many: В это время у вас {n} других событий
+
+{} is coming
+{} придёт
+
+{} isn’t coming
+{} не придёт
+
+{} may come
+{}: возможно, придёт
+
+This was cancelled
+Это событие отменено
+
+This has been
+Это событие уже прошло
+
+You said yes, but Datebook didn’t write it down
+Вы ответили «Да», но Datebook это не записал
+
+You said maybe, but Datebook didn’t write it down
+Вы ответили «Возможно», но Datebook это не записал
+
+You said no, but Datebook didn’t write it down
+Вы ответили «Нет», но Datebook это не записал
+
+You said yes
+Вы ответили «Да»
+
+You said maybe
+Вы ответили «Возможно»
+
+You said no
+Вы ответили «Нет»
+
+Your day, from Datebook.
+Ваш день, из Datebook.
+
+Answers from {} to {}
+Ответ уйдёт с адреса {} на {}
+
+Answers from {}
+Ответ уйдёт с адреса {}
+
+None of your addresses was invited.
+Ни один из ваших адресов не приглашён.
+
+Add a Note…
+Добавить заметку…
+
+Datebook
+Datebook
+
+Open in Datebook
+Открыть в Datebook
+
+This one
+Это событие
+
+New Mail
+Новое письмо
+
+Nothing on this computer.
+На этом компьютере ничего нет.
+
+Older mail can’t be searched while you’re offline.
+Без сети искать в старых письмах нельзя.
+
+Nothing more at Gmail.
+В Gmail больше ничего нет.
+
+Sending “{}”…
+Отправка «{}»…
+
+Sending “{}” in {}
+Отправка «{}» через {} с
+
+Send Now
+Отправить сейчас
+
+Back to the Inbox
+Назад во «Входящие»
+
+{n} new senders
+one: {n} новый отправитель
+few: {n} новых отправителя
+many: {n} новых отправителей
+
+Their mail waits here and doesn’t notify.
+Их письма ждут здесь, без уведомлений.
+
+Their mail waits here and doesn’t notify. What a blocked sender writes goes to Trash.
+Их письма ждут здесь, без уведомлений. Письма заблокированных отправителей попадают в корзину.
+
+Show All {n}
+one: Показать все ({n})
+few: Показать все ({n})
+many: Показать все ({n})
+
+Seen
+Прочитанные
+
+complete since {}
+первый полный месяц: {}
+
+Older, Found at Gmail
+Более старые, найдены в Gmail
+
+Show More from Gmail
+Показать ещё из Gmail
+
+Mark All Done: {}
+Отметить всё готовым: {}
+
+{}, not the address you know, {}
+{}, не тот адрес, который вы знаете, {}
+
+as {}
+группа: {}
+
+Goes To
+Поместить в группу
+
+No time
+Без срока
+
+came back
+вернулось
+
+back {}
+вернётся: {}
+
+no time
+без срока
+
+with files
+с файлами
+
+{n} messages
+one: {n} письмо
+few: {n} письма
+many: {n} писем
+
+No answer for {n} days
+one: Нет ответа {n} день
+few: Нет ответа {n} дня
+many: Нет ответа {n} дней
+
+Type a word, a name or a label
+Введите слово, имя или ярлык
+
+Getting your mail from Gmail…
+Загрузка вашей почты из Gmail…
+
+The inbox is empty
+Во «Входящих» пусто
+
+No spam
+Спама нет
+
+The Trash is empty
+Корзина пуста
+
+Nothing is set aside
+На потом ничего не оставлено
+
+Nothing is snoozed
+Отложенных писем нет
+
+You aren’t waiting for an answer
+Вы не ждёте ответов
+
+Nobody new
+Новых отправителей нет
+
+No mail here
+Здесь нет писем
+
+Mark All Done
+Отметить всё готовым
+
+Show Among People’s Mail
+Показывать среди писем от людей
+
+Mail from {}
+Письмо от {}
+
+Another Time…
+Другое время…
+
+Tickbox isn’t on this computer.
+Tickbox не установлен на этом компьютере.
+
+The task is in Tickbox.
+Задача добавлена в Tickbox.
+
+Mailroom asks “{}” to take you off this list. Nothing else is sent, and no page opens.
+Mailroom попросит «{}» убрать вас из этой рассылки. Больше ничего не отправляется, и никакая страница не открывается.
+
+Unsubscribe
+Отписаться
+
+“{}” has a page of its own to unsubscribe on, at {}. You go on there.
+У «{}» для отписки есть своя страница на {}. Продолжить нужно там.
+
+Send this mail to be taken off the list.
+Отправьте это письмо, чтобы вас убрали из рассылки.
+
+Mailroom is read-only now, so it asks nothing.
+Mailroom сейчас только читает почту, поэтому запрос не отправляется.
+
+“{}” doesn’t say how to unsubscribe. Block keeps this mail away.
+«{}» не сообщает, как отписаться. Кнопка «Заблокировать» избавит вас от этих писем.
+
+“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.
+«{}»: запрос не принят. Попробуйте позже или заблокируйте этого отправителя, тогда его письма будут попадать в корзину.
+
+Still on the List
+Вы всё ещё в рассылке
+
+You’re off the list of “{}”. A last mail may still come.
+Вы отписаны от рассылки «{}». Может прийти ещё одно, последнее письмо.
+
+Your inbox has {n} mails of “{}”. Are they done too?
+one: Во «Входящих» есть {n} письмо от «{}». Отметить и его готовым?
+few: Во «Входящих» есть {n} письма от «{}». Отметить и их готовыми?
+many: Во «Входящих» есть {n} писем от «{}». Отметить и их готовыми?
+
+Off the List
+Вы отписались
+
+Goes to {} because you put this sender there.
+Попадает в «{}»: вы сами поместили туда этого отправителя.
+
+Goes to {} because you wrote to this address before.
+Попадает в «{}»: вы уже писали на этот адрес.
+
+Goes to {} because it is an invitation.
+Попадает в «{}»: это приглашение.
+
+Goes to {} because Gmail counts it as promotions.
+Попадает в «{}»: Gmail относит это письмо к промоакциям.
+
+Goes to {} because Gmail counts it as updates.
+Попадает в «{}»: Gmail относит это письмо к оповещениям.
+
+Goes to {} because it is a mailing list.
+Попадает в «{}»: это рассылка.
+
+Goes to {} because no other rule fits.
+Попадает в «{}»: другие правила не подошли.
+
+This draft was sent or thrown away in another program.
+Этот черновик отправили или удалили в другой программе.
+
+Discard Draft
+Удалить черновик
+
+a mail without a subject
+письмо без темы
+
+The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
+Черновик в Gmail адресован не тем, кто был указан в этом окне. Проверьте получателей и отправьте его снова.
+
+It is larger than the 35 MB that Gmail takes.
+Письмо больше 35 МБ, а столько Gmail не принимает.
+
+Nobody is named to send it to.
+Не указано, кому отправить.
+
+One of its files is no longer on this computer.
+Одного из файлов письма больше нет на этом компьютере.
+
+Changes are off, so nothing is sent.
+Изменения отключены, поэтому ничего не отправляется.
+
+Gmail refused it: {}
+Gmail отклонил письмо: {}
+
+Did this go? {}
+Ушло ли это письмо? {}
+
+“{}” goes {}
+«{}» уйдёт: {}
+
+Goes {}, if Mailroom is open.
+Уйдёт: {}, если Mailroom открыт.
+
+Goes {}, if this computer is on.
+Уйдёт: {}, если этот компьютер включён.
+
+This Evening
+Сегодня вечером
+
+Tomorrow Morning
+Завтра утром
+
+Tomorrow Afternoon
+Завтра днём
+
+Monday Morning
+В понедельник утром
+
+The Day in the Mail
+День из письма
+
+Quoted text
+Цитируемый текст
+
+The engine that draws mail stopped twice on this one.
+Модуль показа писем дважды остановился на этом письме.
+
+Quoted text left out
+Цитируемый текст пропущен
+
+The mail couldn’t be prepared for printing.
+Не удалось подготовить письмо к печати.
+
+This mail has no page {}.
+В этом письме нет страницы {}.
+
+Sent to {}.
+Отправлено на принтер {}.
+
+It wasn’t printed: {}
+Не напечатано: {}
+
+“{}” wasn’t saved: {}
+Не удалось сохранить «{}»: {}
+
+you
+вам
+
+to {} and {n} others
+one: кому: {} и ещё {n}
+few: кому: {} и ещё {n}
+many: кому: {} и ещё {n}
+
+to {}
+кому: {}
+
+You
+Вы
+
+Goes {}
+Уйдёт: {}
+
+blind copy to {}
+скрытая копия: {}
+
+copy to {}
+копия: {}
+
+{n} earlier messages
+one: {n} предыдущее письмо
+few: {n} предыдущих письма
+many: {n} предыдущих писем
+
+Getting this message from Gmail…
+Загрузка этого письма из Gmail…
+
+The draft was sent or thrown away in another program.
+Черновик отправили или удалили в другой программе.
+
+Reply to All
+Ответить всем
+
+Forward
+Переслать
+
+This isn’t on this computer yet, and Gmail can’t be reached.
+Этого ещё нет на этом компьютере, а Gmail недоступен.
+
+Gmail doesn’t have this any more.
+В Gmail этого больше нет.
+
+Gmail doesn’t accept the sign-in. Sign in again in Integrations.
+Gmail не принимает вход. Войдите снова в разделе «Интеграции».
+
+Gmail didn’t send this: {}
+Gmail не передал это: {}
+
+Print
+Печать
+
+Preparing the pages…
+Подготовка страниц…
+
+“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.
+«{}» является программой, поэтому из письма она не открывается. Сохраните её, если доверяете отправителю.
+
+“{}” can’t be opened: {}
+Не удалось открыть «{}»: {}
+
+Saved {n} files in {}.
+one: {n} файл сохранён в папке «{}».
+few: {n} файла сохранены в папке «{}».
+many: {n} файлов сохранены в папке «{}».
+
+Copied the mail’s address at Gmail.
+Ссылка на письмо в Gmail скопирована.
+
+This message isn’t on this computer yet.
+Этого письма ещё нет на компьютере.
+
+Save Mail
+Сохранить письмо
+
+Find in This Mail
+Найти в этом письме
+
+Find in this mail
+Найти в этом письме
+
+The mail shows “{}”, but the link goes to {}.
+В письме указано «{}», но ссылка ведёт на {}.
+
+Open Anyway
+Всё равно открыть
+
+This link leads somewhere else
+Эта ссылка ведёт в другое место
+
+New Mail to This Address
+Новое письмо на этот адрес
+
+Save All in Downloads
+Сохранить всё в «Загрузки»
+
+Show This Label
+Показать этот ярлык
+
+{n} places
+one: Найдено: {n}
+few: Найдено: {n}
+many: Найдено: {n}
+
+Previous Place
+Предыдущее место
+
+Next Place
+Следующее место
+
+You blocked this sender. Their mail goes to Trash.
+Вы заблокировали этого отправителя. Его письма попадают в корзину.
+
+The name is {}’s, the address isn’t.
+Имя то же ({}), а адрес другой.
+
+The name shows another address than it came from.
+В имени указан не тот адрес, с которого пришло письмо.
+
+Show Both
+Показать оба
+
+Its picture is held back.
+Изображение в письме не загружено.
+
+Its pictures are held back.
+one: В письме не загружено {n} изображение.
+few: В письме не загружено {n} изображения.
+many: В письме не загружено {n} изображений.
+
+It waits until you decide.
+Письмо ждёт вашего решения.
+
+First mail from this address.
+Первое письмо с этого адреса.
+
+First mail
+Первое письмо
+
+Don’t Wait
+Не ждать
+
+It comes back {} when nobody answers.
+Вернётся, если никто не ответит: {}.
+
+Muted. Answers don’t come in the inbox.
+Беседа игнорируется. Ответы не попадают во «Входящие».
+
+You’re on Bcc. The others don’t see that you got this.
+Вы в скрытой копии. Другие не видят, что вы получили это письмо.
+
+This mail doesn’t name you. The others may not know that you got it.
+Вы не указаны в этом письме. Другие могут не знать, что вы его получили.
+
+Sender
+Отправитель
+
+You left this list on {}.
+Вы отписались от этой рассылки {}.
+
+Mailing list from
+Рассылка от
+
+Unsubscribe…
+Отписаться…
+
+{n} pictures from the internet are held back.
+one: Не загружено {n} изображение из интернета.
+few: Не загружено {n} изображения из интернета.
+many: Не загружено {n} изображений из интернета.
+
+Always for These Senders
+Всегда для этих отправителей
+
+Always for This Sender
+Всегда для этого отправителя
+
+The name says {}. The mail came from {}.
+В имени указано {}. Письмо пришло с {}.
+
+You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.
+{}: обычно вы пишете на {}. Это письмо пришло с {}. Если сомневаетесь, спросите этого человека другим способом.
+
+Trust This Address
+Доверять этому адресу
+
+Two Addresses
+Два адреса
+
+You’re on Bcc, so the others don’t see that you got this mail. An answer to everyone tells them.
+Вы в скрытой копии, поэтому другие не видят, что вы получили это письмо. Если ответить всем, они об этом узнают.
+
+This mail doesn’t name you, so the others may not know that you got it. An answer to everyone tells them.
+Вы не указаны в этом письме, поэтому другие могут не знать, что вы его получили. Если ответить всем, они об этом узнают.
+
+Reply to Everyone
+Ответить всем
+
+{} and {} others
+{} и ещё {}
+
+{} These are its words without the layout.
+{} Ниже текст письма без оформления.
+
+Replace All
+Заменить все
+
+Insert Picture
+Вставить изображение
+
+The engine that draws mail didn’t start: {}
+Модуль показа писем не запустился: {}
+
+“{}” isn’t on this computer.
+«{}» нет на этом компьютере.
+
+The engine that draws mail stopped.
+Модуль показа писем остановился.
+
+Mail can’t be shown safely here: {}
+Здесь нельзя безопасно показать письмо: {}
+
+Nothing from this address in a year.
+За год с этого адреса ничего не пришло.
+
+{n} mails in a year. You opened none.
+one: {n} письмо за год, ничего не открыто.
+few: {n} письма за год, ничего не открыто.
+many: {n} писем за год, ничего не открыто.
+
+{n} mails in a year. You opened all of them.
+one: {n} письмо за год, всё открыто.
+few: {n} письма за год, всё открыто.
+many: {n} писем за год, всё открыто.
+
+{} mails in a year. You opened {}.
+Писем за год: {}. Вы открыли: {}.
+
+As the Rules Have It
+По правилам
+
+Always
+Всегда
+
+Blocked. What this sender writes goes to Trash.
+Заблокировано. Письма этого отправителя попадают в корзину.
+
+Block in Gmail too
+Заблокировать и в Gmail
+
+Gmail then does it by itself, also when this computer is off
+Тогда Gmail делает это сам, даже когда этот компьютер выключен
+
+On top of the inbox
+Вверху «Входящих»
+
+Goes to
+Группа
+
+As in View
+Как в меню «Вид»
+
+As for Its Group
+Как у его группы
+
+Notify
+Уведомлять
+
+You left its list on {}.
+Вы отписались от его рассылки {}.
+
+Back: {}
+Вернулось: {}
+
+No answer from {} for {n} days
+one: {}: нет ответа {n} день
+few: {}: нет ответа {n} дня
+many: {}: нет ответа {n} дней
+
+{n} others
+one: ещё {n}
+few: ещё {n}
+many: ещё {n}
+
+{n} mails are back
+one: Вернулось {n} письмо
+few: Вернулись {n} письма
+many: Вернулось {n} писем
+
+{n} new mails
+one: {n} новое письмо
+few: {n} новых письма
+many: {n} новых писем
+
+Focused List
+Список с группами
+
+Unread Cards
+Карточки непрочитанных
+
+Simple List
+Простой список
+
+May not be read
+Нет доступа к почте
+
+The Gmail API is off
+Gmail API выключен
+
+Its copy can’t be read
+Не удаётся прочитать копию
+
+Labels
+Ярлыки
+
+Saved Searches
+Сохранённые запросы
+
+Spam, Trash
+Спам, корзина
+
+Remove Saved Search
+Удалить сохранённый запрос
+
+Accounts…
+Учётные записи…
+
+Name and Colour…
+Имя и цвет…
+
+Labels and More
+Ярлыки и другое
+
+Templates
+Шаблоны
+
+New Signature
+Новая подпись
+
+New Template
+Новый шаблон
+
+(no name)
+(без имени)
+
+Gmail’s
+Из Gmail
+
+No Signature
+Без подписи
+
+Add a signature to put it under your letters.
+Добавьте подпись, и она появится под вашими письмами.
+
+Add a text that you send more often.
+Добавьте текст, который вы часто отправляете.
+
+Remove Signature
+Удалить подпись
+
+Remove Template
+Удалить шаблон
+
+All read
+Всё прочитано
+
+{} from people
+От людей: {}
+
+{} automatic
+Автоматических: {}
+
+{} from people, {} automatic
+От людей: {}, автоматических: {}
+
+Sidebar
+Боковая панель
+
+Accept All
+Принять всех
+
+Save Search…
+Сохранить запрос…
+
+Open Mail Over the List
+Открывать письма поверх списка
+
+Looking at Gmail too…
+Ищем и в Gmail…
+
+{n} found
+one: Найдено: {n}
+few: Найдено: {n}
+many: Найдено: {n}
+
+Open in Its Own Window
+Открыть в отдельном окне
+
+{}, {}
+{}, {}
+
+{n} unread
+one: непрочитанных: {n}
+few: непрочитанных: {n}
+many: непрочитанных: {n}
+
+Open Integrations
+Открыть «Интеграции»
+
+Try Now
+Повторить сейчас
+
+the copy on this computer can’t be used: {}
+копию на этом компьютере нельзя использовать: {}
+
+Olo may not read this account’s mail.
+Olo не может читать почту этой учётной записи.
+
+sign in again.
+войдите снова.
+
+Turn On…
+Включить…
+
+the Gmail API is off for this account.
+для этой учётной записи Gmail API выключен.
+
+Trying again in a moment.
+Скоро попробуем снова.
+
+Trying again in {n} minutes.
+one: Повтор через {n} минуту.
+few: Повтор через {n} минуты.
+many: Повтор через {n} минут.
+
+Gmail can’t be reached. {}
+Gmail недоступен. {}
+
+Gmail refused the last check.
+Gmail отклонил последнюю проверку.
+
+Gmail refused the last check: {}
+Gmail отклонил последнюю проверку: {}
+
+Gmail refused {n} changes.
+one: Gmail отклонил {n} изменение.
+few: Gmail отклонил {n} изменения.
+many: Gmail отклонил {n} изменений.
+
+Offline. {n} changes go to Gmail when you’re back.
+one: Нет сети. {n} изменение уйдёт в Gmail, когда связь появится.
+few: Нет сети. {n} изменения уйдут в Gmail, когда связь появится.
+many: Нет сети. {n} изменений уйдут в Gmail, когда связь появится.
+
+Offline. {n} mails go out when you’re back.
+one: Нет сети. {n} письмо уйдёт, когда связь появится.
+few: Нет сети. {n} письма уйдут, когда связь появится.
+many: Нет сети. {n} писем уйдут, когда связь появится.
+
+Offline. {} and {} go to Gmail when you’re back.
+Нет сети. {} и {} уйдут в Gmail, когда связь появится.
+
+{n} changes
+one: {n} изменение
+few: {n} изменения
+many: {n} изменений
+
+{n} mails
+one: {n} письмо
+few: {n} письма
+many: {n} писем
+
+Offline.
+Нет сети.
+
+Offline. Last checked at {}.
+Нет сети. Последняя проверка: {}.
+
+This version only reads. Nothing changes at Gmail.
+Эта версия только читает почту. В Gmail ничего не меняется.
+
+Read-only. Changes are off.
+Только чтение. Изменения отключены.
+
+Turn Off…
+Разрешить…
+
+read-only. Changes are off.
+только чтение. Изменения отключены.
+
+Mailroom’s own file can’t be used
+Не удаётся использовать собственный файл Mailroom
+
+Opening your mail
+Открываем вашу почту
+
+1 Month
+1 месяц
+
+1 Year
+1 год
+
+{n} Years
+one: {n} год
+few: {n} года
+many: {n} лет
+
+{n} Months
+one: {n} месяц
+few: {n} месяца
+many: {n} месяцев
+
+Grey
+Серый
+
+Olo may not read this account’s mail. Sign in again and allow Gmail.
+Olo не может читать почту этой учётной записи. Войдите снова и разрешите доступ к Gmail.
+
+Getting its mail…
+Загрузка почты…
+
+Ready. {}
+Всё загружено. {}
+
+Ready. No messages
+Всё загружено. Писем нет
+
+Ready to read. Older mail follows when the battery is charged
+Уже можно читать. Старые письма загрузятся, когда зарядится батарея
+
+Ready to read. Older mail follows on a network that isn’t metered
+Уже можно читать. Старые письма загрузятся в сети без лимита трафика
+
+Ready to read. Older mail follows
+Уже можно читать. Старые письма загружаются
+
+Ready to read. Older mail follows: {} of {}
+Уже можно читать. Старые письма загружаются: {} из {}
+
+{}. Read-only
+{}. Только чтение
+
+Keep complete mail of the last
+Хранить письма целиком:
+
+Keep Complete Mail Of
+Хранить письма целиком
+
+Older mail stays at Gmail
+Старые письма остаются в Gmail
+
+Keep Files Too
+Хранить и файлы
+
+Name…
+Имя…
+
+Olo has no Google accounts yet
+В Olo ещё нет учётных записей Google
+
+Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
+Mailroom показывает почту учётных записей Google, в которые вы вошли в разделе «Интеграции». Войдите там и разрешите доступ к Gmail.
+
+Your mail, from the accounts Olo already has
+Ваша почта из учётных записей, которые уже есть в Olo
+
+You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
+Входить ещё раз не нужно. Mailroom читает список в «Настройки ▸ Интеграции» и никогда его не меняет.
+
+Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
+Старые письма остаются в Gmail. Поиск находит их там, и при наличии сети их можно читать.
+
+Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
+«Включить…» открывает в браузере страницу Google для этой учётной записи. Нажмите там «Включить». Если Google спросит о проекте, выберите тот, который использует Olo. Когда вы вернётесь, Mailroom проверит снова.
+
+Whose mail comes first?
+Чьи письма показывать первыми?
+
+These are the people you write to most. Tick whose mail stands on top of the inbox until it’s done.
+Это люди, которым вы пишете чаще всего. Отметьте тех, чьи письма будут стоять вверху «Входящих», пока вы не нажмёте «Готово».
+
+Mailroom notifies you of new mail, and so does Olo’s Mail. To hear of it once, quit Olo’s Mail there with Mail ▸ Quit. Leave Mail ticked under Integrations: Olo fills in one-time codes from your mail through it.
+О новых письмах вас уведомляют и Mailroom, и программа Mail из Olo. Чтобы уведомление приходило один раз, завершите её командой «Mail ▸ Завершить». Флажок Mail в разделе «Интеграции» не снимайте: через него Olo подставляет одноразовые коды из ваших писем.
+
+If you use Olo’s Mail too
+Если вы пользуетесь и программой Mail из Olo
+
+Open the Inbox
+Открыть «Входящие»
+
+Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+В Gmail ничего не меняется: ни отметки о прочтении, ни ярлыки, ни письма. Включить и выключить это можно в меню «{}».
+
+Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
+После этого Mailroom сможет менять почту {} в Gmail: отметки о прочтении, ярлыки и то, что вы отправляете.
+
+Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
+После этого Mailroom сможет менять вашу почту в Gmail: отметки о прочтении, ярлыки и то, что вы отправляете.
+
+Turn Off Read-only
+Выключить «Только чтение»
+
+Single Keys…
+Одиночные клавиши…
+
+Filters…
+Фильтры…
+
+Check with No Window Open
+Проверять почту без открытых окон
+
+Select All in This Mail
+Выделить всё в этом письме
+
+Select All Mail
+Выбрать все письма
+
+Commands…
+Команды…
+
+Open Mail
+Открывать письма
+
+Beside the List
+Рядом со списком
+
+Over the List
+Поверх списка
+
+Groups
+Группы
+
+Priority Shows
+Показывать в «Приоритете»
+
+Invitations in One Line
+Приглашения одной строкой
+
+Always Under Today
+Всегда под «Сегодня»
+
+People with Priority…
+Люди с приоритетом…
+
+Hidden
+Скрыта
+
+Narrow
+Узкая
+
+Switch
+Переключить
+
+Preview Lines
+Строки предпросмотра
+
+Pictures from the Internet
+Изображения из интернета
+
+Always Show
+Всегда показывать
+
+Ask for Each Sender
+Спрашивать для каждого отправителя
+
+Show for Senders I Know
+Показывать от знакомых отправителей
+
+Usual Text Size
+Обычный размер текста
+
+{} Points
+{} пт
+
+Compact
+Компактные
+
+Roomy
+Просторные
+
+Animations
+Анимация
+
+Single Keys Do Things
+Команды одиночными клавишами
+
+{n} selected
+one: Выбрано: {n}
+few: Выбрано: {n}
+many: Выбрано: {n}
+
+About Mailroom
+О приложении «Mailroom»
+
+Keyboard Shortcuts…
+Сочетания клавиш…
+
+Signatures…
+Подписи…
+
+Templates…
+Шаблоны…
+
+New Mail from Anywhere
+Новое письмо из любого приложения
+
+They need Mailroom to run with no window open.
+Для этого Mailroom должен работать без открытых окон.
+
+You said no to these keys. Choose them again to be asked again.
+Вы отказались от этого сочетания. Выберите его снова, чтобы запрос появился ещё раз.
+
+Another app has these keys.
+Это сочетание занято другим приложением.
+
+Undo Send
+Отмена отправки
+
+{} seconds
+{} секунд
+
+Don’t Hold
+Не задерживать
+
+Hold
+Задерживать
+
+Hold and Notify
+Задерживать и уведомлять
+
+As for All Accounts
+Как для всех учётных записей
+
+Sender…
+Отправитель…
+
+Accept This Sender
+Принять этого отправителя
+
+Unblock This Sender
+Разблокировать этого отправителя
+
+Block This Sender
+Заблокировать этого отправителя
+
+Filter Mail Like This…
+Фильтровать похожие письма…
+
+This Sender Goes To
+Группа этого отправителя
+
+Never Show
+Никогда не показывать
+
+Pictures of This Sender
+Изображения этого отправителя
+
+Notify of This Sender
+Уведомлять об этом отправителе
+
+Give This Mail Priority
+Дать этому письму приоритет
+
+Remove Priority from This Mail
+Убрать приоритет у этого письма
+
+Open in Gmail
+Открыть в Gmail
+
+Copy Link to This Mail
+Копировать ссылку на это письмо
+
+Save as File…
+Сохранить как файл…
+
+Earlier This Month
+Ранее в этом месяце
+
+{}, outside {}
+{}, не из {}
+
+Move to Bcc
+Переместить в «Скрытая копия»
+
+Move to Cc
+Переместить в «Копия»
+
+Move to To
+Переместить в «Кому»
+
+{} more
+Ещё {}
+
+Bcc
+Скрытая копия
+
+Add {}
+Добавить: {}
+
+Add {} others
+Добавить ещё {}
+
+Go On in Its Own Window
+Продолжить в отдельном окне
+
+Answer
+Ответ
+
+Addresses and Subject
+Адреса и тема
+
+Signature
+Подпись
+
+Quotation
+Цитата
+
+Picture…
+Изображение…
+
+Another Signature
+Другая подпись
+
+Quote the Original
+Цитировать исходное письмо
+
+The Original
+Исходное письмо
+
+The original goes along below this
+Исходное письмо уйдёт вместе с этим, ниже текста
+
+Leave It Out
+Не включать
+
+Show the Original
+Показать исходное письмо
+
+Turn into Text
+Преобразовать в текст
+
+Open. The cross takes it away.
+Открыть. Крестик уберёт файл.
+
+Another program changed this draft.
+Другая программа изменила этот черновик.
+
+Keep Mine
+Оставить мой вариант
+
+Take Theirs
+Взять другой вариант
+
+Its moment has passed while this computer was off. Send it now, or choose another moment.
+Назначенное время прошло, пока этот компьютер был выключен. Отправьте письмо сейчас или выберите другое время.
+
+Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+Gmail не ответил, поэтому неизвестно, ушло ли письмо. Прежде чем отправлять его снова, посмотрите в «Отправлено».
+
+Saved {}
+Сохранено: {}
+
+Tell me in {n} days
+one: Сообщить через {n} день
+few: Сообщить через {n} дня
+many: Сообщить через {n} дней
+
+Tell Me When Nobody Answers
+Сообщить, если никто не ответит
+
+Tell Me When Nobody Answers in {n} Days
+one: Сообщить, если никто не ответит за {n} день
+few: Сообщить, если никто не ответит за {n} дня
+many: Сообщить, если никто не ответит за {n} дней
+
+This draft is open in another window.
+Этот черновик открыт в другом окне.
+
+“{}” isn’t an address.
+«{}» не является адресом.
+
+Another program sent this draft or threw it away. What you write now is a new one.
+Другая программа отправила или удалила этот черновик. То, что вы пишете сейчас, будет новым черновиком.
+
+Add its files again.
+Добавьте его файлы снова.
+
+This couldn’t be kept: {}
+Не удалось сохранить: {}
+
+Who is it for?
+Кому это письмо?
+
+There is no account to send it from. Sign in to one under Integrations in Preferences.
+Нет учётной записи, с которой можно его отправить. Войдите в неё в «Настройках», в разделе «Интеграции».
+
+The text says “{}”, and there is no file with it.
+В тексте есть «{}», но к письму не приложен файл.
+
+It has no subject.
+Тема не указана.
+
+“{}” is still empty.
+«{}» ещё не заполнено.
+
+You never wrote to {}. You did write to {}.
+Вы никогда не писали на {}. Но вы писали на {}.
+
+Send Anyway
+Всё равно отправить
+
+Send This Mail?
+Отправить это письмо?
+
+Template
+Шаблон
+
+“{}” is a folder. Make one file of it first.
+«{}» является папкой. Сначала сделайте из неё один файл.
+
+Picture.png
+Изображение.png
+
+“{}” isn’t a picture that can stand in a mail.
+«{}»: такое изображение нельзя вставить в письмо.
+
+Original as Text
+Исходное письмо как текст
+
+In {n} Days
+one: Через {n} день
+few: Через {n} дня
+many: Через {n} дней
+
+Don’t Tell Me
+Не сообщать
+
+Save as Template…
+Сохранить как шаблон…
+
+Align
+Выравнивание
+
+Centre
+По центру
+
+Add Row
+Добавить строку
+
+Add Column
+Добавить столбец
+
+Format
+Формат
+
+Strikethrough
+Зачёркнутый
+
+Without Looks
+Без оформления
+
+Default Font
+Шрифт по умолчанию
+
+Fixed Width
+Моноширинный
+
+Change Link…
+Изменить ссылку…
+
+Paste Without Look
+Вставить без оформления
+
+With its files this mail is {}, and Gmail takes 35 MB.
+С файлами это письмо занимает {}, а Gmail принимает не больше 35 МБ.
+
+Full
+Широкая
+
+File
+Файл
+
+From:
+От:
+
+To:
+Кому:
+
+From {}
+От: {}
+
+Set Aside [mailbox]
+На потом
+
+{} in One Line
+{} одной строкой
+
+Set Aside
+Оставить на потом
+
+Mail
+Почта

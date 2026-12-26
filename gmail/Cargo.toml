@@ -1,0 +1,26 @@
+[package]
+name = "mailroom-gmail"
+description = "The only part of Mailroom that knows Gmail: its requests, their pace and two guards, and a stand-in Gmail"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Every crate here is in Olo's lock file already, but for what the engine
+# brings.
+[dependencies]
+base64 = "0.22"
+jiff = "0.2"
+mailroom-engine = { path = "../mailroom-engine" }
+olo-google.workspace = true
+olo-net.workspace = true
+olo-pqc = { workspace = true, features = ["tls"] }
+olo-sync.workspace = true
+olo-system.workspace = true
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std"] }
+serde_json.workspace = true
+tracing.workspace = true
+ureq = { version = "3", default-features = false, features = ["gzip", "platform-verifier", "rustls-no-provider"] }
+
+[dev-dependencies]
+rusqlite = { version = "0.39", features = ["bundled"] }
+tempfile = "3"

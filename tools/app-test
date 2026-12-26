@@ -1,0 +1,2279 @@
+#!/usr/bin/python3
+"""Tests of the whole program: mailroom itself, on headless Olo desktops,
+against the stand-in Google. Each test is a fault a person would meet.
+
+  tools/app-test [--jobs N] [--list] [NAME...]
+
+Run tools/build TAG first, and build Olo's own programs for the desktop in
+the same checkout: cargo build -p app_server -p olo-bus -p olo-session
+-p olo-notifications. Each test has a desktop, a home, a bus and a
+stand-in of its own (see tools/desk), so several run at once.
+
+A wait looks for what should have happened and gives up after its
+deadline. How long something took is never a result.
+"""
+import concurrent.futures, contextlib, datetime, importlib.machinery, importlib.util, io, json, os, re, shutil, signal, socket, sqlite3, struct, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+loader = importlib.machinery.SourceFileLoader("desk", str(HERE / "tools/desk"))
+desk = importlib.util.module_from_spec(importlib.util.spec_from_loader("desk", loader))
+loader.exec_module(desk)
+EQUALS, ZERO = 13, 11
+ENTER, ESC, DOWN, UP, LEFT, RIGHT, CTRL, SHIFT, ALT, META = 28, 1, 108, 103, 105, 106, 29, 42, 56, 125
+Z, X, J, K, S, E, F, SLASH = 44, 45, 36, 37, 31, 18, 33, 53
+R, A, C, TAB, I, P = 19, 30, 46, 15, 23, 25
+# (The service is off in the other tests.)
+SERVED = ("--set", '{"background": true}')
+# The step of the filling after the inbox (engine/src/fill.rs).
+AFTER_INBOX, WHOLE = 3, 9
+# (A letter goes after five seconds, the shortest that Undo Send can be.)
+SOON = ("--set", '{"undo_send": 5}')
+PRIVATE, STUDIO = "sam@example.org", "sam@harbour.example"
+
+
+def all_clean(asked):
+    """No request has its token in its address."""
+    return all(a["clean"] or not a["account"] for a in asked)
+
+
+class T:
+    """A desktop with the app, and what a test asks of it."""
+
+    def __init__(self, name, *start, now=None, size="2560x1600", motion=None, rest=None):
+        """`motion`: so many times slower does everything move, that a look
+        can find it on its way. `rest`: why older mail waits."""
+        self.name, self.d, self.now, self.motion, self.rest = "t-" + name, desk.Desk("t-" + name), now, motion, rest
+        r = subprocess.run([HERE / "tools/desk", "start", self.name, size, "--light", "--scale", "2", *start], env={**os.environ, **({"MAILROOM_NOW": now} if now else {})}, capture_output=True, text=True, timeout=90)
+        assert r.returncode == 0, r.stdout + r.stderr
+        self.procs = []
+        # (No held keys: on a busy computer a key is let go late, and "the"
+        # was typed as "tthe".)
+        kept = json.loads(self.ts("ipc", '{"type":"get_settings"}'))["settings"]
+        kept["keyboard"]["repeat_rate_hz"] = 0
+        self.ts("ipc", json.dumps({"type": "set_settings", "settings": kept}))
+
+    # What it starts.
+
+    def env(self):
+        e = self.d.env()
+        if self.now:
+            e["MAILROOM_NOW"] = self.now
+        if self.motion is not None:
+            e["MAILROOM_MOTION"] = str(self.motion)
+        if self.rest:
+            e["MAILROOM_REST"] = self.rest
+        return e
+
+    def start(self, *args, now=None, exe=None, cut_off=False):
+        """`cut_off`: in a network of its own, which leads nowhere."""
+        if now:
+            self.now = now
+        log = open(self.d.dir / "mailroom.log", "a")
+        alone = ["unshare", "--user", "--map-current-user", "--net"] if cut_off else []
+        p = subprocess.Popen([*alone, exe or desk.BIN / "mailroom", *args], env=self.env(), stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+        self.procs.append(p)
+        return p
+
+    def app(self, exe=None, cut_off=False):
+        p = self.start(exe=exe, cut_off=cut_off)
+        self.wait("the window", lambda: self.d.window() and self.node("Button", "Focused List"))
+        # (While the first mail comes in, rows move under the pointer.)
+        self.wait("the inbox of every account", lambda: (s := self.stages()) and min(s) >= AFTER_INBOX)
+        return p
+
+    def whole(self):
+        """The app, with all there is in its copies: who was written to last,
+        and from where, is known by the mail that was sent."""
+        p = self.app()
+        self.wait("the whole copy", lambda: (s := self.stages()) and min(s) >= WHOLE, 40)
+        return p
+
+    def stages(self):
+        """The step at which the filling of each copy is."""
+        return [json.loads(m.get("fill") or '{"stage": 0}')["stage"] for m in self.metas()]
+
+    def cli(self, *args, ok=True):
+        r = subprocess.run([desk.BIN / "mailroom", *args], env=self.env(), capture_output=True, text=True, timeout=60)
+        assert (r.returncode == 0) == ok, f"{args}: {r.returncode} {r.stdout}{r.stderr}"
+        assert "standin-" not in r.stdout + r.stderr
+        return r.stdout + r.stderr
+
+    def ts(self, *args):
+        r = desk.ts(args[0], self.name, *args[1:], capture_output=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        return r.stdout
+
+    # What it sees.
+
+    def wait(self, what, read, seconds=20):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            with contextlib.suppress(OSError, StopIteration, ValueError):
+                if found := read():
+                    return found
+            time.sleep(0.05)
+        raise AssertionError(f"{what} didn't come")
+
+    def nodes(self, title=""):
+        w = self.d.window(title)
+        if not w:
+            return []
+        return [n for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] == w["title"] for n in t["nodes"]]
+
+    def menu(self):
+        """What the menu that is open offers."""
+        w = self.d.window("Mailroom")
+        return [n["name"] for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] != w["title"] for n in t["nodes"] if n["role"] == "MenuItem"]
+
+    def node(self, role, name, title=""):
+        return next((n for n in self.nodes(title) if n["role"] == role and name in (n.get("name") or "")), None)
+
+    def text(self, title=""):
+        return "\n".join(f"{n.get('name') or ''} {n.get('value') or ''}" for n in self.nodes(title))
+
+    def sees(self, *words, title=""):
+        for said in words:
+            self.wait(f"“{said}”", lambda: said in self.text(title))
+
+    def misses(self, said, title=""):
+        self.wait(f"an end to “{said}”", lambda: said not in self.text(title))
+
+    def still(self, what, read):
+        """What `read` finds, once two looks in a row find it in one place."""
+        last = [None]
+        def look():
+            n = read()
+            same, last[0] = n and last[0] and (n["x"], n["y"]) == (last[0]["x"], last[0]["y"]), n
+            time.sleep(0.1)
+            return n if same else None
+        return self.wait(what, look)
+
+    def still_looks(self, read):
+        """What `read` finds, once it stays the same for a second."""
+        last = [None, 0]
+        def look():
+            now = read()
+            last[:] = (now, last[1] + 1) if now == last[0] else (now, 0)
+            time.sleep(0.2)
+            return now if last[1] == 5 else None
+        return self.wait("a picture that stays", look)
+
+    def frames(self):
+        """How many frames the app has drawn since this was last asked."""
+        return sum(w["frames"] for w in self.d.ask(self.d.window("Mailroom")["pid"], {"frames": True}))
+
+    def colour(self, x, y):
+        """Red, green and blue at a place in the window."""
+        from PIL import Image  # (Olo's own pictures need it too.)
+        w = self.d.window("Mailroom")
+        c = next(v for v in json.loads(self.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["id"] == w["id"])["content"]
+        self.ts("shot", self.d.dir / "dot.png", c["x"] + x, c["y"] + y, 1, 1)
+        return Image.open(self.d.dir / "dot.png").convert("RGB").getpixel((0, 0))
+
+    def looks(self, n):
+        """The pixels of a node in the window."""
+        from PIL import Image
+        w = self.d.window("Mailroom")
+        c = next(v for v in json.loads(self.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["id"] == w["id"])["content"]
+        self.ts("shot", self.d.dir / "node.png", c["x"] + n["x"], c["y"] + n["y"], n["width"], n["height"])
+        return Image.open(self.d.dir / "node.png").convert("RGB").tobytes()
+
+    # What a person does.
+
+    def do(self, command, title="", ok=True):
+        w = self.wait("the window", lambda: self.d.window(title))
+        try:
+            r = self.d.ask(w["pid"], {"invoke_in": {"surface": w["surface"], "command": command}})
+        except (ValueError, ConnectionError):
+            # (With its last window the app may be gone before it says so.)
+            if command != "close":
+                raise
+            r = {"ok": True}
+        assert r.get("ok") or not ok, f"{command}: {r}"
+        return r
+
+    def drawn(self, w):
+        """A window answers before it has its place, and before its first
+        picture is on the screen (a second before, on a busy computer). A
+        click then goes past it."""
+        placed = lambda: not next(v for v in json.loads(self.ts("ipc", json.dumps({"type": "list_windows"})))["windows"] if v["id"] == w["id"]).get("unplaced")
+        self.wait("the window's place", placed)
+        self.wait(f"the picture of “{w['title']}”", lambda: self.d.ask(w["pid"], {"window_picture": w["surface"]}).get("ready"))
+
+    def click(self, n, title=""):
+        w = self.d.window(title)
+        self.drawn(w)
+        self.ts("ipc", json.dumps({"type": "activate", "id": w["id"]}))
+        self.wait("the window in front", lambda: self.d.window(title)["focused"])
+        f = json.loads(self.ts("ipc", json.dumps({"type": "list_windows"})))
+        c = next(v for v in f["windows"] if v["id"] == w["id"])["content"]
+        self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2)
+
+    def drag(self, a, b, title=""):
+        """From the middle of the node `a` to the place `b` in the window."""
+        w = self.d.window(title)
+        self.drawn(w)
+        c = next(v for v in json.loads(self.ts("ipc", json.dumps({"type": "list_windows"})))["windows"] if v["id"] == w["id"])["content"]
+        self.ts("drag", c["x"] + a["x"] + min(a["width"] / 2, 80), c["y"] + a["y"] + a["height"] / 2, c["x"] + b[0], c["y"] + b[1])
+
+    def press(self, role, name, title=""):
+        self.drawn(self.wait("the window", lambda: self.d.window(title)))
+        self.click(self.still(f"{role} {name}", lambda: self.node(role, name, title)), title)
+
+    def type(self, text):
+        self.ts("type", text)
+
+    def key(self, *codes):
+        self.ts("key", *codes)
+
+    # What Google has.
+
+    def tell(self, **what):
+        url = self.env()["OLO_GOOGLE_API"] + "/standin"
+        return json.load(urllib.request.urlopen(url, json.dumps(what).encode(), timeout=10))
+
+    def sync(self):
+        """A round of the open app, and its end."""
+        n = len(self.asked())
+        self.do("sync")
+        self.wait("the round", lambda: len(self.asked()) > n)
+
+    def asked(self):
+        return self.tell(asked=True)
+
+    def changes(self):
+        """What it asked Gmail to change: the method, the end of the path
+        and the body."""
+        all = self.asked()
+        assert all_clean(all), [a for a in all if not a["clean"]]
+        return [(a["method"], urllib.parse.unquote(a["path"].split("?")[0]).split("/users/me/")[-1], a["body"]) for a in all if a["method"] != "GET"]
+
+    def deliver(self, name, subject, text, account=PRIVATE, **more):
+        """A mail arrives at Gmail."""
+        said = self.tell(deliver={"account": account, "from": name.split()[0].lower() + "@example.net", "name": name, "to": account, "subject": subject, "text": text, **more})
+        assert "error" not in said, said
+
+    def at_gmail(self, subject, account=PRIVATE):
+        """A message as Gmail has it: its labels, and whether it is unread
+        and starred."""
+        return self.tell(message={"account": account, "about": subject})
+
+    def there(self, place, account=STUDIO):
+        """How many messages Gmail has there."""
+        return self.tell(count={"account": account, "place": place})
+
+    def went(self):
+        """How often Gmail was asked to send something."""
+        return sum(c[1].endswith("drafts/send") or c[1].endswith("messages/send") for c in self.changes())
+
+    def letters(self):
+        """How far the letters are that Mailroom has (post::State)."""
+        with contextlib.closing(sqlite3.connect(f"file:{next(self.d.dir.rglob('own.db'))}?mode=ro", uri=True, timeout=10)) as db:
+            return [r[0] for r in db.execute("SELECT state FROM drafts")]
+
+    def written(self, title=""):
+        """What stands in the letter's text."""
+        return next((n.get("value") or "" for n in self.nodes(title) if n["role"] == "TextInput" and not n.get("name")), None)
+
+    def writes(self, text, title=""):
+        """Types in the letter, once it has the keyboard."""
+        self.wait("the keyboard in the letter", lambda: any(n.get("focused") for n in self.nodes(title) if n["role"] == "TextInput" and not n.get("name")))
+        self.type(text)
+        self.wait(f"“{text}” in the letter", lambda: text in (self.written(title) or ""))
+
+    def saved(self):
+        """The draft is at Gmail as it is here, and nothing else waits."""
+        n = len(self.changes())
+        time.sleep(1)
+        return any("drafts" in c[1] for c in self.changes()) and len(self.changes()) == n
+
+    def others(self):
+        """What Tickbox and Datebook were asked."""
+        f = self.d.dir / "asked"
+        return [json.loads(l) for l in f.read_text().splitlines()] if f.is_file() else []
+
+    def goes_to_google(self):
+        """Opens Google's page from the window that explains the permission,
+        and answers there as the stand-in was told to."""
+        before = sum(o[0] == "browser" for o in self.others())
+        self.press("Button", "Open Google’s Page", PERMISSION)
+        page = self.wait("Google’s page", lambda: [o[1] for o in self.others() if o[0] == "browser"][before:])[0]
+        urllib.request.urlopen(page, timeout=20).read()
+
+    def titles(self):
+        return [w["title"] for w in self.d.windows()]
+
+    def filters(self, account=STUDIO):
+        """The filters that Gmail has: which mail, and what is done."""
+        return [(f["criteria"], f["action"]) for f in self.tell(filters=account)]
+
+    def later(self, now, *args):
+        """The app is closed, and opened again at another moment."""
+        self.do("close")
+        self.wait("no window", lambda: not self.d.windows())
+        self.now = now
+        return self.app(*args)
+
+    def answers(self, *words, text="Good idea."):
+        """Chooses a mail and begins an answer to everyone."""
+        self.pick(*words)
+        self.reads(words[-1])
+        self.key(A)
+        self.writes(text)
+
+    def row(self, *words):
+        """A mail in the list, by words in its name or its value."""
+        return next((n for n in self.nodes("Mailroom") if n["role"] == "ListItem" and n["x"] > 40 and all(w in f"{n.get('name') or ''} {n.get('value') or ''}" for w in words)), None)
+
+    def pick(self, *words):
+        self.drawn(self.wait("the window", lambda: self.d.window("Mailroom")))
+        self.click(self.still(f"the mail {words}", lambda: self.row(*words)), "Mailroom")
+
+    def pop(self):
+        """What the pop-up over the window says, line by line."""
+        w = self.d.window("Mailroom")
+        return [f"{n.get('name') or ''} {n.get('value') or ''}" for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] != w["title"] for n in t["nodes"]]
+
+    def over(self):
+        """The parts of the pop-up over the window."""
+        w = self.d.window("Mailroom")
+        return [n for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] != w["title"] for n in t["nodes"]]
+
+    def pops(self, title):
+        """The same over another window."""
+        w = self.d.window(title)
+        return [f"{n.get('name') or ''} {n.get('value') or ''}" for t in self.d.ask(w["pid"], {"tree": True}) for n in t["nodes"] if n["role"] == "MenuItem"]
+
+    def reads(self, subject):
+        """The mail beside the list is this one."""
+        def shows():
+            n = self.node("Document", "Conversation")
+            return n and (n.get("value") or "").startswith(subject)
+        return self.wait(f"“{subject}” to read", shows)
+
+    def metas(self):
+        """What each copy keeps of itself."""
+        out = []
+        for f in (Path(self.d.own()["XDG_DATA_HOME"]) / "mailroom").rglob("copy.db"):
+            with contextlib.closing(sqlite3.connect(f"file:{f}?mode=ro", uri=True)) as db:
+                out.append(dict(db.execute("SELECT key, value FROM meta")))
+        return out
+
+    def own(self, key):
+        """A setting that is kept beside the copies."""
+        with contextlib.closing(sqlite3.connect(f"file:{next(self.d.dir.rglob('own.db'))}?mode=ro", uri=True)) as db:
+            return next(iter(db.execute("SELECT value FROM settings WHERE key=?", [key]).fetchone() or ()), None)
+
+    def settings(self):
+        return json.loads((Path(self.d.own()["XDG_CONFIG_HOME"]) / "mailroom/settings.json").read_text())
+
+    def answer_alert(self, word):
+        """Presses a button of the question that is asked."""
+        title = self.wait("a question", lambda: next((w["title"] for w in self.d.windows() if w["title"] not in ("Mailroom",)), None))
+        self.press("Button", word, title)
+
+    def notifications(self):
+        """Starts Olo's notification server here."""
+        bus = self.d.own()["DBUS_SESSION_BUS_ADDRESS"]
+        self.ts("run", desk.BIN / "olo-notifications", "--bus", bus)
+        self.wait("the notification server", lambda: self.noted() is not None)
+
+    def noted(self):
+        bus = self.d.own()["DBUS_SESSION_BUS_ADDRESS"]
+        r = subprocess.run([desk.BIN / "olo-notifications", "--bus", bus, "--list", "--json"], env=self.env(), capture_output=True, text=True, timeout=20)
+        with contextlib.suppress(ValueError):
+            return json.loads(r.stdout)
+        return None
+
+    def rang(self, title):
+        return json.dumps(self.noted() or {}, ensure_ascii=False).count(json.dumps(title, ensure_ascii=False))
+
+    def answer(self, word):
+        """Presses a button of the notification that shows. (By its name:
+        a card may be sliding in or out under a pointer.)"""
+        def find():
+            for n in self.noted()["notifications"]:
+                for key, said in n["actions"]:
+                    if n["shown"] and said == word:
+                        return n["id"], key
+        id, key = self.wait(f"the button {word}", find)
+        bus = self.d.own()["DBUS_SESSION_BUS_ADDRESS"]
+        subprocess.run([desk.BIN / "olo-notifications", "--bus", bus, "--invoke", str(id), key], env=self.env(), capture_output=True, timeout=20, check=True)
+
+    def no_token(self):
+        """What the app wrote has no token in it: its log, its copy, its
+        settings."""
+        own = self.d.own()
+        for top in [self.d.dir / "mailroom.log", *(Path(own[v]) / "mailroom" for v in ("XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME") if v in own)]:
+            for f in [top] if top.is_file() else top.rglob("*"):
+                assert not f.is_file() or b"standin-" not in f.read_bytes(), f"a token in {f}"
+
+    def end(self):
+        for p in self.procs:
+            with contextlib.suppress(ProcessLookupError):
+                p.kill()
+            p.wait(10)
+        subprocess.run([HERE / "tools/desk", "stop", self.name], capture_output=True, timeout=60)
+
+
+TESTS = {}
+PERMISSION = "Permission for Filters"
+# (The label of that name, by its number at Gmail.)
+INVOICES = "Label_4"
+
+
+def test(f):
+    TESTS[f.__name__.replace("_", "-")] = f
+    return f
+
+
+@test
+def what_is_read_is_read_at_gmail():
+    t = yield T("read")
+    t.app()
+    t.pick("Joost Bakker", "Plan the spring fair")
+    t.reads("Plan the spring fair")
+    t.wait("the read mark at Gmail", lambda: not t.at_gmail("Plan the spring fair", STUDIO)["unread"])
+    # The one that showed by itself, before anything was chosen, is as it was.
+    assert t.at_gmail("Cover, second round", STUDIO)["unread"]
+    assert [c[2]["removeLabelIds"] for c in t.changes()] == [["UNREAD"]]
+
+
+@test
+def done_and_back():
+    t = yield T("done")
+    t.app()
+    t.pick("Karim Aziz", "Proofs")
+    t.do("done")
+    t.wait("it to be gone", lambda: not t.row("Karim Aziz", "Proofs"))
+    t.wait("Done at Gmail", lambda: "INBOX" not in t.at_gmail("Proofs are at the printer", STUDIO)["places"])
+    t.do("undo")
+    t.wait("it to be back", lambda: t.row("Karim Aziz", "Proofs"))
+    t.wait("the inbox at Gmail", lambda: "INBOX" in t.at_gmail("Proofs are at the printer", STUDIO)["places"])
+
+
+@test
+def every_menu_is_in_every_language():
+    """What the program shows, however its code puts a menu together: the
+    test beside the catalogs reads the code, and could miss a word that is
+    made of parts."""
+    t = yield T("menus")
+    t.app()
+    said = set()
+    def look(title):
+        w = t.d.window(title)
+        for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"]:
+            said.update([*e["path"], e["label"]])
+    look("Mailroom")
+    t.do("go:starred")
+    t.do("go:inbox")
+    t.pick("Mona Visser", "Cover, second round")
+    t.wait("the mail", lambda: t.node("Button", "Done"))
+    look("Mailroom")
+    t.do("new-mail")
+    t.wait("the letter", lambda: t.d.window("New Mail"))
+    look("New Mail")
+    assert len(said) > 120, said
+    def kept(f):
+        return set(f.read_text().splitlines())
+    own = {f.stem: kept(f) for f in (HERE / "app/words").glob("*.txt")}
+    olo = {c: kept(desk.TREE / f"data/words/{c}.txt") for c in own}
+    # Names of accounts and labels are the person's, and figures are figures.
+    theirs = {"Mailroom", "Datebook", "Tickbox", "Arial", "Georgia", "Tahoma", "Times New Roman", "Verdana"} | {n["name"] for n in t.nodes("Mailroom") if n["role"] in ("Row", "TreeItem", "ListItem") and n.get("name")}
+    def there(word, words):
+        word = word.removesuffix("…")
+        shape = [re.sub(r"\d+", "{n}", word), re.sub(r"\d+", "{}", word)]
+        parts = [[word], *([s] for s in shape)]
+        for verb in ("About", "Undo", "Redo"):
+            if word.startswith(verb + " "):
+                parts.append([verb + " {}", *([word[len(verb) + 1:]] if verb != "About" else [])])
+        if word.endswith(" in One Line"):
+            parts.append(["{} in One Line", word.removesuffix(" in One Line")])
+        # ("In 1 Day" is a form of "In {n} Days".)
+        one = re.search(r"\b1 ", word) and any(l.startswith(shape[0]) for l in words)
+        return one or any(all(p in words or p + "…" in words for p in ps) for ps in parts)
+    def is_word(w):
+        return re.search("[A-Za-z]{2}", w) and w not in theirs and "@" not in w
+    missing = sorted({f"{c}: {word}" for word in filter(is_word, said) for c in own if not there(word, own[c] | olo[c])})
+    assert len(own) == 12 and not missing, missing
+
+
+@test
+def an_open_window_takes_another_language():
+    t = yield T("japanese")
+    t.app()
+    s = json.loads(t.ts("ipc", '{"type":"get_settings"}'))["settings"]
+    t.pick("Mona Visser", "Cover, second round")
+    t.ts("ipc", json.dumps({"type": "set_settings", "settings": s | {"language": "ja"}}))
+    # The inbox and Set Aside, a word of ours in place of Olo's, and a day.
+    t.wait("the window in Japanese", lambda: {"受信箱", "別に保管"} <= {n.get("name") or "" for n in t.nodes("Mailroom")})
+    t.wait("the day over the mail", lambda: "今日" in t.text())
+    t.ts("ipc", json.dumps({"type": "set_settings", "settings": s | {"language": "nl"}}))
+    t.wait("the window in Dutch", lambda: {"Postvak IN", "Opzijgezet"} <= {n.get("name") or "" for n in t.nodes("Mailroom")})
+    t.misses("Set Aside")
+
+
+@test
+def read_only_changes_nothing():
+    """Every command of every menu, and Gmail hears of none."""
+    t = yield T("read-only")
+    t.app()
+    t.do("read-only:yes")
+    t.sees("Read-only. Changes are off.")
+    w = t.d.window("Mailroom")
+    left = {"close", "quit", "about-app", "keyboard-shortcuts", "keys", "read-only", "integrations", "gmail", "save-mail", "print", "source", "background", "new-key", "signatures", "templates"}
+    for name in ["go:inbox", "go:starred", "go:drafts", "go:all"]:
+        t.do(name)
+        t.wait("a mail", lambda: t.row(""))
+        t.key(DOWN)
+        for m in t.d.ask(w["pid"], {"menus_in": w["surface"]}).get("entries", []):
+            c = m.get("command") or ""
+            if c.split(":")[0] not in left and not c.startswith(("go:", "pref:")):
+                t.do(c, ok=False)
+        t.key(ESC)
+    for c in ["done", "trash", "spam", "star", "unstar", "read", "unread", "move-to:Label_1", "add-label:Label_1", "remove-label:Label_1", "day-done:0", "kind-done:newsletters", "to-inbox", "reply", "reply:all", "reply:forward", "new-mail"]:
+        t.do(c, ok=False)
+    time.sleep(1.5)
+    assert t.changes() == [], t.changes()
+
+
+@test
+def one_account_is_read_only():
+    """Nothing changes there, and the other one goes on as ever."""
+    t = yield T("one-held")
+    t.whole()
+    t.do(f"read-only:yes:{PRIVATE}")
+    ours, theirs = ("Joost Bakker", "Plan the spring fair"), ("Saturday: who drives?",)
+    t.pick(*theirs)
+    t.reads(theirs[0])
+    t.sees("read-only. Changes are off.")
+    for c in ["done", "trash", "toggle-star", "unread", "set-aside", "snooze", "mute", "add-label:Label_1", "reply", "reply:all", "reply:forward"]:
+        t.do(c, ok=False)
+    time.sleep(2.5)
+    assert t.changes() == [], t.changes()
+    # Of two that are marked only the one that may.
+    t.pick(*ours)
+    t.reads(ours[1])
+    t.misses("read-only. Changes are off.")
+    t.key(X)
+    t.key(J)
+    t.key(X)
+    t.sees("2 selected")
+    t.key(E)
+    t.wait("one to be gone", lambda: not t.row(ours[1]))
+    t.wait("Done at Gmail", lambda: "INBOX" not in t.at_gmail(ours[1], STUDIO)["places"])
+    assert t.row(*theirs) and "INBOX" in t.at_gmail(theirs[0])["places"]
+    t.do("undo")
+    t.wait("it to be back", lambda: t.row(*ours))
+    # A new mail goes from the other one.
+    t.do("new-mail")
+    t.wait("the letter", lambda: t.d.window("New Mail"))
+    t.wait("who it is from", lambda: any(STUDIO in f"{n.get('name')} {n.get('value')}" for n in t.nodes("New Mail")))
+    assert not any(PRIVATE in f"{n.get('name')} {n.get('value')}" for n in t.nodes("New Mail"))
+    t.do("close", "New Mail")
+    t.wait("its window to go", lambda: not t.d.window("New Mail"))
+    # All off and on again leaves it as it was. And then this one too.
+    t.do("read-only:yes")
+    t.sees("Read-only. Changes are off.")
+    t.do("read-only:no")
+    t.pick(*theirs)
+    t.sees("read-only. Changes are off.")
+    t.do("done", ok=False)
+    # The button asks first.
+    t.press("Button", "Turn Off…")
+    t.answer_alert("Cancel")
+    t.do("done", ok=False)
+    t.press("Button", "Turn Off…")
+    t.answer_alert("Turn Off")
+    t.misses("read-only. Changes are off.")
+    t.do("done")
+    t.wait("Done at Gmail", lambda: "INBOX" not in t.at_gmail(theirs[0])["places"])
+
+
+@test
+def what_has_priority():
+    """A key and a button give it, for one mail also against its sender, and so many show as was chosen."""
+    t = yield T("first")
+    t.whole()
+    heads = lambda: [n for n in t.nodes("Mailroom") if n["role"] == "Heading" and n.get("name") == "Priority"]
+
+    def in_box(*words):
+        """Between the heading of Priority and the next one."""
+        first, row = heads(), t.row(*words)
+        if not first or not row:
+            return False
+        after = [n["y"] for n in t.nodes("Mailroom") if n["role"] == "Heading" and n["y"] > first[0]["y"] and n["x"] < first[0]["x"] + 60]
+        return first[0]["y"] < row["y"] < min(after, default=9999)
+
+    ours, theirs = ("Joost Bakker", "Plan the spring fair"), ("Saturday: who drives?",)
+    assert not heads()
+    t.pick(*ours)
+    t.reads(ours[1])
+    t.key(I)
+    t.wait("it to stand on top", lambda: in_box(*ours))
+    t.key(I)
+    t.wait("it to be back", lambda: not heads())
+    # All mail of a sender, but for this one.
+    t.do("priority-sender")
+    t.wait("the sender's on top", lambda: in_box(*ours))
+    t.key(I)
+    t.wait("all but this one", lambda: t.row(*ours) and not in_box(*ours))
+    t.key(I)
+    t.wait("this one too", lambda: in_box(*ours))
+    # The button of a row, and only so many.
+    t.pick(*theirs)
+    t.reads(theirs[0])
+    row = t.row(*theirs)
+    t.press("Button", "Priority")
+    t.wait("two on top", lambda: in_box(*theirs) and in_box(*ours))
+    t.do("first:1")
+    more = lambda: [n for n in t.nodes() if (n.get("name") or "").startswith("Show All")]
+    t.wait("one of them", lambda: more())
+    assert bool(t.row(*theirs)) != bool(t.row(*ours)), t.text()
+    t.press("Button", more()[0]["name"])
+    t.wait("both again", lambda: t.row(*theirs) and t.row(*ours) and not more())
+    assert t.settings()["first"] == 1
+    # Those who are written to most have a window of their own.
+    t.do("priority-people")
+    t.wait("the window", lambda: t.d.window("People with Priority"))
+    ticks = lambda: [n for n in t.nodes("People with Priority") if n["role"] == "CheckBox"]
+    t.wait("the people", lambda: len(ticks()) > 3)
+    assert any("Joost" in n["name"] and n.get("checked") for n in ticks()), ticks()
+    t.press("CheckBox", next(n["name"] for n in ticks() if n.get("checked")), "People with Priority")
+    t.wait("no tick", lambda: not any(n.get("checked") for n in ticks()))
+    t.wait("only the other", lambda: in_box(*theirs) and not in_box(*ours))
+    # Nothing of it goes to Gmail: only that two were read.
+    assert all(c[2]["addLabelIds"] == [] and c[2]["removeLabelIds"] == ["UNREAD"] for c in t.changes()), t.changes()
+
+
+@test
+def a_resting_pointer_keeps_its_buttons():
+    """Mail that changes elsewhere doesn't take the buttons from under the pointer."""
+    t = yield T("rest")
+    t.whole()
+    ours = ("Joost Bakker", "Plan the spring fair")
+    row = t.still("the mail", lambda: t.row(*ours))
+    c = next(v for v in json.loads(t.ts("ipc", json.dumps({"type": "list_windows"})))["windows"] if v["id"] == t.d.window("Mailroom")["id"])["content"]
+    t.drawn(t.d.window("Mailroom"))
+    t.ts("move", c["x"] + row["x"] + 200, c["y"] + row["y"] + 20)
+    star = t.wait("its buttons", lambda: t.node("Button", "Star"))
+    t.ts("move", c["x"] + star["x"] + star["width"] / 2, c["y"] + star["y"] + star["height"] / 2)
+    # The left half of a row opens it.
+    left = min(n["x"] for n in t.nodes("Mailroom") if n["role"] == "Button" and n.get("name") in ("Done", "Star", "Priority") and row["y"] <= n["y"] < row["y"] + row["height"])
+    assert left > row["x"] + row["width"] / 2 + 4, (left, row)
+    # Another one below it is read on the phone.
+    before = str(t.row("Dad"))
+    t.tell(mark={"account": PRIVATE, "about": "The garden in the snow", "remove": ["UNREAD"]})
+    t.do("sync")
+    t.wait("the other one read", lambda: str(t.row("Dad")) != before)
+    assert t.node("Button", "Star"), t.text()
+    # (A click by itself: `click` moves the pointer first.)
+    t.ts("ipc", json.dumps({"type": "synthetic", "events": [{"type": "button", "button": 0x110, "pressed": p} for p in (True, False)]}))
+    t.wait("the star at Gmail", lambda: any("STARRED" in c[2]["addLabelIds"] for c in t.changes()))
+
+
+@test
+def a_name_with_another_address():
+    """A mail with the name of someone who has another address says so, and its pictures wait."""
+    t = yield T("other", "--set", '{"pictures": "always"}')
+    t.whole()
+    t.deliver("Mona Visser", "The account for the poster", "Hi Sam, the printer has a new account number.")
+    t.sync()
+    t.wait("the new sender", lambda: t.node("Button", "1 new sender"))
+    t.press("Button", "1 new sender")
+    t.wait("the card, with a warning", lambda: t.row("Mona Visser", "mona@example.net, not the address you know"))
+    # Accept All isn't for her.
+    assert not t.node("Button", "Accept All")["enabled"]
+    t.do("accept-all", ok=False)
+    t.click(t.row("Mona Visser"), "Mailroom")
+    t.reads("The account for the poster")
+    t.sees("The name is Mona’s, the address isn’t.")
+    t.press("Button", "Show Both")
+    said = t.wait("the question", lambda: next((w["title"] for w in t.d.windows() if w["title"] != "Mailroom"), None))
+    t.sees("mona@harbour.example", "mona@example.net", title=said)
+    # Escape is no yes.
+    t.key(ESC)
+    t.wait("no question", lambda: [w["title"] for w in t.d.windows()] == ["Mailroom"])
+    t.sync()
+    t.sees("The name is Mona’s, the address isn’t.")
+    t.press("Button", "Show Both")
+    t.answer_alert("Trust This Address")
+    t.misses("The name is Mona’s, the address isn’t.")
+    # Her own address never has it.
+    t.do("go:inbox")
+    t.pick("Mona Visser", "Cover, second round")
+    t.reads("Cover, second round")
+    t.misses("the address isn’t.")
+
+
+@test
+def a_mail_that_names_others_only():
+    """It says so, and an answer to everyone is asked about first."""
+    t = yield T("unnamed")
+    t.whole()
+    t.deliver("Eva de Boer", "Plans for the quay", "Dear all, here are the plans.", to="Dirk Post <dirk@ferry.example>, Lotte Smit <lotte@rowing.example>")
+    t.sync()
+    t.wait("the new sender", lambda: t.node("Button", "1 new sender"))
+    t.press("Button", "1 new sender")
+    t.wait("the card", lambda: t.row("Eva de Boer"))
+    t.do("accept-all")
+    t.do("go:inbox")
+    t.pick("Eva de Boer", "Plans for the quay")
+    t.reads("Plans for the quay")
+    t.sees("This mail doesn’t name you.")
+    t.key(A)
+    t.answer_alert("Cancel")
+    assert t.written() is None
+    t.key(A)
+    t.answer_alert("Reply to All")
+    t.wait("the letter", lambda: t.written() is not None)
+    t.key(ESC)
+    t.wait("no letter", lambda: t.written() is None)
+    # One that names the person asks nothing.
+    t.pick("Mona Visser", "Cover, second round")
+    t.reads("Cover, second round")
+    t.key(A)
+    t.wait("its letter", lambda: t.written() is not None)
+    assert [w["title"] for w in t.d.windows()] == ["Mailroom"]
+
+
+@test
+def text_grows_and_shrinks():
+    """Bigger Text, Smaller Text and Usual Text Size go up to 16 points and down to 11."""
+    t = yield T("text-size")
+    t.app()
+    size = lambda: t.settings().get("text_size", 12)
+    high = lambda: t.row("Mona Visser", "Cover, second round")["height"]
+    first = high()
+    t.key(ALT, META, EQUALS)
+    t.wait("a larger text", lambda: size() == 13 and high() > first)
+    for command, end in (("text-size:more", 16), ("text-size:less", 11)):
+        while t.do(command, ok=False).get("ok") and size() != end:
+            pass
+        t.wait(f"{end} points", lambda: size() == end)
+        assert not t.do(command, ok=False).get("ok")
+    t.key(ALT, META, ZERO)
+    t.wait("the usual size", lambda: size() == 12 and high() == first)
+    # The lists have such keys too.
+    for key, name in ((3, "Unread Cards"), (4, "Simple List"), (2, "Focused List")):
+        t.key(ALT, META, key)
+        t.wait(name, lambda: t.node("Button", name))
+    t.key(ALT, META, 5)
+    t.wait("mail over the list", lambda: t.settings()["over"])
+
+
+@test
+def filters_are_written_at_gmail():
+    """Gmail's filters are shown, made, changed and taken away, after the person gave the permission."""
+    t = yield T("filters")
+    t.app()
+    t.do("filters")
+    t.do("account:" + STUDIO, "Filters")
+    t.sees("This account has no filters.", title="Filters")
+    t.press("Button", "Add…", "Filters")
+    t.sees("a permission that Olo’s sign-in doesn’t have", STUDIO, title=PERMISSION)
+    assert not t.others() and not t.changes()
+    t.goes_to_google()
+    t.wait("the new filter", lambda: "New Filter" in t.titles() and PERMISSION not in t.titles())
+    t.drawn(t.d.window("New Filter"))
+    assert not t.node("Button", "Save", "New Filter")["enabled"]
+    t.click(t.node("TextInput", "From", "New Filter"), "New Filter")
+    t.type("news@shop.example")
+    t.press("CheckBox", "Skip the inbox", "New Filter")
+    t.press("CheckBox", "Mark as read", "New Filter")
+    label = INVOICES
+    t.do("label:" + label, "New Filter")
+    t.press("Button", "Save", "New Filter")
+    t.sees("From news@shop.example", "Label Invoices, Skip the inbox, Mark as read", title="Filters")
+    t.wait("the end of the form", lambda: "New Filter" not in t.titles())
+    assert t.filters() == [({"from": "news@shop.example"}, {"addLabelIds": [label], "removeLabelIds": ["INBOX", "UNREAD"]})], t.filters()
+    t.deliver("Shop", "All boats must go", "Sale", account=STUDIO, **{"from": "news@shop.example"})
+    assert t.at_gmail("All boats must go", STUDIO)["places"] == [label]
+    # Changed: the new one is there before the old one goes. The permission
+    # isn't asked for again.
+    n = len(t.changes())
+    t.press("Button", "Edit…", "Filters")
+    t.sees("Invoices", title="Edit Filter")
+    t.click(t.still("the subject", lambda: t.node("TextInput", "Subject", "Edit Filter")), "Edit Filter")
+    t.type("sale")
+    t.key(ENTER)
+    t.sees("From news@shop.example, Subject: sale", title="Filters")
+    assert [c[0] for c in t.changes()[n:]] == ["POST", "DELETE"], t.changes()[n:]
+    assert [f[0] for f in t.filters()] == [{"from": "news@shop.example", "subject": "sale"}]
+    # One that sends copies was made at Gmail: it is shown, and stays.
+    t.tell(filter={"account": STUDIO, "criteria": {"to": "sam@harbour.example"}, "action": {"forward": "eva@example.com"}})
+    t.do("look", "Filters")
+    t.click(t.wait("the other filter", lambda: t.node("Row", "Send a copy to eva@example.com", "Filters")), "Filters")
+    t.sees("It sends copies", title="Filters")
+    assert not t.node("Button", "Edit…", "Filters")["enabled"]
+    # Away with the first, but not by Escape.
+    t.click(t.node("Row", "Subject: sale", "Filters"), "Filters")
+    for word, left in ((None, 2), ("Remove", 1)):
+        t.press("Button", "Remove…", "Filters")
+        t.sees("Gmail won’t do this any more", title="Remove Filter")
+        if word:
+            t.press("Button", word, "Remove Filter")
+        else:
+            t.drawn(t.d.window("Remove Filter"))
+            t.key(ESC)
+        t.wait("an end to the question", lambda: "Remove Filter" not in t.titles())
+        t.wait(f"{left} filters", lambda: len(t.filters()) == left)
+    t.misses("Subject: sale", title="Filters")
+    assert {c[1].split("/")[0] + "/" + c[1].split("/")[1] for c in t.changes()} == {"settings/filters"}, t.changes()
+    t.no_token()
+
+
+@test
+def without_the_permission_no_filter():
+    """No, another account, or a permission that was taken back: Gmail stays as it is, and the window says why."""
+    t = yield T("no-filters")
+    t.app()
+    t.do("filters")
+    t.do("account:" + STUDIO, "Filters")
+    t.sees("This account has no filters.", title="Filters")
+    t.press("Button", "Add…", "Filters")
+    for consent, said in (("no", "you didn’t give this permission"), ("without", "you didn’t give this permission"), (PRIVATE, f"You gave it for {PRIVATE}")):
+        t.tell(consent=consent)
+        t.goes_to_google()
+        t.sees(said, title=PERMISSION)
+    # (Stopped while it waits for the page.)
+    t.press("Button", "Open Google’s Page", PERMISSION)
+    t.sees("Mailroom waits for your answer", title=PERMISSION)
+    t.press("Button", "Cancel", PERMISSION)
+    t.wait("only two windows", lambda: sorted(t.titles()) == ["Filters", "Mailroom"])
+    # Given, and taken back at Google while a filter is written.
+    t.tell(consent="yes")
+    t.press("Button", "Add…", "Filters")
+    t.goes_to_google()
+    t.click(t.still("the sender", lambda: t.node("TextInput", "From", "New Filter")), "New Filter")
+    t.type("news@shop.example")
+    t.press("CheckBox", "Star it", "New Filter")
+    t.tell(**{"consent": "no", "end-tokens": True})
+    t.press("Button", "Save", "New Filter")
+    t.sees("Google doesn’t give this permission any more.", title="New Filter")
+    assert t.filters() == []
+    t.tell(consent="yes")
+    t.press("Button", "Save", "New Filter")
+    t.goes_to_google()
+    t.sees("From news@shop.example", "Star it", title="Filters")
+    assert t.filters() == [({"from": "news@shop.example"}, {"addLabelIds": ["STARRED"]})]
+    # Forgotten here: the filters stay, and the next change asks again.
+    t.do("forget", "Filters")
+    t.press("Button", "Forget", "Forget Permission")
+    t.wait("no permission", lambda: not t.do("forget", "Filters", ok=False).get("ok"))
+    t.press("Button", "Edit…", "Filters")
+    t.wait("the question again", lambda: PERMISSION in t.titles())
+    assert len(t.filters()) == 1
+    t.no_token()
+
+
+@test
+def a_sender_is_blocked_at_gmail_too():
+    """Block in Gmail Too makes a filter there, and whatever ends the block takes it away."""
+    t = yield T("block-there")
+    t.app()
+    t.do("full:newsletters")
+    t.pick("The Harbour Post", "Ferry timetable")
+    t.reads("Ferry timetable for the spring")
+    t.do("block-there")
+    t.goes_to_google()
+    who = t.wait("the filter", lambda: t.filters())[0]
+    assert who[1] == {"addLabelIds": ["TRASH"]} and list(who[0]) == ["from"], who
+    t.wait("the mail in Trash", lambda: "TRASH" in t.at_gmail("Ferry timetable for the spring", STUDIO)["places"])
+    t.deliver("The Harbour Post", "A new bridge", "It opens in May.", account=STUDIO, **{"from": who[0]["from"]})
+    assert t.at_gmail("A new bridge", STUDIO)["places"] == ["TRASH"]
+    # Its card has the tick.
+    t.do("go:trash")
+    t.pick("The Harbour Post", "Ferry timetable")
+    t.reads("Ferry timetable for the spring")
+    t.do("sender")
+    tick = lambda on: t.wait(f"the tick {on}", lambda: next((n for n in t.over() if n["role"] == "CheckBox" and "Block in Gmail" in n["name"] and n["enabled"] and bool(n.get("checked")) == on), None))
+    tick(True)
+    t.do("unblock-there")
+    tick(False)
+    assert t.filters() == []
+    t.do("block-there")
+    tick(True)
+    assert len(t.filters()) == 1
+    t.key(ESC)
+    # No longer blocked here: Gmail lets go of it too.
+    t.do("unblock")
+    t.wait("no filter", lambda: t.filters() == [])
+    # A block that is taken back does the same.
+    t.do("block-there")
+    t.wait("the filter again", lambda: len(t.filters()) == 1)
+    t.wait("the block", lambda: "blocked this sender" in t.text())
+    t.do("undo")
+    t.wait("no filter any more", lambda: t.filters() == [])
+    t.no_token()
+
+
+def printer(path):
+    """A printing system with one printer. What it gets, in a list."""
+    got, ready = [], threading.Event()
+
+    def attribute(tag, name, value):
+        value = value if isinstance(value, bytes) else value.encode()
+        return bytes([tag]) + struct.pack(">H", len(name)) + name.encode() + struct.pack(">H", len(value)) + value
+
+    def serve():
+        with socket.socket(socket.AF_UNIX) as s:
+            s.bind(str(path))
+            s.listen()
+            ready.set()
+            while True:
+                with s.accept()[0] as c, c.makefile("rb") as f:
+                    size = 0
+                    while (line := f.readline().strip()):
+                        if line.lower().startswith(b"content-length:"):
+                            size = int(line.split(b":")[1])
+                    asked = f.read(size)
+                    what = struct.unpack(">H", asked[2:4])[0]
+                    if what == 2:  # Print-Job
+                        got.append(asked)
+                    says = attribute(0x47, "attributes-charset", "utf-8") + attribute(0x48, "attributes-natural-language", "en")
+                    says = b"\x01" + says + b"\x04" + attribute(0x42, "printer-name", "attic") + attribute(0x41, "printer-info", "Printer in the Attic") + attribute(0x23, "printer-state", struct.pack(">i", 3)) + attribute(0x22, "printer-is-accepting-jobs", b"\x01")
+                    if what == 2:
+                        says += b"\x02" + attribute(0x21, "job-id", struct.pack(">i", 7))
+                    body = b"\x02\x00\x00\x00" + asked[4:8] + says + b"\x03"
+                    c.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: application/ipp\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % len(body) + body)
+
+    threading.Thread(target=serve, daemon=True).start()
+    assert ready.wait(10)
+    return got
+
+
+def pdf_words(data):
+    return " ".join(subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode().split())
+
+
+@test
+def a_mail_goes_on_paper():
+    """A PDF has its words, a printer gets the same, and Cancel does nothing."""
+    t = yield T("paper")
+    t.whole()
+    got = printer(t.d.dir / "cups")
+    t.pick("Mona Visser", "Cover, second round")
+    t.reads("Cover, second round")
+    title = "Print"
+    t.key(META, P)
+    t.press("Button", "Cancel", title)
+    t.wait("no panel", lambda: len(t.d.windows()) == 1)
+
+    # The default is the printer that there is.
+    t.do("print")
+    t.wait("the printer", lambda: t.node("ComboBox", "Printer", title)["value"] == "Printer in the Attic")
+    # Another mail shows by the time that it is chosen.
+    t.do("go:starred", "Mailroom")
+    t.press("Button", "Print", title)
+    t.wait("what was printed", lambda: got)
+    t.sees("Sent to attic.")
+    job = got[0]
+    for word in (b"ipp://localhost/printers/attic", b"iso_a4_210x297mm", b"Cover, second round"):
+        assert word in job, word
+    words = pdf_words(job[job.index(b"%PDF-"):])
+    for text in ("Cover, second round", "Mona Visser mona@harbour.example", "Eva de Wit", "Wednesday 13 January 2027", "Here are both versions", "Quoted text left out", "Cover A.pdf", "Page 1 of 1"):
+        assert text.replace(" ", "") in words.replace(" ", ""), (text, words)
+    assert "You" not in words.split(), words
+
+    # A mail of several pages, as a file. (Without a printer that is the
+    # default.)
+    (t.d.dir / "cups").unlink()
+    t.deliver("Mona Visser", "All the names", "\n".join(f"Guest number{n}, table {n % 9}" for n in range(150)), STUDIO, **{"from": "mona@harbour.example"})
+    t.sync()
+    t.do("go:inbox")
+    t.pick("All the names")
+    t.reads("All the names")
+    t.do("print")
+    t.press("Button", "Save…", title)
+    t.press("Button", "Save", "Save as PDF")
+    made = t.wait("the file", lambda: next(t.d.dir.glob("home/**/*.pdf"), None))
+    t.sees("Saved “")
+    assert made.name == "All the names.pdf" and len(got) == 1
+    words = pdf_words(made.read_bytes()).replace(" ", "")
+    assert [int(n) for n in re.findall(r"number(\d+),", words)] == list(range(150)), words
+    assert re.search(r"Page([3-9])of\1", words), words
+    assert all(c[2]["addLabelIds"] == [] and c[2]["removeLabelIds"] == ["UNREAD"] for c in t.changes()), t.changes()
+
+
+@test
+def new_mail_comes_in():
+    t = yield T("comes")
+    t.app()
+    t.sees("Joost Bakker")
+    t.deliver("Wim", "Oars for sale", "Two pairs, as good as new.")
+    t.sync()
+    t.sees("Oars for sale")
+    # What is done elsewhere goes from the list.
+    t.tell(mark={"account": PRIVATE, "about": "Oars for sale", "remove": ["INBOX"]})
+    t.sync()
+    t.misses("Oars for sale")
+
+
+@test
+def without_a_network_it_says_when_it_last_checked():
+    t = yield T("no-network")
+    p = t.whole()
+    t.sync()
+    p.terminate()
+    p.wait(20)
+    t.start(now="2027-01-13T16:20:00+01:00[Europe/Amsterdam]", cut_off=True)
+    t.sees("Offline. Last checked at 14:05.")
+
+
+@test
+def offline_and_back():
+    t = yield T("offline")
+    t.app()
+    t.sees("Karim Aziz")
+    t.tell(fault={"kind": "drop", "always": True})
+    t.pick("Karim Aziz", "Proofs")
+    t.do("done")
+    t.wait("it to be gone", lambda: not t.row("Karim Aziz", "Proofs"))
+    t.do("sync")
+    # (On a busy computer the next mail has been open long enough to be read.)
+    t.wait("what waits", lambda: re.search("Offline. (1 change goes|2 changes go) to Gmail when you’re back.", t.text()))
+    assert "INBOX" in t.at_gmail("Proofs are at the printer", STUDIO)["places"]
+    t.tell(clear=True)
+    t.do("sync")
+    t.wait("Done at Gmail", lambda: "INBOX" not in t.at_gmail("Proofs are at the printer", STUDIO)["places"])
+    t.misses("Offline")
+
+
+@test
+def a_refused_change_is_told():
+    t = yield T("refused")
+    t.app()
+    t.sees("Karim Aziz")
+    t.tell(fault={"status": 400, "reason": "invalidArgument", "path": "odify", "always": True})
+    t.pick("Karim Aziz", "Proofs")
+    t.do("done")
+    t.sees("Gmail refused 1 change.")
+    t.tell(clear=True)
+    t.do("refused")
+    t.press("Button", "Discard Change", "Refused Changes")
+    t.wait("it to be back", lambda: t.row("Karim Aziz", "Proofs"))
+
+
+@test
+def a_label_by_its_name():
+    t = yield T("label")
+    t.app()
+    t.pick("Karim Aziz", "Proofs")
+    t.do("label")
+    t.wait("the field", lambda: t.d.window("Mailroom"))
+    t.type("invo")
+    t.wait("the label", lambda: any("Invoices" in n for n in t.pop()))
+    t.key(ENTER)
+    t.wait("the label at Gmail", lambda: len([p for p in t.at_gmail("Proofs are at the printer", STUDIO)["places"] if p.startswith("Label")]) > 0)
+
+
+@test
+def search_here_and_at_gmail():
+    t = yield T("search")
+    t.app()
+    t.sees("Karim Aziz")
+    t.do("find")
+    t.type("proofs")
+    t.wait("what was found", lambda: t.row("Proofs are at the printer"))
+    t.wait("the question at Gmail", lambda: any("q=proofs" in a["path"] for a in t.asked()))
+    # First the field closes, and then the search.
+    t.key(ESC)
+    t.wait("the field's end", lambda: not t.pop())
+    t.key(ESC)
+    t.sees("Joost Bakker")
+
+
+@test
+def older_mail_is_found_at_gmail():
+    """It stands below what is here, and opens like the rest."""
+    t = yield T("older")
+    t.app()
+    t.sees("Mona Visser")
+    t.do("find")
+    t.type("cover")
+    t.key(ENTER)
+    old = t.wait("the older one", lambda: t.row("Book cover, the long version"))
+    line = t.node("Heading", "Older, Found at Gmail")
+    assert t.node("Heading", "On This Computer")["y"] < t.row("Cover, second round")["y"] < line["y"] < old["y"], t.text()
+    t.pick("Book cover, the long version")
+    t.reads("Book cover, the long version")
+    t.sees("Shall we go on with that one?")
+
+
+@test
+def pictures_wait_for_a_yes():
+    t = yield T("pictures")
+    t.app()
+    t.do("full:newsletters")
+    t.pick("Museum Noord")
+    t.sees("held back")
+    time.sleep(1.5)
+    assert t.tell(pictures=True) == []
+    t.do("show-pictures")
+    t.wait("the pictures", lambda: t.tell(pictures=True))
+    t.misses("held back")
+
+
+@test
+def the_service_tells_of_new_mail():
+    t = yield T("service", *SERVED)
+    t.notifications()
+    t.start("--service")
+    t.wait("the service's copy", lambda: "Plan the spring fair" in t.cli("--print") and "Sunday lunch" in t.cli("--print", "all"))
+    assert not (t.noted() or {}).get("notifications"), t.noted()
+    t.deliver("Wim", "Oars for sale", "Two pairs, as good as new.")
+    t.deliver("Prize Office", "You won", "Click here", labels=["SPAM"])
+    t.deliver("Vera", "Your ranking", "We make you the first.")
+    t.cli("--sync")
+    t.wait("the notification", lambda: t.rang("Wim"))
+    assert not t.rang("Prize Office") and not t.rang("Vera"), "someone new waits in silence"
+    t.answer("Done")
+    t.wait("Done at Gmail", lambda: "INBOX" not in t.at_gmail("Oars for sale")["places"])
+
+
+@test
+def the_window_comes_back():
+    """After an upgrade it is where it was."""
+    t = yield T("upgrade")
+    p = t.app()
+    t.do("go:all")
+    t.pick("Karim Aziz", "Proofs")
+    t.reads("Proofs are at the printer")
+    p.send_signal(signal.SIGURG)
+    t.wait("the window", lambda: t.d.window("Mailroom") and t.node("Heading", "All Mail") or t.row("Karim Aziz"))
+    t.reads("Proofs are at the printer")
+
+
+@test
+def without_a_window():
+    t = yield T("cli")
+    t.cli("--sync")
+    all = json.loads(t.cli("--print"))
+    assert any(m["subject"] == "Plan the spring fair" and m["unread"] for m in all), all
+    found = json.loads(t.cli("--print", "from:karim"))
+    assert found and all_from(found, "karim@harbour.example"), found
+    assert t.changes() == []
+
+
+@test
+def marked_mails_go_together():
+    """X marks, J goes on, and the marks stay."""
+    t = yield T("marks")
+    t.app()
+    t.pick("Joost Bakker", "Plan the spring fair")
+    t.reads("Plan the spring fair")
+    t.key(X)
+    t.key(J)
+    t.key(X)
+    t.sees("2 selected")
+    t.key(E)
+    t.wait("both to be gone", lambda: not t.row("Plan the spring fair") and not t.row("Saturday: who drives?"))
+    t.wait("Done at Gmail", lambda: "INBOX" not in t.at_gmail("Plan the spring fair", STUDIO)["places"] and "INBOX" not in t.at_gmail("Saturday: who drives?")["places"])
+    t.do("undo")
+    t.wait("both to be back", lambda: t.row("Plan the spring fair") and t.row("Saturday: who drives?"))
+
+
+@test
+def a_mail_from_elsewhere_shows_in_the_list():
+    """Its kind unfolds, and the list goes there."""
+    t = yield T("elsewhere")
+    t.app()
+    assert not t.row("Paper & Ink Weekly")
+    t.do("show:19b00000000015bf")
+    t.reads("The return of the risograph")
+    t.wait("it in the list", lambda: t.row("Paper & Ink Weekly"))
+
+
+@test
+def a_mail_that_is_only_at_gmail_opens():
+    """The copy is empty when it is asked for by its ID."""
+    t = yield T("away")
+    t.start("--show", "19b000000000144b")
+    t.reads("Cover, second round")
+
+
+@test
+def older_mail_waits_on_a_metered_network():
+    """The inbox comes, new mail too, and nothing else."""
+    t = yield T("metered", rest="metered")
+    t.app()
+    t.do("accounts")
+    t.sees("Older mail follows on a network that isn’t metered")
+    fetched = lambda: [a["path"] for a in t.asked() if "/messages/" in a["path"]]
+    # The whole inbox is there, and then no more comes.
+    n = len(fetched())
+    time.sleep(2)
+    assert (len(fetched()), t.stages()) == (n, [AFTER_INBOX] * 2), fetched()[n:]
+    # (The page with the accounts goes when a mailbox is chosen.)
+    t.do("go:inbox")
+    t.deliver("Wim", "Oars for sale", "Two pairs, as good as new.")
+    t.sync()
+    t.wait("the new mail", lambda: t.row("Oars for sale"))
+
+
+@test
+def another_look_reaches_the_mail():
+    """The colours in the title and beside the names change with the rest."""
+    t = yield T("look")
+    t.app()
+    page = lambda: t.looks(t.node("Document", "Conversation"))
+    def cover():
+        t.do("show:19b000000000144b")
+        t.reads("Cover, second round")
+        # All of it: the first message comes from Gmail a little later.
+        t.wait("the first message", lambda: t.node("Button", "Mona Visser: Two directions") and t.node("Button", "Save All"))
+    t.ts("move", 5, 5)
+    cover()
+    light = t.still_looks(page)
+    t.ts("theme", "dark")
+    t.wait("the dark", lambda: page() != light)
+    dark = t.still_looks(page)
+    t.ts("theme", "light")
+    t.wait("the light as it was", lambda: alike(page(), light))
+    # Opened in the dark it is as it was after the change.
+    t.ts("theme", "dark")
+    t.do("show:19b00000000015bf")
+    t.reads("The return of the risograph")
+    cover()
+    t.wait("the dark as it was", lambda: alike(page(), dark))
+
+
+def alike(a, b):
+    """The same picture to an eye. (The edge of a round corner may come out
+    of the graphics chip one step lighter.)"""
+    return len(a) == len(b) and all(abs(x - y) <= 3 for x, y in zip(a, b) if x != y)
+
+
+def all_from(found, address):
+    return all(m.get("from", {}).get("address") == address for m in found)
+
+
+@test
+def the_page_with_the_accounts():
+    t = yield T("accounts", "--accounts", "off", "--fresh")
+    p = t.start()
+    t.sees("Your mail, from the accounts Olo already has", "Turn On…")
+    p.terminate()
+
+
+
+
+@test
+def a_letter_comes_back():
+    """After an upgrade in the middle of a word, the caret is where it was."""
+    t = yield T("letter-back")
+    p = t.whole()
+    t.do("new-mail")
+    t.wait("the keyboard in To", lambda: any(n.get("focused") for n in t.nodes("New Mail") if n["role"] == "TextInput" and n.get("name")))
+    t.type("mona@harbour.example,")
+    t.sees("Mona Visser", title="New Mail")
+    t.key(TAB)
+    t.type("The boat")
+    t.key(TAB)
+    t.writes("Before the upgrade, a half sent", "New Mail")
+    p.send_signal(signal.SIGURG)
+    t.wait("the letter", lambda: t.d.window("The boat") and "a half sent" in (t.written("The boat") or ""))
+    t.writes("ence.", "The boat")
+    assert "Before the upgrade, a half sentence." in t.written("The boat"), t.written("The boat")
+    assert "Mona Visser" in t.text("The boat"), t.text("The boat")
+
+
+@test
+def an_answer_goes_and_its_mail_is_done():
+    t = yield T("answer", *SOON)
+    t.whole()
+    before = t.there("SENT")
+    t.answers("Mona Visser", "Cover, second round", text="B it is.")
+    t.sees("Eva de Wit", "Harbour Studio")
+    t.key(CTRL, ENTER)
+    t.sees("Sending “Re: Cover, second round”")
+    # The next mail shows, and this one is done.
+    t.wait("the row to go", lambda: not t.row("Mona Visser", "Cover, second round"))
+    m = t.wait("it to be sent", lambda: (m := t.at_gmail("Cover, second round", STUDIO)) and "SENT" in m["places"] and m)
+    assert (m["to"], m["cc"], m["with"]) == (["mona@harbour.example"], ["eva@harbour.example"], 4), m
+    assert "B it is." in m["words"] and "Harbour Studio" in m["words"] and "gmail_quote" in m["words"], m["words"]
+    t.wait("Done at Gmail", lambda: any("INBOX" in json.dumps(c[2]) for c in t.changes() if "drafts" not in c[1]))
+    assert (t.there("SENT"), t.went()) == (before + 1, 1)
+    t.misses("Sending")
+
+
+@test
+def a_mail_that_is_refused():
+    """The service doesn't take it. It comes back as a letter, with the
+    reason, and goes after it was changed."""
+    t = yield T("refused", *SOON)
+    t.whole()
+    t.answers("Cover, second round", text="No.")
+    t.tell(fault={"kind": "status", "status": 400, "reason": "invalidArgument", "path": "drafts/send", "always": True})
+    t.key(CTRL, SHIFT, ENTER)
+    t.wait("the word of it", lambda: "Not sent: Re: Cover, second round" in t.text(), 30)
+    t.wait("the letter again", lambda: "No." in (t.written() or ""))
+    t.wait("the reason", lambda: "Gmail" in t.text())
+    t.tell(clear=True)
+    # (It came back without taking the keyboard. Return goes into it.)
+    n = t.went()
+    t.key(ENTER)
+    t.writes(" Again.")
+    t.key(CTRL, SHIFT, ENTER)
+    t.wait("it to go", lambda: t.went() > n, 30)
+    t.wait("no more word of it", lambda: "Not sent" not in t.text(), 20)
+
+
+@test
+def the_mail_stays_beside_its_answer():
+    """An answer changes how high the mail above it is. Its picture follows,
+    also when it ends at the size that it had."""
+    t = yield T("beside", *SOON)
+    t.whole()
+    colours = lambda: len(set(zip(*[iter(t.looks(t.node("Document", "Conversation")))] * 3)))
+    t.do("show:19b000000000144b")
+    t.reads("Cover, second round")
+    t.wait("the mail", lambda: colours() > 50)
+    for text in ("Once.", " Twice.", " Again."):
+        t.do("reply:all")
+        t.writes(text)
+        t.wait(f"the mail above the answer {text}", lambda: colours() > 50)
+        t.key(ESC)
+        t.wait("the end of writing", lambda: not any(n.get("focused") for n in t.nodes() if n["role"] == "TextInput"))
+        t.wait(f"the mail above the draft {text}", lambda: colours() > 50)
+        t.key(ESC)
+        time.sleep(0.5)
+        t.wait(f"the mail after it {text}", lambda: colours() > 50)
+
+
+@test
+def a_forward_is_addressed_first():
+    """What is typed at once is whom it goes to, and nothing of it ends up in
+    the text."""
+    t = yield T("whom")
+    t.app()
+    t.pick("Cover, second round")
+    t.key(F)
+    t.type("karim")
+    t.wait("the name", lambda: t.node("TextInput", "To") and t.node("TextInput", "To").get("value") == "karim")
+    assert "karim" not in (t.written() or ""), t.written()
+
+
+@test
+def an_answer_asked_for_too_soon():
+    """The mail has only just come into view, and its page is being made. The
+    answer comes all the same."""
+    t = yield T("soon")
+    t.app()
+    for about, how in [("Cover, second round", "reply:forward"), ("Proofs are at the printer", "reply"), ("The garden in the snow", "reply:forward")]:
+        id = next(m["id"] for m in json.loads(t.cli("--print", "all")) if m["subject"] == about)
+        t.do("show:" + id)
+        t.reads(about)
+        t.do(how)
+        t.wait("the letter", lambda: t.written() is not None)
+        t.key(ESC)
+        t.wait("the end of the letter", lambda: t.written() is None)
+
+
+@test
+def undo_brings_the_letter_back():
+    t = yield T("undo", *SOON)
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="Too quick.")
+    t.press("Button", "Send and Done")
+    t.press("Button", "Undo")
+    t.wait("the letter", lambda: "Too quick." in (t.written() or ""))
+    t.wait("the row", lambda: t.row("Mona Visser", "Cover, second round"))
+    # It is a draft again, and later than it would have gone.
+    t.do("sync")
+    t.wait("the draft at Gmail", lambda: "Too quick." in (m := t.at_gmail("Cover, second round", STUDIO))["words"] and "DRAFT" in m["places"])
+    time.sleep(6)
+    assert t.went() == 0
+
+
+@test
+def a_new_mail_in_a_window():
+    t = yield T("new", *SOON)
+    t.whole()
+    t.key(C)
+    w = "New Mail"
+    t.wait("the letter's window", lambda: t.d.window(w))
+    t.type("karim")
+    t.wait("who is meant", lambda: any("karim@harbour.example" in s for s in t.pops(w)))
+    t.key(ENTER)
+    t.wait("the person", lambda: t.node("Button", "Karim Aziz", w))
+    t.key(TAB)
+    t.type("Ropes")
+    w = "Ropes"
+    t.wait("the window's name", lambda: t.d.window(w))
+    t.key(TAB)
+    t.writes("Four are enough.", w)
+    t.key(CTRL, ENTER)
+    t.wait("the window to close", lambda: not t.d.window(w))
+    m = t.wait("it to be sent", lambda: (m := t.at_gmail("Ropes", STUDIO)) and "SENT" in m.get("places", []) and m)
+    assert (m["from"], m["to"], m["with"]) == (STUDIO, ["karim@harbour.example"], 1), m
+    # A link has only an address, and the name is known.
+    t.do("new-mail:mailto:karim@harbour.example?subject=Oars")
+    t.sees("Karim Aziz", title="Oars")
+
+
+@test
+def a_letter_goes_after_its_window():
+    """Send, and everything is closed at once."""
+    t = yield T("closed", *SOON)
+    p = t.start("mailto:karim@harbour.example?subject=Oars&body=Bring%20the%20oars.")
+    w = "Oars"
+    t.wait("the letter's window", lambda: t.d.window(w))
+    t.wait("the words", lambda: "Bring the oars." in (t.written(w) or ""))
+    t.do("send", w)
+    t.wait("it to be sent", lambda: t.there("SENT", PRIVATE) + t.there("SENT") and t.went() == 1)
+    t.wait("the program to end", lambda: p.poll() is not None)
+    # (Not in the middle of it.)
+    assert not t.letters(), t.letters()
+
+
+@test
+def a_program_that_ends_while_it_sends():
+    """Gmail got the mail, and the program was gone before it heard so. The
+    next one finds out, and sends it no second time."""
+    t = yield T("cut-off-sending", *SOON)
+    t.tell(fault={"kind": "lost", "path": "drafts/send"})
+    p = t.start("mailto:karim@harbour.example?subject=Oars&body=Bring%20the%20oars.")
+    t.wait("the words", lambda: "Bring the oars." in (t.written("Oars") or ""))
+    t.do("send", "Oars")
+    t.wait("it to be sent", lambda: t.went() == 1)
+    p.kill()
+    p.wait(10)
+    assert t.letters() == [2], t.letters()
+    # (As it is when the program ended before it even knew that no answer
+    # would come.)
+    with contextlib.closing(sqlite3.connect(next(t.d.dir.rglob("own.db")))) as db, db:
+        db.execute("UPDATE drafts SET tries=0, next=due+5")
+    t.cli("--sync")
+    assert (t.letters(), t.went()) == ([], 1), (t.letters(), t.went())
+
+
+@test
+def a_letter_alone_that_is_refused():
+    """Its window is the only one, so that is where it says so."""
+    t = yield T("refused-alone", *SOON)
+    t.tell(fault={"kind": "status", "status": 400, "reason": "invalidArgument", "path": "drafts/send", "always": True})
+    p = t.start("mailto:karim@harbour.example?subject=Oars&body=Bring%20the%20oars.")
+    w = "Oars"
+    t.wait("the words", lambda: "Bring the oars." in (t.written(w) or ""))
+    t.do("send", w)
+    t.wait("the end of the letter", lambda: t.written(w) is None)
+    t.wait("the letter again", lambda: "Bring the oars." in (t.written(w) or ""), 30)
+    t.wait("the reason", lambda: "Gmail refused it" in t.text(w))
+    assert t.written(w).strip() == "Bring the oars.", t.written(w)
+    t.tell(clear=True)
+    t.do("send", w)
+    t.wait("the program to end", lambda: p.poll() is not None, 30)
+    assert not t.letters() and t.there("SENT", PRIVATE) + t.there("SENT"), t.letters()
+
+
+@test
+def a_new_mail_is_written_on_in_the_main_window():
+    """Gmail gives a new mail another conversation each time it is kept.
+    The letter stays, with the keyboard in it."""
+    t = yield T("written-on")
+    t.whole()
+    t.do("new-mail:mailto:karim@harbour.example?subject=Oars&body=Bring%20the%20oars.")
+    t.wait("the words", lambda: "Bring the oars." in (t.written("Oars") or ""))
+    t.do("close", "Oars")
+    t.wait("the window to close", lambda: not t.d.window("Oars"))
+    t.do("go:drafts")
+    t.pick("Karim Aziz", "Oars")
+    t.wait("the letter", lambda: "Bring the oars." in (t.written() or ""))
+    known = lambda: next((m for m in json.loads(t.cli("--print", "drafts")) if m["subject"] == "Oars"), {}).get("id")
+    seen = [known()]
+    # (Return goes from the list into it.)
+    t.key(ENTER)
+    text = "Bring the oars."
+    for more in (" All four.", " And a rope.", " Until eight."):
+        n = len(t.changes())
+        t.writes(more)
+        text += more
+        t.wait("it at Gmail", lambda: len(t.changes()) > n and text in t.at_gmail("Oars", STUDIO)["words"], 30)
+        t.wait("another conversation", lambda: known() not in seen)
+        seen.append(known())
+        # (Whatever the window makes of that, it makes of it now.)
+        t.sees("Saved")
+        assert t.written().strip() == text, t.written()
+        assert any(n["role"] == "TextInput" and not n.get("name") and n.get("focused") for n in t.nodes()), "the keyboard went"
+    assert sum("Oars" in (n.get("value") or "") for n in t.nodes("Mailroom") if n["role"] == "ListItem") == 1
+
+
+@test
+def a_letter_without_an_account_says_so():
+    """Nobody is signed in. It isn't sent, it doesn't wait for ever without
+    a word, and it stays."""
+    t = yield T("no-account", "--accounts", "none")
+    t.start("mailto:karim@harbour.example?subject=Oars&body=Bring%20the%20oars.")
+    w = "Oars"
+    t.wait("the words", lambda: "Bring the oars." in (t.written(w) or ""))
+    t.do("send", w)
+    t.wait("why it doesn't go", lambda: "There is no account to send it from." in t.text(w))
+    assert "Bring the oars." in t.written(w) and t.letters() == [0], t.letters()
+
+
+@test
+def a_command_that_comes_too_early_says_so():
+    """What a program asks of a letter that is still being read is done, or
+    the answer is no. It never gets lost."""
+    t = yield T("too-early")
+    f = t.d.dir / "Plan.txt"
+    f.write_text("Oars first.\n")
+    t.start("mailto:karim@harbour.example?subject=Oars&body=Bring%20the%20oars.")
+    asked = lambda: (w := t.d.window()) and t.d.ask(w["pid"], {"invoke_in": {"surface": w["surface"], "command": f"attach:{f}"}}).get("ok")
+    t.wait("a yes", asked)
+    t.wait("the file in the letter", lambda: any("Plan.txt" in (n.get("name") or "") for n in t.nodes("Oars")))
+
+
+@test
+def what_was_written_outlives_the_program():
+    t = yield T("killed")
+    p = t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="Not lost.")
+    t.sees("Saved")
+    p.kill()
+    p.wait(10)
+    t.whole()
+    t.do("go:drafts")
+    t.pick("Mona Visser", "Cover, second round")
+    t.wait("the words", lambda: "Not lost." in (t.written() or ""))
+    assert t.went() == 0
+
+
+@test
+def send_later_waits_for_its_time():
+    t = yield T("later", *SOON)
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="On time.")
+    t.press("Button", "Send Later")
+    t.wait("the times", lambda: any("Tomorrow Morning" in s for s in t.pop()))
+    t.key(ESC)
+    t.do("send-at:1799935500")
+    t.sees("goes tomorrow at")
+    t.do("go:drafts")
+    t.wait("its row", lambda: t.row("Mona Visser", "Cover, second round"))
+    t.pick("Mona Visser", "Cover, second round")
+    t.wait("the draft at Gmail", lambda: "DRAFT" in t.at_gmail("Cover, second round", STUDIO)["places"])
+    assert t.went() == 0
+    t.press("Button", "Send Now")
+    t.wait("it to be sent", lambda: "SENT" in t.at_gmail("Cover, second round", STUDIO)["places"])
+    assert t.went() == 1
+
+
+@test
+def what_is_too_late_asks_first():
+    """The computer was off at the moment that was chosen, and for hours
+    after it."""
+    t = yield T("too-late", *SOON)
+    p = t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="See you at three.")
+    t.do("send-at:1799935500")
+    t.sees("goes tomorrow at")
+    p.terminate()
+    p.wait(15)
+    t.now = "2027-01-14T18:05:00+01:00[Europe/Amsterdam]"
+    t.app()
+    t.sees("Not sent: Re: Cover, second round")
+    t.press("Button", "Show")
+    t.sees("Its moment has passed while this computer was off.")
+    assert t.went() == 0
+    t.do("send")
+    t.wait("it to be sent", lambda: "SENT" in t.at_gmail("Cover, second round", STUDIO)["places"])
+    assert t.went() == 1
+
+
+@test
+def a_letter_that_is_held_can_be_written_in_at_once():
+    """⌘Z brings it back, and what is typed right after it is meant for it:
+    none of it is a key of the list."""
+    t = yield T("held")
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="B it is")
+    for send, on in (((CTRL, ENTER), ", so be it"), ((CTRL, SHIFT, ENTER), " and done.")):
+        t.key(*send)
+        t.sees("Sending “Re: Cover, second round”")
+        n = len(t.changes())
+        t.do("undo")
+        t.type(on)
+        t.wait("the letter", lambda: t.written() is not None)
+        t.wait(f"“{on}” in it", lambda: on in (t.written() or ""))
+        assert "B it is" in t.written(), t.written()
+        # (The next mail showed for a moment, and is read.)
+        assert all("drafts" in c[1] or any(p in json.dumps(c[2]) for p in ("INBOX", "UNREAD")) for c in t.changes()[n:]), t.changes()[n:]
+    assert "B it is, so be it and done." in t.written(), t.written()
+    assert t.went() == 0
+
+
+@test
+def what_is_typed_right_after_answering_is_kept():
+    """Nobody waits for the letter to show. Many of these letters are keys
+    of the list: e is Done, and # is Delete."""
+    t = yield T("early")
+    t.whole()
+    id = lambda about: next(m["id"] for m in json.loads(t.cli("--print", "all")) if m["subject"] == about)
+    for about, how in (("Cover, second round", "reply:all"), ("Proofs are at the printer", "reply")):
+        t.do("show:" + id(about))
+        t.reads(about)
+        t.do(how)
+        t.type("See you at eleven, # 3.")
+        t.wait("all of it", lambda: "See you at eleven, # 3." in (t.written() or ""))
+    t.do("show:" + id("The garden in the snow"))
+    t.reads("The garden in the snow")
+    t.do("reply:forward")
+    t.type("lotte")
+    t.wait("whom it goes to", lambda: any("Lotte Smit" in s for s in t.pops("Mailroom")))
+    assert t.written() is not None and "lotte" not in t.written(), t.written()
+    assert all("drafts" in c[1] or "UNREAD" in json.dumps(c[2]) for c in t.changes()), t.changes()
+
+
+@test
+def the_keyboard_comes_back_from_an_answer():
+    """Another mail shows, and the answer that had the keyboard goes: the
+    keys are the list's again."""
+    t = yield T("back")
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="Half a sen")
+    t.do("show:" + next(m["id"] for m in json.loads(t.cli("--print", "all")) if m["subject"] == "The garden in the snow"))
+    t.reads("The garden in the snow")
+    n = len(t.changes())
+    t.type("s")
+    t.wait("its star", lambda: any("STARRED" in json.dumps(c[2]) for c in t.changes()[n:]))
+
+
+@test
+def nothing_takes_the_letter_away():
+    """Its mail leaves the list while someone writes: what is typed goes on
+    into the letter, and no key does anything else."""
+    t = yield T("holds")
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="Half a sen")
+    t.tell(mark={"account": STUDIO, "about": "Cover, second round", "remove": ["INBOX"]})
+    t.do("sync")
+    t.wait("the row to go", lambda: not t.row("Mona Visser", "Cover, second round"))
+    n = len(t.changes())
+    t.writes("tence, and the rest.")
+    assert "Half a sentence, and the rest." in t.written(), t.written()
+    assert all("drafts" in c[1] for c in t.changes()[n:]), t.changes()
+
+
+@test
+def another_program_changes_the_draft():
+    t = yield T("both")
+    t.whole()
+    t.do("go:drafts")
+    t.pick("Mona Visser", "Poster for the fair")
+    t.wait("its words", lambda: "A first idea" in (t.written() or ""))
+    other = lambda said: t.tell(draft={"account": STUDIO, "about": "Poster for the fair", "text": said})
+    # Nobody writes in it: theirs shows.
+    other("Hi Mona, a second idea.")
+    t.do("sync")
+    t.wait("their words", lambda: "a second idea" in (t.written() or ""))
+    # Someone does: both stay, and the person says which.
+    t.key(ENTER)
+    t.writes("In blue.")
+    t.wait("it at Gmail", lambda: "In blue." in t.at_gmail("Poster for the fair", STUDIO)["words"], 40)
+    other("Hi Mona, a third idea.")
+    t.writes("Or red.")
+    t.wait("the question", lambda: t.node("Button", "Take Theirs"), 40)
+    assert "In blue.Or red." in t.written(), t.written()
+    t.press("Button", "Take Theirs")
+    t.wait("their words", lambda: "a third idea" in (t.written() or ""))
+    t.wait("one draft", lambda: sum("Poster for the fair" in (n.get("value") or "") for n in t.nodes() if n["role"] == "ListItem") == 1)
+
+
+@test
+def a_letter_waits_for_the_network():
+    t = yield T("letter-offline", *SOON)
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="From the boat.")
+    # (That it was read goes first, so that only the letter waits.)
+    t.wait("the read mark", lambda: not t.at_gmail("Cover, second round", STUDIO)["unread"] and t.saved())
+    t.tell(fault={"kind": "drop", "always": True})
+    t.key(CTRL, SHIFT, ENTER)
+    t.sees("Offline. 1 mail goes out when you’re back.")
+    t.tell(clear=True)
+    t.do("sync")
+    t.wait("it to be sent", lambda: "SENT" in t.at_gmail("Cover, second round", STUDIO)["places"], 40)
+    assert t.went() == 1
+
+
+@test
+def the_service_sends_too():
+    t = yield T("sends", "--set", '{"background": true, "undo_send": 5}')
+    t.start("--service")
+    t.wait("the service's copy", lambda: "Plan the spring fair" in t.cli("--print"))
+    p = t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="Before I go.")
+    t.key(CTRL, SHIFT, ENTER)
+    t.sees("Sending")
+    p.kill()
+    p.wait(10)
+    t.wait("it to be sent", lambda: "SENT" in t.at_gmail("Cover, second round", STUDIO)["places"], 40)
+    assert t.went() == 1
+
+
+@test
+def a_signature_of_ones_own():
+    t = yield T("signature")
+    t.whole()
+    t.do("signatures")
+    w = "Signatures"
+    t.press("Button", "Add", w)
+    t.wait("its name", lambda: any(n.get("focused") for n in t.nodes(w) if n["role"] == "TextInput"))
+    t.type("Short")
+    t.key(TAB)
+    t.writes("Sam, by the water", w)
+    t.do("close", w)
+    t.wait("the window to close", lambda: not t.d.window(w))
+    t.answers("Mona Visser", "Cover, second round", text="Hello.")
+    t.sees("Harbour Studio")
+    t.press("Button", "Another Signature")
+    t.sees("Sam, by the water")
+
+
+@test
+def files_go_along():
+    t = yield T("files", *SOON)
+    t.whole()
+    f = t.d.dir / "Plan of the stand.txt"
+    f.write_text("Two tables.")
+    t.answers("Mona Visser", "Cover, second round", text="See the plan.")
+    t.do(f"attach:{f}")
+    t.wait("the file", lambda: t.node("Button", f.name))
+    # (What goes is what the file was then.)
+    f.unlink()
+    t.key(CTRL, SHIFT, ENTER)
+    m = t.wait("it to be sent", lambda: (m := t.at_gmail("Cover, second round", STUDIO)) and "SENT" in m["places"] and m)
+    assert m["files"] == [f.name], m
+
+
+@test
+def the_keys_for_a_new_mail_work_everywhere():
+    """With the desktop's own portal: it asks, and what it says is kept."""
+    ours, desktops = shutil.which("olo-portal"), Path("/usr/libexec/xdg-desktop-portal")
+    if not ours or not desktops.exists():
+        raise NotHere("this computer has no olo-portal or xdg-desktop-portal")
+    t = yield T("keys-too", *SERVED)
+    portals = t.d.dir / "portals"
+    portals.mkdir()
+    (portals / "olo.portal").write_text("[portal]\nDBusName=org.freedesktop.impl.portal.desktop.olo\nInterfaces=org.freedesktop.impl.portal.GlobalShortcuts;\n")
+    (portals / "portals.conf").write_text("[preferred]\ndefault=olo\n")
+    env = t.env() | {"XDG_DESKTOP_PORTAL_DIR": str(portals), "XDG_CURRENT_DESKTOP": "olo"}
+    bus = env["DBUS_SESSION_BUS_ADDRESS"]
+    has = lambda name: subprocess.run(["busctl", f"--address={bus}", "status", name], capture_output=True).returncode == 0
+    for name, args in (("org.freedesktop.impl.portal.desktop.olo", [ours, "--bus", bus]), ("org.freedesktop.portal.Desktop", [desktops])):
+        t.procs.append(subprocess.Popen(args, env=env, stdout=open(t.d.dir / "portal.log", "a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True))
+        t.wait(name, lambda: has(name))
+    # (With no window open the service has the keys all the same.)
+    service = t.start("--service")
+    p = t.whole()
+    windows = lambda: json.loads(t.ts("ipc", '{"type":"list_windows"}'))["windows"]
+    asks = lambda: next((w for w in windows() if w["title"] == "Keyboard Shortcuts"), None)
+
+    def answer(key):
+        w = t.wait("the desktop's question", asks)
+        # (Asked for before it has its place, a window stays where it is.)
+        t.wait("it in front", lambda: (t.ts("ipc", json.dumps({"type": "activate", "id": w["id"]})), asks() or {})[1].get("focused"))
+        t.key(key)
+        t.wait("the question gone", lambda: not asks())
+
+    t.do("new-key:1")
+    answer(ENTER)
+    t.wait("the keys", lambda: t.own("new-key") == "ALT+LOGO+m yes")
+    t.do("close")
+    t.wait("no window", lambda: not windows() and p.poll() is not None)
+    t.key(ALT, META, 50)
+    t.wait("New Mail alone", lambda: [w["title"] for w in windows()] == ["New Mail"])
+    t.do("close", "New Mail")
+    t.wait("no window", lambda: not windows())
+    # Other keys: the desktop asks again, and a no is a no.
+    p = t.app()
+    t.do("new-key:2")
+    answer(ESC)
+    t.wait("the no", lambda: t.own("new-key") == "CTRL+ALT+m no")
+    t.do("close")
+    t.wait("no window", lambda: not windows() and p.poll() is not None)
+    for keys in ((CTRL, ALT, 50), (ALT, META, 50)):
+        t.key(*keys)
+    # (Time to do what it shouldn't.)
+    time.sleep(2)
+    assert not windows(), windows()
+    assert service.poll() is None
+
+
+# Later, new senders, and the other two apps.
+FRIDAY = "2027-01-15T09:00:30+01:00[Europe/Amsterdam]"
+SNOOZED, ASIDE = "Mailroom/Snoozed", "Mailroom/Set Aside"
+
+
+@test
+def a_new_sender_waits():
+    t = yield T("stranger")
+    t.whole()
+    t.deliver("Willem", "Oars for sale", "Two pairs, as good as new.")
+    t.deliver("Vera", "Your ranking", "We make you the first.")
+    t.sync()
+    t.sees("2 new senders")
+    assert not t.row("Oars for sale"), "someone new is in the inbox"
+    t.press("Button", "2 new senders")
+    t.wait("the cards", lambda: t.row("Willem", "Oars for sale") and t.row("Vera", "Your ranking"))
+    t.do("accept:willem@example.net")
+    t.wait("one to be gone", lambda: not t.row("Willem", "Oars for sale"))
+    assert t.changes() == [], "whom one accepts is nobody's business"
+    t.press("Button", "Block")
+    t.wait("Trash at Gmail", lambda: "TRASH" in t.at_gmail("Your ranking")["places"])
+    t.sees("Nobody new")
+    t.press("Button", "Back to the Inbox")
+    t.wait("the mail in the inbox", lambda: t.row("Willem", "Oars for sale"))
+    assert "new sender" not in t.text()
+    # What they write after that.
+    t.deliver("Vera", "Your ranking, again", "Did you see it?")
+    t.deliver("Willem", "One pair is left", "Shall I keep it?")
+    t.sync()
+    t.wait("the next one", lambda: t.row("Willem", "One pair is left"))
+    t.wait("Trash at Gmail", lambda: "TRASH" in t.at_gmail("Your ranking, again")["places"])
+    assert not t.row("Vera") and "new sender" not in t.text()
+
+
+@test
+def new_senders_dont_have_to_wait():
+    t = yield T("not-held")
+    t.whole()
+    t.deliver("Willem", "Oars for sale", "Two pairs, as good as new.")
+    t.sync()
+    t.sees("1 new sender")
+    t.do("hold-new:off")
+    t.wait("the mail in the inbox", lambda: t.row("Willem", "Oars for sale"))
+    t.misses("1 new sender")
+    t.pick("Willem", "Oars for sale")
+    t.sees("First mail from this address.")
+    t.press("Button", "Accept")
+    t.misses("First mail from this address.")
+
+
+@test
+def a_snoozed_mail_comes_back():
+    t = yield T("snoozed")
+    t.whole()
+    t.pick("Karim Aziz", "Proofs")
+    t.key(48)  # B
+    t.wait("the question", lambda: t.d.window("Snooze"))
+    t.type("friday 9")
+    t.sees("It comes back Friday at 09:00.", title="Snooze")
+    t.key(ENTER)
+    t.wait("it to be gone", lambda: not t.row("Karim Aziz", "Proofs"))
+    t.wait("the label at Gmail", lambda: (p := t.at_gmail("Proofs are at the printer", STUDIO)["places"]) and "INBOX" not in p)
+    assert any(c[1] == "labels" and c[2]["name"] == SNOOZED for c in t.changes()), t.changes()
+    t.do("go:snoozed")
+    t.wait("its moment", lambda: t.row("Karim Aziz", "back Friday at 09:00"))
+    # Not a moment too early.
+    t.later("2027-01-15T08:50:00+01:00[Europe/Amsterdam]")
+    t.sees("Joost Bakker")
+    assert not t.row("Karim Aziz", "Proofs")
+    t.later(FRIDAY)
+    row = t.wait("it to be back", lambda: t.row("Karim Aziz", "Proofs"))
+    assert "Today" in row["value"], row
+    t.wait("the inbox at Gmail", lambda: (p := t.at_gmail("Proofs are at the printer", STUDIO)["places"]) and "INBOX" in p and len(p) == 1)
+
+
+@test
+def an_answer_ends_the_snooze():
+    t = yield T("answered")
+    t.whole()
+    t.pick("Mona Visser", "Cover, second round")
+    t.do("snooze:friday 9")
+    t.wait("it to be gone", lambda: not t.row("Mona Visser", "Cover, second round"))
+    t.wait("Gmail", lambda: "INBOX" not in t.at_gmail("Cover, second round", STUDIO)["places"])
+    t.tell(deliver={"account": STUDIO, "from": "mona@harbour.example", "name": "Mona Visser", "subject": "Re: Cover, second round", "text": "The museum chose B.", "after": "Cover, second round"})
+    t.sync()
+    t.wait("it to be back", lambda: t.row("Mona Visser", "Cover, second round"))
+    t.do("go:snoozed")
+    t.wait("nothing snoozed", lambda: not t.row("Mona Visser"))
+
+
+@test
+def set_aside_and_back():
+    t = yield T("aside")
+    t.app()
+    t.pick("Karim Aziz", "Proofs")
+    t.key(17)  # W
+    t.wait("it to be gone", lambda: not t.row("Karim Aziz", "Proofs"))
+    t.wait("Gmail", lambda: "INBOX" not in t.at_gmail("Proofs are at the printer", STUDIO)["places"])
+    t.do("go:aside")
+    t.wait("it there", lambda: t.row("Karim Aziz", "Proofs"))
+    t.do("undo")
+    t.wait("it to be gone there", lambda: not t.row("Karim Aziz", "Proofs"))
+    t.do("go:inbox")
+    t.wait("it to be back", lambda: t.row("Karim Aziz", "Proofs"))
+    t.wait("the inbox at Gmail", lambda: "INBOX" in t.at_gmail("Proofs are at the printer", STUDIO)["places"])
+
+
+@test
+def what_is_muted_stays_away():
+    t = yield T("muted")
+    t.whole()
+    t.pick("Eva de Wit", "Saturday: who drives?")
+    t.key(50)  # M
+    t.wait("it to be gone", lambda: not t.row("Eva de Wit", "Saturday"))
+    t.wait("Gmail", lambda: "INBOX" not in t.at_gmail("Saturday: who drives?")["places"])
+    t.tell(deliver={"account": PRIVATE, "from": "lotte@rowing.example", "name": "Lotte Smit", "subject": "Re: Saturday: who drives?", "text": "I can.", "after": "Saturday: who drives?"})
+    t.sync()
+    t.wait("the answer out of the inbox at Gmail", lambda: (m := t.at_gmail("Saturday: who drives?"))["words"].startswith("I can") and "INBOX" not in m["places"])
+    assert not t.row("Saturday: who drives?")
+
+
+@test
+def nobody_answered():
+    t = yield T("no-answer", *SOON)
+    t.whole()
+    t.do("new-mail")
+    t.wait("the window", lambda: t.d.window("New Mail"))
+    t.type("quotes@signmakers.example")
+    t.key(ENTER)
+    t.key(TAB)
+    t.type("Twelve signs")
+    t.key(TAB)
+    t.writes("Do you have a price?", "Twelve signs")
+    t.do("remind:4", "Twelve signs")
+    t.sees("Tell me in 4 days", title="Twelve signs")
+    t.do("send", "Twelve signs")
+    t.wait("it to be sent", lambda: t.went() == 1)
+    t.do("go:no-answer", "Mailroom")
+    t.wait("it to wait", lambda: t.row("Signmakers", "Twelve signs"))
+    t.pick("Signmakers", "Twelve signs")
+    t.sees("when nobody answers.")
+    t.later("2027-01-17T08:00:30+01:00[Europe/Amsterdam]")
+    t.wait("it to be back", lambda: t.row("Signmakers", "Twelve signs", "No answer for 4 days"))
+    t.wait("the inbox at Gmail", lambda: any("INBOX" in t.at_gmail("Twelve signs", a).get("places", []) for a in (STUDIO, PRIVATE)))
+
+
+@test
+def an_invitation_is_answered():
+    t = yield T("invited", *SOON)
+    t.whole()
+    t.pick("Joost Bakker", "Plan the spring fair")
+    t.sees("You’re free", "Tomorrow, 15:00 to 16:00", "Lunch with Karim")
+    assert t.went() == 0
+    yes = t.still("the answers", lambda: next((n for n in t.nodes() if n["role"] == "Button" and n["name"] == "Yes"), None))
+    t.click(yes)
+    t.sees("You said yes")
+    t.wait("it to be sent", lambda: t.went() == 1)
+    m = t.wait("the answer", lambda: (m := t.at_gmail("Accepted: Plan the spring fair", STUDIO)).get("calendar") and m)
+    assert m["to"] == ["joost@fair.example"], m
+    assert "METHOD:REPLY" in m["calendar"] and "PARTSTAT=ACCEPTED" in m["calendar"] and "UID:fair-2027@example.com" in m["calendar"], m
+    assert "karim" not in m["calendar"].lower(), "only the person's own answer goes"
+    t.press("Button", "Open in Datebook")
+    t.wait("Datebook", lambda: ["datebook", "--show", "2027-01-14"] in t.others())
+    # Their own calendar hears it too, now that the mail went.
+    said = ["datebook", "--answer", "yes", "fair-2027@example.com", "--account", STUDIO]
+    t.wait("Datebook to know the answer", lambda: said in t.others())
+    # Another time it still knows.
+    t.later("2027-01-13T15:05:00+01:00[Europe/Amsterdam]")
+    t.pick("Joost Bakker", "Plan the spring fair")
+    t.sees("You said yes")
+    assert t.others().count(said) == 1, t.others()
+
+
+@test
+def an_answer_waits_for_the_event():
+    """Google puts an event in the calendar when it likes. So Datebook is
+    asked once more, a while later, and then it is left alone."""
+    t = yield T("unheard", *SOON)
+    (t.d.dir / "apps/datebook-ends").write_text("3")
+    asked = lambda: [a for a in t.others() if a[1] == "--answer"]
+    t.whole()
+    t.pick("Joost Bakker", "Plan the spring fair")
+    t.do("invite:no:I’m away")
+    t.wait("the first question", lambda: len(asked()) == 1)
+    assert t.went() == 1, "it was asked before the mail went"
+    assert asked()[0] == ["datebook", "--answer", "no", "fair-2027@example.com", "--account", STUDIO, "--note", "I’m away"], asked()
+    t.later("2027-01-13T14:10:00+01:00[Europe/Amsterdam]")
+    t.sees("Mona Visser")
+    assert len(asked()) == 1, "it was asked again too soon"
+    t.later("2027-01-13T14:25:00+01:00[Europe/Amsterdam]")
+    t.wait("the second question", lambda: len(asked()) == 2)
+    t.later("2027-01-13T15:25:00+01:00[Europe/Amsterdam]")
+    t.sees("Mona Visser")
+    t.do("sync")
+    assert len(asked()) == 2, asked()
+
+
+def choir(day):
+    """The invitation to one day of a series."""
+    at = lambda h: f"TZID=Europe/Amsterdam:202701{day}T{h}0000"
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "METHOD:REQUEST", "BEGIN:VEVENT", "UID:choir@example.com", "SUMMARY:Choir", f"DTSTART;{at(20)}", f"DTEND;{at(21)}", f"RECURRENCE-ID;{at(20)}",
+             "ORGANIZER:mailto:joost@fair.example", f"ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:{STUDIO}", "END:VEVENT", "END:VCALENDAR"]
+    return "".join(l + "\r\n" for l in lines)
+
+
+@test
+def an_answer_is_for_one_day():
+    """Another day of the same series waits for its own. And what Datebook
+    didn't want to write down stands there."""
+    t = yield T("choir", *SOON)
+    (t.d.dir / "apps/datebook-ends").write_text("1")
+    for day in (21, 28):
+        t.deliver("Joost Bakker", f"Choir on {day} January", "Will you be there?", STUDIO, calendar=choir(day))
+    t.whole()
+    t.sync()
+    t.do("accept-all", ok=False)
+    t.pick("Joost Bakker", "Choir on 21 January")
+    t.do("invite:yes")
+    t.sees("You said yes")
+    t.wait("the question", lambda: any(a[1] == "--answer" for a in t.others()))
+    t.pick("Joost Bakker", "Choir on 28 January")
+    t.reads("Choir on 28 January")
+    t.sees("You’re free")
+    t.misses("You said")
+    t.pick("Joost Bakker", "Choir on 21 January")
+    t.sees("You said yes, but Datebook didn’t write it down")
+
+
+@test
+def an_answer_given_in_datebook():
+    """The mail with the invitation is open, and the person answers in
+    Datebook. The card says so there and then."""
+    t = yield T("elsewhere")
+    t.whole()
+    t.pick("Joost Bakker", "Plan the spring fair")
+    t.sees("You’re free")
+    folder = Path(t.d.own()["XDG_DATA_HOME"]) / "datebook"
+    def answers(word):
+        at = lambda hour: {"dateTime": f"2027-01-14T{hour}:00:00+01:00", "timeZone": "Europe/Amsterdam"}
+        event = {"id": "fair", "iCalUID": "fair-2027@example.com", "summary": "Plan the spring fair", "status": "confirmed", "start": at(15), "end": at(16),
+                 "attendees": [{"email": STUDIO, "self": True, "responseStatus": word}]}
+        with contextlib.closing(sqlite3.connect(folder / "copy.db")) as db, db:
+            db.execute("INSERT OR REPLACE INTO events(account, calendar, id, json, standing, change) VALUES(?, ?, 'fair', ?, 0, 1)", (STUDIO, STUDIO, json.dumps(event)))
+        (folder / "changed").write_bytes(b"")
+    answers("accepted")
+    t.sees("You said yes")
+    answers("declined")
+    t.sees("You said no")
+    assert t.went() == 0
+
+
+@test
+def an_older_datebook_is_left_alone():
+    t = yield T("old-datebook", *SOON)
+    (t.d.dir / "apps/datebook-ends").write_text("old")
+    t.whole()
+    t.pick("Joost Bakker", "Plan the spring fair")
+    t.do("invite:yes")
+    t.wait("the question whether it can", lambda: ["datebook", "--help"] in t.others())
+    t.sees("You said yes")
+    t.later("2027-01-13T15:05:00+01:00[Europe/Amsterdam]")
+    t.pick("Joost Bakker", "Plan the spring fair")
+    t.sees("You said yes")
+    assert not [a for a in t.others() if a[1] == "--answer"], t.others()
+
+
+def invited(uid, day):
+    """The invitation to a meeting from ten to eleven, that day of January."""
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "METHOD:REQUEST", "BEGIN:VEVENT", f"UID:{uid}@example.com", f"SUMMARY:{uid}", f"DTSTART:202701{day}T090000Z", f"DTEND:202701{day}T100000Z",
+             "ORGANIZER:mailto:joost@fair.example", f"ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:{STUDIO}", "END:VEVENT", "END:VCALENDAR"]
+    return "".join(l + "\r\n" for l in lines)
+
+
+@test
+def one_program_tells_of_an_invitation():
+    """Datebook writes down that it told of one. What it doesn't know of
+    after some minutes, Mailroom tells of."""
+    t = yield T("one-tells", *SERVED)
+    t.notifications()
+    p = t.start("--service")
+    t.wait("the service's copy", lambda: "Plan the spring fair" in t.cli("--print") and "Sunday lunch" in t.cli("--print", "all"))
+    invite = lambda uid, day: t.deliver("Joost Bakker", f"Invitation: {uid}", "Will you be there?", STUDIO, calendar=invited(uid, day), **{"from": "joost@fair.example"})
+    for uid, day in (("Tasting", 20), ("Rehearsal", 21), ("Inventory", 22)):
+        invite(uid, day)
+    t.deliver("Wim", "Oars for sale", "Two pairs, as good as new.")
+    t.cli("--sync")
+    t.wait("the other mail", lambda: t.rang("Wim"))
+    held = lambda: [n for m in t.metas() for n in json.loads(m.get("held", "[]"))]
+    t.wait("the invitations to wait", lambda: len(held()) == 3)
+    assert not t.rang("Joost Bakker"), t.noted()
+    p.kill()
+    p.wait(10)
+    # It told of the first, and it saw the second and kept quiet.
+    copy = Path(t.d.own()["XDG_DATA_HOME"]) / "datebook/copy.db"
+    with contextlib.closing(sqlite3.connect(copy)) as db, db:
+        for uid, day, shown in (("Tasting", 20, 5), ("Rehearsal", 21, 0)):
+            at = int(datetime.datetime(2027, 1, day, 9, tzinfo=datetime.timezone.utc).timestamp())
+            db.execute("INSERT INTO rang VALUES(?, ?, NULL)", (f"invite {uid}@example.com {at}", shown))
+    p = t.start("--service", now="2027-01-13T14:20:00+01:00[Europe/Amsterdam]")
+    rang = lambda: json.dumps(t.noted(), ensure_ascii=False)
+    t.wait("the two that are ours", lambda: "Invitation: Rehearsal" in rang() and "Invitation: Inventory" in rang())
+    assert "Tasting" not in rang() and not held(), rang()
+    # With this off it never does, so there is nothing to wait for.
+    (Path(t.d.own()["XDG_CONFIG_HOME"]) / "datebook").mkdir()
+    (Path(t.d.own()["XDG_CONFIG_HOME"]) / "datebook/settings.json").write_text('{"invitations": false}')
+    invite("Stocktaking", 25)
+    t.cli("--sync")
+    t.wait("it at once", lambda: "Stocktaking" in rang() or "3 new" in rang())
+
+
+@test
+def a_mailing_list_is_left():
+    t = yield T("list")
+    t.whole()
+    t.do("show:19b00000000015bf")
+    t.reads("The return of the risograph")
+    t.press("Button", "Show")
+    t.sees("Mailing list from")
+    assert not t.tell(left=True)
+    # One that doesn't take it. Escape does nothing then, and blocks nobody.
+    t.tell(fault={"kind": "status", "status": 500, "path": "/leave"})
+    t.press("Button", "Unsubscribe…")
+    t.answer_alert("Unsubscribe")
+    t.wait("the question", lambda: t.d.window("Still on the List"))
+    t.drawn(t.d.window("Still on the List"))
+    t.key(ESC)
+    t.wait("no question", lambda: not t.d.window("Still on the List"))
+    t.sync()
+    t.sees("Mailing list from")
+    t.press("Button", "Unsubscribe…")
+    t.answer_alert("Unsubscribe")
+    t.wait("the list to know", lambda: len(t.tell(left=True)) == 2)
+    # And what is still in the inbox of it.
+    t.answer_alert("Done")
+    t.wait("their mail gone from the inbox", lambda: not t.row("Paper & Ink Weekly", "risograph"))
+    t.do("show:19b00000000015bf")
+    t.press("Button", "Show")
+    t.sees("You left this list on")
+    assert t.went() == 0
+
+
+@test
+def tickbox_and_datebook_are_asked():
+    t = yield T("others")
+    t.app()
+    t.pick("Hanna Mulder", "Invoice")
+    t.key(SHIFT, 20)  # T
+    t.wait("the question", lambda: t.d.window("Make a Task"))
+    t.key(ENTER)
+    said = t.wait("Tickbox", lambda: [a for a in t.others() if a[0] == "tickbox"])
+    assert said[0][1] == "--add" and "Invoice 2026-114" in said[0][2] and " // https://" in said[0][2], said
+    t.key(SHIFT, 18)  # E
+    said = t.wait("Datebook", lambda: (a := [a for a in t.others() if a[0] == "datebook"]) and len(a) > 1 and a)
+    assert said == [["datebook", "--help"], ["datebook", "--new", "--title", "Invoice 2026-114", "--account", STUDIO, "--guest", "Hanna Mulder <hanna@muldertrade.example>"]], said
+
+
+@test
+def a_sender_of_ones_own_choice():
+    t = yield T("sender")
+    t.app()
+    t.pick("Karim Aziz", "Proofs")
+    t.key(SHIFT, S)
+    t.wait("the card", lambda: any("karim@harbour.example" in s for s in t.pop()))
+    t.wait("how much came", lambda: any("in a year" in s for s in t.pop()))
+    t.key(ESC)
+    t.wait("no card", lambda: not t.pop())
+    t.do("goes-to:newsletters:karim@harbour.example")
+    t.wait("the mail among them", lambda: not t.row("Karim Aziz", "Proofs"))
+    t.do("undo")
+    t.wait("it to be back", lambda: t.row("Karim Aziz", "Proofs"))
+
+
+@test
+def what_comes_back_is_told():
+    t = yield T("told", *SERVED)
+    t.notifications()
+    # (The service begins with the app, and has the same clock.)
+    began = time.monotonic()
+    t.whole()
+    t.pick("Karim Aziz", "Proofs")
+    t.do(f"snooze:@{1799845500 + int(time.monotonic() - began) + 8}")
+    t.do("close")
+    t.wait("no window", lambda: not t.d.windows())
+    t.wait("the notification", lambda: t.rang("Back: Proofs are at the printer"), 40)
+    assert any(c[1] == "labels" and c[2]["name"] == SNOOZED for c in t.changes()), t.changes()
+    t.answer("Done")
+    t.wait("Done at Gmail", lambda: (p := t.at_gmail("Proofs are at the printer", STUDIO)["places"]) is not None and "INBOX" not in p)
+
+
+@test
+def what_was_sent_here_is_no_other_program():
+    t = yield T("sent-here", *SOON)
+    t.whole()
+    t.pick("Karim Aziz", "Proofs")
+    t.do("reply")
+    t.writes("Thank you, they look good.")
+    # (It is kept before it goes, so the conversation knows of a draft.)
+    t.sees("Saved")
+    t.do("send")
+    t.wait("it to be sent", lambda: t.went() == 1)
+    t.sees("Reply to Karim")
+    # (By then the window has read all of it again.)
+    t.sync()
+    t.misses("another program")
+
+
+@test
+def the_mail_has_its_buttons_at_the_start():
+    t = yield T("buttons")
+    t.app()
+    # (Whose mail is first depends on which account came first.)
+    t.wait("the buttons", lambda: t.node("Button", "Reply to Mona") or t.node("Button", "Reply to Eva"))
+
+
+class NotHere(Exception):
+    """Something this test needs isn't on this computer."""
+
+
+def run(name):
+    out, t = io.StringIO(), None
+    try:
+        g = TESTS[name]()
+        t = next(g)
+        with contextlib.suppress(StopIteration):
+            g.send(t)
+        t.no_token()
+        return name, None
+    except NotHere as e:
+        return name, e
+    except BaseException:
+        traceback.print_exc(file=out)
+        if t:
+            with contextlib.suppress(Exception):
+                shot = HERE / "work" / f"app-test-{name}.png"
+                t.ts("shot", shot)
+                print(f"picture: {shot}", file=out)
+                print("the tree:\n" + t.text()[:1500], file=out)
+            with contextlib.suppress(Exception):
+                print("the log:\n" + "\n".join((t.d.dir / "mailroom.log").read_text().splitlines()[-12:]), file=out)
+        return name, out.getvalue()
+    finally:
+        if t:
+            t.end()
+
+
+def main():
+    args = sys.argv[1:]
+    if "-h" in args or "--help" in args:
+        sys.exit(__doc__)
+    if "--list" in args:
+        return print("\n".join(TESTS))
+    jobs = 4
+    if "--jobs" in args:
+        i = args.index("--jobs")
+        jobs = int(args[i + 1])
+        del args[i : i + 2]
+    if wrong := [a for a in args if a not in TESTS]:
+        sys.exit(f"app-test: no test is called {', '.join(wrong)}")
+    failed = skipped = 0
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        for r in concurrent.futures.as_completed([pool.submit(run, n) for n in args or TESTS]):
+            name, why = r.result()
+            if isinstance(why, NotHere):
+                skipped += 1
+                print(f"-     {name}: not run, {why}", flush=True)
+                continue
+            print("ok    " + name if why is None else f"FAILED {name}\n{why}", flush=True)
+            failed += why is not None
+    print(f"{len(args or TESTS) - failed - skipped} passed, {failed} failed" + (f", {skipped} not run" if skipped else ""))
+    sys.exit(failed > 0)
+
+
+if __name__ == "__main__":
+    main()

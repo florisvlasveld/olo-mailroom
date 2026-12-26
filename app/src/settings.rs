@@ -1,0 +1,174 @@
+//! What this computer keeps about the windows. What the person chose about
+//! accounts and senders is in the engine's own file (`mailroom_engine::own`).
+
+use std::{collections::BTreeMap, path::PathBuf};
+
+use olo_sync::Mutex;
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    hub::hub,
+    sizes::{self, Sizes, Spacing},
+};
+
+/// How the sidebar stands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Side {
+    Full,
+    Strip,
+    Hidden,
+}
+
+/// The three lists.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum List {
+    Focused,
+    Cards,
+    Simple,
+}
+
+impl List {
+    pub const ALL: [List; 3] = [List::Focused, List::Cards, List::Simple];
+
+    pub fn word(self) -> &'static str {
+        match self {
+            List::Focused => "focused",
+            List::Cards => "cards",
+            List::Simple => "simple",
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            List::Focused => "Focused List",
+            List::Cards => "Unread Cards",
+            List::Simple => "Simple List",
+        }
+    }
+
+    pub fn of(word: &str) -> Option<List> {
+        List::ALL.into_iter().find(|l| l.word() == word)
+    }
+}
+
+/// What happens with pictures from the internet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Pictures {
+    Ask,
+    /// Of people the person wrote to.
+    Known,
+    Always,
+}
+
+/// What `Settings::first` can be.
+pub const FIRST: [usize; 5] = [0, 1, 3, 5, 10];
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Settings {
+    pub side: Side,
+    pub side_width: Option<f32>,
+    pub list_width: Option<f32>,
+    /// Which list a place has, by its word. One that isn't here has the
+    /// Focused List as an inbox, and else the Simple List.
+    pub lists: BTreeMap<String, List>,
+    /// A mail opens over the list, and not beside it.
+    pub over: bool,
+    /// Lines of the mail's text in the list.
+    pub lines: u8,
+    /// Kinds that show in full, like people's mail.
+    pub full: Vec<String>,
+    /// Invitations are a kind of their own.
+    pub invitations: bool,
+    /// The lines of the kinds stand under Today, and not on the day of
+    /// their newest mail.
+    pub under_today: bool,
+    /// So many conversations of Priority show until the person asks for all.
+    /// 0: all of them, always.
+    pub first: usize,
+    pub pictures: Pictures,
+    pub text_size: u8,
+    pub spacing: String,
+    pub animations: bool,
+    /// Single letters do things.
+    pub letters: bool,
+    /// Reading and notifying go on with no window open.
+    pub background: bool,
+    pub notify: bool,
+    /// Priority and People, unless one of them is here.
+    pub quiet_groups: Vec<String>,
+    pub quiet_accounts: Vec<String>,
+    /// The person has seen the page with the accounts.
+    pub welcomed: bool,
+    /// The parts of the sidebar that are folded.
+    pub folded: Vec<String>,
+    /// So many seconds a mail can still be held after Send.
+    pub undo_send: u8,
+    /// The keys that begin a mail in every program, as the desktop reads
+    /// them. Empty: none.
+    pub new_key: String,
+    /// How large the designed mail of a sender is.
+    pub zoom: BTreeMap<String, f64>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            side: Side::Full,
+            side_width: None,
+            list_width: None,
+            lists: BTreeMap::new(),
+            over: false,
+            lines: 1,
+            full: Vec::new(),
+            invitations: false,
+            under_today: false,
+            first: 0,
+            pictures: Pictures::Ask,
+            text_size: sizes::USUAL_TEXT,
+            spacing: Spacing::Standard.word().into(),
+            animations: true,
+            letters: true,
+            background: true,
+            notify: true,
+            quiet_groups: Vec::new(),
+            quiet_accounts: Vec::new(),
+            welcomed: false,
+            folded: vec!["more".into()],
+            undo_send: 10,
+            new_key: String::new(),
+            zoom: BTreeMap::new(),
+        }
+    }
+}
+
+pub fn path() -> PathBuf {
+    olo_xdg::user_config_home().unwrap_or_else(|| PathBuf::from("/nonexistent")).join("mailroom").join("settings.json")
+}
+
+static SHARED: Mutex<Option<Settings>> = Mutex::new(None);
+
+impl Settings {
+    /// As the file has them.
+    pub fn load() -> Settings {
+        olo_kit::store::load(&path()).unwrap_or_default()
+    }
+
+    /// As this program's windows have them.
+    pub fn shared() -> Settings {
+        SHARED.lock().unwrap().get_or_insert_with(Settings::load).clone()
+    }
+
+    pub fn save(&self) {
+        *SHARED.lock().unwrap() = Some(self.clone());
+        olo_kit::store::save(path(), self);
+        hub().settings();
+    }
+
+    pub fn sizes(&self) -> Sizes {
+        Sizes::new(self.text_size, Spacing::of(&self.spacing).unwrap_or(Spacing::Standard))
+    }
+}

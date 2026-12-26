@@ -1,0 +1,1954 @@
+# Mailroom in hi: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+unread
+बिना पढ़ा
+
+Done with {n}
+one: {n} हो गया
+other: {n} हो गए
+
+Remove Star
+तारा हटाएँ
+
+Add Label
+लेबल जोड़ें
+
+Remove Label
+लेबल हटाएँ
+
+Move
+ले जाएँ
+
+Mark as Spam
+स्पैम चिह्नित करें
+
+Snooze
+बाद में याद दिलाएँ
+
+Mute
+म्यूट करें
+
+Unmute
+अनम्यूट करें
+
+Unblock
+रोक हटाएँ
+
+Send and Done
+भेजें और हो गया
+
+Invitations
+निमंत्रण
+
+Newsletters
+न्यूज़लेटर
+
+Spam
+स्पैम
+
+Label {}
+लेबल “{}” लगाएँ
+
+Remove label {}
+लेबल “{}” हटाएँ
+
+Label
+लेबल
+
+No labels in this account
+इस खाते में कोई लेबल नहीं है
+
+Quit Mailroom
+Mailroom बंद करें
+
+Find in This Mail…
+इस मेल में ढूँढ़ें…
+
+Zoom In on This Sender
+इस प्रेषक के मेल बड़े दिखाएँ
+
+Zoom Out on This Sender
+इस प्रेषक के मेल छोटे दिखाएँ
+
+Usual Size
+सामान्य आकार
+
+Darken This Mail
+इस मेल को गहरा दिखाएँ
+
+Label…
+लेबल…
+
+Make a Task…
+कार्य बनाएँ…
+
+It isn’t on this computer.
+यह इस कंप्यूटर पर नहीं है।
+
+starred
+तारे वाला
+
+No Answer Yet
+अब तक जवाब नहीं
+
+All Mail
+सभी मेल
+
+New Senders
+नए प्रेषक
+
+The copy on this computer can’t be used: {}
+इस कंप्यूटर की प्रति काम में नहीं ली जा सकती: {}
+
+This draft isn’t there any more.
+यह ड्राफ़्ट अब नहीं है।
+
+This draft isn’t on this computer yet.
+यह ड्राफ़्ट अभी इस कंप्यूटर पर नहीं है।
+
+This mail isn’t there any more.
+यह मेल अब नहीं है।
+
+as last time with {}
+जैसे पिछली बार {} के साथ
+
+This mail isn’t on this computer yet.
+यह मेल अभी इस कंप्यूटर पर नहीं है।
+
+From
+प्रेषक
+
+To
+प्राप्तकर्ता
+
+Cc
+Cc
+
+Forwarded message
+फ़ॉरवर्ड किया गया संदेश
+
+On {}, {} wrote:
+{} बजे {} ने लिखा:
+
+“{}” isn’t on this computer yet, and Gmail can’t be reached.
+“{}” अभी इस कंप्यूटर पर नहीं है और Gmail से संपर्क नहीं हो रहा।
+
+What the other program wrote is gone there by now.
+दूसरे प्रोग्राम ने जो लिखा था, वह अब वहाँ नहीं है।
+
+“{}” can’t be added: {}
+“{}” को जोड़ा नहीं जा सका: {}
+
+from
+प्रेषक
+
+Google doesn’t give this permission any more. Try again to ask for it.
+Google अब यह अनुमति नहीं देता। इसे फिर से माँगकर देखें।
+
+Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.
+Google अब इस खाते का लॉगिन स्वीकार नहीं करता। आप सेटिंग में “एकीकरण” खोलकर फिर से लॉगिन कर सकते हैं।
+
+The Gmail API is off for this account.
+इस खाते के लिए Gmail API बंद है।
+
+Mailroom is read-only now.
+Mailroom अभी केवल पढ़ने के लिए है।
+
+Gmail’s answer: {}
+Gmail का जवाब: {}
+
+Gmail refused it and didn’t say why.
+Gmail ने इसे अस्वीकार किया और कारण नहीं बताया।
+
+Gmail wants a pause. Try again in a minute.
+Gmail ने थोड़ा रुकने को कहा है। एक मिनट में फिर कोशिश करें।
+
+Gmail can’t be reached now.
+अभी Gmail से संपर्क नहीं हो रहा।
+
+Doesn’t have: {}
+इसमें नहीं है: {}
+
+Has: {}
+इसमें है: {}
+
+Subject: {}
+विषय: {}
+
+To {}
+प्राप्तकर्ता: {}
+
+Has a file
+फ़ाइल है
+
+All mail
+सभी मेल
+
+Larger than {}
+{} से बड़ा
+
+Smaller than {}
+{} से छोटा
+
+Delete it
+मिटाएँ
+
+Mark as important
+ज़रूरी चिह्नित करें
+
+Skip the inbox
+इनबॉक्स में न लाएँ
+
+Never send to Spam
+कभी स्पैम में न भेजें
+
+Never mark as important
+कभी ज़रूरी चिह्नित न करें
+
+Mark as read
+पढ़ा हुआ चिह्नित करें
+
+Mark as unread
+अपठित चिह्नित करें
+
+Remove the star
+तारा हटाएँ
+
+Star it
+तारा लगाएँ
+
+Send a copy to {}
+{} को कॉपी भेजें
+
+Permission for Filters
+फ़िल्टर के लिए अनुमति
+
+Google says that you didn’t give this permission. Nothing was changed.
+Google के अनुसार आपने यह अनुमति नहीं दी। कुछ नहीं बदला।
+
+You gave it for {}. Mailroom needs it for {}, so it kept nothing.
+आपने यह अनुमति {} के लिए दी। Mailroom को यह {} के लिए चाहिए, इसलिए उसने कुछ नहीं रखा।
+
+Olo has no sign-in for this account. You can sign in again in Preferences, under Integrations.
+Olo के पास इस खाते का लॉगिन नहीं है। आप सेटिंग में “एकीकरण” खोलकर फिर से लॉगिन कर सकते हैं।
+
+Google can’t be reached now.
+अभी Google से संपर्क नहीं हो रहा।
+
+It didn’t work: {}
+यह नहीं हो सका: {}
+
+Open Google’s Page
+Google का पेज खोलें
+
+Open It Again
+इसे फिर खोलें
+
+Google may say that it hasn’t checked the app. That is the one you made for Olo yourself.
+Google शायद कहे कि उसने इस ऐप की जाँच नहीं की है। यह वही ऐप है जो आपने Olo के लिए ख़ुद बनाया था।
+
+Mailroom waits for your answer on Google’s page…
+Mailroom, Google के पेज पर आपके जवाब का इंतज़ार कर रहा है…
+
+To change filters, Gmail wants a permission that Olo’s sign-in doesn’t have. Google asks you for it on a page of its own, for {}.
+फ़िल्टर बदलने के लिए Gmail को ऐसी अनुमति चाहिए जो Olo के लॉगिन में नहीं है। Google यह अनुमति अपने पेज पर माँगेगा, {} के लिए।
+
+Mailroom uses it for filters and nothing else, and keeps it in your keyring. Forget Permission, in the window Filters, takes it off this computer again.
+Mailroom इसका इस्तेमाल सिर्फ़ फ़िल्टर के लिए करता है और इसे आपकी कीरिंग में रखता है। “फ़िल्टर” विंडो में “अनुमति भूलें” चुनने पर यह इस कंप्यूटर से हट जाती है।
+
+Filters
+फ़िल्टर
+
+Gmail won’t do this any more with new mail. What came in before stays as it is.
+Gmail अब नए मेल के साथ ऐसा नहीं करेगा। पहले आए मेल वैसे ही रहेंगे।
+
+Remove Filter
+फ़िल्टर हटाएँ
+
+The filter is still there. {}
+फ़िल्टर अब भी है। {}
+
+Mailroom takes its permission for the filters of {} off this computer. The filters stay, and go on working. To change one again, Google asks you again.
+Mailroom {} के फ़िल्टर की अपनी अनुमति इस कंप्यूटर से हटा देगा। फ़िल्टर बने रहेंगे और काम करते रहेंगे। कोई फ़िल्टर फिर बदलने के लिए Google आपसे दोबारा पूछेगा।
+
+Forget
+भूलें
+
+Forget Permission
+अनुमति भूलें
+
+Asking Gmail…
+Gmail से पूछा जा रहा है…
+
+This account has no filters. One sorts mail at Gmail as it comes in, also when this computer is off.
+इस खाते में कोई फ़िल्टर नहीं है। फ़िल्टर आने वाले मेल को Gmail पर ही छाँटता है, यह कंप्यूटर बंद हो तब भी।
+
+Mailroom is read-only for this account.
+इस खाते के लिए Mailroom केवल पढ़ने के लिए है।
+
+It sends copies, so you change it at Gmail.
+यह फ़िल्टर कॉपी भेजता है, इसलिए इसे Gmail में ही बदला जा सकता है।
+
+Edit…
+संपादित करें…
+
+New Filter…
+नया फ़िल्टर…
+
+Edit Filter…
+फ़िल्टर संपादित करें…
+
+Remove Filter…
+फ़िल्टर हटाएँ…
+
+Forget Permission…
+अनुमति भूलें…
+
+Doesn’t have:
+इसमें नहीं है:
+
+Has:
+इसमें है:
+
+Subject:
+विषय:
+
+Such as: invoice OR receipt
+जैसे: बिल OR रसीद
+
+Such as: news@example.org, or example.org
+जैसे: news@example.org या example.org
+
+Edit Filter
+फ़िल्टर संपादित करें
+
+New Filter
+नया फ़िल्टर
+
+The new filter is there, and so is the old one. {}
+नया फ़िल्टर बन गया है, पर पुराना भी मौजूद है। {}
+
+Label:
+लेबल:
+
+For mail that comes in at {}.
+{} पर आने वाले मेल के लिए।
+
+No Label
+कोई लेबल नहीं
+
+What Gmail does with it
+Gmail इनके साथ क्या करे
+
+It also has this, which stays: {}.
+इसमें यह भी है, जो बना रहेगा: {}।
+
+Telling Gmail…
+Gmail को बताया जा रहा है…
+
+Gmail does this from now on, also when this computer is off. Mail that is there already stays as it is.
+अब से Gmail ऐसा करेगा, यह कंप्यूटर बंद हो तब भी। पहले से मौजूद मेल वैसे ही रहेंगे।
+
+Choose which mail it is about, and what Gmail does with it.
+चुनें कि यह किन मेल के लिए है और Gmail उनके साथ क्या करे।
+
+Gmail doesn’t block {} any more.
+Gmail अब {} को नहीं रोकता।
+
+Gmail throws away what {} writes, also when this computer is off.
+{} के मेल Gmail मिटा देता है, यह कंप्यूटर बंद हो तब भी।
+
+Gmail doesn’t block {} yet. {}
+Gmail अभी {} को नहीं रोकता। {}
+
+Gmail still blocks {}. {}
+Gmail अब भी {} को रोकता है। {}
+
+Block in Gmail Too
+Gmail में भी रोकें
+
+In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}
+Mailroom में {} पर अब रोक नहीं है, पर Gmail खाते {} में ये मेल अब भी मिटा देता है। {}
+
+Still Blocked at Gmail
+Gmail पर अब भी रोक है
+
+Search all mail
+सभी मेल में खोजें
+
+What do you want to do?
+आप क्या करना चाहते हैं?
+
+From: {}
+प्रेषक: {}
+
+File: {}
+फ़ाइल: {}
+
+Label: {}
+लेबल: {}
+
+After {}
+{} के बाद
+
+Before {}
+{} से पहले
+
+Not {}
+{} नहीं
+
+Choose mail of one account for this
+इसके लिए एक ही खाते के मेल चुनें
+
+Choose a mail first
+पहले कोई मेल चुनें
+
+No label with that name
+इस नाम का कोई लेबल नहीं है
+
+Mail from “{}”
+“{}” के मेल
+
+For this conversation
+इस बातचीत के लिए
+
+For {n} conversations
+one: {n} बातचीत के लिए
+other: {n} बातचीत के लिए
+
+Search all mail for “{}”
+सभी मेल में “{}” खोजें
+
+Such as: friday 9, tomorrow, in 3 days
+जैसे: friday 9, tomorrow, in 3 days
+
+where {}’s mail went before
+{} के मेल पहले यहाँ गए थे
+
+Mail from
+इनके मेल:
+
+saved search
+सहेजी गई खोज
+
+the last 7 days
+पिछले 7 दिन
+
+this year, {}
+इस साल, {}
+
+contains “{}”
+इसमें “{}” है
+
+File name
+फ़ाइल का नाम
+
+File Name
+फ़ाइल का नाम
+
+{n} conversations
+one: {n} बातचीत
+other: {n} बातचीत
+
+Heading
+शीर्षक
+
+Their mail stands on top of the inbox until it’s done, also when you’ve read it.
+जब तक आप “हो गया” न चुनें, इनके मेल इनबॉक्स में सबसे ऊपर रहते हैं, पढ़ लेने के बाद भी।
+
+The people you write to most appear here once Mailroom has your sent mail.
+जब Mailroom के पास आपके भेजे गए मेल आ जाएँगे, तब वे लोग यहाँ दिखेंगे जिन्हें आप सबसे ज़्यादा लिखते हैं।
+
+These are the people you write to most. For anyone else, use the card of the sender.
+ये वे लोग हैं जिन्हें आप सबसे ज़्यादा लिखते हैं। बाकी लोगों के लिए प्रेषक का कार्ड खोलें।
+
+People with Priority
+प्राथमिकता वाले लोग
+
+Save Search
+खोज सहेजें
+
+It stands in the sidebar, under Saved Searches.
+यह साइडबार में “सहेजी गई खोजें” के नीचे रहेगी।
+
+Name of This Account
+इस खाते का नाम
+
+Only Mailroom uses this name. Without one it shows the address.
+यह नाम सिर्फ़ Mailroom में दिखता है। नाम न हो तो पता दिखता है।
+
+A page on the web, or an address to write to.
+वेब का कोई पेज या मेल लिखने का पता।
+
+Empty it to take the link away.
+लिंक हटाने के लिए इसे खाली करें।
+
+example.org
+example.org
+
+Save as Template
+टेम्पलेट के रूप में सहेजें
+
+Words in [brackets] are blanks. Mailroom asks you to fill them in.
+[कोष्ठक] में लिखे शब्द खाली जगहें हैं। Mailroom आपसे इन्हें भरने को कहेगा।
+
+Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+जैसे: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+
+This isn’t a moment ahead.
+आगे का कोई समय लिखें।
+
+Send Later
+बाद में भेजें
+
+It comes back {}.
+वापस आएगा: {}।
+
+It goes to {} with your answer.
+यह आपके जवाब के साथ {} को जाएगा।
+
+Answer with a Note
+नोट के साथ जवाब दें
+
+Such as: I’ll be ten minutes late
+जैसे: मुझे दस मिनट की देर होगी
+
+Tickbox didn’t add it: {}
+Tickbox ने इसे नहीं जोड़ा: {}
+
+Add Task
+कार्य जोड़ें
+
+A date, #project, @label and p1 work here as they do in Tickbox.
+तारीख, #project, @label और p1 यहाँ वैसे ही काम करते हैं जैसे Tickbox में।
+
+With a link to this mail
+इस मेल के लिंक के साथ
+
+Make a Task
+कार्य बनाएँ
+
+Task
+कार्य
+
+(no subject)
+(बिना विषय)
+
+Gmail didn’t say why.
+Gmail ने कारण नहीं बताया।
+
+Gmail refused this change. Until you choose, your mail shows it as done.
+Gmail ने यह बदलाव अस्वीकार किया। जब तक आप कुछ न चुनें, आपके मेल में यह हुआ दिखेगा।
+
+Gmail refused these changes. Until you choose, your mail shows them as done.
+Gmail ने ये बदलाव अस्वीकार किए। जब तक आप कुछ न चुनें, आपके मेल में ये हुए दिखेंगे।
+
+Discard Change
+बदलाव त्यागें
+
+Discard Changes
+बदलाव त्यागें
+
+Your mail shows again as Gmail has it
+आपके मेल फिर वैसे ही दिख रहे हैं जैसे Gmail में हैं
+
+Refused Changes
+अस्वीकार किए गए बदलाव
+
+The next mail
+अगला मेल
+
+The previous one
+पिछला मेल
+
+Back to the list
+सूची पर लौटें
+
+The next message in it
+बातचीत का अगला संदेश
+
+The previous message
+बातचीत का पिछला संदेश
+
+Select more
+और चुनें
+
+Every command
+सभी कमांड
+
+The inbox
+इनबॉक्स
+
+Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label
+तारे वाले। बाद के लिए: B, भेजे गए: T, ड्राफ़्ट: D, सभी मेल: A, लेबल: L
+
+New mail
+नया मेल
+
+Reply to the sender. ⇧R in a window
+प्रेषक को जवाब दें। विंडो में: ⇧R
+
+Reply to everyone. ⇧A in a window
+सभी को जवाब दें। विंडो में: ⇧A
+
+Forward. ⇧F in a window
+फ़ॉरवर्ड करें। विंडो में: ⇧F
+
+Done, and to the previous or the next
+हो गया, फिर पिछला या अगला
+
+Set aside
+अलग रखें
+
+Snooze…
+बाद में याद दिलाएँ…
+
+Move…
+ले जाएँ…
+
+The sender’s card
+प्रेषक का कार्ड
+
+Make a task
+कार्य बनाएँ
+
+These keys work while you aren’t typing. They follow Gmail’s own.
+जब आप टाइप नहीं कर रहे हों तब ये कुंजियाँ काम करती हैं। ये Gmail जैसी ही हैं।
+
+Single Keys
+अकेली कुंजियाँ
+
+A mail client, Gmail first. Neither Google nor the makers of Olo made it.
+एक मेल ऐप, सबसे पहले Gmail के लिए। इसे न Google ने बनाया है, न Olo बनाने वालों ने।
+
+(no title)
+(बिना शीर्षक)
+
+{} to {}
+{} से {}
+
+{}, {} to {}
+{}, {} से {}
+
+{}, {} to {}, {}
+{}, {} से {}, {}
+
+{}, and more times
+{}, और आगे भी
+
+You’re free
+आप खाली हैं
+
+You have something else then
+उस समय आपका कुछ और है
+
+You have “{}” then
+उस समय आपका “{}” है
+
+You have “{}” and {n} others then
+one: उस समय आपका “{}” और {n} अन्य इवेंट है
+other: उस समय आपके “{}” और {n} अन्य इवेंट हैं
+
+You have {n} other things then
+one: उस समय आपका {n} अन्य इवेंट है
+other: उस समय आपके {n} अन्य इवेंट हैं
+
+{} is coming
+{} का जवाब: हाँ
+
+{} isn’t coming
+{} का जवाब: नहीं
+
+{} may come
+{} का जवाब: शायद
+
+This was cancelled
+यह रद्द कर दिया गया
+
+This has been
+यह हो चुका है
+
+You said yes, but Datebook didn’t write it down
+आपने “हाँ” कहा, पर Datebook ने इसे दर्ज नहीं किया
+
+You said maybe, but Datebook didn’t write it down
+आपने “शायद” कहा, पर Datebook ने इसे दर्ज नहीं किया
+
+You said no, but Datebook didn’t write it down
+आपने “नहीं” कहा, पर Datebook ने इसे दर्ज नहीं किया
+
+You said yes
+आपने “हाँ” कहा
+
+You said maybe
+आपने “शायद” कहा
+
+You said no
+आपने “नहीं” कहा
+
+Your day, from Datebook.
+Datebook से, आपका दिन।
+
+Answers from {} to {}
+{} से जवाब {} को जाएगा
+
+Answers from {}
+{} से जवाब जाएगा
+
+None of your addresses was invited.
+आपके किसी भी पते को निमंत्रण नहीं मिला है।
+
+Add a Note…
+नोट जोड़ें…
+
+Datebook
+Datebook
+
+Open in Datebook
+Datebook में खोलें
+
+This one
+यह वाला
+
+New Mail
+नया मेल
+
+Nothing on this computer.
+इस कंप्यूटर पर कुछ नहीं है।
+
+Older mail can’t be searched while you’re offline.
+ऑफ़लाइन होने पर पुराने मेल में खोज नहीं हो सकती।
+
+Nothing more at Gmail.
+Gmail पर और कुछ नहीं है।
+
+Sending “{}”…
+“{}” भेजा जा रहा है…
+
+Sending “{}” in {}
+“{}” {} सेकंड में भेजा जाएगा
+
+Send Now
+अभी भेजें
+
+Back to the Inbox
+इनबॉक्स पर लौटें
+
+{n} new senders
+one: {n} नया प्रेषक
+other: {n} नए प्रेषक
+
+Their mail waits here and doesn’t notify.
+इनके मेल यहाँ इंतज़ार में रहते हैं और सूचना नहीं देते।
+
+Their mail waits here and doesn’t notify. What a blocked sender writes goes to Trash.
+इनके मेल यहाँ इंतज़ार में रहते हैं और सूचना नहीं देते। रोके गए प्रेषक के मेल रद्दी में जाते हैं।
+
+Show All {n}
+one: सभी {n} दिखाएँ
+other: सभी {n} दिखाएँ
+
+Seen
+पढ़े हुए
+
+complete since {}
+{} से पूरे मेल
+
+Older, Found at Gmail
+पुराने, Gmail पर मिले
+
+Show More from Gmail
+Gmail से और दिखाएँ
+
+Mark All Done: {}
+सभी को “हो गया” करें: {}
+
+{}, not the address you know, {}
+{}, वह पता नहीं जिसे आप जानते हैं, {}
+
+as {}
+समूह: {}
+
+Goes To
+किस समूह में जाए
+
+No time
+कोई समय नहीं
+
+came back
+वापस आया
+
+back {}
+वापसी: {}
+
+no time
+कोई समय नहीं
+
+with files
+फ़ाइलों के साथ
+
+{n} messages
+one: {n} संदेश
+other: {n} संदेश
+
+No answer for {n} days
+one: {n} दिन से जवाब नहीं
+other: {n} दिनों से जवाब नहीं
+
+Type a word, a name or a label
+कोई शब्द, नाम या लेबल लिखें
+
+Getting your mail from Gmail…
+Gmail से आपके मेल लाए जा रहे हैं…
+
+The inbox is empty
+इनबॉक्स खाली है
+
+No spam
+कोई स्पैम नहीं
+
+The Trash is empty
+रद्दी खाली है
+
+Nothing is set aside
+कुछ भी अलग नहीं रखा है
+
+Nothing is snoozed
+बाद के लिए कुछ नहीं है
+
+You aren’t waiting for an answer
+किसी जवाब का इंतज़ार नहीं है
+
+Nobody new
+कोई नया प्रेषक नहीं
+
+No mail here
+यहाँ कोई मेल नहीं
+
+Mark All Done
+सभी को “हो गया” करें
+
+Show Among People’s Mail
+लोगों के मेल के बीच दिखाएँ
+
+Mail from {}
+{} का मेल
+
+Another Time…
+कोई और समय…
+
+Tickbox isn’t on this computer.
+Tickbox इस कंप्यूटर पर नहीं है।
+
+The task is in Tickbox.
+कार्य Tickbox में है।
+
+Mailroom asks “{}” to take you off this list. Nothing else is sent, and no page opens.
+Mailroom “{}” से आपको इस सूची से हटाने को कहेगा। और कुछ नहीं भेजा जाएगा और कोई पेज नहीं खुलेगा।
+
+Unsubscribe
+सदस्यता छोड़ें
+
+“{}” has a page of its own to unsubscribe on, at {}. You go on there.
+सदस्यता छोड़ने के लिए “{}” का अपना पेज {} पर है। आगे का काम वहीं करें।
+
+Send this mail to be taken off the list.
+सूची से हटने के लिए यह मेल भेजें।
+
+Mailroom is read-only now, so it asks nothing.
+Mailroom अभी केवल पढ़ने के लिए है, इसलिए वह कुछ नहीं माँगता।
+
+“{}” doesn’t say how to unsubscribe. Block keeps this mail away.
+“{}” नहीं बताता कि सदस्यता कैसे छोड़ें। “रोकें” चुनने पर ये मेल दूर रहेंगे।
+
+“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.
+“{}” ने अनुरोध नहीं लिया। बाद में फिर कोशिश करें या इस प्रेषक को रोकें, तब इसके मेल रद्दी में जाएँगे।
+
+Still on the List
+अब भी सूची में
+
+You’re off the list of “{}”. A last mail may still come.
+आप “{}” की सूची से हट गए हैं। एक आख़िरी मेल अब भी आ सकता है।
+
+Your inbox has {n} mails of “{}”. Are they done too?
+one: आपके इनबॉक्स में “{}” का {n} मेल है। इसे भी “हो गया” करें?
+other: आपके इनबॉक्स में “{}” के {n} मेल हैं। इन्हें भी “हो गया” करें?
+
+Off the List
+सूची से हट गए
+
+Goes to {} because you put this sender there.
+“{}” में जाता है क्योंकि आपने इस प्रेषक को वहाँ रखा है।
+
+Goes to {} because you wrote to this address before.
+“{}” में जाता है क्योंकि आपने पहले इस पते पर लिखा है।
+
+Goes to {} because it is an invitation.
+“{}” में जाता है क्योंकि यह निमंत्रण है।
+
+Goes to {} because Gmail counts it as promotions.
+“{}” में जाता है क्योंकि Gmail इसे प्रचार मानता है।
+
+Goes to {} because Gmail counts it as updates.
+“{}” में जाता है क्योंकि Gmail इसे अपडेट मानता है।
+
+Goes to {} because it is a mailing list.
+“{}” में जाता है क्योंकि यह मेलिंग सूची है।
+
+Goes to {} because no other rule fits.
+“{}” में जाता है क्योंकि कोई और नियम लागू नहीं होता।
+
+This draft was sent or thrown away in another program.
+यह ड्राफ़्ट किसी दूसरे प्रोग्राम में भेजा या मिटाया गया।
+
+Discard Draft
+ड्राफ़्ट त्यागें
+
+a mail without a subject
+बिना विषय का मेल
+
+The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
+Gmail पर यह ड्राफ़्ट उन लोगों को जा रहा है जो इस विंडो में नहीं दिखे थे। प्राप्तकर्ता देख लें और इसे फिर भेजें।
+
+It is larger than the 35 MB that Gmail takes.
+यह 35 MB से बड़ा है, जो Gmail की सीमा है।
+
+Nobody is named to send it to.
+यह नहीं बताया गया कि किसे भेजना है।
+
+One of its files is no longer on this computer.
+इसकी एक फ़ाइल अब इस कंप्यूटर पर नहीं है।
+
+Changes are off, so nothing is sent.
+बदलाव बंद हैं, इसलिए कुछ नहीं भेजा जाता।
+
+Gmail refused it: {}
+Gmail ने इसे अस्वीकार किया: {}
+
+Did this go? {}
+क्या यह चला गया? {}
+
+“{}” goes {}
+“{}” के जाने का समय: {}
+
+Goes {}, if Mailroom is open.
+जाने का समय: {}, अगर Mailroom खुला हो।
+
+Goes {}, if this computer is on.
+जाने का समय: {}, अगर यह कंप्यूटर चालू हो।
+
+This Evening
+आज शाम
+
+Tomorrow Morning
+कल सुबह
+
+Tomorrow Afternoon
+कल दोपहर
+
+Monday Morning
+सोमवार सुबह
+
+The Day in the Mail
+मेल में लिखा दिन
+
+Quoted text
+उद्धृत टेक्स्ट
+
+The engine that draws mail stopped twice on this one.
+मेल दिखाने वाला इंजन इस मेल पर दो बार रुक गया।
+
+Quoted text left out
+उद्धृत टेक्स्ट छोड़ा गया
+
+The mail couldn’t be prepared for printing.
+मेल को छापने के लिए तैयार नहीं किया जा सका।
+
+This mail has no page {}.
+इस मेल में पेज {} नहीं है।
+
+Sent to {}.
+{} को भेजा गया।
+
+It wasn’t printed: {}
+यह नहीं छपा: {}
+
+“{}” wasn’t saved: {}
+“{}” को सहेजा नहीं जा सका: {}
+
+you
+आप
+
+to {} and {n} others
+one: प्राप्तकर्ता: {} और {n} अन्य
+other: प्राप्तकर्ता: {} और {n} अन्य
+
+to {}
+प्राप्तकर्ता: {}
+
+You
+आप
+
+Goes {}
+जाएगा: {}
+
+blind copy to {}
+गुप्त कॉपी: {}
+
+copy to {}
+कॉपी: {}
+
+{n} earlier messages
+one: {n} पुराना संदेश
+other: {n} पुराने संदेश
+
+Getting this message from Gmail…
+Gmail से यह संदेश लाया जा रहा है…
+
+The draft was sent or thrown away in another program.
+यह ड्राफ़्ट किसी दूसरे प्रोग्राम में भेजा या मिटाया गया।
+
+Reply to All
+सभी को जवाब दें
+
+Forward
+फ़ॉरवर्ड करें
+
+This isn’t on this computer yet, and Gmail can’t be reached.
+यह अभी इस कंप्यूटर पर नहीं है और Gmail से संपर्क नहीं हो रहा।
+
+Gmail doesn’t have this any more.
+यह अब Gmail पर नहीं है।
+
+Gmail doesn’t accept the sign-in. Sign in again in Integrations.
+Gmail यह लॉगिन स्वीकार नहीं करता। “एकीकरण” में फिर से लॉगिन करें।
+
+Gmail didn’t send this: {}
+Gmail से यह नहीं मिला: {}
+
+Print
+छापें
+
+Preparing the pages…
+पेज तैयार हो रहे हैं…
+
+“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.
+“{}” एक प्रोग्राम है, इसलिए इसे मेल से नहीं खोला जाता। अगर आपको प्रेषक पर भरोसा है, तो इसे सहेज लें।
+
+“{}” can’t be opened: {}
+“{}” को खोला नहीं जा सका: {}
+
+Saved {n} files in {}.
+one: {n} फ़ाइल {} में सहेजी गई।
+other: {n} फ़ाइलें {} में सहेजी गईं।
+
+Copied the mail’s address at Gmail.
+Gmail पर इस मेल का लिंक कॉपी किया गया।
+
+This message isn’t on this computer yet.
+यह संदेश अभी इस कंप्यूटर पर नहीं है।
+
+Save Mail
+मेल सहेजें
+
+Find in This Mail
+इस मेल में ढूँढ़ें
+
+Find in this mail
+इस मेल में ढूँढ़ें
+
+The mail shows “{}”, but the link goes to {}.
+मेल में “{}” दिखता है, पर लिंक {} पर जाता है।
+
+Open Anyway
+फिर भी खोलें
+
+This link leads somewhere else
+यह लिंक कहीं और जाता है
+
+New Mail to This Address
+इस पते पर नया मेल
+
+Save All in Downloads
+सभी डाउनलोड में सहेजें
+
+Show This Label
+यह लेबल दिखाएँ
+
+{n} places
+one: {n} जगह
+other: {n} जगहें
+
+Previous Place
+पिछली जगह
+
+Next Place
+अगली जगह
+
+You blocked this sender. Their mail goes to Trash.
+आपने इस प्रेषक को रोका है। इसके मेल रद्दी में जाते हैं।
+
+The name is {}’s, the address isn’t.
+नाम {} का है, पर पता नहीं।
+
+The name shows another address than it came from.
+नाम में जो पता है, मेल उससे नहीं आया।
+
+Show Both
+दोनों दिखाएँ
+
+Its picture is held back.
+इसकी तस्वीर नहीं दिखाई गई है।
+
+Its pictures are held back.
+one: इसकी {n} तस्वीर नहीं दिखाई गई है।
+other: इसकी {n} तस्वीरें नहीं दिखाई गई हैं।
+
+It waits until you decide.
+यह आपके फ़ैसले के इंतज़ार में है।
+
+First mail from this address.
+इस पते से पहला मेल।
+
+First mail
+पहला मेल
+
+Don’t Wait
+इंतज़ार न करें
+
+It comes back {} when nobody answers.
+किसी ने जवाब न दिया तो वापस आएगा: {}।
+
+Muted. Answers don’t come in the inbox.
+म्यूट है। जवाब इनबॉक्स में नहीं आते।
+
+You’re on Bcc. The others don’t see that you got this.
+आप Bcc में हैं। दूसरों को नहीं दिखता कि यह आपको मिला है।
+
+This mail doesn’t name you. The others may not know that you got it.
+इस मेल में आपका नाम नहीं है। दूसरों को शायद पता न हो कि यह आपको मिला है।
+
+Sender
+प्रेषक
+
+You left this list on {}.
+आपने {} को यह सूची छोड़ी थी।
+
+Mailing list from
+मेलिंग सूची:
+
+Unsubscribe…
+सदस्यता छोड़ें…
+
+{n} pictures from the internet are held back.
+one: इंटरनेट की {n} तस्वीर नहीं दिखाई गई है।
+other: इंटरनेट की {n} तस्वीरें नहीं दिखाई गई हैं।
+
+Always for These Senders
+इन प्रेषकों के लिए हमेशा
+
+Always for This Sender
+इस प्रेषक के लिए हमेशा
+
+The name says {}. The mail came from {}.
+नाम में {} लिखा है। मेल {} से आया है।
+
+You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.
+आप {} को {} पर लिखते हैं। यह मेल {} से आया है। भरोसा न हो तो उनसे किसी और तरीके से पूछ लें।
+
+Trust This Address
+इस पते पर भरोसा करें
+
+Two Addresses
+दो पते
+
+You’re on Bcc, so the others don’t see that you got this mail. An answer to everyone tells them.
+आप Bcc में हैं, इसलिए दूसरों को नहीं दिखता कि यह मेल आपको मिला है। सभी को जवाब देने पर उन्हें पता चल जाएगा।
+
+This mail doesn’t name you, so the others may not know that you got it. An answer to everyone tells them.
+इस मेल में आपका नाम नहीं है, इसलिए दूसरों को शायद पता न हो कि यह आपको मिला है। सभी को जवाब देने पर उन्हें पता चल जाएगा।
+
+Reply to Everyone
+सभी को जवाब दें
+
+{} and {} others
+{} और {} अन्य
+
+{} These are its words without the layout.
+{} ये बिना लेआउट के इसके शब्द हैं।
+
+Replace All
+सभी बदलें
+
+Insert Picture
+तस्वीर डालें
+
+The engine that draws mail didn’t start: {}
+मेल दिखाने वाला इंजन शुरू नहीं हुआ: {}
+
+“{}” isn’t on this computer.
+“{}” इस कंप्यूटर पर नहीं है।
+
+The engine that draws mail stopped.
+मेल दिखाने वाला इंजन रुक गया।
+
+Mail can’t be shown safely here: {}
+यहाँ मेल सुरक्षित रूप से नहीं दिखाया जा सकता: {}
+
+Nothing from this address in a year.
+साल भर में इस पते से कुछ नहीं आया।
+
+{n} mails in a year. You opened none.
+one: साल भर में {n} मेल। आपने उसे नहीं खोला।
+other: साल भर में {n} मेल। आपने कोई नहीं खोला।
+
+{n} mails in a year. You opened all of them.
+one: साल भर में {n} मेल। आपने उसे खोला।
+other: साल भर में {n} मेल। आपने सभी खोले।
+
+{} mails in a year. You opened {}.
+साल भर में {} मेल। आपने {} खोले।
+
+As the Rules Have It
+नियमों के अनुसार
+
+Always
+हमेशा
+
+Blocked. What this sender writes goes to Trash.
+रोका गया। इस प्रेषक के मेल रद्दी में जाते हैं।
+
+Block in Gmail too
+Gmail में भी रोकें
+
+Gmail then does it by itself, also when this computer is off
+तब Gmail यह ख़ुद करता है, यह कंप्यूटर बंद हो तब भी
+
+On top of the inbox
+इनबॉक्स में सबसे ऊपर
+
+Goes to
+समूह
+
+As in View
+“दृश्य” मेनू के अनुसार
+
+As for Its Group
+इसके समूह के अनुसार
+
+Notify
+सूचना दें
+
+You left its list on {}.
+आपने {} को इसकी सूची छोड़ी थी।
+
+Back: {}
+वापस आया: {}
+
+No answer from {} for {n} days
+one: {} का {n} दिन से जवाब नहीं
+other: {} का {n} दिनों से जवाब नहीं
+
+{n} others
+one: {n} अन्य
+other: {n} अन्य
+
+{n} mails are back
+one: {n} मेल वापस आया
+other: {n} मेल वापस आए
+
+{n} new mails
+one: {n} नया मेल
+other: {n} नए मेल
+
+Focused List
+समूहों वाली सूची
+
+Unread Cards
+बिना पढ़े मेल के कार्ड
+
+Simple List
+सादी सूची
+
+May not be read
+पढ़ने की अनुमति नहीं
+
+The Gmail API is off
+Gmail API बंद है
+
+Its copy can’t be read
+इसकी प्रति पढ़ी नहीं जा सकती
+
+Labels
+लेबल
+
+Saved Searches
+सहेजी गई खोजें
+
+Spam, Trash
+स्पैम, रद्दी
+
+Remove Saved Search
+सहेजी गई खोज हटाएँ
+
+Accounts…
+खाते…
+
+Name and Colour…
+नाम और रंग…
+
+Labels and More
+लेबल और अन्य
+
+Templates
+टेम्पलेट
+
+New Signature
+नया हस्ताक्षर
+
+New Template
+नया टेम्पलेट
+
+(no name)
+(बिना नाम)
+
+Gmail’s
+Gmail वाला
+
+No Signature
+कोई हस्ताक्षर नहीं
+
+Add a signature to put it under your letters.
+अपने मेल के नीचे लगाने के लिए हस्ताक्षर जोड़ें।
+
+Add a text that you send more often.
+ऐसा टेक्स्ट जोड़ें जिसे आप अक्सर भेजते हैं।
+
+Remove Signature
+हस्ताक्षर हटाएँ
+
+Remove Template
+टेम्पलेट हटाएँ
+
+All read
+सब पढ़ लिए
+
+{} from people
+लोगों से: {}
+
+{} automatic
+स्वचालित: {}
+
+{} from people, {} automatic
+लोगों से: {}, स्वचालित: {}
+
+Sidebar
+साइडबार
+
+Accept All
+सभी स्वीकार करें
+
+Save Search…
+खोज सहेजें…
+
+Open Mail Over the List
+मेल सूची के ऊपर खोलें
+
+Looking at Gmail too…
+Gmail पर भी खोज रहे हैं…
+
+{n} found
+one: {n} मिला
+other: {n} मिले
+
+Open in Its Own Window
+अलग विंडो में खोलें
+
+{}, {}
+{}, {}
+
+{n} unread
+one: {n} अपठित
+other: {n} अपठित
+
+Open Integrations
+एकीकरण खोलें
+
+Try Now
+अभी कोशिश करें
+
+the copy on this computer can’t be used: {}
+इस कंप्यूटर की प्रति काम में नहीं ली जा सकती: {}
+
+Olo may not read this account’s mail.
+Olo को इस खाते के मेल पढ़ने की अनुमति नहीं है।
+
+sign in again.
+फिर से लॉगिन करें।
+
+Turn On…
+चालू करें…
+
+the Gmail API is off for this account.
+इस खाते के लिए Gmail API बंद है।
+
+Trying again in a moment.
+थोड़ी देर में फिर कोशिश होगी।
+
+Trying again in {n} minutes.
+one: {n} मिनट में फिर कोशिश होगी।
+other: {n} मिनट में फिर कोशिश होगी।
+
+Gmail can’t be reached. {}
+Gmail से संपर्क नहीं हो रहा। {}
+
+Gmail refused the last check.
+Gmail ने पिछली जाँच अस्वीकार की।
+
+Gmail refused the last check: {}
+Gmail ने पिछली जाँच अस्वीकार की: {}
+
+Gmail refused {n} changes.
+one: Gmail ने {n} बदलाव अस्वीकार किया।
+other: Gmail ने {n} बदलाव अस्वीकार किए।
+
+Offline. {n} changes go to Gmail when you’re back.
+one: ऑफ़लाइन। नेटवर्क लौटने पर {n} बदलाव Gmail को जाएगा।
+other: ऑफ़लाइन। नेटवर्क लौटने पर {n} बदलाव Gmail को जाएँगे।
+
+Offline. {n} mails go out when you’re back.
+one: ऑफ़लाइन। नेटवर्क लौटने पर {n} मेल जाएगा।
+other: ऑफ़लाइन। नेटवर्क लौटने पर {n} मेल जाएँगे।
+
+Offline. {} and {} go to Gmail when you’re back.
+ऑफ़लाइन। नेटवर्क लौटने पर {} और {} Gmail को जाएँगे।
+
+{n} changes
+one: {n} बदलाव
+other: {n} बदलाव
+
+{n} mails
+one: {n} मेल
+other: {n} मेल
+
+Offline.
+ऑफ़लाइन।
+
+Offline. Last checked at {}.
+ऑफ़लाइन। पिछली जाँच: {}।
+
+This version only reads. Nothing changes at Gmail.
+यह संस्करण केवल पढ़ता है। Gmail पर कुछ नहीं बदलता।
+
+Read-only. Changes are off.
+केवल पढ़ने के लिए। बदलाव बंद हैं।
+
+Turn Off…
+बदलाव चालू करें…
+
+read-only. Changes are off.
+केवल पढ़ने के लिए। बदलाव बंद हैं।
+
+Mailroom’s own file can’t be used
+Mailroom की अपनी फ़ाइल काम में नहीं ली जा सकती
+
+Opening your mail
+आपके मेल खुल रहे हैं
+
+1 Month
+1 महीना
+
+1 Year
+1 साल
+
+{n} Years
+one: {n} साल
+other: {n} साल
+
+{n} Months
+one: {n} महीना
+other: {n} महीने
+
+Grey
+धूसर
+
+Olo may not read this account’s mail. Sign in again and allow Gmail.
+Olo को इस खाते के मेल पढ़ने की अनुमति नहीं है। फिर से लॉगिन करें और Gmail की अनुमति दें।
+
+Getting its mail…
+इसके मेल लाए जा रहे हैं…
+
+Ready. {}
+तैयार। {}
+
+Ready. No messages
+तैयार। कोई संदेश नहीं
+
+Ready to read. Older mail follows when the battery is charged
+पढ़ने के लिए तैयार। बैटरी चार्ज होने पर पुराने मेल आएँगे
+
+Ready to read. Older mail follows on a network that isn’t metered
+पढ़ने के लिए तैयार। बिना डेटा सीमा वाले नेटवर्क पर पुराने मेल आएँगे
+
+Ready to read. Older mail follows
+पढ़ने के लिए तैयार। पुराने मेल आ रहे हैं
+
+Ready to read. Older mail follows: {} of {}
+पढ़ने के लिए तैयार। पुराने मेल आ रहे हैं: {1} में से {0}
+
+{}. Read-only
+{}। केवल पढ़ने के लिए
+
+Keep complete mail of the last
+पूरे मेल रखने की अवधि:
+
+Keep Complete Mail Of
+पूरे मेल रखने की अवधि
+
+Older mail stays at Gmail
+पुराने मेल Gmail पर रहते हैं
+
+Keep Files Too
+फ़ाइलें भी रखें
+
+Name…
+नाम…
+
+Olo has no Google accounts yet
+Olo में अभी कोई Google खाता नहीं है
+
+Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
+Mailroom उन Google खातों के मेल दिखाता है जिनसे आप “एकीकरण” में लॉगिन करते हैं। वहाँ लॉगिन करें और Gmail की अनुमति दें।
+
+Your mail, from the accounts Olo already has
+आपके मेल, उन खातों से जो Olo में पहले से हैं
+
+You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
+फिर से लॉगिन करने की ज़रूरत नहीं है। Mailroom “वरीयताएँ” ▸ “एकीकरण” की सूची पढ़ता है और उसे कभी नहीं बदलता।
+
+Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
+पुराने मेल Gmail पर रहते हैं। खोज उन्हें वहाँ ढूँढ़ लेती है और ऑनलाइन होने पर आप उन्हें पढ़ सकते हैं।
+
+Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
+“चालू करें…” आपके ब्राउज़र में उस खाते का Google पेज खोलता है। वहाँ “Enable” पर क्लिक करें। अगर Google प्रोजेक्ट पूछे, तो वही चुनें जिसे Olo इस्तेमाल करता है। आपके लौटने पर Mailroom फिर जाँच करता है।
+
+Whose mail comes first?
+किसके मेल सबसे पहले दिखें?
+
+These are the people you write to most. Tick whose mail stands on top of the inbox until it’s done.
+ये वे लोग हैं जिन्हें आप सबसे ज़्यादा लिखते हैं। उन पर निशान लगाएँ जिनके मेल “हो गया” चुनने तक इनबॉक्स में सबसे ऊपर रहें।
+
+Mailroom notifies you of new mail, and so does Olo’s Mail. To hear of it once, quit Olo’s Mail there with Mail ▸ Quit. Leave Mail ticked under Integrations: Olo fills in one-time codes from your mail through it.
+नए मेल की सूचना Mailroom देता है और Olo का Mail भी। सूचना एक ही बार पाने के लिए Olo के Mail को “Mail” ▸ “बंद करें” से बंद करें। “एकीकरण” में Mail का निशान लगा रहने दें, क्योंकि Olo उसी से आपके मेल में आए एकबारगी कोड भरता है।
+
+If you use Olo’s Mail too
+अगर आप Olo का Mail भी इस्तेमाल करते हैं
+
+Open the Inbox
+इनबॉक्स खोलें
+
+Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+Gmail पर कुछ नहीं बदलता: न पढ़े जाने के निशान, न लेबल, न मेल। इसे “{}” मेनू में चालू और बंद किया जा सकता है।
+
+Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
+तब Mailroom Gmail पर {} के मेल बदल सकेगा: पढ़े जाने के निशान, लेबल और जो आप भेजते हैं।
+
+Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
+तब Mailroom Gmail पर आपके मेल बदल सकेगा: पढ़े जाने के निशान, लेबल और जो आप भेजते हैं।
+
+Turn Off Read-only
+“केवल पढ़ने के लिए” बंद करें
+
+Single Keys…
+अकेली कुंजियाँ…
+
+Filters…
+फ़िल्टर…
+
+Check with No Window Open
+कोई विंडो खुली न हो तब भी जाँचें
+
+Select All in This Mail
+इस मेल में सब चुनें
+
+Select All Mail
+सभी मेल चुनें
+
+Commands…
+कमांड…
+
+Open Mail
+मेल कहाँ खुलें
+
+Beside the List
+सूची के बगल में
+
+Over the List
+सूची के ऊपर
+
+Groups
+समूह
+
+Priority Shows
+प्राथमिकता में दिखाएँ
+
+Invitations in One Line
+निमंत्रण एक पंक्ति में
+
+Always Under Today
+हमेशा “आज” के नीचे
+
+People with Priority…
+प्राथमिकता वाले लोग…
+
+Hidden
+छिपा हुआ
+
+Narrow
+संकरा
+
+Switch
+चौड़ाई बदलें
+
+Preview Lines
+पूर्वावलोकन की पंक्तियाँ
+
+Pictures from the Internet
+इंटरनेट की तस्वीरें
+
+Always Show
+हमेशा दिखाएँ
+
+Ask for Each Sender
+हर प्रेषक के लिए पूछें
+
+Show for Senders I Know
+परिचित प्रेषकों की दिखाएँ
+
+Usual Text Size
+टेक्स्ट का सामान्य आकार
+
+{} Points
+{} पॉइंट
+
+Compact
+कॉम्पैक्ट
+
+Roomy
+खुला
+
+Animations
+ऐनिमेशन
+
+Single Keys Do Things
+अकेली कुंजियों से कमांड चलाएँ
+
+{n} selected
+one: {n} चुना गया
+other: {n} चुने गए
+
+About Mailroom
+Mailroom का परिचय
+
+Keyboard Shortcuts…
+कीबोर्ड शॉर्टकट…
+
+Signatures…
+हस्ताक्षर…
+
+Templates…
+टेम्पलेट…
+
+New Mail from Anywhere
+कहीं से भी नया मेल
+
+They need Mailroom to run with no window open.
+इसके लिए बिना खुली विंडो के भी Mailroom का चलना ज़रूरी है।
+
+You said no to these keys. Choose them again to be asked again.
+आपने इन कुंजियों की अनुमति नहीं दी थी। दोबारा पूछे जाने के लिए इन्हें फिर चुनें।
+
+Another app has these keys.
+ये कुंजियाँ कोई दूसरा ऐप इस्तेमाल कर रहा है।
+
+Undo Send
+भेजना पूर्ववत करें
+
+{} seconds
+{} सेकंड
+
+Don’t Hold
+इंतज़ार में न रखें
+
+Hold
+इंतज़ार में रखें
+
+Hold and Notify
+इंतज़ार में रखें और सूचना दें
+
+As for All Accounts
+सभी खातों के अनुसार
+
+Sender…
+प्रेषक…
+
+Accept This Sender
+इस प्रेषक को स्वीकार करें
+
+Unblock This Sender
+इस प्रेषक से रोक हटाएँ
+
+Block This Sender
+इस प्रेषक को रोकें
+
+Filter Mail Like This…
+ऐसे मेल के लिए फ़िल्टर…
+
+This Sender Goes To
+इस प्रेषक का समूह
+
+Never Show
+कभी न दिखाएँ
+
+Pictures of This Sender
+इस प्रेषक की तस्वीरें
+
+Notify of This Sender
+इस प्रेषक की सूचनाएँ
+
+Give This Mail Priority
+इस मेल को प्राथमिकता दें
+
+Remove Priority from This Mail
+इस मेल से प्राथमिकता हटाएँ
+
+Open in Gmail
+Gmail में खोलें
+
+Copy Link to This Mail
+इस मेल का लिंक कॉपी करें
+
+Save as File…
+फ़ाइल के रूप में सहेजें…
+
+Earlier This Month
+इसी महीने पहले
+
+{}, outside {}
+{}, {} से बाहर
+
+Move to Bcc
+Bcc में ले जाएँ
+
+Move to Cc
+Cc में ले जाएँ
+
+Move to To
+“प्राप्तकर्ता” में ले जाएँ
+
+{} more
+{} और
+
+Bcc
+Bcc
+
+Add {}
+{} को जोड़ें
+
+Add {} others
+{} अन्य को जोड़ें
+
+Go On in Its Own Window
+अलग विंडो में जारी रखें
+
+Answer
+जवाब
+
+Addresses and Subject
+पते और विषय
+
+Signature
+हस्ताक्षर
+
+Quotation
+उद्धरण
+
+Picture…
+तस्वीर…
+
+Another Signature
+दूसरा हस्ताक्षर
+
+Quote the Original
+मूल मेल उद्धृत करें
+
+The Original
+मूल मेल
+
+The original goes along below this
+मूल मेल इसके नीचे साथ जाएगा
+
+Leave It Out
+साथ न भेजें
+
+Show the Original
+मूल मेल दिखाएँ
+
+Turn into Text
+सादे टेक्स्ट में बदलें
+
+Open. The cross takes it away.
+खोलें। क्रॉस से यह हट जाएगी।
+
+Another program changed this draft.
+किसी दूसरे प्रोग्राम ने इस ड्राफ़्ट को बदला है।
+
+Keep Mine
+मेरा रखें
+
+Take Theirs
+दूसरा लें
+
+Its moment has passed while this computer was off. Send it now, or choose another moment.
+यह कंप्यूटर बंद था और इसे भेजने का समय निकल गया। इसे अभी भेजें या कोई और समय चुनें।
+
+Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+Gmail ने जवाब नहीं दिया, इसलिए पक्का नहीं है कि यह गया या नहीं। फिर भेजने से पहले “भेजे गए” में देख लें।
+
+Saved {}
+सहेजा गया: {}
+
+Tell me in {n} days
+one: {n} दिन बाद बताएँ
+other: {n} दिन बाद बताएँ
+
+Tell Me When Nobody Answers
+कोई जवाब न दे तो बताएँ
+
+Tell Me When Nobody Answers in {n} Days
+one: {n} दिन में कोई जवाब न दे तो बताएँ
+other: {n} दिन में कोई जवाब न दे तो बताएँ
+
+This draft is open in another window.
+यह ड्राफ़्ट दूसरी विंडो में खुला है।
+
+“{}” isn’t an address.
+“{}” कोई पता नहीं है।
+
+Another program sent this draft or threw it away. What you write now is a new one.
+किसी दूसरे प्रोग्राम ने यह ड्राफ़्ट भेज या मिटा दिया। अब आप जो लिखेंगे वह नया ड्राफ़्ट होगा।
+
+Add its files again.
+इसकी फ़ाइलें फिर से जोड़ें।
+
+This couldn’t be kept: {}
+इसे सहेजा नहीं जा सका: {}
+
+Who is it for?
+यह किसके लिए है?
+
+There is no account to send it from. Sign in to one under Integrations in Preferences.
+इसे भेजने के लिए कोई खाता नहीं है। वरीयताओं में “एकीकरण” खोलकर किसी खाते से लॉगिन करें।
+
+The text says “{}”, and there is no file with it.
+टेक्स्ट में “{}” लिखा है, पर साथ में कोई फ़ाइल नहीं है।
+
+It has no subject.
+इसका कोई विषय नहीं है।
+
+“{}” is still empty.
+“{}” अब भी खाली है।
+
+You never wrote to {}. You did write to {}.
+आपने {} को कभी नहीं लिखा। आपने {} को लिखा है।
+
+Send Anyway
+फिर भी भेजें
+
+Send This Mail?
+यह मेल भेजें?
+
+Template
+टेम्पलेट
+
+“{}” is a folder. Make one file of it first.
+“{}” एक फ़ोल्डर है। पहले इसकी एक फ़ाइल बनाएँ।
+
+Picture.png
+तस्वीर.png
+
+“{}” isn’t a picture that can stand in a mail.
+“{}” ऐसी तस्वीर नहीं है जो मेल में लग सके।
+
+Original as Text
+मूल मेल, टेक्स्ट के रूप में
+
+In {n} Days
+one: {n} दिन बाद
+other: {n} दिन बाद
+
+Don’t Tell Me
+मुझे न बताएँ
+
+Save as Template…
+टेम्पलेट के रूप में सहेजें…
+
+Align
+संरेखण
+
+Centre
+बीच में
+
+Add Row
+पंक्ति जोड़ें
+
+Add Column
+कॉलम जोड़ें
+
+Format
+फ़ॉर्मेट
+
+Strikethrough
+काटा हुआ
+
+Without Looks
+बिना फ़ॉर्मेटिंग
+
+Default Font
+डिफ़ॉल्ट फ़ॉन्ट
+
+Fixed Width
+समान चौड़ाई
+
+Change Link…
+लिंक बदलें…
+
+Paste Without Look
+बिना फ़ॉर्मेटिंग के पेस्ट करें
+
+With its files this mail is {}, and Gmail takes 35 MB.
+फ़ाइलों के साथ यह मेल {} का है, और Gmail 35 MB तक ही लेता है।
+
+Full
+चौड़ा
+
+File
+फ़ाइल
+
+From:
+प्रेषक:
+
+To:
+प्राप्तकर्ता:
+
+From {}
+प्रेषक: {}
+
+Set Aside [mailbox]
+अलग रखे गए
+
+{} in One Line
+{} एक पंक्ति में
+
+Mail
+मेल

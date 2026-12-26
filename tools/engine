@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Builds WPE WebKit, the engine that draws mail, for this kind of computer.
+#
+#   tools/engine configure|build|install|libraries|page|clean
+#   tools/engine version            its name, engine-2.54.6
+#   tools/engine pack ARCH OUT      what others need of it, as archives
+#   tools/engine unpack FOLDER      takes those in the place of a build
+#
+# Fedora has no package of it. This takes the signed release, builds it in a
+# Fedora container without a network, and puts what Mailroom ships in
+# work/engine/. `libraries` adds the few that have another name in another Fedora or in Arch,
+# and the licences. `page` builds mailroom-page on top of it. Nothing is installed on this
+# computer, and nothing of WebKit is patched.
+#
+# Everything is built for the folder /mailroom. That folder exists only
+# where the page process runs: Mailroom starts it with bwrap in a room of
+# its own, and hangs the engine there from wherever it is installed. WebKit
+# has the paths of its helper programs compiled in, and its own sandbox shows
+# them to the process that reads the mail.
+#
+# ENGINE_DIR     scratch (/var/tmp/mailroom-wpe unless set): 10 GB or so
+# ENGINE_JOBS    compilers at once (4 unless set). The last 70 files are generated ones
+#                that take up to 3 GB each: with 6 at once they hit the limit below.
+# ENGINE_MEMORY  the most memory they may take together (9g unless set)
+# ENGINE_TOOL    podman unless set, or docker, where GitHub builds it
+set -euo pipefail
+VERSION=2.54.6
+SHA256=4f13364740c9fb2d406fb838f5d0369cfc7e9e8037fee5f42b3c7283ac36ffcb
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+DIR=${ENGINE_DIR:-/var/tmp/mailroom-wpe}
+IMAGE=mailroom-wpe-build
+TOOL=${ENGINE_TOOL:-podman}
+# (In podman the container's root is who runs this. Docker's is everybody's.)
+RUN=("$TOOL" run --rm --init --security-opt label=disable)
+[ "$TOOL" = podman ] || RUN+=(--user "$(id -u):$(id -g)" -e HOME=/tmp)
+say() { echo "engine: $*" >&2; }
+
+box() {
+    mkdir -p "$DIR/ccache"
+    "${RUN[@]}" --name "mailroom-wpe-$1" --network none \
+        --memory "${ENGINE_MEMORY:-9g}" --memory-swap "${ENGINE_MEMORY:-9g}" --cpu-shares 128 \
+        -v "$DIR/src:/src:ro" -v "$DIR/build:/build" -v "$DIR/out:/out" -v "$DIR/ccache:/ccache" \
+        -e CCACHE_DIR=/ccache -e CCACHE_MAXSIZE=3G "$IMAGE" "${@:2}"
+}
+
+image() {
+    "$TOOL" image inspect "$IMAGE" > /dev/null 2>&1 || "$TOOL" build -q -t "$IMAGE" -f "$REPO/tools/engine.Containerfile" "$REPO/tools"
+}
+
+source_of() {
+    local name=wpewebkit-$VERSION.tar.xz
+    mkdir -p "$DIR/src" "$DIR/build" "$DIR/out"
+    [ -f "$DIR/$name" ] || curl -sSf -o "$DIR/$name" "https://wpewebkit.org/releases/$name"
+    echo "$SHA256  $DIR/$name" | sha256sum -c --quiet
+    [ -f "$DIR/src/CMakeLists.txt" ] || tar xf "$DIR/$name" -C "$DIR/src" --strip-components=1
+}
+
+case ${1:-} in
+    configure)
+        source_of
+        image
+        # Left out: what mail has no use for. Each is a door less.
+        #   sound, moving pictures, speech, game controllers, PDF, XSLT,
+        #   web fonts, remote control, and writing to the journal
+        box configure cmake -S /src -B /build -G Ninja -DPORT=WPE -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld \
+            -DCMAKE_INSTALL_PREFIX=/mailroom -DLIB_INSTALL_DIR=/mailroom/lib -DLIBEXEC_INSTALL_DIR=/mailroom/libexec \
+            -DBWRAP_EXECUTABLE=/usr/bin/bwrap -DDBUS_PROXY_EXECUTABLE=/usr/bin/xdg-dbus-proxy -DENABLE_BUBBLEWRAP_SANDBOX=ON \
+            -DENABLE_WPE_PLATFORM=ON -DENABLE_WPE_PLATFORM_DRM=OFF -DENABLE_WPE_PLATFORM_WAYLAND=OFF -DENABLE_WPE_PLATFORM_HEADLESS=ON -DENABLE_WPE_LEGACY_API=OFF \
+            -DUSE_GSTREAMER=OFF -DENABLE_VIDEO=OFF -DENABLE_WEB_AUDIO=OFF -DENABLE_WEB_CODECS=OFF -DENABLE_SPEECH_SYNTHESIS=OFF -DENABLE_GAMEPAD=OFF -DENABLE_PDFJS=OFF -DENABLE_XSLT=OFF \
+            -DENABLE_WEBDRIVER=OFF -DENABLE_SPELLCHECK=OFF -DENABLE_JOURNALD_LOG=OFF -DENABLE_INTROSPECTION=OFF -DENABLE_DOCUMENTATION=OFF -DENABLE_MINIBROWSER=OFF \
+            -DUSE_WOFF2=OFF -DUSE_JPEGXL=OFF -DUSE_FLITE=OFF -DUSE_LIBBACKTRACE=OFF -DUSE_SYSPROF_CAPTURE=OFF
+        ;;
+    build)
+        box build nice ninja -C /build -j "${ENGINE_JOBS:-4}"
+        ;;
+    install)
+        box install env DESTDIR=/out ninja -C /build install
+        # Only what runs: no headers, no inspector, no symbols.
+        rm -rf "$REPO/work/engine"
+        mkdir -p "$REPO/work/engine/lib" "$REPO/work/engine/libexec"
+        cd "$DIR/out/mailroom"
+        cp -a lib/libWPEWebKit-2.0.so.* "$REPO/work/engine/lib/"
+        cp -a --parents lib/wpe-webkit-2.0/injected-bundle/*.so libexec/WPE*Process "$REPO/work/engine/"
+        find "$REPO/work/engine" -type f -exec strip --strip-unneeded {} +
+        du -sh "$REPO/work/engine" >&2
+        ;;
+    libraries)
+        # Fedora 45 and Arch have others under other names, so these go along. All
+        # that isn't here is the system's own, which keeps it safe and up to date.
+        # (tools/install.sh says what a computer lacks.)
+        "${RUN[@]}" --network none -v "$REPO/work/engine:/engine" "$IMAGE" bash -euc '
+            for l in libicudata.so.77 libicui18n.so.77 libicuuc.so.77 libharfbuzz-icu.so.0 libxml2.so.2 libjpeg.so.62; do
+                install -m 755 "$(readlink -f "/usr/lib64/$l")" "/engine/lib/$l"
+                strip --strip-unneeded "/engine/lib/$l"
+            done
+            for p in libicu harfbuzz-icu libxml2 libjpeg-turbo; do
+                mkdir -p "/engine/share/licenses/$p"
+                rpm -q --qf "%{name} %{version}-%{release}\n%{url}\n%{license}\n" "$p" > "/engine/share/licenses/$p/PACKAGE"
+                rpm -q --licensefiles "$p" harfbuzz | grep -i "/${p%-icu}[^/]*/" | sort -u | while read -r f; do [ ! -f "$f" ] || install -m 644 "$f" "/engine/share/licenses/$p/"; done
+            done'
+        # WebKit is under the LGPL and BSD licences, and has parts of others in it.
+        to="$REPO/work/engine/share/licenses/wpewebkit"
+        rm -rf "$to"
+        mkdir -p "$to"
+        printf 'WPE WebKit %s, as it was released, without changes\nhttps://wpewebkit.org/releases/wpewebkit-%s.tar.xz\nsha256 %s\nBuilt by tools/engine of Mailroom.\n' "$VERSION" "$VERSION" "$SHA256" > "$to/PACKAGE"
+        (cd "$DIR/src/Source" && find JavaScriptCore WebCore WTF WebKit bmalloc ThirdParty/ANGLE ThirdParty/skia ThirdParty/xdgmime -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' \) -size +0 | grep -vE '/(tests|tools|util|colorama|proguard|r8|turbine|android_system_sdk)/' | sort) | while read -r f; do
+            install -m 644 "$DIR/src/Source/$f" "$to/${f//\//-}"
+        done
+        du -sh "$REPO/work/engine" >&2
+        ;;
+    version)
+        echo "engine-$VERSION"
+        ;;
+    pack)
+        # The engine as it ships, what the page process is built on, and the source.
+        [ $# -eq 3 ] || { say "pack ARCH OUT"; exit 2; }
+        mkdir -p "$3"
+        pack() { tar --owner=0 --group=0 --numeric-owner "${@:2}" -cf - | zstd -19 -T0 -q -f -o "$1"; }
+        (cd "$REPO/work" && pack "$3/engine-$VERSION-$2.tar.zst" --exclude=engine/libexec/mailroom-page engine)
+        pack "$3/engine-$VERSION-$2-headers.tar.zst" -C "$DIR/out" mailroom/include mailroom/lib/pkgconfig mailroom/lib64/pkgconfig
+        cp "$DIR/wpewebkit-$VERSION.tar.xz" "$3/"
+        (cd "$3" && for f in "engine-$VERSION-$2.tar.zst" "engine-$VERSION-$2-headers.tar.zst" "wpewebkit-$VERSION.tar.xz"; do sha256sum "$f" > "$f.sha256"; done)
+        ;;
+    unpack)
+        [ $# -eq 2 ] || { say "unpack FOLDER"; exit 2; }
+        from=$(cd "$2" && pwd)
+        (cd "$from" && sha256sum -c --quiet ./engine-"$VERSION"-*.sha256)
+        rm -rf "$REPO/work/engine" "$DIR/out/mailroom"
+        mkdir -p "$REPO/work" "$DIR/out"
+        for f in "$from"/engine-"$VERSION"-*.tar.zst; do
+            case $f in *-headers.tar.zst) zstd -dc "$f" | tar -x -C "$DIR/out" ;; *) zstd -dc "$f" | tar -x -C "$REPO/work" ;; esac
+        done
+        cp -a "$REPO/work/engine/lib/libWPEWebKit-2.0.so."* "$DIR/out/mailroom/lib/"
+        ln -sf libWPEWebKit-2.0.so.1 "$DIR/out/mailroom/lib/libWPEWebKit-2.0.so"
+        ;;
+    page)
+        # The crates are fetched first. The build itself has no network.
+        image
+        mkdir -p "$DIR/cargo" "$DIR/page"
+        cargo_() {
+            "${RUN[@]}" --name mailroom-page-build "$@" --memory 6g --cpu-shares 256 \
+                -v "$REPO/page:/page" -v "$DIR/cargo:/cargo" -v "$DIR/page:/target" -v "$DIR/out/mailroom:/mailroom:ro" \
+                -e CARGO_HOME=/cargo -e CARGO_TARGET_DIR=/target -e PKG_CONFIG_PATH=/mailroom/lib/pkgconfig:/mailroom/lib64/pkgconfig -w /page "$IMAGE" cargo "${CARGO[@]}"
+        }
+        CARGO=(fetch)
+        # (With the network of this computer, which may have a proxy of its own.)
+        cargo_ --network host -e CARGO_NET_RETRY=1
+        CARGO=("${@:2}")
+        [ ${#CARGO[@]} -gt 0 ] || CARGO=(build --release --workspace)
+        CARGO=("${CARGO[0]}" --offline "${CARGO[@]:1}")
+        cargo_ --network none
+        if [ "${CARGO[0]}" = build ]; then
+            install -D "$DIR/page/release/mailroom-page" "$REPO/work/engine/libexec/mailroom-page"
+        fi
+        ;;
+    clean)
+        say "removing what this made in $DIR, and the container"
+        rm -rf "$DIR/src" "$DIR/build" "$DIR/out" "$DIR/ccache" "$DIR/cargo" "$DIR/page" "$DIR/wpewebkit-$VERSION.tar.xz"
+        "$TOOL" rmi -f "$IMAGE" > /dev/null
+        ;;
+    *) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 2 ;;
+esac

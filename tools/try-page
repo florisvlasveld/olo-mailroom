@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Builds the page process and the app's tests, and runs those of the room.
+#   tools/try-page [TAG]     (the engine must be in work/engine)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+TREE=$PWD/work/olo-${1:-v2026.12.23}
+tools/engine page clippy --workspace --all-targets -- -D warnings
+tools/engine page
+rsync -a --delete page/wire/ "$TREE/crates/mailroom-wire/"
+rsync -a --delete app/ "$TREE/apps/mailroom/"
+export MAILROOM_ENGINE=$PWD/work/engine CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-6}
+cd "$TREE"
+cargo test -q -p mailroom < /dev/null

@@ -1,0 +1,1930 @@
+# Mailroom in ja: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+unread
+未読
+
+Done with {n}
+other: {n}件の完了
+
+Remove Star
+スターを外す
+
+Add Label
+ラベルの追加
+
+Remove Label
+ラベルの取り外し
+
+Move
+移動
+
+Mark as Spam
+迷惑メールへの移動
+
+Snooze
+スヌーズ
+
+Mute
+ミュート
+
+Unmute
+ミュート解除
+
+Unblock
+ブロック解除
+
+Send and Done
+送信して完了
+
+Invitations
+招待
+
+Newsletters
+ニュースレター
+
+Spam
+迷惑メール
+
+Label {}
+ラベル「{}」を付ける
+
+Remove label {}
+ラベル「{}」を外す
+
+Label
+ラベル
+
+No labels in this account
+このアカウントにラベルはありません
+
+Quit Mailroom
+Mailroomを終了
+
+Find in This Mail…
+このメール内を検索…
+
+Zoom In on This Sender
+この差出人のメールを拡大
+
+Zoom Out on This Sender
+この差出人のメールを縮小
+
+Usual Size
+標準のサイズ
+
+Darken This Mail
+このメールを暗くする
+
+Label…
+ラベル…
+
+Make a Task…
+タスクを作成…
+
+It isn’t on this computer.
+このコンピューターにはありません。
+
+starred
+スター付き
+
+No Answer Yet
+返信待ち
+
+All Mail
+すべてのメール
+
+New Senders
+新しい差出人
+
+The copy on this computer can’t be used: {}
+このコンピューター上のコピーを使用できません：{}
+
+This draft isn’t there any more.
+この下書きはもうありません。
+
+This draft isn’t on this computer yet.
+この下書きはまだこのコンピューターにありません。
+
+This mail isn’t there any more.
+このメールはもうありません。
+
+as last time with {}
+前回の{}とのやり取りと同じ
+
+This mail isn’t on this computer yet.
+このメールはまだこのコンピューターにありません。
+
+From
+差出人
+
+To
+宛先
+
+Cc
+Cc
+
+Forwarded message
+転送メール
+
+On {}, {} wrote:
+{}、{}のメール：
+
+“{}” isn’t on this computer yet, and Gmail can’t be reached.
+「{}」はまだこのコンピューターになく、Gmailにも接続できません。
+
+What the other program wrote is gone there by now.
+ほかのアプリで書かれた内容は、すでにGmailに残っていません。
+
+“{}” can’t be added: {}
+「{}」を追加できません：{}
+
+from
+差出人
+
+Google doesn’t give this permission any more. Try again to ask for it.
+Googleはこの権限をもう認めていません。もう一度試すと、許可を求められます。
+
+Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.
+Googleがこのアカウントのサインインを受け付けなくなりました。「環境設定」の「連携」でもう一度サインインできます。
+
+The Gmail API is off for this account.
+このアカウントではGmail APIがオフになっています。
+
+Mailroom is read-only now.
+Mailroomは現在、読み取り専用です。
+
+Gmail’s answer: {}
+Gmailの応答：{}
+
+Gmail refused it and didn’t say why.
+Gmailに拒否されました。理由は示されていません。
+
+Gmail wants a pause. Try again in a minute.
+Gmailから少し待つよう求められました。1分後にもう一度お試しください。
+
+Gmail can’t be reached now.
+現在、Gmailに接続できません。
+
+Doesn’t have: {}
+含まない：{}
+
+Has: {}
+含む：{}
+
+Subject: {}
+件名：{}
+
+To {}
+{}宛て
+
+Has a file
+添付ファイルあり
+
+All mail
+すべてのメール
+
+Larger than {}
+{}より大きい
+
+Smaller than {}
+{}より小さい
+
+Delete it
+削除する
+
+Mark as important
+重要マークを付ける
+
+Skip the inbox
+受信箱をスキップ
+
+Never send to Spam
+迷惑メールにしない
+
+Never mark as important
+重要マークを付けない
+
+Mark as read
+既読にする
+
+Mark as unread
+未読にする
+
+Remove the star
+スターを外す
+
+Star it
+スターを付ける
+
+Send a copy to {}
+{}にコピーを送信
+
+Permission for Filters
+フィルタの権限
+
+Google says that you didn’t give this permission. Nothing was changed.
+Googleによると、この権限は許可されませんでした。何も変更されていません。
+
+You gave it for {}. Mailroom needs it for {}, so it kept nothing.
+許可されたのは{}の権限です。Mailroomに必要なのは{}の権限なので、何も保存しませんでした。
+
+Olo has no sign-in for this account. You can sign in again in Preferences, under Integrations.
+Oloにこのアカウントのサインイン情報がありません。「環境設定」の「連携」でもう一度サインインできます。
+
+Google can’t be reached now.
+現在、Googleに接続できません。
+
+It didn’t work: {}
+うまくいきませんでした：{}
+
+Open Google’s Page
+Googleのページを開く
+
+Open It Again
+もう一度開く
+
+Google may say that it hasn’t checked the app. That is the one you made for Olo yourself.
+Googleに、このアプリは確認されていないと表示されることがあります。これは、あなたがOlo用に自分で作成したアプリです。
+
+Mailroom waits for your answer on Google’s page…
+MailroomはGoogleのページでの回答を待っています…
+
+To change filters, Gmail wants a permission that Olo’s sign-in doesn’t have. Google asks you for it on a page of its own, for {}.
+フィルタを変更するには、Oloのサインインに含まれていない権限がGmailに必要です。Googleの専用ページで、{}について許可を求められます。
+
+Mailroom uses it for filters and nothing else, and keeps it in your keyring. Forget Permission, in the window Filters, takes it off this computer again.
+Mailroomはこの権限をフィルタだけに使い、キーリングに保存します。「フィルタ」ウィンドウの「権限を削除」で、このコンピューターから取り除けます。
+
+Filters
+フィルタ
+
+Gmail won’t do this any more with new mail. What came in before stays as it is.
+今後、Gmailは新着メールにこの処理を行いません。すでに届いているメールはそのままです。
+
+Remove Filter
+フィルタを削除
+
+The filter is still there. {}
+フィルタはまだ残っています。{}
+
+Mailroom takes its permission for the filters of {} off this computer. The filters stay, and go on working. To change one again, Google asks you again.
+{}のフィルタに対するMailroomの権限を、このコンピューターから削除します。フィルタは残り、引き続き機能します。再び変更するときは、Googleからもう一度許可を求められます。
+
+Forget
+削除
+
+Forget Permission
+権限を削除
+
+Asking Gmail…
+Gmailに問い合わせ中…
+
+This account has no filters. One sorts mail at Gmail as it comes in, also when this computer is off.
+このアカウントにフィルタはありません。フィルタを使うと、このコンピューターの電源が切れていても、届いたメールをGmailが振り分けます。
+
+Mailroom is read-only for this account.
+このアカウントでは、Mailroomは読み取り専用です。
+
+It sends copies, so you change it at Gmail.
+メールのコピーを送信するフィルタなので、変更はGmailで行ってください。
+
+Edit…
+編集…
+
+New Filter…
+新規フィルタ…
+
+Edit Filter…
+フィルタを編集…
+
+Remove Filter…
+フィルタを削除…
+
+Forget Permission…
+権限を削除…
+
+Doesn’t have:
+含まない:
+
+Has:
+含む:
+
+Subject:
+件名:
+
+Such as: invoice OR receipt
+例：請求書 OR 領収書
+
+Such as: news@example.org, or example.org
+例：news@example.org または example.org
+
+Edit Filter
+フィルタを編集
+
+New Filter
+新規フィルタ
+
+The new filter is there, and so is the old one. {}
+新しいフィルタは作成されましたが、古いフィルタも残っています。{}
+
+Label:
+ラベル:
+
+For mail that comes in at {}.
+{}に届くメールが対象です。
+
+No Label
+ラベルなし
+
+What Gmail does with it
+Gmailが行う処理
+
+It also has this, which stays: {}.
+次の内容も含まれ、そのまま残ります：{}。
+
+Telling Gmail…
+Gmailに伝えています…
+
+Gmail does this from now on, also when this computer is off. Mail that is there already stays as it is.
+今後は、このコンピューターの電源が切れていても、Gmailがこの処理を行います。すでにあるメールはそのままです。
+
+Choose which mail it is about, and what Gmail does with it.
+対象のメールと、Gmailが行う処理を選んでください。
+
+Gmail doesn’t block {} any more.
+Gmailは{}をブロックしなくなりました。
+
+Gmail throws away what {} writes, also when this computer is off.
+このコンピューターの電源が切れていても、{}からのメールはGmailがゴミ箱に入れます。
+
+Gmail doesn’t block {} yet. {}
+Gmailはまだ{}をブロックしていません。{}
+
+Gmail still blocks {}. {}
+Gmailは引き続き{}をブロックしています。{}
+
+Block in Gmail Too
+Gmailでもブロック
+
+In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}
+Mailroomでは{}のブロックを解除しましたが、{}のGmailでは引き続きそのメールがゴミ箱に入ります。{}
+
+Still Blocked at Gmail
+Gmailでは引き続きブロック中
+
+Search all mail
+すべてのメールを検索
+
+What do you want to do?
+何をしますか？
+
+From: {}
+差出人：{}
+
+File: {}
+ファイル：{}
+
+Label: {}
+ラベル：{}
+
+After {}
+{}以降
+
+Before {}
+{}より前
+
+Not {}
+{}を除く
+
+Choose mail of one account for this
+1つのアカウントのメールだけを選んでください
+
+Choose a mail first
+先にメールを選んでください
+
+No label with that name
+この名前のラベルはありません
+
+Mail from “{}”
+「{}」からのメール
+
+For this conversation
+この会話の操作
+
+For {n} conversations
+other: {n}件の会話の操作
+
+Search all mail for “{}”
+「{}」をすべてのメールから検索
+
+Such as: friday 9, tomorrow, in 3 days
+例：friday 9, tomorrow, in 3 days
+
+where {}’s mail went before
+{}のメールの以前の移動先
+
+Mail from
+差出人
+
+saved search
+保存した検索
+
+the last 7 days
+過去7日間
+
+this year, {}
+今年（{}年）
+
+contains “{}”
+「{}」を含む
+
+File name
+ファイル名
+
+File Name
+ファイル名
+
+{n} conversations
+other: {n}件の会話
+
+Heading
+見出し
+
+Their mail stands on top of the inbox until it’s done, also when you’ve read it.
+この人たちのメールは、読んだ後も、完了にするまで受信箱の一番上に表示されます。
+
+The people you write to most appear here once Mailroom has your sent mail.
+送信済みのメールをMailroomが取得すると、よくメールを送る相手がここに表示されます。
+
+These are the people you write to most. For anyone else, use the card of the sender.
+よくメールを送る相手の一覧です。それ以外の人は、差出人カードで設定してください。
+
+People with Priority
+優先する人
+
+Save Search
+検索を保存
+
+It stands in the sidebar, under Saved Searches.
+サイドバーの「保存した検索」に表示されます。
+
+Name of This Account
+このアカウントの名前
+
+Only Mailroom uses this name. Without one it shows the address.
+この名前はMailroomだけで使います。空欄にするとアドレスを表示します。
+
+A page on the web, or an address to write to.
+ウェブページ、またはメールの宛先アドレスを入力します。
+
+Empty it to take the link away.
+空欄にするとリンクが削除されます。
+
+example.org
+example.org
+
+Save as Template
+テンプレートとして保存
+
+Words in [brackets] are blanks. Mailroom asks you to fill them in.
+[角括弧]の中の言葉は空欄になり、使うときにMailroomが入力を求めます。
+
+Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+例：tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+
+This isn’t a moment ahead.
+これからの日時ではありません。
+
+Send Later
+あとで送信
+
+It comes back {}.
+{}に戻ります。
+
+It goes to {} with your answer.
+回答と一緒に{}に送られます。
+
+Answer with a Note
+メモを添えて回答
+
+Such as: I’ll be ten minutes late
+例：10分ほど遅れます
+
+Tickbox didn’t add it: {}
+Tickboxに追加できませんでした：{}
+
+Add Task
+タスクを追加
+
+A date, #project, @label and p1 work here as they do in Tickbox.
+日付、#project、@label、p1は、Tickboxと同じように使えます。
+
+With a link to this mail
+このメールへのリンク付き
+
+Make a Task
+タスクを作成
+
+Task
+タスク
+
+(no subject)
+（件名なし）
+
+Gmail didn’t say why.
+Gmailから理由は示されていません。
+
+Gmail refused this change. Until you choose, your mail shows it as done.
+Gmailがこの変更を拒否しました。どうするか選ぶまで、メールは変更済みとして表示されます。
+
+Gmail refused these changes. Until you choose, your mail shows them as done.
+Gmailがこれらの変更を拒否しました。どうするか選ぶまで、メールは変更済みとして表示されます。
+
+Discard Change
+変更を破棄
+
+Discard Changes
+変更を破棄
+
+Your mail shows again as Gmail has it
+メールの表示はGmailと同じ状態に戻ります
+
+Refused Changes
+拒否された変更
+
+The next mail
+次のメール
+
+The previous one
+前のメール
+
+Back to the list
+リストに戻る
+
+The next message in it
+会話内の次のメール
+
+The previous message
+会話内の前のメール
+
+Select more
+選択を増やす
+
+Every command
+すべてのコマンド
+
+The inbox
+受信箱
+
+Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label
+スター付き。Bでスヌーズ中、Tで送信、Dで下書き、Aですべてのメール、Lでラベル
+
+New mail
+新規メール
+
+Reply to the sender. ⇧R in a window
+差出人に返信。ウィンドウでは⇧R
+
+Reply to everyone. ⇧A in a window
+全員に返信。ウィンドウでは⇧A
+
+Forward. ⇧F in a window
+転送。ウィンドウでは⇧F
+
+Done, and to the previous or the next
+完了にして前または次へ
+
+Set aside
+別に保管
+
+Snooze…
+スヌーズ…
+
+Move…
+移動…
+
+The sender’s card
+差出人カード
+
+Make a task
+タスクを作成
+
+These keys work while you aren’t typing. They follow Gmail’s own.
+文字を入力していないときに使えるキーです。Gmailのキーに合わせています。
+
+Single Keys
+1文字のキー
+
+A mail client, Gmail first. Neither Google nor the makers of Olo made it.
+まずGmailに対応したメールアプリです。GoogleやOloの開発元が作ったものではありません。
+
+(no title)
+（タイトルなし）
+
+{} to {}
+{}～{}
+
+{}, {} to {}
+{} {}～{}
+
+{}, {} to {}, {}
+{} {}～{} {}
+
+{}, and more times
+{}、ほかの日時あり
+
+You’re free
+空いています
+
+You have something else then
+その時間は別の予定があります
+
+You have “{}” then
+その時間は「{}」があります
+
+You have “{}” and {n} others then
+other: その時間は「{}」とほか{n}件の予定があります
+
+You have {n} other things then
+other: その時間はほかに{n}件の予定があります
+
+{} is coming
+{}さんは参加します
+
+{} isn’t coming
+{}さんは参加しません
+
+{} may come
+{}さんは未定です
+
+This was cancelled
+この予定はキャンセルされました
+
+This has been
+この予定は終了しました
+
+You said yes, but Datebook didn’t write it down
+参加と回答しましたが、Datebookに記録されませんでした
+
+You said maybe, but Datebook didn’t write it down
+未定と回答しましたが、Datebookに記録されませんでした
+
+You said no, but Datebook didn’t write it down
+不参加と回答しましたが、Datebookに記録されませんでした
+
+You said yes
+参加と回答しました
+
+You said maybe
+未定と回答しました
+
+You said no
+不参加と回答しました
+
+Your day, from Datebook.
+Datebookにある、その日の予定です。
+
+Answers from {} to {}
+{}から{}に回答します
+
+Answers from {}
+{}から回答します
+
+None of your addresses was invited.
+招待されたアドレスの中に、あなたのものはありません。
+
+Add a Note…
+メモを追加…
+
+Datebook
+Datebook
+
+Open in Datebook
+Datebookで開く
+
+This one
+この予定
+
+New Mail
+新規メール
+
+Nothing on this computer.
+このコンピューターには見つかりません。
+
+Older mail can’t be searched while you’re offline.
+オフライン中は、古いメールを検索できません。
+
+Nothing more at Gmail.
+Gmailにはこれ以上ありません。
+
+Sending “{}”…
+「{}」を送信中…
+
+Sending “{}” in {}
+「{}」を{}秒後に送信
+
+Send Now
+今すぐ送信
+
+Back to the Inbox
+受信箱に戻す
+
+{n} new senders
+other: 新しい差出人{n}人
+
+Their mail waits here and doesn’t notify.
+この人たちのメールはここで保留され、通知されません。
+
+Their mail waits here and doesn’t notify. What a blocked sender writes goes to Trash.
+この人たちのメールはここで保留され、通知されません。ブロックした差出人からのメールはゴミ箱に入ります。
+
+Show All {n}
+other: {n}件をすべて表示
+
+Seen
+既読
+
+complete since {}
+{}以降をすべて保存済み
+
+Older, Found at Gmail
+Gmailで見つかった古いメール
+
+Show More from Gmail
+Gmailからさらに表示
+
+Mark All Done: {}
+すべて完了にする：{}
+
+{}, not the address you know, {}
+{}、いつもと違うアドレス、{}
+
+as {}
+{}として
+
+Goes To
+振り分け先
+
+No time
+日時の指定なし
+
+came back
+戻りました
+
+back {}
+{}に戻る
+
+no time
+日時の指定なし
+
+with files
+添付ファイルあり
+
+{n} messages
+other: {n}件のメール
+
+No answer for {n} days
+other: {n}日間返信なし
+
+Type a word, a name or a label
+言葉、名前、ラベルを入力
+
+Getting your mail from Gmail…
+Gmailからメールを取得中…
+
+The inbox is empty
+受信箱は空です
+
+No spam
+迷惑メールはありません
+
+The Trash is empty
+ゴミ箱は空です
+
+Nothing is set aside
+別に保管したメールはありません
+
+Nothing is snoozed
+スヌーズ中のメールはありません
+
+You aren’t waiting for an answer
+返信待ちのメールはありません
+
+Nobody new
+新しい差出人はいません
+
+No mail here
+ここにメールはありません
+
+Mark All Done
+すべて完了にする
+
+Show Among People’s Mail
+個人のメールと一緒に表示
+
+Mail from {}
+{}からのメール
+
+Another Time…
+別の日時…
+
+Tickbox isn’t on this computer.
+Tickboxはこのコンピューターにありません。
+
+The task is in Tickbox.
+タスクをTickboxに追加しました。
+
+Mailroom asks “{}” to take you off this list. Nothing else is sent, and no page opens.
+Mailroomが「{}」に、このリストの配信停止を依頼します。ほかには何も送信せず、ページも開きません。
+
+Unsubscribe
+配信停止
+
+“{}” has a page of its own to unsubscribe on, at {}. You go on there.
+「{}」には配信停止用のページ（{}）があります。続きはそのページで行います。
+
+Send this mail to be taken off the list.
+リストから外れるには、このメールを送信してください。
+
+Mailroom is read-only now, so it asks nothing.
+Mailroomは現在、読み取り専用のため、何も依頼しません。
+
+“{}” doesn’t say how to unsubscribe. Block keeps this mail away.
+「{}」には配信停止の方法が示されていません。「ブロック」を使うと、このメールは表示されなくなります。
+
+“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.
+「{}」は依頼を受け付けませんでした。後でもう一度試すか、この差出人をブロックできます。ブロックすると、メールはゴミ箱に入ります。
+
+Still on the List
+まだリストに登録されています
+
+You’re off the list of “{}”. A last mail may still come.
+「{}」のリストから外れました。最後のメールが届くことがあります。
+
+Your inbox has {n} mails of “{}”. Are they done too?
+other: 受信箱に「{}」からのメールが{n}件あります。これらも完了にしますか？
+
+Off the List
+リストから外れました
+
+Goes to {} because you put this sender there.
+この差出人をここに振り分けたため、「{}」に入ります。
+
+Goes to {} because you wrote to this address before.
+以前このアドレスにメールを送ったことがあるため、「{}」に入ります。
+
+Goes to {} because it is an invitation.
+招待のため、「{}」に入ります。
+
+Goes to {} because Gmail counts it as promotions.
+Gmailが「プロモーション」に分類しているため、「{}」に入ります。
+
+Goes to {} because Gmail counts it as updates.
+Gmailが「新着」に分類しているため、「{}」に入ります。
+
+Goes to {} because it is a mailing list.
+メーリングリストのため、「{}」に入ります。
+
+Goes to {} because no other rule fits.
+ほかに当てはまるルールがないため、「{}」に入ります。
+
+This draft was sent or thrown away in another program.
+この下書きは、ほかのアプリで送信または破棄されました。
+
+Discard Draft
+下書きを破棄
+
+a mail without a subject
+件名のないメール
+
+The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
+Gmailにある下書きの宛先が、このウィンドウに表示されていたものと異なります。宛先を確認して、もう一度送信してください。
+
+It is larger than the 35 MB that Gmail takes.
+Gmailの上限の35 MBを超えています。
+
+Nobody is named to send it to.
+宛先が指定されていません。
+
+One of its files is no longer on this computer.
+ファイルの1つが、このコンピューターからなくなっています。
+
+Changes are off, so nothing is sent.
+変更できない設定のため、何も送信されません。
+
+Gmail refused it: {}
+Gmailに拒否されました：{}
+
+Did this go? {}
+送信されましたか？ {}
+
+“{}” goes {}
+「{}」は{}に送信します
+
+Goes {}, if Mailroom is open.
+{}に送信します（Mailroomが開いている場合）。
+
+Goes {}, if this computer is on.
+{}に送信します（このコンピューターの電源が入っている場合）。
+
+This Evening
+今晩
+
+Tomorrow Morning
+明日の朝
+
+Tomorrow Afternoon
+明日の午後
+
+Monday Morning
+月曜日の朝
+
+The Day in the Mail
+メールに書かれた日
+
+Quoted text
+引用テキスト
+
+The engine that draws mail stopped twice on this one.
+このメールで、メール表示エンジンが2回停止しました。
+
+Quoted text left out
+引用テキストは省略
+
+The mail couldn’t be prepared for printing.
+メールを印刷用に準備できませんでした。
+
+This mail has no page {}.
+このメールに{}ページはありません。
+
+Sent to {}.
+{}に送りました。
+
+It wasn’t printed: {}
+印刷されませんでした：{}
+
+“{}” wasn’t saved: {}
+「{}」は保存されませんでした：{}
+
+you
+自分
+
+to {} and {n} others
+other: {}、ほか{n}人宛て
+
+to {}
+{}宛て
+
+You
+自分
+
+Goes {}
+送信予定：{}
+
+blind copy to {}
+Bcc：{}
+
+copy to {}
+Cc：{}
+
+{n} earlier messages
+other: 以前のメール{n}件
+
+Getting this message from Gmail…
+Gmailからこのメールを取得中…
+
+The draft was sent or thrown away in another program.
+下書きは、ほかのアプリで送信または破棄されました。
+
+Reply to All
+全員に返信
+
+Forward
+転送
+
+This isn’t on this computer yet, and Gmail can’t be reached.
+まだこのコンピューターになく、Gmailにも接続できません。
+
+Gmail doesn’t have this any more.
+Gmailにはもうありません。
+
+Gmail doesn’t accept the sign-in. Sign in again in Integrations.
+Gmailがサインインを受け付けません。「連携」でもう一度サインインしてください。
+
+Gmail didn’t send this: {}
+Gmailから取得できませんでした：{}
+
+Print
+印刷
+
+Preparing the pages…
+ページを準備中…
+
+“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.
+「{}」はプログラムのため、メールからは開けません。差出人を信頼できる場合は保存してください。
+
+“{}” can’t be opened: {}
+「{}」を開けません：{}
+
+Saved {n} files in {}.
+other: {n}個のファイルを「{}」に保存しました。
+
+Copied the mail’s address at Gmail.
+Gmailでのこのメールのリンクをコピーしました。
+
+This message isn’t on this computer yet.
+このメールはまだこのコンピューターにありません。
+
+Save Mail
+メールを保存
+
+Find in This Mail
+このメール内を検索
+
+Find in this mail
+このメール内を検索
+
+The mail shows “{}”, but the link goes to {}.
+メールには「{}」と表示されていますが、リンク先は{}です。
+
+Open Anyway
+それでも開く
+
+This link leads somewhere else
+このリンクは別の場所につながります
+
+New Mail to This Address
+このアドレスに新規メール
+
+Save All in Downloads
+すべて「ダウンロード」に保存
+
+Show This Label
+このラベルを表示
+
+{n} places
+other: {n}か所
+
+Previous Place
+前の箇所
+
+Next Place
+次の箇所
+
+You blocked this sender. Their mail goes to Trash.
+この差出人はブロック中です。メールはゴミ箱に入ります。
+
+The name is {}’s, the address isn’t.
+名前は{}さんですが、アドレスは違います。
+
+The name shows another address than it came from.
+名前に表示されているアドレスと、実際の送信元が違います。
+
+Show Both
+両方を表示
+
+Its picture is held back.
+画像を読み込んでいません。
+
+Its pictures are held back.
+other: {n}点の画像を読み込んでいません。
+
+It waits until you decide.
+あなたが決めるまで保留されます。
+
+First mail from this address.
+このアドレスからの最初のメールです。
+
+First mail
+最初のメール
+
+Don’t Wait
+待つのをやめる
+
+It comes back {} when nobody answers.
+返信がなければ、{}に戻ります。
+
+Muted. Answers don’t come in the inbox.
+ミュート中です。返信は受信箱に入りません。
+
+You’re on Bcc. The others don’t see that you got this.
+あなたはBccに入っています。ほかの人には、あなたに届いたことがわかりません。
+
+This mail doesn’t name you. The others may not know that you got it.
+このメールの宛先にあなたは入っていません。ほかの人は、あなたに届いたことを知らないかもしれません。
+
+Sender
+差出人
+
+You left this list on {}.
+{}にこのリストの配信を停止しました。
+
+Mailing list from
+メーリングリスト
+
+Unsubscribe…
+配信停止…
+
+{n} pictures from the internet are held back.
+other: インターネット上の画像{n}点を読み込んでいません。
+
+Always for These Senders
+これらの差出人は常に表示
+
+Always for This Sender
+この差出人は常に表示
+
+The name says {}. The mail came from {}.
+名前は{}となっていますが、メールは{}から届きました。
+
+You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.
+{}さんには{}宛てに書いています。このメールは{}から届きました。不確かな場合は、別の方法で本人に確認してください。
+
+Trust This Address
+このアドレスを信頼
+
+Two Addresses
+2つのアドレス
+
+You’re on Bcc, so the others don’t see that you got this mail. An answer to everyone tells them.
+あなたはBccに入っているため、ほかの人にはこのメールがあなたに届いたことがわかりません。全員に返信すると、それが伝わります。
+
+This mail doesn’t name you, so the others may not know that you got it. An answer to everyone tells them.
+このメールの宛先にあなたは入っていないため、ほかの人はあなたに届いたことを知らないかもしれません。全員に返信すると、それが伝わります。
+
+Reply to Everyone
+全員に返信
+
+{} and {} others
+{}とほか{}人
+
+{} These are its words without the layout.
+{}レイアウトを省いた本文を表示しています。
+
+Replace All
+すべて置換
+
+Insert Picture
+画像を挿入
+
+The engine that draws mail didn’t start: {}
+メール表示エンジンを起動できませんでした：{}
+
+“{}” isn’t on this computer.
+「{}」はこのコンピューターにありません。
+
+The engine that draws mail stopped.
+メール表示エンジンが停止しました。
+
+Mail can’t be shown safely here: {}
+ここではメールを安全に表示できません：{}
+
+Nothing from this address in a year.
+この1年、このアドレスからのメールはありません。
+
+{n} mails in a year. You opened none.
+other: この1年でメール{n}件。1件も開いていません。
+
+{n} mails in a year. You opened all of them.
+other: この1年でメール{n}件。すべて開きました。
+
+{} mails in a year. You opened {}.
+この1年でメール{}件。開いたのは{}件です。
+
+As the Rules Have It
+ルールに従う
+
+Always
+常に
+
+Blocked. What this sender writes goes to Trash.
+ブロック中です。この差出人からのメールはゴミ箱に入ります。
+
+Block in Gmail too
+Gmailでもブロック
+
+Gmail then does it by itself, also when this computer is off
+このコンピューターの電源が切れていても、Gmailが自動で処理します
+
+On top of the inbox
+受信箱の一番上に表示
+
+Goes to
+振り分け先
+
+As in View
+「表示」の設定に従う
+
+As for Its Group
+グループの設定に従う
+
+Notify
+通知
+
+You left its list on {}.
+{}にこの差出人のリストの配信を停止しました。
+
+Back: {}
+戻りました：{}
+
+No answer from {} for {n} days
+other: {}から{n}日間返信がありません
+
+{n} others
+other: ほか{n}人
+
+{n} mails are back
+other: {n}件のメールが戻りました
+
+{n} new mails
+other: 新着メール{n}件
+
+Focused List
+フォーカスリスト
+
+Unread Cards
+未読カード
+
+Simple List
+シンプルリスト
+
+May not be read
+読み取りの許可なし
+
+The Gmail API is off
+Gmail APIがオフです
+
+Its copy can’t be read
+コピーを読み込めません
+
+Labels
+ラベル
+
+Saved Searches
+保存した検索
+
+Spam, Trash
+迷惑メール、ゴミ箱
+
+Remove Saved Search
+保存した検索を削除
+
+Accounts…
+アカウント…
+
+Name and Colour…
+名前と色…
+
+Labels and More
+ラベルとその他
+
+Templates
+テンプレート
+
+New Signature
+新規署名
+
+New Template
+新規テンプレート
+
+(no name)
+（名前なし）
+
+Gmail’s
+Gmailの署名
+
+No Signature
+署名なし
+
+Add a signature to put it under your letters.
+署名を追加すると、メールの末尾に付けられます。
+
+Add a text that you send more often.
+よく送る文章を追加してください。
+
+Remove Signature
+署名を削除
+
+Remove Template
+テンプレートを削除
+
+All read
+すべて既読
+
+{} from people
+個人から{}件
+
+{} automatic
+自動送信{}件
+
+{} from people, {} automatic
+個人から{}件、自動送信{}件
+
+Sidebar
+サイドバー
+
+Accept All
+すべて承認
+
+Save Search…
+検索を保存…
+
+Open Mail Over the List
+リストの上に重ねてメールを開く
+
+Looking at Gmail too…
+Gmailも検索中…
+
+{n} found
+other: {n}件見つかりました
+
+Open in Its Own Window
+独立したウィンドウで開く
+
+{}, {}
+{}、{}
+
+{n} unread
+other: 未読{n}件
+
+Open Integrations
+連携を開く
+
+Try Now
+今すぐ試す
+
+the copy on this computer can’t be used: {}
+このコンピューター上のコピーを使用できません：{}
+
+Olo may not read this account’s mail.
+Oloには、このアカウントのメールを読む許可がありません。
+
+sign in again.
+もう一度サインインしてください。
+
+Turn On…
+オンにする…
+
+the Gmail API is off for this account.
+このアカウントではGmail APIがオフになっています。
+
+Trying again in a moment.
+まもなく再試行します。
+
+Trying again in {n} minutes.
+other: {n}分後に再試行します。
+
+Gmail can’t be reached. {}
+Gmailに接続できません。{}
+
+Gmail refused the last check.
+前回の確認はGmailに拒否されました。
+
+Gmail refused the last check: {}
+前回の確認はGmailに拒否されました：{}
+
+Gmail refused {n} changes.
+other: Gmailが{n}件の変更を拒否しました。
+
+Offline. {n} changes go to Gmail when you’re back.
+other: オフラインです。接続が戻ると、{n}件の変更をGmailに送信します。
+
+Offline. {n} mails go out when you’re back.
+other: オフラインです。接続が戻ると、{n}件のメールを送信します。
+
+Offline. {} and {} go to Gmail when you’re back.
+オフラインです。接続が戻ると、{}と{}をGmailに送信します。
+
+{n} changes
+other: {n}件の変更
+
+{n} mails
+other: {n}件のメール
+
+Offline.
+オフラインです。
+
+Offline. Last checked at {}.
+オフラインです。最終確認：{}。
+
+This version only reads. Nothing changes at Gmail.
+このバージョンは読み取り専用です。Gmailでは何も変更されません。
+
+Read-only. Changes are off.
+読み取り専用です。変更はできません。
+
+Turn Off…
+オフにする…
+
+read-only. Changes are off.
+読み取り専用です。変更はできません。
+
+Mailroom’s own file can’t be used
+Mailroom自身のファイルを使用できません
+
+Opening your mail
+メールを開いています
+
+1 Month
+1か月
+
+1 Year
+1年
+
+{n} Years
+other: {n}年
+
+{n} Months
+other: {n}か月
+
+Grey
+グレー
+
+Olo may not read this account’s mail. Sign in again and allow Gmail.
+Oloには、このアカウントのメールを読む許可がありません。もう一度サインインして、Gmailへのアクセスを許可してください。
+
+Getting its mail…
+メールを取得中…
+
+Ready. {}
+準備完了。{}
+
+Ready. No messages
+準備完了。メールはありません
+
+Ready to read. Older mail follows when the battery is charged
+もう読めます。古いメールは、バッテリーの充電後に取得します
+
+Ready to read. Older mail follows on a network that isn’t metered
+もう読めます。古いメールは、従量制でないネットワークで取得します
+
+Ready to read. Older mail follows
+もう読めます。古いメールは順次取得します
+
+Ready to read. Older mail follows: {} of {}
+もう読めます。古いメールを取得中：{} / {}
+
+{}. Read-only
+{}。読み取り専用
+
+Keep complete mail of the last
+メール全体の保存期間
+
+Keep Complete Mail Of
+メール全体の保存期間
+
+Older mail stays at Gmail
+古いメールはGmailに残ります
+
+Keep Files Too
+添付ファイルも保存
+
+Name…
+名前…
+
+Olo has no Google accounts yet
+OloにまだGoogleアカウントがありません
+
+Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
+Mailroomは、「連携」でサインインしたGoogleアカウントのメールを表示します。「連携」でサインインし、Gmailへのアクセスを許可してください。
+
+Your mail, from the accounts Olo already has
+Oloに登録済みのアカウントのメールを表示
+
+You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
+もう一度サインインする必要はありません。Mailroomは「環境設定」▸「連携」の一覧を読み取るだけで、変更することはありません。
+
+Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
+古いメールはGmailに残ります。検索すれば見つかり、オンラインのときに読めます。
+
+Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
+「オンにする…」を選ぶと、そのアカウントのGoogleのページがブラウザで開きます。そこで「有効にする」をクリックしてください。プロジェクトを尋ねられたら、Oloが使っているものを選びます。戻ってくると、Mailroomがもう一度確認します。
+
+Whose mail comes first?
+誰のメールを最初に表示しますか？
+
+These are the people you write to most. Tick whose mail stands on top of the inbox until it’s done.
+よくメールを送る相手の一覧です。チェックを付けた人のメールは、完了にするまで受信箱の一番上に表示されます。
+
+Mailroom notifies you of new mail, and so does Olo’s Mail. To hear of it once, quit Olo’s Mail there with Mail ▸ Quit. Leave Mail ticked under Integrations: Olo fills in one-time codes from your mail through it.
+新着メールは、MailroomとOloのMailの両方が通知します。通知を1回だけにするには、OloのMailで「Mail」▸「終了」を選んで終了してください。「連携」の「Mail」のチェックは付けたままにします。Oloはこれを使って、メールに届いたワンタイムコードを入力します。
+
+If you use Olo’s Mail too
+OloのMailも使っている場合
+
+Open the Inbox
+受信箱を開く
+
+Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+Gmailでは何も変更されません。既読にもせず、ラベルも付けず、メールも送信しません。この設定は「{}」メニューでオンとオフを切り替えられます。
+
+Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
+オフにすると、Mailroomは{}のGmailのメールを変更できるようになります。既読の状態、ラベル、送信するメールが対象です。
+
+Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
+オフにすると、MailroomはGmailのメールを変更できるようになります。既読の状態、ラベル、送信するメールが対象です。
+
+Turn Off Read-only
+読み取り専用をオフにする
+
+Single Keys…
+1文字のキー…
+
+Filters…
+フィルタ…
+
+Check with No Window Open
+ウィンドウを閉じていても確認
+
+Select All in This Mail
+このメール内をすべて選択
+
+Select All Mail
+すべてのメールを選択
+
+Commands…
+コマンド…
+
+Open Mail
+メールを開く位置
+
+Beside the List
+リストの横
+
+Over the List
+リストの上に重ねる
+
+Groups
+グループ
+
+Priority Shows
+優先メールの表示件数
+
+Invitations in One Line
+招待を1行で表示
+
+Always Under Today
+常に「今日」の下に表示
+
+People with Priority…
+優先する人…
+
+Hidden
+非表示
+
+Narrow
+狭い
+
+Switch
+切り替え
+
+Preview Lines
+プレビューの行数
+
+Pictures from the Internet
+インターネット上の画像
+
+Always Show
+常に表示
+
+Ask for Each Sender
+差出人ごとに確認
+
+Show for Senders I Know
+知っている差出人は表示
+
+Usual Text Size
+文字を標準の大きさに
+
+{} Points
+{}ポイント
+
+Compact
+コンパクト
+
+Roomy
+ゆったり
+
+Animations
+アニメーション
+
+Single Keys Do Things
+1文字のキーで操作
+
+{n} selected
+other: {n}件を選択中
+
+About Mailroom
+Mailroomについて
+
+Keyboard Shortcuts…
+キーボードショートカット…
+
+Signatures…
+署名…
+
+Templates…
+テンプレート…
+
+New Mail from Anywhere
+どこからでも新規メール
+
+They need Mailroom to run with no window open.
+これらのキーを使うには、ウィンドウが開いていなくてもMailroomが動作している必要があります。
+
+You said no to these keys. Choose them again to be asked again.
+このキーの使用は許可されませんでした。もう一度選ぶと、再び確認が表示されます。
+
+Another app has these keys.
+このキーは別のアプリが使用しています。
+
+Undo Send
+送信の取り消し
+
+{} seconds
+{}秒
+
+Don’t Hold
+保留しない
+
+Hold
+保留
+
+Hold and Notify
+保留して通知
+
+As for All Accounts
+すべてのアカウントと同じ
+
+Sender…
+差出人…
+
+Accept This Sender
+この差出人を承認
+
+Unblock This Sender
+この差出人のブロックを解除
+
+Block This Sender
+この差出人をブロック
+
+Filter Mail Like This…
+同様のメールのフィルタを作成…
+
+This Sender Goes To
+この差出人の振り分け先
+
+Never Show
+表示しない
+
+Pictures of This Sender
+この差出人の画像
+
+Notify of This Sender
+この差出人の通知
+
+Give This Mail Priority
+このメールを優先
+
+Remove Priority from This Mail
+このメールの優先を解除
+
+Open in Gmail
+Gmailで開く
+
+Copy Link to This Mail
+このメールのリンクをコピー
+
+Save as File…
+ファイルとして保存…
+
+Earlier This Month
+今月のそれ以前
+
+{}, outside {}
+{}、{}の外部
+
+Move to Bcc
+Bccに移動
+
+Move to Cc
+Ccに移動
+
+Move to To
+宛先に移動
+
+{} more
+ほか{}人
+
+Bcc
+Bcc
+
+Add {}
+{}を追加
+
+Add {} others
+ほか{}人を追加
+
+Go On in Its Own Window
+独立したウィンドウで続ける
+
+Answer
+返信
+
+Addresses and Subject
+アドレスと件名
+
+Signature
+署名
+
+Quotation
+引用
+
+Picture…
+画像…
+
+Another Signature
+別の署名
+
+Quote the Original
+元のメールを引用
+
+The Original
+元のメール
+
+The original goes along below this
+元のメールがこの下に付きます
+
+Leave It Out
+付けない
+
+Show the Original
+元のメールを表示
+
+Turn into Text
+テキストに変換
+
+Open. The cross takes it away.
+クリックで開きます。×で取り除きます。
+
+Another program changed this draft.
+この下書きは、ほかのアプリで変更されました。
+
+Keep Mine
+自分の変更を残す
+
+Take Theirs
+ほかの変更を使う
+
+Its moment has passed while this computer was off. Send it now, or choose another moment.
+このコンピューターの電源が切れている間に、送信予定の時刻を過ぎました。今すぐ送信するか、別の日時を選んでください。
+
+Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+Gmailから応答がなかったため、送信できたかどうかわかりません。もう一度送信する前に、「送信」を確認してください。
+
+Saved {}
+{}に保存
+
+Tell me in {n} days
+other: {n}日後に知らせる
+
+Tell Me When Nobody Answers
+返信がなければ知らせる
+
+Tell Me When Nobody Answers in {n} Days
+other: {n}日間返信がなければ知らせる
+
+This draft is open in another window.
+この下書きは別のウィンドウで開いています。
+
+“{}” isn’t an address.
+「{}」はメールアドレスではありません。
+
+Another program sent this draft or threw it away. What you write now is a new one.
+この下書きは、ほかのアプリで送信または破棄されました。これから書く内容は新しい下書きになります。
+
+Add its files again.
+ファイルをもう一度添付してください。
+
+This couldn’t be kept: {}
+保存できませんでした：{}
+
+Who is it for?
+誰に送りますか？
+
+There is no account to send it from. Sign in to one under Integrations in Preferences.
+送信に使えるアカウントがありません。「環境設定」の「連携」でサインインしてください。
+
+The text says “{}”, and there is no file with it.
+本文に「{}」とありますが、ファイルが添付されていません。
+
+It has no subject.
+件名がありません。
+
+“{}” is still empty.
+「{}」がまだ空欄です。
+
+You never wrote to {}. You did write to {}.
+{}にメールを送ったことはありません。{}には送ったことがあります。
+
+Send Anyway
+それでも送信
+
+Send This Mail?
+このメールを送信しますか？
+
+Template
+テンプレート
+
+“{}” is a folder. Make one file of it first.
+「{}」はフォルダーです。先に1つのファイルにまとめてください。
+
+Picture.png
+画像.png
+
+“{}” isn’t a picture that can stand in a mail.
+「{}」は、メールに表示できる画像ではありません。
+
+Original as Text
+元のメールのテキスト化
+
+In {n} Days
+other: {n}日後
+
+Don’t Tell Me
+知らせない
+
+Save as Template…
+テンプレートとして保存…
+
+Align
+行揃え
+
+Centre
+中央
+
+Add Row
+行を追加
+
+Add Column
+列を追加
+
+Format
+書式
+
+Strikethrough
+取り消し線
+
+Without Looks
+書式をクリア
+
+Default Font
+デフォルトのフォント
+
+Fixed Width
+等幅
+
+Change Link…
+リンクを変更…
+
+Paste Without Look
+書式なしで貼り付け
+
+With its files this mail is {}, and Gmail takes 35 MB.
+添付ファイルを含めると、このメールは{}になります。Gmailの上限は35 MBです。
+
+Full
+広い
+
+File
+ファイル
+
+From:
+差出人:
+
+To:
+宛先:
+
+From {}
+{}から
+
+Set Aside [mailbox]
+別に保管
+
+{} in One Line
+{}を1行で表示
+
+People
+個人
+
+Priority
+優先
+
+Keep
+残す
+
+Move to Inbox
+受信箱に移動
+
+Mail
+メール

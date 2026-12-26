@@ -1,0 +1,1957 @@
+# Mailroom in nl: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+unread
+ongelezen
+
+Done with {n}
+one: Klaar ({n})
+other: Klaar ({n})
+
+Remove Star
+Ster verwijderen
+
+Add Label
+Label toevoegen
+
+Remove Label
+Label verwijderen
+
+Move
+Verplaatsen
+
+Mark as Spam
+Als spam markeren
+
+Snooze
+Uitstellen
+
+Mute
+Negeren
+
+Unmute
+Niet meer negeren
+
+Unblock
+Deblokkeren
+
+Send and Done
+Verzenden en klaar
+
+Invitations
+Uitnodigingen
+
+Newsletters
+Nieuwsbrieven
+
+Spam
+Spam
+
+Label {}
+Label {} toevoegen
+
+Remove label {}
+Label {} verwijderen
+
+Label
+Label
+
+No labels in this account
+Geen labels in dit account
+
+Quit Mailroom
+Mailroom afsluiten
+
+Find in This Mail…
+Zoeken in deze mail…
+
+Zoom In on This Sender
+Inzoomen bij deze afzender
+
+Zoom Out on This Sender
+Uitzoomen bij deze afzender
+
+Usual Size
+Standaardgrootte
+
+Darken This Mail
+Deze mail donker maken
+
+Label…
+Label…
+
+Make a Task…
+Taak maken…
+
+It isn’t on this computer.
+Staat niet op deze computer.
+
+starred
+met ster
+
+No Answer Yet
+Nog geen antwoord
+
+All Mail
+Alle mail
+
+New Senders
+Nieuwe afzenders
+
+The copy on this computer can’t be used: {}
+De kopie op deze computer kan niet worden gebruikt: {}
+
+This draft isn’t there any more.
+Dit concept is er niet meer.
+
+This draft isn’t on this computer yet.
+Dit concept staat nog niet op deze computer.
+
+This mail isn’t there any more.
+Deze mail is er niet meer.
+
+as last time with {}
+zoals de vorige keer met {}
+
+This mail isn’t on this computer yet.
+Deze mail staat nog niet op deze computer.
+
+From
+Van
+
+To
+Aan
+
+Cc
+Cc
+
+Forwarded message
+Doorgestuurd bericht
+
+On {}, {} wrote:
+Op {} schreef {}:
+
+“{}” isn’t on this computer yet, and Gmail can’t be reached.
+‘{}’ staat nog niet op deze computer en Gmail is niet bereikbaar.
+
+What the other program wrote is gone there by now.
+Wat het andere programma schreef, staat daar intussen niet meer.
+
+“{}” can’t be added: {}
+‘{}’ kan niet worden toegevoegd: {}
+
+from
+van
+
+Google doesn’t give this permission any more. Try again to ask for it.
+Google geeft deze toestemming niet meer. Probeer er opnieuw om te vragen.
+
+Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.
+Google accepteert de aanmelding van dit account niet meer. U kunt zich opnieuw aanmelden in Voorkeuren, onder Integraties.
+
+The Gmail API is off for this account.
+De Gmail API staat uit voor dit account.
+
+Mailroom is read-only now.
+Mailroom is nu alleen-lezen.
+
+Gmail’s answer: {}
+Antwoord van Gmail: {}
+
+Gmail refused it and didn’t say why.
+Gmail weigerde het en zei niet waarom.
+
+Gmail wants a pause. Try again in a minute.
+Gmail vraagt om een pauze. Probeer het over een minuut opnieuw.
+
+Gmail can’t be reached now.
+Gmail is nu niet bereikbaar.
+
+Doesn’t have: {}
+Bevat niet: {}
+
+Has: {}
+Bevat: {}
+
+Subject: {}
+Onderwerp: {}
+
+To {}
+Aan {}
+
+Has a file
+Heeft een bijlage
+
+All mail
+Alle mail
+
+Larger than {}
+Groter dan {}
+
+Smaller than {}
+Kleiner dan {}
+
+Delete it
+Verwijderen
+
+Mark as important
+Als belangrijk markeren
+
+Skip the inbox
+Postvak IN overslaan
+
+Never send to Spam
+Nooit naar Spam sturen
+
+Never mark as important
+Nooit als belangrijk markeren
+
+Mark as read
+Als gelezen markeren
+
+Mark as unread
+Als ongelezen markeren
+
+Remove the star
+Ster verwijderen
+
+Star it
+Ster toevoegen
+
+Send a copy to {}
+Kopie sturen naar {}
+
+Permission for Filters
+Toestemming voor filters
+
+Google says that you didn’t give this permission. Nothing was changed.
+Google zegt dat u deze toestemming niet hebt gegeven. Er is niets gewijzigd.
+
+You gave it for {}. Mailroom needs it for {}, so it kept nothing.
+U gaf toestemming voor {}. Mailroom heeft toestemming nodig voor {} en heeft dus niets bewaard.
+
+Olo has no sign-in for this account. You can sign in again in Preferences, under Integrations.
+Olo heeft geen aanmelding voor dit account. U kunt zich opnieuw aanmelden in Voorkeuren, onder Integraties.
+
+Google can’t be reached now.
+Google is nu niet bereikbaar.
+
+It didn’t work: {}
+Het is niet gelukt: {}
+
+Open Google’s Page
+Pagina van Google openen
+
+Open It Again
+Opnieuw openen
+
+Google may say that it hasn’t checked the app. That is the one you made for Olo yourself.
+Google meldt misschien dat het de app niet heeft gecontroleerd. Dat is de app die u zelf voor Olo hebt gemaakt.
+
+Mailroom waits for your answer on Google’s page…
+Mailroom wacht op uw antwoord op de pagina van Google…
+
+To change filters, Gmail wants a permission that Olo’s sign-in doesn’t have. Google asks you for it on a page of its own, for {}.
+Om filters te wijzigen wil Gmail een toestemming die niet bij de aanmelding van Olo hoort. Google vraagt u daarom op een eigen pagina, voor {}.
+
+Mailroom uses it for filters and nothing else, and keeps it in your keyring. Forget Permission, in the window Filters, takes it off this computer again.
+Mailroom gebruikt de toestemming alleen voor filters en bewaart die in uw sleutelbos. Met ‘Toestemming vergeten’ in het venster Filters haalt u de toestemming weer van deze computer.
+
+Filters
+Filters
+
+Gmail won’t do this any more with new mail. What came in before stays as it is.
+Gmail doet dit niet meer met nieuwe mail. Wat al binnen was, blijft zoals het is.
+
+Remove Filter
+Filter verwijderen
+
+The filter is still there. {}
+Het filter is er nog. {}
+
+Mailroom takes its permission for the filters of {} off this computer. The filters stay, and go on working. To change one again, Google asks you again.
+Mailroom haalt de toestemming voor de filters van {} van deze computer. De filters blijven en doen gewoon hun werk. Wilt u er weer een wijzigen, dan vraagt Google het u opnieuw.
+
+Forget
+Vergeten
+
+Forget Permission
+Toestemming vergeten
+
+Asking Gmail…
+Gmail wordt gevraagd…
+
+This account has no filters. One sorts mail at Gmail as it comes in, also when this computer is off.
+Dit account heeft geen filters. Een filter sorteert mail bij Gmail zodra die binnenkomt, ook als deze computer uit staat.
+
+Mailroom is read-only for this account.
+Mailroom is alleen-lezen voor dit account.
+
+It sends copies, so you change it at Gmail.
+Dit filter verstuurt kopieën, dus u wijzigt het bij Gmail.
+
+Edit…
+Bewerken…
+
+New Filter…
+Nieuw filter…
+
+Edit Filter…
+Filter bewerken…
+
+Remove Filter…
+Filter verwijderen…
+
+Forget Permission…
+Toestemming vergeten…
+
+Doesn’t have:
+Bevat niet:
+
+Has:
+Bevat:
+
+Subject:
+Onderwerp:
+
+Such as: invoice OR receipt
+Bijvoorbeeld: factuur OR kassabon
+
+Such as: news@example.org, or example.org
+Bijvoorbeeld: news@example.org of example.org
+
+Edit Filter
+Filter bewerken
+
+New Filter
+Nieuw filter
+
+The new filter is there, and so is the old one. {}
+Het nieuwe filter is er, en het oude ook nog. {}
+
+Label:
+Label:
+
+For mail that comes in at {}.
+Voor mail die binnenkomt op {}.
+
+No Label
+Geen label
+
+What Gmail does with it
+Wat Gmail ermee doet
+
+It also has this, which stays: {}.
+Het heeft ook dit, en dat blijft: {}.
+
+Telling Gmail…
+Doorgeven aan Gmail…
+
+Gmail does this from now on, also when this computer is off. Mail that is there already stays as it is.
+Gmail doet dit vanaf nu, ook als deze computer uit staat. Mail die er al is, blijft zoals die is.
+
+Choose which mail it is about, and what Gmail does with it.
+Kies om welke mail het gaat en wat Gmail ermee doet.
+
+Gmail doesn’t block {} any more.
+Gmail blokkeert {} niet meer.
+
+Gmail throws away what {} writes, also when this computer is off.
+Gmail gooit weg wat {} schrijft, ook als deze computer uit staat.
+
+Gmail doesn’t block {} yet. {}
+Gmail blokkeert {} nog niet. {}
+
+Gmail still blocks {}. {}
+Gmail blokkeert {} nog steeds. {}
+
+Block in Gmail Too
+Ook in Gmail blokkeren
+
+In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}
+In Mailroom is {} niet meer geblokkeerd, maar Gmail gooit die mail nog steeds weg, voor {}. {}
+
+Still Blocked at Gmail
+Nog geblokkeerd bij Gmail
+
+Search all mail
+Alle mail doorzoeken
+
+What do you want to do?
+Wat wilt u doen?
+
+From: {}
+Van: {}
+
+File: {}
+Bestand: {}
+
+Label: {}
+Label: {}
+
+After {}
+Na {}
+
+Before {}
+Voor {}
+
+Not {}
+Niet {}
+
+Choose mail of one account for this
+Kies hiervoor mail van één account
+
+Choose a mail first
+Kies eerst een mail
+
+No label with that name
+Geen label met die naam
+
+Mail from “{}”
+Mail van ‘{}’
+
+For this conversation
+Voor dit gesprek
+
+For {n} conversations
+one: Voor {n} gesprek
+other: Voor {n} gesprekken
+
+Search all mail for “{}”
+Alle mail doorzoeken op ‘{}’
+
+Such as: friday 9, tomorrow, in 3 days
+Bijvoorbeeld: vrijdag 9, morgen, over 3 dagen
+
+where {}’s mail went before
+eerdere mail van {} ging hierheen
+
+Mail from
+Mail van
+
+saved search
+bewaarde zoekopdracht
+
+the last 7 days
+de afgelopen 7 dagen
+
+this year, {}
+dit jaar, {}
+
+contains “{}”
+bevat ‘{}’
+
+File name
+Bestandsnaam
+
+File Name
+Bestandsnaam
+
+{n} conversations
+one: {n} gesprek
+other: {n} gesprekken
+
+Heading
+Kop
+
+Their mail stands on top of the inbox until it’s done, also when you’ve read it.
+Hun mail staat boven in Postvak IN totdat die klaar is, ook als u die al hebt gelezen.
+
+The people you write to most appear here once Mailroom has your sent mail.
+De mensen aan wie u het meest schrijft, verschijnen hier zodra Mailroom uw verzonden mail heeft.
+
+These are the people you write to most. For anyone else, use the card of the sender.
+Dit zijn de mensen aan wie u het meest schrijft. Voor anderen gebruikt u de kaart van de afzender.
+
+People with Priority
+Personen met prioriteit
+
+Save Search
+Zoekopdracht bewaren
+
+It stands in the sidebar, under Saved Searches.
+Die komt in de zijbalk, onder Bewaarde zoekopdrachten.
+
+Name of This Account
+Naam van dit account
+
+Only Mailroom uses this name. Without one it shows the address.
+Alleen Mailroom gebruikt deze naam. Zonder naam toont het het adres.
+
+A page on the web, or an address to write to.
+Een webpagina, of een adres om naar te schrijven.
+
+Empty it to take the link away.
+Maak dit leeg om de link weg te halen.
+
+example.org
+example.org
+
+Save as Template
+Opslaan als sjabloon
+
+Words in [brackets] are blanks. Mailroom asks you to fill them in.
+Woorden tussen [haakjes] zijn invulplekken. Mailroom vraagt u ze in te vullen.
+
+Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.
+Bijvoorbeeld: morgen 9:00, vrijdag 14:30, over 2 uur, 3 maart.
+
+This isn’t a moment ahead.
+Dit is geen moment in de toekomst.
+
+Send Later
+Later verzenden
+
+It comes back {}.
+Komt {} terug.
+
+It goes to {} with your answer.
+Dit gaat met uw antwoord naar {}.
+
+Answer with a Note
+Antwoorden met een notitie
+
+Such as: I’ll be ten minutes late
+Bijvoorbeeld: Ik ben tien minuten later
+
+Tickbox didn’t add it: {}
+Tickbox heeft de taak niet toegevoegd: {}
+
+Add Task
+Taak toevoegen
+
+A date, #project, @label and p1 work here as they do in Tickbox.
+Een datum, #project, @label en p1 werken hier net als in Tickbox.
+
+With a link to this mail
+Met een link naar deze mail
+
+Make a Task
+Taak maken
+
+Task
+Taak
+
+(no subject)
+(geen onderwerp)
+
+Gmail didn’t say why.
+Gmail zei niet waarom.
+
+Gmail refused this change. Until you choose, your mail shows it as done.
+Gmail weigerde deze wijziging. Tot u kiest, toont uw mail de wijziging alsof die is gelukt.
+
+Gmail refused these changes. Until you choose, your mail shows them as done.
+Gmail weigerde deze wijzigingen. Tot u kiest, toont uw mail ze alsof ze zijn gelukt.
+
+Discard Change
+Wijziging verwerpen
+
+Discard Changes
+Wijzigingen verwerpen
+
+Your mail shows again as Gmail has it
+U ziet uw mail weer zoals Gmail die heeft
+
+Refused Changes
+Geweigerde wijzigingen
+
+The next mail
+De volgende mail
+
+The previous one
+De vorige
+
+Back to the list
+Terug naar de lijst
+
+The next message in it
+Het volgende bericht in het gesprek
+
+The previous message
+Het vorige bericht
+
+Select more
+Meer selecteren
+
+Every command
+Elke opdracht
+
+The inbox
+Postvak IN
+
+Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label
+Met ster. B voor Uitgesteld, T voor Verzonden, D voor Concepten, A voor Alle mail, L voor een label
+
+New mail
+Nieuwe mail
+
+Reply to the sender. ⇧R in a window
+Antwoorden aan de afzender. ⇧R in een venster
+
+Reply to everyone. ⇧A in a window
+Allen beantwoorden. ⇧A in een venster
+
+Forward. ⇧F in a window
+Doorsturen. ⇧F in een venster
+
+Done, and to the previous or the next
+Klaar, en naar de vorige of de volgende
+
+Set aside
+Opzijzetten
+
+Snooze…
+Uitstellen…
+
+Move…
+Verplaatsen…
+
+The sender’s card
+De kaart van de afzender
+
+Make a task
+Taak maken
+
+These keys work while you aren’t typing. They follow Gmail’s own.
+Deze toetsen werken zolang u niet typt. Het zijn dezelfde als in Gmail.
+
+Single Keys
+Losse toetsen
+
+A mail client, Gmail first. Neither Google nor the makers of Olo made it.
+Een mailprogramma, allereerst voor Gmail. Niet gemaakt door Google of door de makers van Olo.
+
+(no title)
+(geen titel)
+
+{} to {}
+{} t/m {}
+
+{}, {} to {}
+{}, {} tot {}
+
+{}, {} to {}, {}
+{}, {} tot {}, {}
+
+{}, and more times
+{}, en vaker
+
+You’re free
+U bent vrij
+
+You have something else then
+U hebt dan iets anders
+
+You have “{}” then
+U hebt dan ‘{}’
+
+You have “{}” and {n} others then
+one: U hebt dan ‘{}’ en nog {n} andere afspraak
+other: U hebt dan ‘{}’ en nog {n} andere afspraken
+
+You have {n} other things then
+one: U hebt dan {n} andere afspraak
+other: U hebt dan {n} andere afspraken
+
+{} is coming
+{} komt
+
+{} isn’t coming
+{} komt niet
+
+{} may come
+{} komt misschien
+
+This was cancelled
+Dit gaat niet door
+
+This has been
+Dit is al geweest
+
+You said yes, but Datebook didn’t write it down
+U zei ja, maar Datebook heeft het niet genoteerd
+
+You said maybe, but Datebook didn’t write it down
+U zei misschien, maar Datebook heeft het niet genoteerd
+
+You said no, but Datebook didn’t write it down
+U zei nee, maar Datebook heeft het niet genoteerd
+
+You said yes
+U zei ja
+
+You said maybe
+U zei misschien
+
+You said no
+U zei nee
+
+Your day, from Datebook.
+Uw dag, uit Datebook.
+
+Answers from {} to {}
+Antwoord van {} aan {}
+
+Answers from {}
+Antwoord van {}
+
+None of your addresses was invited.
+Geen van uw adressen is uitgenodigd.
+
+Add a Note…
+Notitie toevoegen…
+
+Datebook
+Datebook
+
+Open in Datebook
+Openen in Datebook
+
+This one
+Deze
+
+New Mail
+Nieuwe mail
+
+Nothing on this computer.
+Niets op deze computer.
+
+Older mail can’t be searched while you’re offline.
+Oudere mail kan niet worden doorzocht terwijl u offline bent.
+
+Nothing more at Gmail.
+Niets meer bij Gmail.
+
+Sending “{}”…
+‘{}’ verzenden…
+
+Sending “{}” in {}
+‘{}’ wordt over {} s verzonden
+
+Send Now
+Nu verzenden
+
+Back to the Inbox
+Terug naar Postvak IN
+
+{n} new senders
+one: {n} nieuwe afzender
+other: {n} nieuwe afzenders
+
+Their mail waits here and doesn’t notify.
+Hun mail wacht hier, zonder melding.
+
+Their mail waits here and doesn’t notify. What a blocked sender writes goes to Trash.
+Hun mail wacht hier, zonder melding. Wat een geblokkeerde afzender schrijft, gaat naar de prullenbak.
+
+Show All {n}
+one: {n} tonen
+other: Alle {n} tonen
+
+Seen
+Gelezen
+
+complete since {}
+volledig sinds {}
+
+Older, Found at Gmail
+Ouder, gevonden bij Gmail
+
+Show More from Gmail
+Meer van Gmail tonen
+
+Mark All Done: {}
+Alles als klaar markeren: {}
+
+{}, not the address you know, {}
+{}, niet het adres dat u kent, {}
+
+as {}
+in {}
+
+Goes To
+Gaat naar
+
+No time
+Zonder tijdstip
+
+came back
+teruggekomen
+
+back {}
+{} terug
+
+no time
+zonder tijdstip
+
+with files
+met bijlage
+
+{n} messages
+one: {n} bericht
+other: {n} berichten
+
+No answer for {n} days
+one: Al {n} dag geen antwoord
+other: Al {n} dagen geen antwoord
+
+Type a word, a name or a label
+Typ een woord, een naam of een label
+
+Getting your mail from Gmail…
+Uw mail wordt bij Gmail opgehaald…
+
+The inbox is empty
+Postvak IN is leeg
+
+No spam
+Geen spam
+
+The Trash is empty
+De prullenbak is leeg
+
+Nothing is set aside
+Er is niets opzijgezet
+
+Nothing is snoozed
+Er is niets uitgesteld
+
+You aren’t waiting for an answer
+U wacht niet op een antwoord
+
+Nobody new
+Niemand nieuw
+
+No mail here
+Geen mail hier
+
+Mark All Done
+Alles als klaar markeren
+
+Show Among People’s Mail
+Tussen de mail van personen tonen
+
+Mail from {}
+Mail van {}
+
+Another Time…
+Ander moment…
+
+Tickbox isn’t on this computer.
+Tickbox staat niet op deze computer.
+
+The task is in Tickbox.
+De taak staat in Tickbox.
+
+Mailroom asks “{}” to take you off this list. Nothing else is sent, and no page opens.
+Mailroom vraagt ‘{}’ om u van deze lijst te halen. Er wordt verder niets verstuurd en er gaat geen pagina open.
+
+Unsubscribe
+Afmelden
+
+“{}” has a page of its own to unsubscribe on, at {}. You go on there.
+‘{}’ heeft een eigen pagina om u af te melden, op {}. Daar gaat u verder.
+
+Send this mail to be taken off the list.
+Verzend deze mail om van de lijst te worden gehaald.
+
+Mailroom is read-only now, so it asks nothing.
+Mailroom is nu alleen-lezen en vraagt dus niets.
+
+“{}” doesn’t say how to unsubscribe. Block keeps this mail away.
+‘{}’ vermeldt niet hoe u zich afmeldt. Met Blokkeren houdt u deze mail weg.
+
+“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.
+‘{}’ nam het verzoek niet aan. U kunt het later opnieuw proberen of deze afzender blokkeren: dan gaat de mail naar de prullenbak.
+
+Still on the List
+Nog op de lijst
+
+You’re off the list of “{}”. A last mail may still come.
+U staat niet meer op de lijst van ‘{}’. Er kan nog een laatste mail komen.
+
+Your inbox has {n} mails of “{}”. Are they done too?
+one: In Postvak IN staat {n} mail van ‘{}’. Is die ook klaar?
+other: In Postvak IN staan {n} mails van ‘{}’. Zijn die ook klaar?
+
+Off the List
+Van de lijst af
+
+Goes to {} because you put this sender there.
+Gaat naar {} omdat u deze afzender daar hebt geplaatst.
+
+Goes to {} because you wrote to this address before.
+Gaat naar {} omdat u eerder naar dit adres hebt geschreven.
+
+Goes to {} because it is an invitation.
+Gaat naar {} omdat het een uitnodiging is.
+
+Goes to {} because Gmail counts it as promotions.
+Gaat naar {} omdat Gmail dit als reclame ziet.
+
+Goes to {} because Gmail counts it as updates.
+Gaat naar {} omdat Gmail dit bij de updates rekent.
+
+Goes to {} because it is a mailing list.
+Gaat naar {} omdat het een mailinglijst is.
+
+Goes to {} because no other rule fits.
+Gaat naar {} omdat geen andere regel past.
+
+This draft was sent or thrown away in another program.
+Dit concept is in een ander programma verzonden of weggegooid.
+
+Discard Draft
+Concept verwerpen
+
+a mail without a subject
+een mail zonder onderwerp
+
+The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
+Het concept bij Gmail gaat naar andere mensen dan dit venster liet zien. Kijk wie het krijgt en verzend het opnieuw.
+
+It is larger than the 35 MB that Gmail takes.
+Deze mail is groter dan de 35 MB die Gmail aanneemt.
+
+Nobody is named to send it to.
+Er is niemand ingevuld om de mail naar te sturen.
+
+One of its files is no longer on this computer.
+Een van de bijlagen staat niet meer op deze computer.
+
+Changes are off, so nothing is sent.
+Wijzigen staat uit, dus er wordt niets verzonden.
+
+Gmail refused it: {}
+Gmail weigerde het: {}
+
+Did this go? {}
+Is dit verzonden? {}
+
+“{}” goes {}
+‘{}’ wordt {} verzonden
+
+Goes {}, if Mailroom is open.
+Wordt {} verzonden, als Mailroom dan open is.
+
+Goes {}, if this computer is on.
+Wordt {} verzonden, als deze computer dan aan is.
+
+This Evening
+Vanavond
+
+Tomorrow Morning
+Morgenochtend
+
+Tomorrow Afternoon
+Morgenmiddag
+
+Monday Morning
+Maandagochtend
+
+The Day in the Mail
+De dag in de mail
+
+Quoted text
+Geciteerde tekst
+
+The engine that draws mail stopped twice on this one.
+Het onderdeel dat mail weergeeft, is bij deze mail twee keer gestopt.
+
+Quoted text left out
+Geciteerde tekst weggelaten
+
+The mail couldn’t be prepared for printing.
+De mail kon niet worden klaargemaakt om af te drukken.
+
+This mail has no page {}.
+Deze mail heeft geen pagina {}.
+
+Sent to {}.
+Naar {} gestuurd.
+
+It wasn’t printed: {}
+De mail is niet afgedrukt: {}
+
+“{}” wasn’t saved: {}
+‘{}’ is niet opgeslagen: {}
+
+you
+u
+
+to {} and {n} others
+one: aan {} en {n} ander
+other: aan {} en {n} anderen
+
+to {}
+aan {}
+
+You
+U
+
+Goes {}
+Gaat {}
+
+blind copy to {}
+blinde kopie aan {}
+
+copy to {}
+kopie aan {}
+
+{n} earlier messages
+one: {n} eerder bericht
+other: {n} eerdere berichten
+
+Getting this message from Gmail…
+Dit bericht wordt bij Gmail opgehaald…
+
+The draft was sent or thrown away in another program.
+Het concept is in een ander programma verzonden of weggegooid.
+
+Reply to All
+Allen beantwoorden
+
+Forward
+Doorsturen
+
+This isn’t on this computer yet, and Gmail can’t be reached.
+Dit staat nog niet op deze computer en Gmail is niet bereikbaar.
+
+Gmail doesn’t have this any more.
+Gmail heeft dit niet meer.
+
+Gmail doesn’t accept the sign-in. Sign in again in Integrations.
+Gmail accepteert de aanmelding niet. Meld u opnieuw aan in Integraties.
+
+Gmail didn’t send this: {}
+Gmail heeft dit niet verzonden: {}
+
+Print
+Afdrukken
+
+Preparing the pages…
+Pagina’s klaarmaken…
+
+“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.
+‘{}’ is een programma en wordt daarom niet vanuit een mail geopend. Sla het op als u de afzender vertrouwt.
+
+“{}” can’t be opened: {}
+‘{}’ kan niet worden geopend: {}
+
+Saved {n} files in {}.
+one: {n} bestand opgeslagen in {}.
+other: {n} bestanden opgeslagen in {}.
+
+Copied the mail’s address at Gmail.
+Het adres van de mail bij Gmail is gekopieerd.
+
+This message isn’t on this computer yet.
+Dit bericht staat nog niet op deze computer.
+
+Save Mail
+Mail opslaan
+
+Find in This Mail
+Zoeken in deze mail
+
+Find in this mail
+Zoeken in deze mail
+
+The mail shows “{}”, but the link goes to {}.
+De mail toont ‘{}’, maar de link gaat naar {}.
+
+Open Anyway
+Toch openen
+
+This link leads somewhere else
+Deze link gaat ergens anders heen
+
+New Mail to This Address
+Nieuwe mail aan dit adres
+
+Save All in Downloads
+Alles in Downloads opslaan
+
+Show This Label
+Dit label tonen
+
+{n} places
+one: {n} resultaat
+other: {n} resultaten
+
+Previous Place
+Vorig resultaat
+
+Next Place
+Volgend resultaat
+
+You blocked this sender. Their mail goes to Trash.
+U hebt deze afzender geblokkeerd. De mail gaat naar de prullenbak.
+
+The name is {}’s, the address isn’t.
+De naam is van {}, het adres niet.
+
+The name shows another address than it came from.
+In de naam staat een ander adres dan waar de mail vandaan komt.
+
+Show Both
+Beide tonen
+
+Its picture is held back.
+De afbeelding is tegengehouden.
+
+Its pictures are held back.
+one: De {n} afbeelding is tegengehouden.
+other: De {n} afbeeldingen zijn tegengehouden.
+
+It waits until you decide.
+De mail wacht tot u beslist.
+
+First mail from this address.
+Eerste mail van dit adres.
+
+First mail
+Eerste mail
+
+Don’t Wait
+Niet meer wachten
+
+It comes back {} when nobody answers.
+Komt {} terug als niemand antwoordt.
+
+Muted. Answers don’t come in the inbox.
+Genegeerd. Antwoorden komen niet in Postvak IN.
+
+You’re on Bcc. The others don’t see that you got this.
+U staat in Bcc. De anderen zien niet dat u dit hebt gekregen.
+
+This mail doesn’t name you. The others may not know that you got it.
+Uw adres staat niet in deze mail. De anderen weten misschien niet dat u die hebt gekregen.
+
+Sender
+Afzender
+
+You left this list on {}.
+U hebt zich op {} afgemeld voor deze lijst.
+
+Mailing list from
+Mailinglijst van
+
+Unsubscribe…
+Afmelden…
+
+{n} pictures from the internet are held back.
+one: {n} afbeelding van internet is tegengehouden.
+other: {n} afbeeldingen van internet zijn tegengehouden.
+
+Always for These Senders
+Altijd voor deze afzenders
+
+Always for This Sender
+Altijd voor deze afzender
+
+The name says {}. The mail came from {}.
+In de naam staat {}. De mail kwam van {}.
+
+You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.
+U schrijft {} op {}. Deze mail kwam van {}. Vraag het op een andere manier na als u twijfelt.
+
+Trust This Address
+Dit adres vertrouwen
+
+Two Addresses
+Twee adressen
+
+You’re on Bcc, so the others don’t see that you got this mail. An answer to everyone tells them.
+U staat in Bcc, dus de anderen zien niet dat u deze mail hebt gekregen. Met een antwoord aan allen laat u het hun weten.
+
+This mail doesn’t name you, so the others may not know that you got it. An answer to everyone tells them.
+Uw adres staat niet in deze mail, dus de anderen weten misschien niet dat u die hebt gekregen. Met een antwoord aan allen laat u het hun weten.
+
+Reply to Everyone
+Allen beantwoorden
+
+{} and {} others
+{} en {} anderen
+
+{} These are its words without the layout.
+{} Dit is de tekst zonder de opmaak.
+
+Replace All
+Alles vervangen
+
+Insert Picture
+Afbeelding invoegen
+
+The engine that draws mail didn’t start: {}
+Het onderdeel dat mail weergeeft, is niet gestart: {}
+
+“{}” isn’t on this computer.
+‘{}’ staat niet op deze computer.
+
+The engine that draws mail stopped.
+Het onderdeel dat mail weergeeft, is gestopt.
+
+Mail can’t be shown safely here: {}
+Mail kan hier niet veilig worden getoond: {}
+
+Nothing from this address in a year.
+Het afgelopen jaar niets van dit adres.
+
+{n} mails in a year. You opened none.
+one: {n} mail in een jaar. U hebt die niet geopend.
+other: {n} mails in een jaar. U hebt er geen geopend.
+
+{n} mails in a year. You opened all of them.
+one: {n} mail in een jaar. U hebt die geopend.
+other: {n} mails in een jaar. U hebt ze allemaal geopend.
+
+{} mails in a year. You opened {}.
+{} mails in een jaar. U hebt er {} geopend.
+
+As the Rules Have It
+Volgens de regels
+
+Always
+Altijd
+
+Blocked. What this sender writes goes to Trash.
+Geblokkeerd. Wat deze afzender schrijft, gaat naar de prullenbak.
+
+Block in Gmail too
+Ook in Gmail blokkeren
+
+Gmail then does it by itself, also when this computer is off
+Gmail doet het dan zelf, ook als deze computer uit staat
+
+On top of the inbox
+Boven in Postvak IN
+
+Goes to
+Gaat naar
+
+As in View
+Zoals in Weergave
+
+As for Its Group
+Zoals de groep
+
+Notify
+Melden
+
+You left its list on {}.
+U hebt zich op {} afgemeld voor de lijst.
+
+Back: {}
+Terug: {}
+
+No answer from {} for {n} days
+one: Al {n} dag geen antwoord van {}
+other: Al {n} dagen geen antwoord van {}
+
+{n} others
+one: {n} ander
+other: {n} anderen
+
+{n} mails are back
+one: {n} mail is terug
+other: {n} mails zijn terug
+
+{n} new mails
+one: {n} nieuwe mail
+other: {n} nieuwe mails
+
+Focused List
+Focuslijst
+
+Unread Cards
+Kaarten met ongelezen mail
+
+Simple List
+Eenvoudige lijst
+
+May not be read
+Mag niet worden gelezen
+
+The Gmail API is off
+De Gmail API staat uit
+
+Its copy can’t be read
+Kopie is niet te lezen
+
+Labels
+Labels
+
+Saved Searches
+Bewaarde zoekopdrachten
+
+Spam, Trash
+Spam, Prullenbak
+
+Remove Saved Search
+Bewaarde zoekopdracht verwijderen
+
+Accounts…
+Accounts…
+
+Name and Colour…
+Naam en kleur…
+
+Labels and More
+Labels en meer
+
+Templates
+Sjablonen
+
+New Signature
+Nieuwe handtekening
+
+New Template
+Nieuw sjabloon
+
+(no name)
+(geen naam)
+
+Gmail’s
+Die van Gmail
+
+No Signature
+Geen handtekening
+
+Add a signature to put it under your letters.
+Voeg een handtekening toe om die onder uw mails te zetten.
+
+Add a text that you send more often.
+Voeg een tekst toe die u vaker verstuurt.
+
+Remove Signature
+Handtekening verwijderen
+
+Remove Template
+Sjabloon verwijderen
+
+All read
+Alles gelezen
+
+{} from people
+{} van personen
+
+{} automatic
+{} automatisch
+
+{} from people, {} automatic
+{} van personen, {} automatisch
+
+Sidebar
+Zijbalk
+
+Accept All
+Allen accepteren
+
+Save Search…
+Zoekopdracht bewaren…
+
+Open Mail Over the List
+Mail over de lijst openen
+
+Looking at Gmail too…
+Er wordt ook bij Gmail gezocht…
+
+{n} found
+one: {n} gevonden
+other: {n} gevonden
+
+Open in Its Own Window
+In eigen venster openen
+
+{}, {}
+{}, {}
+
+{n} unread
+one: {n} ongelezen
+other: {n} ongelezen
+
+Open Integrations
+Integraties openen
+
+Try Now
+Nu proberen
+
+the copy on this computer can’t be used: {}
+de kopie op deze computer kan niet worden gebruikt: {}
+
+Olo may not read this account’s mail.
+Olo mag de mail van dit account niet lezen.
+
+sign in again.
+meld u opnieuw aan.
+
+Turn On…
+Inschakelen…
+
+the Gmail API is off for this account.
+de Gmail API staat uit voor dit account.
+
+Trying again in a moment.
+Zo meteen een nieuwe poging.
+
+Trying again in {n} minutes.
+one: Nieuwe poging over {n} minuut.
+other: Nieuwe poging over {n} minuten.
+
+Gmail can’t be reached. {}
+Gmail is niet bereikbaar. {}
+
+Gmail refused the last check.
+Gmail weigerde de laatste controle.
+
+Gmail refused the last check: {}
+Gmail weigerde de laatste controle: {}
+
+Gmail refused {n} changes.
+one: Gmail weigerde {n} wijziging.
+other: Gmail weigerde {n} wijzigingen.
+
+Offline. {n} changes go to Gmail when you’re back.
+one: Offline. {n} wijziging gaat naar Gmail zodra u weer verbinding hebt.
+other: Offline. {n} wijzigingen gaan naar Gmail zodra u weer verbinding hebt.
+
+Offline. {n} mails go out when you’re back.
+one: Offline. {n} mail wordt verzonden zodra u weer verbinding hebt.
+other: Offline. {n} mails worden verzonden zodra u weer verbinding hebt.
+
+Offline. {} and {} go to Gmail when you’re back.
+Offline. {} en {} gaan naar Gmail zodra u weer verbinding hebt.
+
+{n} changes
+one: {n} wijziging
+other: {n} wijzigingen
+
+{n} mails
+one: {n} mail
+other: {n} mails
+
+Offline.
+Offline.
+
+Offline. Last checked at {}.
+Offline. Laatst gecontroleerd: {}.
+
+This version only reads. Nothing changes at Gmail.
+Deze versie leest alleen. Bij Gmail verandert er niets.
+
+Read-only. Changes are off.
+Alleen-lezen. Wijzigen staat uit.
+
+Turn Off…
+Uitschakelen…
+
+read-only. Changes are off.
+alleen-lezen. Wijzigen staat uit.
+
+Mailroom’s own file can’t be used
+Het eigen bestand van Mailroom kan niet worden gebruikt
+
+Opening your mail
+Uw mail wordt geopend
+
+1 Month
+1 maand
+
+1 Year
+1 jaar
+
+{n} Years
+one: {n} jaar
+other: {n} jaar
+
+{n} Months
+one: {n} maand
+other: {n} maanden
+
+Grey
+Grijs
+
+Olo may not read this account’s mail. Sign in again and allow Gmail.
+Olo mag de mail van dit account niet lezen. Meld u opnieuw aan en sta Gmail toe.
+
+Getting its mail…
+De mail wordt opgehaald…
+
+Ready. {}
+Gereed. {}
+
+Ready. No messages
+Gereed. Geen berichten
+
+Ready to read. Older mail follows when the battery is charged
+Gereed om te lezen. Oudere mail volgt als de accu is opgeladen
+
+Ready to read. Older mail follows on a network that isn’t metered
+Gereed om te lezen. Oudere mail volgt op een netwerk zonder datalimiet
+
+Ready to read. Older mail follows
+Gereed om te lezen. Oudere mail volgt
+
+Ready to read. Older mail follows: {} of {}
+Gereed om te lezen. Oudere mail volgt: {} van {}
+
+{}. Read-only
+{}. Alleen-lezen
+
+Keep complete mail of the last
+Volledige mail bewaren, periode:
+
+Keep Complete Mail Of
+Volledige mail bewaren
+
+Older mail stays at Gmail
+Oudere mail blijft bij Gmail
+
+Keep Files Too
+Ook bijlagen bewaren
+
+Name…
+Naam…
+
+Olo has no Google accounts yet
+Olo heeft nog geen Google-accounts
+
+Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
+Mailroom toont de mail van de Google-accounts waarmee u zich onder Integraties aanmeldt. Meld u daar aan en sta Gmail toe.
+
+Your mail, from the accounts Olo already has
+Uw mail, uit de accounts die Olo al heeft
+
+You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
+U hoeft zich niet opnieuw aan te melden. Mailroom leest de lijst in Voorkeuren ▸ Integraties en wijzigt die nooit.
+
+Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
+Oudere mail blijft bij Gmail. Zoeken vindt die daar, en u kunt die lezen zolang u online bent.
+
+Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
+‘Inschakelen…’ opent de pagina van Google voor dat account in uw browser. Klik daar op ‘Enable’. Vraagt Google om een project, kies dan het project dat Olo gebruikt. Mailroom controleert het opnieuw als u terugkomt.
+
+Whose mail comes first?
+Wiens mail komt eerst?
+
+These are the people you write to most. Tick whose mail stands on top of the inbox until it’s done.
+Dit zijn de mensen aan wie u het meest schrijft. Vink aan wiens mail boven in Postvak IN staat totdat die klaar is.
+
+Mailroom notifies you of new mail, and so does Olo’s Mail. To hear of it once, quit Olo’s Mail there with Mail ▸ Quit. Leave Mail ticked under Integrations: Olo fills in one-time codes from your mail through it.
+Mailroom meldt nieuwe mail, en Mail van Olo doet dat ook. Wilt u één melding per mail, sluit Mail van Olo dan af met Mail ▸ Afsluiten. Laat Mail onder Integraties aangevinkt: daarmee vult Olo eenmalige codes uit uw mail in.
+
+If you use Olo’s Mail too
+Als u ook Mail van Olo gebruikt
+
+Open the Inbox
+Postvak IN openen
+
+Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+Bij Gmail verandert er niets: geen leesmarkeringen, geen labels, geen mail. U kunt dit aan- en uitzetten in het menu {}.
+
+Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
+Mailroom mag dan de mail van {} bij Gmail wijzigen: leesmarkeringen, labels en wat u verzendt.
+
+Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
+Mailroom mag dan uw mail bij Gmail wijzigen: leesmarkeringen, labels en wat u verzendt.
+
+Turn Off Read-only
+Alleen-lezen uitschakelen
+
+Single Keys…
+Losse toetsen…
+
+Filters…
+Filters…
+
+Check with No Window Open
+Ook controleren zonder open venster
+
+Select All in This Mail
+Alles in deze mail selecteren
+
+Select All Mail
+Alle mail selecteren
+
+Commands…
+Opdrachten…
+
+Open Mail
+Mail openen
+
+Beside the List
+Naast de lijst
+
+Over the List
+Over de lijst
+
+Groups
+Groepen
+
+Priority Shows
+Prioriteit toont
+
+Invitations in One Line
+Uitnodigingen in één regel
+
+Always Under Today
+Altijd onder Vandaag
+
+People with Priority…
+Personen met prioriteit…
+
+Hidden
+Verborgen
+
+Narrow
+Smal
+
+Switch
+Wisselen
+
+Preview Lines
+Voorbeeldregels
+
+Pictures from the Internet
+Afbeeldingen van internet
+
+Always Show
+Altijd tonen
+
+Ask for Each Sender
+Per afzender vragen
+
+Show for Senders I Know
+Tonen bij afzenders die ik ken
+
+Usual Text Size
+Standaardtekstgrootte
+
+{} Points
+{} punten
+
+Compact
+Compact
+
+Roomy
+Ruim
+
+Animations
+Animaties
+
+Single Keys Do Things
+Losse toetsen gebruiken
+
+{n} selected
+one: {n} geselecteerd
+other: {n} geselecteerd
+
+About Mailroom
+Over Mailroom
+
+Keyboard Shortcuts…
+Sneltoetsen…
+
+Signatures…
+Handtekeningen…
+
+Templates…
+Sjablonen…
+
+New Mail from Anywhere
+Nieuwe mail vanuit elke app
+
+They need Mailroom to run with no window open.
+Hiervoor moet Mailroom ook zonder open venster actief zijn.
+
+You said no to these keys. Choose them again to be asked again.
+U hebt deze toetsen afgewezen. Kies ze opnieuw om de vraag nog eens te krijgen.
+
+Another app has these keys.
+Een andere app gebruikt deze toetsen.
+
+Undo Send
+Verzenden ongedaan maken
+
+{} seconds
+{} seconden
+
+Don’t Hold
+Niet vasthouden
+
+Hold
+Vasthouden
+
+Hold and Notify
+Vasthouden en melden
+
+As for All Accounts
+Zoals voor alle accounts
+
+Sender…
+Afzender…
+
+Accept This Sender
+Deze afzender accepteren
+
+Unblock This Sender
+Deze afzender deblokkeren
+
+Block This Sender
+Deze afzender blokkeren
+
+Filter Mail Like This…
+Dit soort mail filteren…
+
+This Sender Goes To
+Deze afzender gaat naar
+
+Never Show
+Nooit tonen
+
+Pictures of This Sender
+Afbeeldingen van deze afzender
+
+Notify of This Sender
+Meldingen van deze afzender
+
+Give This Mail Priority
+Deze mail prioriteit geven
+
+Remove Priority from This Mail
+Prioriteit van deze mail weghalen
+
+Open in Gmail
+Openen in Gmail
+
+Copy Link to This Mail
+Link naar deze mail kopiëren
+
+Save as File…
+Opslaan als bestand…
+
+Earlier This Month
+Eerder deze maand
+
+{}, outside {}
+{}, buiten {}
+
+Move to Bcc
+Naar Bcc verplaatsen
+
+Move to Cc
+Naar Cc verplaatsen
+
+Move to To
+Naar Aan verplaatsen
+
+{} more
+nog {}
+
+Bcc
+Bcc
+
+Add {}
+{} toevoegen
+
+Add {} others
+{} anderen toevoegen
+
+Go On in Its Own Window
+Verdergaan in eigen venster
+
+Answer
+Antwoord
+
+Addresses and Subject
+Adressen en onderwerp
+
+Signature
+Handtekening
+
+Quotation
+Citaat
+
+Picture…
+Afbeelding…
+
+Another Signature
+Andere handtekening
+
+Quote the Original
+Origineel citeren
+
+The Original
+Het origineel
+
+The original goes along below this
+Het origineel gaat hieronder mee
+
+Leave It Out
+Weglaten
+
+Show the Original
+Origineel tonen
+
+Turn into Text
+Omzetten in platte tekst
+
+Open. The cross takes it away.
+Openen. Het kruisje haalt de bijlage weg.
+
+Another program changed this draft.
+Een ander programma heeft dit concept gewijzigd.
+
+Keep Mine
+Mijn versie behouden
+
+Take Theirs
+Andere versie overnemen
+
+Its moment has passed while this computer was off. Send it now, or choose another moment.
+Het moment van verzenden is verstreken terwijl deze computer uit stond. Verzend de mail nu of kies een ander moment.
+
+Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+Gmail gaf geen antwoord, dus het is niet zeker dat dit is verzonden. Kijk in Verzonden voordat u het opnieuw verzendt.
+
+Saved {}
+Opgeslagen: {}
+
+Tell me in {n} days
+one: Meld het over {n} dag
+other: Meld het over {n} dagen
+
+Tell Me When Nobody Answers
+Melden als niemand antwoordt
+
+Tell Me When Nobody Answers in {n} Days
+one: Melden als niemand binnen {n} dag antwoordt
+other: Melden als niemand binnen {n} dagen antwoordt
+
+This draft is open in another window.
+Dit concept is open in een ander venster.
+
+“{}” isn’t an address.
+‘{}’ is geen adres.
+
+Another program sent this draft or threw it away. What you write now is a new one.
+Een ander programma heeft dit concept verzonden of weggegooid. Wat u nu schrijft, is een nieuw concept.
+
+Add its files again.
+Voeg de bijlagen opnieuw toe.
+
+This couldn’t be kept: {}
+Dit kon niet worden bewaard: {}
+
+Who is it for?
+Voor wie is deze mail?
+
+There is no account to send it from. Sign in to one under Integrations in Preferences.
+Er is geen account om deze mail mee te verzenden. Meld u aan bij een account onder Integraties in Voorkeuren.
+
+The text says “{}”, and there is no file with it.
+In de tekst staat ‘{}’, maar er zit geen bijlage bij.
+
+It has no subject.
+De mail heeft geen onderwerp.
+
+“{}” is still empty.
+‘{}’ is nog leeg.
+
+You never wrote to {}. You did write to {}.
+U hebt nooit naar {} geschreven. Wel naar {}.
+
+Send Anyway
+Toch verzenden
+
+Send This Mail?
+Deze mail verzenden?
+
+Template
+Sjabloon
+
+“{}” is a folder. Make one file of it first.
+‘{}’ is een map. Maak er eerst één bestand van.
+
+Picture.png
+Afbeelding.png
+
+“{}” isn’t a picture that can stand in a mail.
+‘{}’ is geen afbeelding die in een mail kan staan.
+
+Original as Text
+Origineel als tekst
+
+In {n} Days
+one: Over {n} dag
+other: Over {n} dagen
+
+Don’t Tell Me
+Niet melden
+
+Save as Template…
+Opslaan als sjabloon…
+
+Align
+Uitlijnen
+
+Centre
+Midden
+
+Add Row
+Rij toevoegen
+
+Add Column
+Kolom toevoegen
+
+Format
+Opmaak
+
+Strikethrough
+Doorhalen
+
+Without Looks
+Zonder opmaak
+
+Default Font
+Standaardlettertype
+
+Fixed Width
+Vaste breedte
+
+Change Link…
+Link wijzigen…
+
+Paste Without Look
+Plakken zonder opmaak
+
+With its files this mail is {}, and Gmail takes 35 MB.
+Met de bijlagen is deze mail {} groot, en Gmail neemt maximaal 35 MB aan.
+
+Full
+Volledig
+
+File
+Bestand
+
+From:
+Van:
+
+To:
+Aan:
+
+From {}
+Van {}
+
+Set Aside [mailbox]
+Opzijgezet
+
+{} in One Line
+{} in één regel
+
+Inbox
+Postvak IN
+
+Mail
+Mail

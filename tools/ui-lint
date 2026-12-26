@@ -84,6 +84,7 @@ ENTRIES = {
     "Invitation": ("ordinary", [FAIR]),
     "Invitation, Own Window": ("ordinary", [FAIR, "open-window", "close"]),
     "Sender": ("ordinary", [WEEKLY, "sender"]),
+    "Someone Else": ("ordinary", [COVER, "all-addresses", "sender:eva@harbour.example"]),
     "Mailing List": ("ordinary", [WEEKLY, "show-pictures"]),
     "Snoozed": ("ordinary", [COVER, "snooze:friday 9", "go:snoozed"]),
     "Set Aside": ("ordinary", [COVER, "set-aside", "go:aside"]),

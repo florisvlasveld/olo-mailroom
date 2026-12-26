@@ -31,7 +31,7 @@ Each Mailroom release is built for one Olo release. Install the one for the Olo 
    you give it):
 
    ```
-   tar --zstd -xf mailroom-2026.12.23-1-x86_64.tar.zst
+   tar --zstd -xf mailroom-*-x86_64.tar.zst
    mailroom/install.sh
    ```
 
@@ -90,6 +90,9 @@ there.
   or as HTML with a preview. Under your letter they look as they will be sent.
 - Mailroom warns you before a mail goes without the file it speaks of, when a link leads
   somewhere else than it says, and when a name you know writes from an address you don't.
+- **Who a mail is from and to**: a click on the line under the sender shows every address. A click on a
+  name opens that person's card, to write to them, copy the address or choose what happens with their
+  mail. **Reply to** shows when an answer would go to another address than the sender's.
 - **Unsubscribe** and **Block** stand above a newsletter. Mail ▸ Filters… changes what
   Gmail itself does with new mail. That needs an extra permission, which Google asks you for.
 - With [Datebook](https://github.com/florisvlasveld/olo-datebook) on the same computer, an

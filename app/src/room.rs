@@ -386,7 +386,7 @@ mod tests {
             }
         }
     }
-    use mailroom_wire::{Chip, Heading, Paper, Part, Place, Pointer, Title, receive, send};
+    use mailroom_wire::{Chip, Heading, Paper, Part, People, Place, Pointer, Title, Who, receive, send};
     use std::time::Duration;
 
     /// A page process that draws to plain memory, and what it said so far.
@@ -634,12 +634,16 @@ mod tests {
             Title { subject: "Cover <b>".into(), chips: vec![Chip { act: "label:Clients/Museum".into(), name: "Museum".into(), colour: "purple".into(), ground: "#eee".into() }], earlier: None };
         let fake =
             "<!doctype html><body style='margin:0;font:20px/40px sans-serif'><a href='olo-mail://act//part:0' style='display:block'>a</a><a href='olo-mail://act/x/part:0' style='display:block'>b</a>";
-        let open = Part { heading: heading("Mona"), papers: vec![paper("Cover A.pdf"), paper("Cover B.pdf")], ..part(fake) };
+        // (Who it is from and to lie over what folds it.)
+        let who = |n: usize| Who { act: format!("who:1:cc:{n}"), name: "Eva".into(), address: format!("eva{n}@x.example") };
+        let people = vec![People { word: "Cc".into(), who: vec![who(0), who(1)], said: String::new() }];
+        let mona = heading("Mona").map(|h| Heading { who: "who:1:from:0".into(), unfolds: "people:1".into(), full: true, people, ..h });
+        let open = Part { heading: mona, papers: vec![paper("Cover A.pdf"), paper("Cover B.pdf")], ..part(fake) };
         let folded = Part { heading: heading("You"), folded: true, html: None, ..Part::default() };
         p.ask(Ask::Show { page: 1, title, parts: vec![folded.clone(), open] });
         let at = p.whole(1);
         assert!(at[0].height < 40. && at[1].height > 150., "{at:?}");
-        for act in ["label:Clients/Museum", "part:0", "part:1", "file:1:1", "save:1"] {
+        for act in ["label:Clients/Museum", "part:0", "part:1", "who:1:from:0", "people:1", "who:1:cc:1", "file:1:1", "save:1"] {
             let (x, y) = p.thing(act);
             p.click(x, y);
             assert_eq!(p.until(|t| if let Told::Acted { act, page: 1 } = t { Some(act.clone()) } else { None }), act);
@@ -658,7 +662,7 @@ mod tests {
         p.ask(Ask::Part { page: 1, at: 0, part: Part { folded: false, html: Some(NEW.into()), ..folded } });
         p.until(|t| matches!(t, Told::Laid { parts, .. } if parts[0].height > 120. && parts[1].top > at[1].top + 80.).then_some(()));
         let acted: Vec<_> = p.heard.iter().filter(|t| matches!(t, Told::Acted { .. })).cloned().collect();
-        assert_eq!(acted.len(), 5, "{acted:?}");
+        assert_eq!(acted.len(), 8, "{acted:?}");
         assert!(!p.heard.iter().any(|t| matches!(t, Told::Clicked { .. })));
     }
 

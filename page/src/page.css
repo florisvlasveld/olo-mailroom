@@ -23,6 +23,15 @@ article[hidden], .stack[hidden] { display: none; }
 .head p .quiet { font-size: .94em; }
 .head time { font-size: .92em; white-space: nowrap; flex: none; }
 .head .star { color: #c79a00; }
+div.head { position: relative; }
+.head:has(.people) { align-items: flex-start; }
+.head .over { position: absolute; inset: 0; }
+.head .who, .head .to { position: relative; }
+.head .who:hover, .head .to:hover { text-decoration: underline; }
+.head .to svg { display: inline; margin-left: 5px; }
+.head .full svg { transform: rotate(180deg); }
+.people { display: grid; grid-template-columns: max-content 1fr; gap: 7px 12px; margin: 8px 0 3px; color: var(--quiet); overflow-wrap: anywhere; }
+.people .who { color: var(--ink); }
 .mail { overflow: hidden; }
 .plain .mail { padding: 2px 16px 12px; }
 .designed .mail { background: #fff; }

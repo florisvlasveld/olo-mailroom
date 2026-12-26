@@ -354,11 +354,14 @@ pub fn harbour(now: &Zoned) -> Mailbox {
             Letter::from("Printworks", "status@printworks.example").subject(s).html(&PRINTWORKS.replace("Your proofs are on the press", s).replace("Job 4471, three hours to go", t)).on(now, 0, time);
         b.deliver(&l.labels(if i < 3 { &["INBOX", "UNREAD", "CATEGORY_UPDATES"] } else { &["INBOX", "CATEGORY_UPDATES"] }));
     }
-    b.deliver(&list(Letter::from("Paper & Ink Weekly", "weekly@paperink.example")).subject("The return of the risograph").html(PAPER).on(now, 0, "08:00").labels(&[
-        "INBOX",
-        "UNREAD",
-        "CATEGORY_PROMOTIONS",
-    ]));
+    b.deliver(
+        &list(Letter::from("Paper & Ink Weekly", "weekly@paperink.example"))
+            .header("Reply-To", "Ruth Blum <ruth@paperink.example>")
+            .subject("The return of the risograph")
+            .html(PAPER)
+            .on(now, 0, "08:00")
+            .labels(&["INBOX", "UNREAD", "CATEGORY_PROMOTIONS"]),
+    );
     b.deliver(
         &list(Letter::from("Paper & Ink Weekly", "weekly@paperink.example"))
             .subject("Which glue for which paper")

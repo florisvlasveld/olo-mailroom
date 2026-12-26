@@ -1991,3 +1991,6 @@ Weekend
 
 For Snooze and Send Later, and for a day that you type without a time.
 다시 알림과 보내기 예약, 그리고 시간 없이 입력한 날짜에 사용합니다.
+
+All Addresses
+모든 주소

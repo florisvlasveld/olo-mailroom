@@ -68,6 +68,32 @@ pub struct Heading {
     pub first: String,
     pub unread: bool,
     pub starred: bool,
+    /// What a click on who wrote it does, and one on `to`. Empty: nothing of
+    /// their own.
+    pub who: String,
+    pub unfolds: String,
+    /// The people of the message, line by line, while they show. (Where an
+    /// answer goes always does, when that is somewhere else.)
+    pub people: Vec<People>,
+    pub full: bool,
+}
+
+/// A line of the people of a message.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct People {
+    /// “To”.
+    pub word: String,
+    pub who: Vec<Who>,
+    /// Without people: what it says.
+    pub said: String,
+}
+
+/// Someone who can be clicked.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Who {
+    pub act: String,
+    pub name: String,
+    pub address: String,
 }
 
 /// A file of a message.

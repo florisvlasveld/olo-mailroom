@@ -508,7 +508,9 @@ pub fn body<V: Holds>(v: &mut V, cx: &mut Cx<V>) -> Element {
             let at = Bounds { origin: point(whole.left() + px(t.at[0] as f32), whole.top() + px((t.at[1] - p.top) as f32)), size: olo_kit::size(px(t.at[2] as f32), px(t.at[3] as f32)) };
             let seen = at.intersect(&whole);
             if seen.size.width > px(1.) && seen.size.height > px(1.) {
-                agent::record(g, agent::Node { role: "Button", name: Some(t.name.clone().into()), bounds: seen, enabled: true, clickable: true, ..Default::default() });
+                // (Who a mail is from and to are words in a line.)
+                let role = if t.act.starts_with("who:") || t.act.starts_with("people:") { "Link" } else { "Button" };
+                agent::record(g, agent::Node { role, name: Some(t.name.clone().into()), bounds: seen, enabled: true, clickable: true, ..Default::default() });
             }
         }
     });

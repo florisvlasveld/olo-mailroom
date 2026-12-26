@@ -38,6 +38,8 @@ pub struct Body {
     /// The way off its mailing list.
     pub leave: Option<Leave>,
     pub calendar: Option<String>,
+    /// Where an answer goes, when that isn't to who wrote it.
+    pub reply_to: Vec<Address>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -156,6 +158,8 @@ pub fn body(store: &Store, n: i64, dark: bool) -> Result<Option<Arc<Body>>, Trou
     let Some((raw, slim)) = store.raw(n)? else { return Ok(None) };
     let m = Mail::read(&raw, slim);
     let words = m.words();
+    let from = m.head.from.email.to_lowercase();
+    let reply_to = m.head.reply_to.iter().filter(|a| a.email.to_lowercase() != from).cloned().collect();
     let (html, designed, remote) = match &m.body {
         Text::Html(h) => {
             let c = clean::html(h, dark);
@@ -163,7 +167,7 @@ pub fn body(store: &Store, n: i64, dark: bool) -> Result<Option<Arc<Body>>, Trou
         }
         Text::Text(t) => (clean::text(t, false), false, 0),
     };
-    Ok(Some(Arc::new(Body { html, words, designed, remote, files: m.files, pictures: m.pictures, leave: m.leave, calendar: m.calendar })))
+    Ok(Some(Arc::new(Body { html, words, designed, remote, files: m.files, pictures: m.pictures, leave: m.leave, calendar: m.calendar, reply_to })))
 }
 
 /// How a conversation stands in the window already.

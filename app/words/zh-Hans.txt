@@ -1994,3 +1994,6 @@ Weekend
 
 For Snooze and Send Later, and for a day that you type without a time.
 用于“延后”和“稍后发送”，以及只输入日期而未写时间的情况。
+
+All Addresses
+所有地址

@@ -1,5 +1,5 @@
-//! The card of a sender: where their mail goes, and everything else that
-//! can be decided about them.
+//! The card of someone who wrote, or who got a mail too: a mail to them,
+//! where theirs goes, and everything else that can be decided about them.
 
 use std::{cell::RefCell, sync::Arc};
 
@@ -43,9 +43,10 @@ fn names() -> f32 {
 fn wide() -> f32 {
     let button = |word: &'static str| Button::new(w(word)).natural_width();
     let first = button("Unsubscribe…").max(button("Accept"));
-    let foot = first + button("Show All") + button("Block") + 3.0 * m::SPACING;
+    let foot = first + button("Block") + 3.0 * m::SPACING;
+    let head = button("New Mail") + button("Copy Address").max(button("Copied")) + button("Show All") + 2.0 * m::SPACING;
     let rows = ["As in View", "As for Its Group"].map(|n| Button::new(w(n)).menu().natural_width()).into_iter().fold(0.0, f32::max);
-    (2.0 * INSET + foot.max(names() + rows)).ceil().max(336.0)
+    (2.0 * INSET + foot.max(head).max(names() + rows)).ceil().max(336.0)
 }
 
 pub struct Card {
@@ -60,6 +61,10 @@ pub struct Card {
     there: Option<bool>,
     /// Commands for the window that it belongs to.
     does: Box<dyn Fn(String)>,
+    /// It is who wrote the mail that shows, and not the person's own address.
+    wrote: bool,
+    mine: bool,
+    copied: bool,
     focus: FocusHandle,
     high: f32,
     _ear: Ear,
@@ -74,20 +79,25 @@ pub enum Msg {
 /// A line of who it is.
 const LINE: f32 = 18.0;
 
-/// Opens the card at the right of the window, under its header.
-pub fn open<V: Shows>(v: &mut V, who: Address, cx: &mut Cx<V>) {
+/// Opens the card under what was clicked, or at the right of the window under
+/// its header.
+pub fn open<V: Shows>(v: &mut V, who: Address, under: Option<Bounds<Pixels>>, cx: &mut Cx<V>) {
     if let Some(close) = KEPT.take() {
         close(cx);
     }
     let account = v.one().map(|o| o.id.account.to_string()).unwrap_or_default();
     let sorted = v.reader_ref().conv.as_ref().and_then(|c| c.messages.iter().rev().find(|m| m.line.from.email == who.email)).map(|m| (m.line.group, m.line.rule));
     let card = wide();
-    let anchor = Bounds {
-        origin: point(px((f32::from(cx.viewport_size().width) - card - 14.0).max(8.0)), px(olo_kit::menu::BAR_HEIGHT + crate::view::HEADER + reader::BAR + 6.0)),
-        size: size(px(1.0), px(1.0)),
+    let right = (f32::from(cx.viewport_size().width) - card - 14.0).max(8.0);
+    let (x, y) = match under {
+        Some(b) => (f32::from(b.left()).min(right).max(8.0), f32::from(b.bottom()) + 4.0),
+        None => (right, olo_kit::menu::BAR_HEIGHT + crate::view::HEADER + reader::BAR + 6.0),
     };
+    let anchor = Bounds { origin: point(px(x.round()), px(y.round())), size: size(px(1.0), px(1.0)) };
+    let wrote = v.one().and_then(|o| o.who).is_some_and(|w| w.email == who.email);
     let spec = WindowSpec { kind: WindowKind::Popup { parent: cx.window_id(), anchor, corner: Corner::TopLeft, offset: point(px(0.0), px(0.0)) }, ..WindowSpec::new(w("Sender"), card, 300.0) };
     let (book, doer): (_, Doer<V>) = (v.book(), cx.doer());
+    let mine = book.accounts.iter().any(|a| a.address.eq_ignore_ascii_case(&who.email));
     let window = cx.open_window_here(spec, move |cx| {
         let messenger = cx.messenger();
         let (to, email, of) = (messenger.clone(), who.email.clone(), account.clone());
@@ -106,7 +116,21 @@ pub fn open<V: Shows>(v: &mut V, who: Address, cx: &mut Cx<V>) {
         let focus = FocusHandle::new();
         focus.focus(cx);
         let does = move |c: String| _ = doer.run(move |v: &mut V, cx| v.does(&c, cx));
-        let card = Card { who, account, book, sorted, came: None, there: None, does: Box::new(does), focus, high: 0.0, _ear: hub().listen(move |t| _ = messenger.send(Msg::Told(t))) };
+        let card = Card {
+            who,
+            account,
+            book,
+            sorted,
+            came: None,
+            there: None,
+            does: Box::new(does),
+            wrote,
+            mine,
+            copied: false,
+            focus,
+            high: 0.0,
+            _ear: hub().listen(move |t| _ = messenger.send(Msg::Told(t))),
+        };
         card.ask(cx);
         card
     });
@@ -202,6 +226,11 @@ impl View for Card {
             "notify" => self.set(|c| c.notify = three),
             "priority" => self.set(|c| c.priority ^= true),
             "unsubscribe" => self.say("unsubscribe".into(), cx),
+            "new-mail" => self.say(format!("new-mail:{}", self.who.email), cx),
+            "copy" => {
+                olo_kit::clipboard::write(olo_kit::ClipboardItem::new_string(self.who.email.clone()));
+                self.copied = true;
+            }
             "all" => self.say(format!("go:search:from:{} ", self.who.email), cx),
             "accept" | "block" | "unblock" | "block-there" | "unblock-there" => self.say(format!("{name}:{}", self.who.email), cx),
             _ => return false,
@@ -264,8 +293,20 @@ impl View for Card {
                 }
             }))
             .child(head)
-            .child(div().mt(px(8.0)).mb(px(10.0)).child(StringView::new(came).dim(true).wrap(true)));
-        if c.is_blocked() {
+            .child(div().mt(px(8.0)).mb(px(10.0)).child(StringView::new(came).dim(true).wrap(true)))
+            .child(
+                div()
+                    .mb(px(12.0))
+                    .flex()
+                    .flex_row()
+                    .gap(px(m::SPACING))
+                    .child(Button::new(w("New Mail")).id("new-mail").enabled(may).on_click(does("new-mail")))
+                    .child(Button::new(w(if self.copied { "Copied" } else { "Copy Address" })).id("copy").on_click(does("copy")))
+                    .child(Button::new(w("Show All")).id("all").on_click(does("all"))),
+            );
+        if self.mine {
+            // (Nothing to decide about oneself.)
+        } else if c.is_blocked() {
             all = all.child(div().mb(px(8.0)).child(StringView::new(w("Blocked. What this sender writes goes to Trash.")).wrap(true)));
             if self.book.may(&self.account) {
                 let on = self.there == Some(true);
@@ -276,14 +317,7 @@ impl View for Card {
                     .on_toggle(cx.listener(move |v: &mut Card, _: &bool, cx| _ = v.command(if on { "unblock-there" } else { "block-there" }, cx)));
                 all = all.child(div().mb(px(12.0)).child(too));
             }
-            all = all.child(
-                div()
-                    .flex()
-                    .flex_row()
-                    .gap(px(m::SPACING))
-                    .child(Button::new(w("Unblock")).id("unblock").default(true).enabled(may).on_click(does("unblock")))
-                    .child(Button::new(w("Show All")).id("all").on_click(does("all"))),
-            );
+            all = all.child(div().flex().flex_row().gap(px(m::SPACING)).child(Button::new(w("Unblock")).id("unblock").default(true).enabled(may).on_click(does("unblock"))));
         } else {
             let priority = CheckBox::new(w("On top of the inbox"), c.priority).id("priority").on_toggle(cx.listener(|v: &mut Card, _: &bool, cx| _ = v.command("priority", cx)));
             all = all
@@ -298,12 +332,12 @@ impl View for Card {
             let mut buttons = div().mt(px(12.0)).flex().flex_row().gap(px(m::SPACING));
             if let Some(at) = c.unsubscribed {
                 all = all.child(div().mt(px(4.0)).child(StringView::new(say!("You left its list on {}.", words::date(at))).small(true).dim(true).wrap(true)));
-            } else if self.sorted.is_some_and(|s| matches!(s.0, Group::Newsletters | Group::Notifications)) {
+            } else if self.wrote && self.sorted.is_some_and(|s| matches!(s.0, Group::Newsletters | Group::Notifications)) {
                 buttons = buttons.child(Button::new(w("Unsubscribe…")).id("unsubscribe").on_click(does("unsubscribe")));
             } else if lets {
                 buttons = buttons.child(Button::new(w("Accept")).id("accept").on_click(does("accept")));
             }
-            buttons = buttons.child(Button::new(w("Show All")).id("all").on_click(does("all"))).child(div().flex_1()).child(Button::new(w("Block")).id("block").enabled(may).on_click(does("block")));
+            buttons = buttons.child(div().flex_1()).child(Button::new(w("Block")).id("block").enabled(may).on_click(does("block")));
             all = all.child(buttons);
         }
         let edge = canvas(|g, b| style::frame_rect(g, style::snap(g, b), marks::line(&theme::palette()))).paint_key(3).absolute().inset_0();

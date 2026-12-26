@@ -2028,3 +2028,6 @@ Wochenende
 
 For Snooze and Send Later, and for a day that you type without a time.
 Für „Zurückstellen“ und „Später senden“ und für einen Tag, den du ohne Uhrzeit eingibst.
+
+All Addresses
+Alle Adressen

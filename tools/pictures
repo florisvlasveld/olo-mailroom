@@ -196,6 +196,7 @@ senders() {
     shot s13 new-senders go:new-senders
     shot s13 sender go:inbox $weekly show-pictures sender
     shot s13 leave +1 unsubscribe
+    shot s13 someone-else +1 $cover all-addresses sender:eva@harbour.example
     $desk stop s13 > /dev/null
 }
 

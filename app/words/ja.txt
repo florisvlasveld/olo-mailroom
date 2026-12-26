@@ -2000,3 +2000,6 @@ Weekend
 
 For Snooze and Send Later, and for a day that you type without a time.
 スヌーズ、あとで送信、時刻なしで入力した日に使います。
+
+All Addresses
+すべてのアドレス

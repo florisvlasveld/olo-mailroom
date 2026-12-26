@@ -2025,3 +2025,6 @@ Weekend
 
 For Snooze and Send Later, and for a day that you type without a time.
 “बाद में याद दिलाएँ” और “बाद में भेजें” के लिए, और बिना समय लिखे दिन के लिए।
+
+All Addresses
+सभी पते

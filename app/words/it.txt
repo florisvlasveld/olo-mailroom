@@ -2028,3 +2028,6 @@ Weekend
 
 For Snooze and Send Later, and for a day that you type without a time.
 Per Posticipa e Invia più tardi, e per un giorno scritto senza ora.
+
+All Addresses
+Tutti gli indirizzi

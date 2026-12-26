@@ -2350,6 +2350,55 @@ def a_sender_of_ones_own_choice():
 
 
 @test
+def everyone_in_a_mail_can_be_clicked():
+    t = yield T("people")
+    t.app()
+    t.pick("Mona Visser", "Cover, second round")
+    t.reads("Cover, second round")
+    eva, to = "Eva de Wit eva@harbour.example", "to you and Eva"
+    line = lambda: next((n for n in t.nodes() if n["role"] == "Link" and n.get("name") == to), None)
+    t.wait("who it is to", line)
+    assert not t.node("Link", eva)
+    # The line shows every address, and hides them again.
+    t.click(t.still("the line", line))
+    t.wait("the addresses", lambda: t.node("Link", eva) and t.node("Link", "sam@harbour.example"))
+    t.press("Link", eva)
+    t.wait("the card", lambda: any("eva@harbour.example" in s for s in t.pop()))
+    said = [n.get("name") for n in t.over() if n["role"] == "Button"]
+    assert "New Mail" in said and "Copy Address" in said and "Block" in said, said
+    def choose(name):
+        n = t.still(name, lambda: next((n for n in t.over() if n["role"] == "Button" and n.get("name") == name), None))
+        card = json.loads(t.ts("ipc", json.dumps({"type": "list_windows"})))["windows"][0]["popups"][0]
+        t.ts("click", card["x"] + n["x"] + n["width"] / 2, card["y"] + n["y"] + n["height"] / 2)
+    choose("Copy Address")
+    t.wait("that it is copied", lambda: any(n.get("name") == "Copied" for n in t.over()))
+    choose("New Mail")
+    t.wait("the letter to them", lambda: "Eva de Wit" in t.text("New Mail"))
+    t.do("discard", "New Mail")
+    t.wait("no letter", lambda: not t.d.window("New Mail"))
+    t.click(t.still("the line", line))
+    t.wait("only the line", lambda: not t.node("Link", eva))
+    # Who wrote it, and nothing to decide about oneself.
+    t.press("Link", "Mona Visser mona@harbour.example")
+    t.wait("the card of the sender", lambda: any("mona@harbour.example" in s for s in t.pop()))
+    t.key(ESC)
+    t.wait("no card", lambda: not t.pop())
+    t.do("sender:sam@harbour.example")
+    t.wait("one's own card", lambda: any("sam@harbour.example" in s for s in t.pop()))
+    assert not any(n.get("name") == "Block" for n in t.over())
+    t.key(ESC)
+    # Where an answer goes shows without a click, when it is somewhere else.
+    assert not any("Reply to" == n.get("name") for n in t.nodes())
+    t.do("show:19b00000000015bf")
+    t.wait("where an answer goes", lambda: t.node("Link", "Ruth Blum ruth@paperink.example"))
+    # The rest of the line still folds the message.
+    t.do("show:19b000000000144b")
+    n = t.wait("its line", lambda: t.node("Button", "Mona Visser, to you and Eva"))
+    t.click(n)
+    t.wait("it folded", lambda: not line())
+
+
+@test
 def what_comes_back_is_told():
     t = yield T("told", *SERVED)
     t.notifications()

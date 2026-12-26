@@ -8,7 +8,7 @@ use crate::{platform, room, stop, tell};
 use gio_sys::{GAsyncResult, GInputStream, g_memory_input_stream_new_from_bytes};
 use glib_sys::{GError, gboolean, gpointer};
 use gobject_sys::{GCallback, g_object_new, g_object_ref, g_object_unref, g_signal_connect_data};
-use mailroom_wire::{Ask, Heading, Look, Paper, Part, Place, Pointer, Sheet, Thing, Title, Told, is_link};
+use mailroom_wire::{Ask, Heading, Look, Paper, Part, People, Place, Pointer, Sheet, Thing, Title, Told, is_link};
 use std::{
     cell::{Cell, RefCell},
     collections::{BTreeSet, HashMap, VecDeque},
@@ -348,7 +348,27 @@ fn act(word: &str, what: &str, class: &str, name: &str) -> String {
     format!("<a target=_blank class=\"{class}\" data-act=\"{what}\"{name} href=\"olo-mail://act/{word}/{what}\">")
 }
 
-fn head(h: &Heading, folded: bool) -> String {
+const DOWN: &str = r#"<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8 8 8-8"/></svg>"#;
+
+/// Everyone a message is from and to, each of them to click.
+fn people(word: &str, all: &[People]) -> String {
+    if all.is_empty() {
+        return String::new();
+    }
+    let mut out = String::from("<div class=people>");
+    for p in all {
+        let _ = write!(out, "<span>{}</span><div>{}", escape(&p.word), escape(&p.said));
+        for (i, w) in p.who.iter().enumerate() {
+            let name = if w.name.is_empty() { String::new() } else { format!("{} ", escape(&w.name)) };
+            let comma = if i + 1 < p.who.len() { ", " } else { "" };
+            let _ = write!(out, "{}{name}<span class=quiet>{}</span></a>{comma}", act(word, &w.act, "who", format!("{} {}", w.name, w.address).trim()), escape(&w.address));
+        }
+        out += "</div>";
+    }
+    out + "</div>"
+}
+
+fn head(word: &str, h: &Heading, folded: bool) -> String {
     let ring = h.ring.as_ref().map(|r| format!(";box-shadow:0 0 0 1.5px var(--paper),0 0 0 {}px {}", if folded { 3 } else { 4 } as f64 - 0.5, escape(&safe(r)))).unwrap_or_default();
     let mut out = format!("<i style=\"background:{};color:{}{ring}\">{}</i><div>", escape(&safe(&h.colour)), escape(&safe(&h.letters)), escape(&h.initials));
     let star = if h.starred { " <span class=star>★</span>" } else { "" };
@@ -356,7 +376,10 @@ fn head(h: &Heading, folded: bool) -> String {
         write!(out, "<p><b>{}</b>{star} &nbsp;<span class=quiet>{}</span></p>", escape(&h.name), escape(&h.first))
     } else {
         let address = if h.address.is_empty() { String::new() } else { format!(" <span class=quiet>{}</span>", escape(&h.address)) };
-        write!(out, "<p><b>{}</b>{star}{address}</p><p><span class=quiet>{}</span></p>", escape(&h.name), escape(&h.to))
+        let of = |what: &str, class: &str, name: &str, shows: String| if what.is_empty() { shows } else { format!("{}{shows}</a>", act(word, what, class, name)) };
+        let who = of(&h.who, "who", format!("{} {}", h.name, h.address).trim(), format!("<b>{}</b>{address}", escape(&h.name)));
+        let to = of(&h.unfolds, if h.full { "to full" } else { "to" }, &h.to, format!("<span class=quiet>{}{}</span>", escape(&h.to), if h.unfolds.is_empty() { "" } else { DOWN }));
+        write!(out, "<p>{who}{star}</p><p>{to}</p>{}", people(word, &h.people))
     };
     let _ = write!(out, "</div><time>{}</time>", escape(&h.when));
     out
@@ -382,7 +405,7 @@ fn title(page: &Page) -> String {
 
 fn stack(page: &Page) -> String {
     match &page.title.earlier {
-        Some((_, h)) => format!("<div class=stack id=stack>{}{}</a></div>", act(&page.word, "earlier", "head", &format!("{} {}", h.name, h.first)), head(h, true)),
+        Some((_, h)) => format!("<div class=stack id=stack>{}{}</a></div>", act(&page.word, "earlier", "head", &format!("{} {}", h.name, h.first)), head(&page.word, h, true)),
         None => "<div id=stack hidden></div>".into(),
     }
 }
@@ -417,12 +440,13 @@ fn article(page: &mut Page, at: usize, look: &Look) -> String {
         if hidden { " hidden" } else { "" }
     );
     if let Some(h) = &part.heading {
-        let _ = write!(
-            out,
-            "{}{}</a>",
-            act(word, &format!("part:{at}"), "head", &if part.folded { format!("{}: {}", h.name, h.first) } else { format!("{}, {}, {}", h.name, h.to, h.when) }),
-            head(h, part.folded)
-        );
+        let what = format!("part:{at}");
+        let _ = if part.folded {
+            write!(out, "{}{}</a>", act(word, &what, "head", &format!("{}: {}", h.name, h.first)), head(word, h, true))
+        } else {
+            // (What folds it lies under what else can be clicked.)
+            write!(out, "<div class=head>{}</a>{}</div>", act(word, &what, "over", &format!("{}, {}, {}", h.name, h.to, h.when)), head(word, h, false))
+        };
     }
     if !part.folded && !hidden {
         if part.html.is_some() {

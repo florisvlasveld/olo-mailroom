@@ -65,6 +65,12 @@ colour of the account, and is left out with one account.
 A conversation is one stack, with your own answers in it. The last message is open, and so
 is every unread one. The others are a line each. Text that was quoted folds into “…”.
 
+**Who it is from and to** stands above it: “to you, Eva and 2 others”. A click on that line shows every name
+and address, and the whole date. View ▸ All Addresses does it for all that is open. A click on a name or an
+address opens the card of that person (below), and a right click offers New Mail and Copy Address. A
+click anywhere else there folds the message. When an answer goes to another address than the sender's,
+the line **Reply to** always shows it: that is usual for a newsletter, and a sign of fraud for a bank.
+
 **A mail that somebody passed on** has a card of its own in the message, with who wrote it, when and to
 whom. It never folds. Mailroom knows it by its subject, or by the lines that Gmail, Outlook, Apple
 Mail and Thunderbird write above it.
@@ -164,8 +170,10 @@ Known trackers stay out with each of them.
 ![A group, and the card of its sender](pictures/sender.png)
 
 A click opens the group in its place. **The sender's card** holds everything about that
-sender: which group, pictures, notifications, priority, unsubscribe and block. It opens from
-the bar, from a letter in the list, or with ⇧S.
+sender: which group, pictures, notifications, priority, unsubscribe and block. New Mail, Copy Address
+and Show All are there too. It opens with a click on a name or an address above a mail, from the bar,
+from a letter in the list, or with ⇧S. Someone who only got the mail as well has the same card, and
+your own has nothing to decide.
 
 **Unsubscribe** does it in one step when the list offers that, and says so. Otherwise it
 opens the page or prepares the mail, which you send yourself. It then asks whether to mark

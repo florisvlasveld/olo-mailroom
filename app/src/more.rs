@@ -93,7 +93,7 @@ pub fn command<V: Shows>(v: &mut V, name: &str, rest: &str, cx: &mut Cx<V>) -> O
         "event" => event(v),
         "sender" => {
             let Some(who) = v.one().and_then(|o| o.who).filter(|_| rest.is_empty()).or_else(|| (!rest.is_empty()).then(|| Address::new("", rest))) else { return Some(false) };
-            sender::open(v, who, cx);
+            sender::open(v, who, None, cx);
             true
         }
         "stop-waiting" => {

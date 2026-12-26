@@ -24,7 +24,7 @@ use mailroom_engine::{
     sync::{self, Failure},
 };
 use mailroom_gmail::outside::Outside;
-use mailroom_wire::{Chip, Heading, Paper, Part, Title};
+use mailroom_wire::{Chip, Heading, Paper, Part, People, Title, Who};
 use olo_kit::{
     Bounds, Child, ClickEvent, ClipboardItem, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, ParentElement as _, Pixels, Point, ScrollHandle, SharedString, Styled as _,
     WindowCx, canvas, clipboard, div,
@@ -192,6 +192,8 @@ pub struct Reader {
     early: String,
     /// The messages that were open before the answer took their place.
     folded: Option<HashSet<i64>>,
+    /// The messages that show every address.
+    full: HashSet<i64>,
     /// The room for the mail and its answer.
     area: (f32, f32),
     /// How wide the whole of it is.
@@ -221,6 +223,7 @@ impl Reader {
             deaf: None,
             early: String::new(),
             folded: None,
+            full: HashSet::new(),
             area: (0.0, 0.0),
             wide: 0.0,
         }
@@ -323,6 +326,37 @@ fn heading(m: &Message, a: Option<&Acc>, ring: bool, now: &Zoned, p: &Palette) -
         first: m.line.first.clone(),
         unread: m.line.is(flag::UNREAD),
         starred: m.line.is(flag::STARRED),
+        ..Heading::default()
+    }
+}
+
+/// Who a message is from and to, by the name of their line on the page.
+fn those<'a>(m: &'a Message, line: &str) -> &'a [Address] {
+    let o = &m.line.others;
+    match line {
+        "from" => std::slice::from_ref(&m.line.from),
+        "reply" => m.body.as_ref().map_or(&[], |b| &b.reply_to),
+        "to" => &o.to,
+        "cc" => &o.cc,
+        "bcc" => &o.bcc,
+        _ => &[],
+    }
+}
+
+/// What can be clicked in the heading of the open message `at`: everyone in
+/// it, and the line that shows and hides all of their addresses.
+fn clickable(h: &mut Heading, m: &Message, at: usize, full: bool, now: &Zoned) {
+    h.who = format!("who:{at}:from:0");
+    (h.unfolds, h.full) = (format!("people:{at}"), full);
+    let lines = [("Reply to", "reply"), ("To", "to"), ("Cc", "cc"), ("Bcc", "bcc")];
+    for (word, line) in lines.into_iter().filter(|l| full || l.1 == "reply" && !m.mine()) {
+        let who: Vec<Who> = those(m, line).iter().enumerate().map(|(i, a)| Who { act: format!("who:{at}:{line}:{i}"), name: a.name.clone(), address: a.email.clone() }).collect();
+        if !who.is_empty() {
+            h.people.push(People { word: w(word).into(), who, said: String::new() });
+        }
+    }
+    if full && m.goes.is_none() {
+        h.people.push(People { word: w("Date").into(), who: Vec::new(), said: words::in_full(m.line.at, now) });
     }
 }
 
@@ -344,6 +378,11 @@ fn zoom(m: &Message, s: &Settings) -> f64 {
 }
 
 impl Reader {
+    /// Every open message shows all of its addresses.
+    pub fn is_full(&self) -> bool {
+        self.conv.as_ref().is_some_and(|c| c.messages.iter().filter(|m| m.open).all(|m| self.full.contains(&m.line.n)))
+    }
+
     /// Whether there is something to be done with: it is in the inbox, or it
     /// waits to come back there. (Yes while nobody knows.)
     pub fn in_inbox(&self, book: &Book) -> bool {
@@ -383,10 +422,12 @@ impl Reader {
             (some.len(), Heading { name: count(some.len(), "1 earlier message", "{n} earlier messages"), first: words::list(&names), when: String::new(), ..of })
         });
         let title = Title { subject: if c.subject.is_empty() { w("(no subject)").into() } else { c.subject.clone() }, chips: chips.collect(), earlier };
-        let parts = c.messages.iter().map(|m| {
+        let parts = c.messages.iter().enumerate().map(|(at, m)| {
             let mut heading = heading(m, a, book.several(), now, &p);
             if paper {
                 in_full(&mut heading, m, now);
+            } else if m.open {
+                clickable(&mut heading, m, at, self.full.contains(&m.line.n), now);
             }
             let mut part = Part { heading: Some(heading), folded: !m.open, zoom: zoom(m, &s), subject: m.line.subject.clone(), passed: answer::passed(&m.line.subject), ..Part::default() };
             match &m.body {
@@ -449,6 +490,7 @@ pub fn show<V: Shows>(v: &mut V, id: Option<Id>, cx: &mut Cx<V>) {
 pub fn follow<V: Shows>(v: &mut V, id: Id, cx: &mut Cx<V>) {
     let r = v.reader();
     (r.id, r.conv, r.stands, r.folded) = (Some(id), None, Stands::default(), None);
+    r.full.clear();
     read(v, cx);
 }
 
@@ -1212,6 +1254,13 @@ pub fn command<V: Shows>(v: &mut V, command: &str, cx: &mut Cx<V>) -> Option<boo
             step(v, name == "next-message", cx);
             true
         }
+        "all-addresses" if shows => {
+            let r = v.reader();
+            let open: HashSet<i64> = r.conv.iter().flat_map(|c| &c.messages).filter(|m| m.open).map(|m| m.line.n).collect();
+            r.full = if open.is_subset(&r.full) { HashSet::new() } else { open };
+            renew(v, false);
+            true
+        }
         "night" if shows => {
             v.reader().night ^= true;
             renew(v, false);
@@ -1462,6 +1511,20 @@ pub fn on_page<V: Shows>(v: &mut V, what: OnPage, cx: &mut Cx<V>) {
                     renew(v, false);
                     cx.invalidate();
                 }
+                "people" => {
+                    let r = v.reader();
+                    let Some(n) = rest.parse::<usize>().ok().and_then(|n| Some(r.conv.as_ref()?.messages.get(n)?.line.n)) else { return };
+                    if !r.full.remove(&n) {
+                        r.full.insert(n);
+                    }
+                    renew(v, false);
+                    cx.invalidate();
+                }
+                "who" => {
+                    if let (Some(who), Some(at)) = (someone(v, rest), v.reader_ref().pane.where_is(&act)) {
+                        crate::sender::open(v, who, Some(at), cx);
+                    }
+                }
                 "file" => open_file(v, rest, cx),
                 "save" => save_all(v, rest, cx),
                 "label" => {
@@ -1479,7 +1542,7 @@ pub fn on_page<V: Shows>(v: &mut V, what: OnPage, cx: &mut Cx<V>) {
                     let mail = link.strip_prefix("mailto:").map(|a| a.split('?').next().unwrap_or(a).to_owned());
                     let menu = Menu::new(w("Link"));
                     match mail {
-                        Some(a) => menu.item(w("New Mail to This Address"), format!("new-mail:{a}")).enabled(!v.book().read_only).item(w("Copy Address"), format!("copy-text:{a}")),
+                        Some(a) => to_address(menu, &a, v.book().read_only),
                         None => menu.item(w("Open Link"), format!("open-link:{link}")).item(w("Copy Link"), format!("copy-text:{link}")),
                     }
                 }
@@ -1488,12 +1551,26 @@ pub fn on_page<V: Shows>(v: &mut V, what: OnPage, cx: &mut Cx<V>) {
                     .item(w("Save As…"), format!("file-save:{rest}"))
                     .separator()
                     .item(w("Save All in Downloads"), format!("file-all:{}", rest.split(':').next().unwrap_or("0"))),
+                (None, Some(("who", rest))) if let Some(who) = someone(v, rest) => {
+                    to_address(Menu::new(who.shown().to_owned()), &who.email, v.book().read_only).separator().item(w("Show All"), format!("go:search:from:{} ", who.email))
+                }
                 (None, Some(("label", rest))) => label_menu(v, rest).unwrap_or_else(|| v.menu(cx)),
                 _ => Menu::new(w("Mail")).item(w("Copy"), "copy").key("c").item(w("Select All"), "select-all").separator().submenu(v.menu(cx)),
             };
             v.menu_at(menu, at, cx);
         }
     }
+}
+
+/// Who stands there in a heading: “1:to:0”.
+fn someone<V: Shows>(v: &V, at: &str) -> Option<Address> {
+    let mut at = at.split(':');
+    let m = v.reader_ref().conv.as_ref()?.messages.get(at.next()?.parse::<usize>().ok()?)?;
+    those(m, at.next()?).get(at.next()?.parse::<usize>().ok()?).cloned()
+}
+
+fn to_address(menu: Menu, a: &str, read_only: bool) -> Menu {
+    menu.item(w("New Mail to This Address"), format!("new-mail:{a}")).enabled(!read_only).item(w("Copy Address"), format!("copy-text:{a}"))
 }
 
 fn label_menu<V: Shows>(v: &V, id: &str) -> Option<Menu> {

@@ -2031,3 +2031,6 @@ Fin de semana
 
 For Snooze and Send Later, and for a day that you type without a time.
 Para Posponer y Enviar más tarde, y para un día que escribas sin hora.
+
+All Addresses
+Todas las direcciones

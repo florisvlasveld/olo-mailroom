@@ -2006,3 +2006,6 @@ Weekend
 
 For Snooze and Send Later, and for a day that you type without a time.
 用於「延後」和「稍後傳送」，以及只輸入日期而未寫時間的情況。
+
+All Addresses
+所有地址

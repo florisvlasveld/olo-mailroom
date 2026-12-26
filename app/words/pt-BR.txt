@@ -2025,3 +2025,6 @@ Fim de semana
 
 For Snooze and Send Later, and for a day that you type without a time.
 Para Adiar e Enviar mais tarde, e para um dia digitado sem horário.
+
+All Addresses
+Todos os endereços

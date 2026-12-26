@@ -2025,3 +2025,6 @@ Week-end
 
 For Snooze and Send Later, and for a day that you type without a time.
 Pour « Mettre en attente », « Envoyer plus tard » et un jour saisi sans heure.
+
+All Addresses
+Toutes les adresses

@@ -248,6 +248,21 @@ impl Kept {
     }
 }
 
+/// Which of these messages, the drafts in one conversation of the copy, are
+/// ours: the place of each in `all`. While one is being brought to the
+/// provider it gets another name there, and the copy can hear of that before
+/// our own file does. So what nobody knows is that draft then, and not one
+/// that another program wrote. None: the two files were read at different
+/// moments, and have to be read once more.
+pub fn ours(all: &[Kept], thread: &str, drafts: &[&str]) -> Option<Vec<Option<usize>>> {
+    let known = |id: &str| all.iter().position(|k| k.message() == id);
+    let here = || all.iter().enumerate().filter(|(_, k)| k.thread() == thread);
+    let coming = here().find(|(_, k)| !k.tried.is_empty()).map(|(i, _)| i);
+    let of: Vec<Option<usize>> = drafts.iter().map(|id| known(id).or(coming)).collect();
+    let elsewhere = here().any(|(_, k)| !drafts.contains(&k.message().as_str()));
+    if of.contains(&None) && elsewhere { None } else { Some(of) }
+}
+
 /// A mail that is on its way, or that couldn't go: what a window says of it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Errand {
@@ -752,9 +767,11 @@ impl Post<'_> {
             }
             other => other?,
         };
-        self.own.set_rows("UPDATE drafts SET draft=?2, message=?3, thread=?4, saved=?5, tried='', tries=0 WHERE n=?1", params![k.n, t.draft, t.message, t.thread, k.version])?;
+        self.own.set_rows("UPDATE drafts SET draft=?2, message=?3, thread=?4, saved=?5, tries=0 WHERE n=?1", params![k.n, t.draft, t.message, t.thread, k.version])?;
         (k.there, k.saved, k.tried) = (t, k.version, String::new());
         self.show_there(&k, &old, at)?;
+        // (Only now do the copy and our own file say the same: see `ours`.)
+        self.own.set_rows("UPDATE drafts SET tried='' WHERE n=?1", [k.n])?;
         self.report.changed = true;
         Ok(Some(k))
     }

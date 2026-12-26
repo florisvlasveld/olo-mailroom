@@ -115,7 +115,17 @@ label only (with `MAILROOM_ONLY_LATER=yes` only snoozing, setting aside and Done
 `tools/app-test` runs the whole program on such desktops, several at once. After each test it looks
 for a token in the log, the copy and the settings. A test that has to do with time or the keyboard
 goes ten times, with others beside it, before it counts: on a quiet computer a letter comes faster
-than a test types.
+than a test types. A slow computer finds other faults than a busy one. This gives a test the time of one
+core, for all of its desktop, and several can go side by side:
+
+```sh
+systemd-run --user --scope -q -p CPUQuota=90% tools/app-test a-letter-that-is-held-can-be-written-in-at-once
+```
+
+A test that fails once at GitHub and never here is looked at that way before it is run again. The one above
+failed there once on 2026-12-26, and had passed in each release before. It had found that a letter that was just sent
+could open again as another program's draft, and that ⌘Z then gave that one the keyboard, so that what was typed
+did things to the list.
 
 A release build is tested too, as GitHub does it: with `TSESSION_PROFILE=release`, and `OLO_TREE` for a
 checkout whose `target/release` has Mailroom, `examples/standin`, `olo-app-server`, `olo-bus`,

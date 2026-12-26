@@ -621,7 +621,7 @@ macro_rules! scenes {
             a_conversation_from_before_the_copy a_conversation_by_its_id the_person_decides_what_mail_is moves_and_what_they_leave
             a_mail_goes_once an_answer_stays_in_its_conversation a_lost_answer_never_makes_a_second what_never_left_is_sent_again
             when_nobody_knows_the_person_is_asked a_draft_that_was_changed_elsewhere it_goes_to_whom_the_window_showed send_later send_later_goes_now the_program_ends
-            a_draft_is_thrown_away files_go_along a_draft_of_another_program a_draft_known_by_its_message a_new_from_leaves_the_draft_of_another_program
+            a_draft_is_thrown_away files_go_along a_draft_of_another_program a_draft_known_by_its_message a_draft_with_two_names a_draft_that_was_renamed_between a_new_from_leaves_the_draft_of_another_program
             a_snooze_comes_back_on_top a_snooze_without_a_connection a_label_that_was_made_elsewhere an_answer_to_what_waits who_writes_for_the_first_time
             a_stranger_who_is_not_one nothing_is_changed_when_changes_are_off later_leaves_no_trace_in_all_mail nobody_answers an_invitation_is_answered undo_knows_the_time a_time_for_what_is_not_here }
     };

@@ -470,7 +470,13 @@ impl Hub {
     /// hears how it can be taken back before any window has the new copy.
     /// When changes are off nothing happens to the mail.
     pub fn act(&'static self, ask: Ask, then: impl FnOnce(Did) + Send + 'static) {
-        self.change(
+        self.job(move |desk| self.act_now(desk, ask, then));
+    }
+
+    /// The same as a part of a job.
+    pub fn act_now(&'static self, desk: &mut Desk, ask: Ask, then: impl FnOnce(Did)) {
+        self.change_now(
+            desk,
             move |own, stores, book, did| {
                 let now = clock::seconds();
                 // (First, so that what comes in is sorted by it.)
@@ -505,22 +511,24 @@ impl Hub {
     }
 
     fn change(&'static self, f: impl FnOnce(&Own, &[Kept], &Book, &mut Did) + Send + 'static, then: impl FnOnce(Did) + Send + 'static) {
-        self.job(move |desk| {
-            let mut did = Did::default();
-            let book = self.book();
-            match desk.both() {
-                Ok((own, stores)) => f(own, stores, &book, &mut did),
-                Err(e) => tracing::warn!("Mailroom's own file: {e}"),
-            }
-            // (Who was blocked and isn't now, whatever took it back.)
-            let after = desk.own().and_then(|o| o.choices()).unwrap_or_default();
-            let back: Vec<String> = did.senders.iter().filter(|(e, was)| was.is_blocked() && !after.is_blocked(e)).map(|s| s.0.clone()).collect();
-            if !back.is_empty() {
-                crate::filters::let_back(back);
-            }
-            then(did);
-            self.look(desk);
-        });
+        self.job(move |desk| self.change_now(desk, f, then));
+    }
+
+    fn change_now(&'static self, desk: &mut Desk, f: impl FnOnce(&Own, &[Kept], &Book, &mut Did), then: impl FnOnce(Did)) {
+        let mut did = Did::default();
+        let book = self.book();
+        match desk.both() {
+            Ok((own, stores)) => f(own, stores, &book, &mut did),
+            Err(e) => tracing::warn!("Mailroom's own file: {e}"),
+        }
+        // (Who was blocked and isn't now, whatever took it back.)
+        let after = desk.own().and_then(|o| o.choices()).unwrap_or_default();
+        let back: Vec<String> = did.senders.iter().filter(|(e, was)| was.is_blocked() && !after.is_blocked(e)).map(|s| s.0.clone()).collect();
+        if !back.is_empty() {
+            crate::filters::let_back(back);
+        }
+        then(did);
+        self.look(desk);
     }
 
     /// What the copies say now goes to every window that doesn't have it.

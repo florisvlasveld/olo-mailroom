@@ -487,6 +487,56 @@ pub fn a_draft_known_by_its_message(d: Desk) {
     w.agree();
 }
 
+/// A draft gets another name when it is kept there, and the copy can hear of
+/// that before our own file does. It is still that draft, and never one that
+/// another program wrote.
+pub fn a_draft_with_two_names(d: Desk) {
+    let w = Writer::new(d, |_, _| {});
+    w.at(QUIET).unwrap();
+    let names = |w: &Writer| -> Vec<String> {
+        let lines = w.d.store.conversation(w.d.about("The colour of the hull").thread).unwrap();
+        lines.into_iter().filter(|l| l.is(flag::DRAFT)).map(|l| l.id).collect()
+    };
+    let whose = |w: &Writer, also: &[&str]| {
+        let names = names(w);
+        let all: Vec<&str> = names.iter().map(String::as_str).chain(also.iter().copied()).collect();
+        post::ours(&w.own.drafts().unwrap(), &w.it().thread(), &all)
+    };
+    // Each knows it by the same name, and another one is somebody else's.
+    assert_eq!(names(&w), [w.it().message()]);
+    assert_eq!(whose(&w, &["another"]), Some(vec![Some(0), None]));
+    // It is on its way, and is kept there once more. The answer is lost.
+    w.change(10, |d| d.text = piece("Green, then."));
+    w.send(11);
+    (w.d.lost)("keep");
+    assert!(w.at(12).is_err());
+    w.d.round().unwrap();
+    assert!(!names(&w).contains(&w.it().message()), "{:?}", names(&w));
+    assert_eq!((whose(&w, &[]), w.state()), (Some(vec![Some(0)]), Some(State::Waiting)));
+    // Then both say the same again.
+    w.at(200).unwrap();
+    assert_eq!((w.sent().len(), w.state()), (1, None));
+    w.agree();
+}
+
+/// Our own file and the copy were read at different moments.
+pub fn a_draft_that_was_renamed_between(d: Desk) {
+    let w = Writer::new(d, |_, _| {});
+    w.at(QUIET).unwrap();
+    let (all, thread, was) = (w.own.drafts().unwrap(), w.it().thread(), w.it().message());
+    w.change(10, |d| d.text = piece("Green, then."));
+    w.at(20).unwrap();
+    let is = w.it().message();
+    assert_ne!(was, is);
+    assert_eq!(post::ours(&all, &thread, &[&is]), None);
+    // (A mail that answers nothing got another conversation with it.)
+    let (all_now, thread_now) = (w.own.drafts().unwrap(), w.it().thread());
+    assert_eq!(post::ours(&all_now, &thread_now, &[&was]), None);
+    assert_eq!(post::ours(&all_now, &thread_now, &[&is]), Some(vec![Some(0)]));
+    // In another conversation it is of no account.
+    assert_eq!(post::ours(&all, "another", &[&is]), Some(vec![None]));
+}
+
 /// Another From leaves what the other program wrote where it is.
 pub fn a_new_from_leaves_the_draft_of_another_program(d: Desk) {
     let w = Writer::new(d, |_, _| {});

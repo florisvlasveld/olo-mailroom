@@ -327,7 +327,8 @@ impl Write {
         self.editor.reset(self.doc.text());
         let end = self.doc.text().len();
         self.editor.select(self.doc.text(), end..end);
-        if !typed.is_empty() {
+        // (A space is something too.)
+        if !typed.text().is_empty() {
             let change = self.doc.insert_doc(end..end, &typed, end..end, "Typing");
             let to = change.removed.start + change.inserted;
             self.changed(change, to..to);

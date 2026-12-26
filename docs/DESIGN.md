@@ -180,6 +180,9 @@ to keep it in the conversation. The original goes along as it was.
 
 **Drafts.** Here at each pause, in Gmail after 5 seconds without a change and on closing. A
 draft that was also changed on the phone isn't overwritten: the letter asks which of the two to keep.
+Each time Gmail keeps a draft it gives it another ID. Our own file and the copy of the account are two
+files, so for a moment they can know it by two names. `post::ours` says which drafts of a conversation
+are ours, also then. Nothing else may decide that a draft is another program's.
 
 ## 8. Writing
 

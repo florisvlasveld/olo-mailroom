@@ -22,7 +22,7 @@ use olo_sync::Mutex;
 
 use crate::{
     at::{At, Mailbox},
-    hub::{Ask, Book, Did, Told, hub},
+    hub::{Ask, Book, Desk, Did, Told, hub},
     lay::Id,
     words::{count, w},
 };
@@ -275,15 +275,18 @@ pub fn about(what: About, who: &[String], book: &Book) {
 }
 
 /// Finishes a conversation because its answer goes: one step for both.
-pub fn done_with(on: On, at: &At, letter: Reply) {
+/// `then` runs when that step is there, and before any window says that the
+/// letter goes: from that moment on ⌘Z has something to take back.
+pub fn done_with(desk: &mut Desk, on: On, at: &At, letter: Reply, then: impl FnOnce()) {
     let book = hub().book();
     let shown = Shown { thread: on.id.thread, upto: on.upto };
     let verb = Act::Done.verb(&on.id.account, &book, at).filter(|_| book.may(&on.id.account));
     let mail = verb.map(|v| (on.id.account.to_string(), v, vec![shown])).into_iter().collect();
-    hub().act(Ask { mail, ..Ask::default() }, move |did| {
+    hub().act_now(desk, Ask { mail, ..Ask::default() }, move |did| {
         let name = if did.is_empty() { w("Send") } else { w("Send and Done") };
         steps(|s| s.done(name, Back { did, letter: Some(letter) }));
         hub().steps_changed();
+        then();
     });
 }
 

@@ -1,7 +1,10 @@
 //! A conversation, read from the copy and made ready to show. It happens
 //! away from the window.
 
-use std::{collections::HashSet, sync::Arc};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+};
 
 use mailroom_engine::mail::At as Where;
 use mailroom_engine::{
@@ -12,7 +15,7 @@ use mailroom_engine::{
     mail::{self, Body as Text, File, Head, Leave, Mail, Picture},
     model::{Address, Group, Role, flag},
     own::{Choices, Time},
-    post::{Kept, State},
+    post::{self, Kept, State},
     provider::Alias,
     store::{Kept as Copied, Line, Store, Trouble},
 };
@@ -117,13 +120,35 @@ pub enum Begun {
     Theirs(i64),
 }
 
-/// What is known here about the drafts of a conversation.
-fn drafts(desk: &mut Desk, id: &Id, lines: &[Line]) -> Vec<Kept> {
-    if !lines.iter().any(|l| l.is(flag::DRAFT)) {
-        return Vec::new();
+/// The messages of a conversation, and what is known here about the drafts
+/// among them, by the number of their message.
+type Known = (Vec<Line>, HashMap<i64, Kept>);
+
+fn lines(desk: &mut Desk, id: &Id) -> Result<Option<Known>, Trouble> {
+    let mut left = 3;
+    loop {
+        let Some(store) = desk.store(&id.account) else { return Ok(None) };
+        let mut lines = store.conversation(id.thread)?;
+        let drafts: Vec<&Line> = lines.iter().filter(|l| l.is(flag::DRAFT)).collect();
+        if drafts.is_empty() {
+            return Ok(Some((lines, HashMap::new())));
+        }
+        let thread = store.thread_id(id.thread)?.unwrap_or_default();
+        let all: Vec<Kept> = desk.own().and_then(|o| o.drafts()).unwrap_or_default().into_iter().filter(|k| k.account == *id.account).collect();
+        left -= 1;
+        let names: Vec<&str> = drafts.iter().map(|l| l.id.as_str()).collect();
+        let of = match post::ours(&all, &thread, &names) {
+            Some(of) => of,
+            None if left > 0 => continue,
+            // (It isn't that: another program changed the draft.)
+            None => names.iter().map(|id| all.iter().position(|k| k.message() == *id)).collect(),
+        };
+        let kept: HashMap<i64, Kept> = drafts.iter().zip(&of).filter_map(|(l, i)| Some((l.n, all[(*i)?].clone()))).collect();
+        // (With both names in the copy it is there twice, and shows once.)
+        let twice: Vec<i64> = drafts.iter().enumerate().filter(|(at, _)| of[*at].is_some() && of[at + 1..].contains(&of[*at])).map(|(_, l)| l.n).collect();
+        lines.retain(|l| !twice.contains(&l.n));
+        return Ok(Some((lines, kept)));
     }
-    let all = desk.own().and_then(|o| o.drafts()).unwrap_or_default();
-    all.into_iter().filter(|k| k.account == *id.account && lines.iter().any(|l| l.id == k.message())).collect()
 }
 
 /// Whom an answer to this message goes to, in short names.
@@ -183,11 +208,9 @@ pub struct Stands {
 
 /// Reads a conversation, with the text of the messages that are open.
 pub fn read(desk: &mut Desk, choices: &Choices, id: &Id, stands: &Stands, dark: bool) -> Result<Option<Conv>, Trouble> {
+    let Some((mut lines, kept)) = lines(desk, id)? else { return Ok(None) };
     let Some(store) = desk.store(&id.account) else { return Ok(None) };
-    let mut lines = store.conversation(id.thread)?;
-    let kept = drafts(desk, id, &lines);
-    let Some(store) = desk.store(&id.account) else { return Ok(None) };
-    let of_line = |l: &Line| kept.iter().find(|k| k.message() == l.id);
+    let of_line = |l: &Line| kept.get(&l.n);
     let (Some(first), Some(last)) = (lines.first(), lines.last()) else { return Ok(None) };
     let places = store.places()?;
     let of = store.places_of(id.thread)?;

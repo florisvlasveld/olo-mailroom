@@ -62,14 +62,14 @@ pub fn send(go: Go, then: impl FnOnce(Result<(), String>) + Send + 'static) {
         match done {
             Ok(Some(k)) => {
                 *LATER.lock().unwrap() = go.later.map(|_| (go.n, now + wait));
-                then(Ok(()));
                 let letter = Reply { n: go.n, account: go.account, thread: k.thread(), window: go.window };
                 let name = if go.later.is_some() { w("Send Later") } else { w("Send") };
                 match go.done {
-                    Some((on, at)) => acts::done_with(on, &at, letter),
+                    Some((on, at)) => acts::done_with(desk, on, &at, letter, || then(Ok(()))),
                     None => {
                         acts::steps(|s| s.done(name, Back { did: Did::default(), letter: Some(letter) }));
                         hub().steps_changed();
+                        then(Ok(()));
                     }
                 }
             }

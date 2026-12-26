@@ -252,6 +252,8 @@ pub fn begin(desk: &mut Desk, book: &Book, why: &Why) -> Result<Letter, String> 
             let thread = s.thread_id(line.thread).map_err(bad)?.unwrap_or_default();
             let known = desk.own().and_then(Own::drafts).map_err(bad)?.into_iter().find(|k| k.account == *account && k.message() == line.id);
             let k = match known {
+                // (It was sent since.)
+                Some(k) if !k.is_open() => return Err(gone()),
                 Some(k) => k,
                 None => take_up(desk, &l.mine, account, &line.id, &thread, line.at / 1000, &raw).map_err(bad)?,
             };

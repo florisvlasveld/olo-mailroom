@@ -1273,7 +1273,9 @@ def a_letter_comes_back():
     t.key(TAB)
     t.type("The boat")
     t.key(TAB)
-    t.writes("Before the upgrade, a half sent", "New Mail")
+    # (Its window takes the subject as its name, sooner or later.)
+    t.wait("its name", lambda: t.d.window("The boat"))
+    t.writes("Before the upgrade, a half sent", "The boat")
     p.send_signal(signal.SIGURG)
     t.wait("the letter", lambda: t.d.window("The boat") and "a half sent" in (t.written("The boat") or ""))
     t.writes("ence.", "The boat")
@@ -1605,6 +1607,37 @@ def a_letter_that_is_held_can_be_written_in_at_once():
         assert all("drafts" in c[1] or any(p in json.dumps(c[2]) for p in ("INBOX", "UNREAD")) for c in t.changes()[n:]), t.changes()[n:]
     assert "B it is, so be it and done." in t.written(), t.written()
     assert t.went() == 0
+
+
+@test
+def a_letter_on_its_way_stays_one_letter():
+    """Gmail has the draft, and we never heard so: the copy knows it by a name
+    that our own file doesn't. It isn't somebody else's, that would open once
+    the letter has gone. Then ⌘Z gave that one the keyboard, and what was
+    typed did things to the list."""
+    t = yield T("two-names", "--set", '{"undo_send": 30}')
+    t.whole()
+    t.tell(fault={"kind": "lost", "path": "drafts", "always": True})
+    t.answers("Mona Visser", "Cover, second round", text="B it is")
+    t.wait("Gmail to have it", lambda: any("drafts" in c[1] for c in t.changes()))
+    t.sync()
+    t.key(CTRL, SHIFT, ENTER)
+    t.sees("Sending “Re: Cover, second round”")
+    t.sync()
+    assert t.written() is None, t.written()
+    n = len(t.changes())
+    t.key(CTRL, Z)
+    t.type(" and done.")
+    t.wait("all of it", lambda: "B it is and done." in (t.written() or ""))
+    assert t.row("Mona Visser", "Cover, second round")
+    assert all("drafts" in c[1] or "UNREAD" in json.dumps(c[2]) and "INBOX" not in json.dumps(c[2]) for c in t.changes()[n:]), t.changes()[n:]
+    # It goes, and once.
+    t.tell(clear=True)
+    t.key(CTRL, SHIFT, ENTER)
+    t.press("Button", "Send Now")
+    t.wait("it to be sent", lambda: t.went() == 1, 40)
+    t.sync()
+    assert t.written() is None and t.went() == 1, t.written()
 
 
 @test

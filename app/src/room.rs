@@ -309,6 +309,7 @@ fn look() -> Look {
         size: 13.,
         space: 1.,
         print: false,
+        bare: false,
         words: mailroom_wire::Words { save_all: c("Save All"), ..Default::default() },
     }
 }
@@ -715,6 +716,102 @@ mod tests {
         // A click on the sign opens it, in that message alone.
         p.click(12. + 14., at[1].top + 40. + 17.);
         p.until(|t| matches!(t, Told::Laid { parts, .. } if parts[1].height > 500. && parts[0].height < 120.).then_some(()));
+    }
+
+    /// The words on the page, one after another, for each of these mails: its
+    /// subject, and its HTML.
+    fn read(mails: &[(&str, String)]) -> Vec<String> {
+        let (tell, heard) = mpsc::channel();
+        let words = mailroom_wire::Words { forwarded: "PASSED".into(), to: "to {}".into(), ..Default::default() };
+        let engine = Engine::for_paper(Look { print: true, words, ..look() }, (700, 2000, 1.), move |said| _ = tell.send(said));
+        let one = |(n, (subject, html)): (usize, &(&str, String))| {
+            let part = Part { subject: (*subject).into(), passed: mailroom_engine::answer::passed(subject), designed: false, ..part(html) };
+            engine.ask(Ask::Show { page: n as u64 + 1, title: Title::default(), parts: vec![part] });
+            engine.ask(Ask::Sheets);
+            let mut words = None;
+            loop {
+                match heard.recv_timeout(Duration::from_secs(20)).unwrap() {
+                    Said::Told(Told::Sheets { sheets }) => words = Some(sheets.iter().flat_map(|s| s.words.iter().map(|w| w.text.clone())).collect::<Vec<_>>().join(" ")),
+                    // (Its picture comes after its words.)
+                    Said::Sheet(..) if words.is_some() => return words.unwrap(),
+                    Said::Ended(why) => panic!("{why}"),
+                    _ => {}
+                }
+            }
+        };
+        mails.iter().enumerate().map(one).collect()
+    }
+
+    #[test]
+    fn a_mail_that_was_passed_on_has_a_card() {
+        let text = "See below.\n\n---------- Forwarded message ---------\nFrom: Jo Post <jo@post.example>\nDate: Thu, 24 Dec 2026 at 16:01\nSubject: The quay\nTo: Mona <mona@harbour.example>,\n  Eva <eva@harbour.example>\n\n\nHello all,\nTo: is a word too.";
+        let outlook = "<b>From:</b> Jo Post &lt;jo@post.example&gt;<br><b>Sent:</b> Thursday, 24 December 2026 16:01<br><b>To:</b> Mona &lt;mona@harbour.example&gt;<br><b>Subject:</b> The quay";
+        let mails = [
+            ("Fwd: The quay", "<div dir=ltr>See below.<br><br><div class=gmail_quote><div dir=ltr class=gmail_attr>---------- Forwarded message ---------<br>Van: <strong class=gmail_sendername dir=auto>Jo Post</strong> <span dir=auto>&lt;<a href='mailto:jo@post.example'>jo@post.example</a>&gt;</span><br>Date: do 24 dec 2026 om 16:01<br>Subject: The quay<br>To: Mona &lt;<a href='mailto:mona@harbour.example'>mona@harbour.example</a>&gt;<br></div><br><br><div dir=ltr>Hello all,</div></div></div>".to_owned()),
+            // Apple's, with another subject than the mail has now.
+            ("For you", "<body>See below.<br><div><br><blockquote type=cite><div>Begin forwarded message:</div><br><div style='margin:0'><span><b>From: </b></span><span>Jo Post &lt;jo@post.example&gt;<br></span></div><div><span><b>Subject: </b></span><span><b>The quay</b><br></span></div><div><span><b>Date: </b></span><span>24 December 2026 at 16:01:10 CET<br></span></div><div><span><b>To: </b></span><span>Mona &lt;mona@harbour.example&gt;<br></span></div><br><div><div>Hello all,</div></div></blockquote></div></body>".into()),
+            // Outlook's on the web, and the one with windows. Only the subject
+            // says that it isn't an answer.
+            ("FW: The quay", format!("<div class=elementToProof>See below.</div><div id=appendonsend></div><hr><div id=divRplyFwdMsg dir=ltr><font>{outlook}</font><div>&nbsp;</div></div><div>Hello all,</div>")),
+            ("Fw: The quay", format!("<div class=WordSection1><p class=MsoNormal>See below.<o:p></o:p></p><div><div style='border:none;border-top:solid #E1E1E1 1.0pt'><p class=MsoNormal>{outlook}<br><b>Importance:</b> High<o:p></o:p></p></div></div><p class=MsoNormal><o:p>&nbsp;</o:p></p><p class=MsoNormal>Hello all,</p></div>")),
+            ("Fwd: The quay", "<p>See below.</p><div class=moz-forward-container><br><br>-------- Forwarded Message --------<table class=moz-email-headers-table><tbody><tr><th>Subject: </th><td>The quay</td></tr><tr><th>Date: </th><td>Thu, 24 Dec 2026 16:01:10 +0100</td></tr><tr><th>From: </th><td>Jo Post <a href='mailto:jo@post.example'>&lt;jo@post.example&gt;</a></td></tr><tr><th>To: </th><td>Mona &lt;mona@harbour.example&gt;</td></tr></tbody></table><br><br>Hello all,</div>".into()),
+            ("Fwd: The quay", mailroom_engine::clean::text(text, false)),
+        ];
+        let said = read(&mails);
+        for (said, wants) in said.iter().zip([
+            "See below. Jo Post jo@post.example do 24 dec 2026 om 16:01 · to Mona <mona@harbour.example> PASSED Hello all,",
+            "See below. Jo Post jo@post.example The quay 24 December 2026 at 16:01:10 CET · to Mona <mona@harbour.example> PASSED Hello all,",
+            "See below. Jo Post jo@post.example Thursday, 24 December 2026 16:01 · to Mona <mona@harbour.example> PASSED Hello all,",
+            "See below. Jo Post jo@post.example Thursday, 24 December 2026 16:01 · to Mona <mona@harbour.example> PASSED Importance: High Hello all,",
+            "See below. Jo Post jo@post.example Thu, 24 Dec 2026 16:01:10 +0100 · to Mona <mona@harbour.example> PASSED Hello all,",
+            "See below. Jo Post jo@post.example Thu, 24 Dec 2026 at 16:01 · to Mona <mona@harbour.example>, Eva <eva@harbour.example> PASSED Hello all, To: is a word too.",
+        ]) {
+            assert_eq!(said, wants);
+        }
+        // Mailroom's own, in every language it speaks.
+        // (Two of these words are Olo's.)
+        let own = |english: &str| crate::words::everywhere(english).into_iter().map(|(_, said)| said.to_owned()).collect::<Vec<_>>();
+        let olos = |english: &str| {
+            let said = |code| {
+                let all = std::fs::read_to_string(format!("{}/../../data/words/{code}.txt", env!("CARGO_MANIFEST_DIR"))).unwrap();
+                all.split_once(&format!("\n{english}\n")).unwrap_or_else(|| panic!("{code} has no {english}")).1.lines().next().unwrap().to_owned()
+            };
+            crate::words::everywhere("From").into_iter().map(|(code, _)| said(code)).collect::<Vec<_>>()
+        };
+        let words = [own("Forwarded message"), own("From"), olos("Date"), olos("Subject"), own("To"), own("Cc")];
+        let ours: Vec<[String; 6]> = (0..words[0].len()).map(|n| std::array::from_fn(|i| words[i][n].clone())).collect();
+        let own = |w: &[String; 6]| {
+            let lines = [(1, "Jo Post <jo@post.example>"), (2, "16:01"), (3, "The quay"), (4, "Mona"), (5, "Eva")].map(|(n, said)| (w[n].clone(), said.to_owned()));
+            let mail = mailroom_engine::mail::Mail::read(b"Subject: The quay\r\n\r\nHello all,", false);
+            ("The quay", mailroom_engine::answer::quote(&mail, &mailroom_engine::answer::Above::Forward(&w[0], &lines)).html)
+        };
+        for (said, w) in read(&ours.iter().map(own).collect::<Vec<_>>()).iter().zip(&ours) {
+            assert_eq!(said, "Jo Post jo@post.example 16:01 · to Mona, Eva PASSED Hello all,", "{w:?}");
+        }
+    }
+
+    /// An answer to such a mail folds as any other does, and what only looks
+    /// like one stays as it is.
+    #[test]
+    fn an_answer_has_no_card() {
+        let lines = "From: Jo Post &lt;jo@post.example&gt;<br>Sent: Thursday<br>To: Mona<br>Subject: The quay";
+        let passed = format!("<div class=gmail_quote>---------- Forwarded message ---------<br>{lines}<br><br><div style='height:500px'>Hello</div></div>");
+        let mails = [
+            ("Re: Fwd: The quay", format!("<div>Yes.</div><div class=gmail_quote><div class=gmail_attr>On Monday Eva wrote:</div><blockquote class=gmail_quote>{passed}</blockquote></div>")),
+            ("RE: The quay", format!("<div>Yes.</div><div id=appendonsend></div><div id=divRplyFwdMsg>{lines}</div><div style='height:500px'>Hello</div>")),
+            ("The quay", format!("<div>{lines}</div><div style='height:500px'>Hello</div>")),
+            // It can't be read who wrote it. It shows all the same.
+            ("FW: The quay", "<div>See below.</div><div id=appendonsend></div><div id=divRplyFwdMsg>Od koho: Jo Post</div><div style='height:500px'>Hello</div>".into()),
+            ("Fwd: The quay", passed),
+        ];
+        let mut p = Page::new();
+        let parts = mails.iter().map(|(s, html)| Part { subject: (*s).into(), passed: mailroom_engine::answer::passed(s), ..part(html) }).collect();
+        p.ask(Ask::Show { page: 1, title: Title::default(), parts });
+        let at = p.whole(1);
+        for (i, folds) in [true, true, false, false, false].into_iter().enumerate() {
+            assert_eq!(at[i].height < 120., folds, "{i}: {:?}", at[i]);
+        }
+        assert_eq!(read(&mails[2..3]), ["From: Jo Post <jo@post.example> Sent: Thursday To: Mona Subject: The quay Hello"]);
     }
 
     /// Mail without colours takes those of the desktop, in the dark too. A

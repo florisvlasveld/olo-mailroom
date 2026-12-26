@@ -59,7 +59,7 @@ fn look() -> Look {
         size: 13.0,
         space: 1.0,
         print: true,
-        words: Words { left_out: w("Quoted text left out").into(), ..Words::default() },
+        words: Words { left_out: w("Quoted text left out").into(), forwarded: w("Forwarded message").into(), to: w("to {}").into(), ..Words::default() },
         ..crate::pane::look()
     }
 }

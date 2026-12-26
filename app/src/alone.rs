@@ -294,10 +294,7 @@ impl Alone {
                 v.menu_at(menu, e.position(), cx);
             })
         };
-        let snooze = cx.listener(|v: &mut Alone, e: &ClickEvent, cx| {
-            let menu = crate::more::snooze_menu(v.one().as_ref());
-            v.menu_at(menu, e.position(), cx);
-        });
+        let snooze = cx.listener(|v: &mut Alone, e: &ClickEvent, cx| _ = crate::more::snooze(v, Some(e.position()), cx));
         let more = cx.listener(|v: &mut Alone, e: &ClickEvent, cx| {
             let menu = v.message_menu(cx);
             v.menu_at(menu, e.position(), cx);

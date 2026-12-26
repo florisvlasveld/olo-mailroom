@@ -21,8 +21,7 @@ use crate::{
     lay::Looking,
     list,
     marks::{self, Mark},
-    more, outbox,
-    reader::{self, Shows as _},
+    more, outbox, reader,
     settings::{List, Side},
     side, welcome,
     win::{BESIDE, FULL, MAIL, Main, Msg, STRIP, Spot},
@@ -239,6 +238,15 @@ fn list_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
         let all = Button::new(w("Accept All")).id("accept-all").beside(style::PLAIN_SIZE).enabled(v.laid.others.iter().any(|o| !o)).on_click(does(cx, "accept-all"));
         return row.child(tool("back", w("Back to the Inbox"), Mark::Left, does(cx, "back"))).child(title(v.at.name(&v.book))).child(space()).child(all).into_element();
     }
+    if let Some(g) = v.only {
+        // The page of a kind, with what does something to all of it.
+        let (all, unread) = v.laid.kinds.get(&g).copied().unwrap_or_default();
+        let done = tool("all-done", w("Mark All Done"), Mark::Tick, does_that(cx, format!("kind-done:{}", acts::kind_word(g)))).enabled(v.at.may(&v.book) && v.at.is_inbox());
+        let said = if unread > 0 { count(unread, "1 unread", "{n} unread") } else { count(all, "1 conversation", "{n} conversations") };
+        row = row.child(tool("back", w("Back to the Inbox"), Mark::Left, does(cx, "back"))).child(done).child(title(acts::kind(g)));
+        row = if wide > 420.0 { row.child(div().ml(px(8.0)).flex_1().min_w_0().child(remark(said))) } else { row.child(space()) };
+        return ends(v, row, wide, cx).into_element();
+    }
     row = row.child(title(if search { w("Search") } else { v.at.name(&v.book) }));
     let from = v.place_words();
     if !from.is_empty() && wide > 380.0 {
@@ -276,10 +284,13 @@ fn list_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
             row = row.child(space());
         }
     }
-    // (The mail beside it has the field for search. This is the other end of
-    // the line.)
+    ends(v, row, wide, cx).into_element()
+}
+
+/// New Mail, and the field for search when no mail stands beside the list.
+fn ends(v: &mut Main, mut row: Element, wide: f32, cx: &mut Cx<Main>) -> Element {
     let may = !v.book.read_only;
-    if !search {
+    if !v.at.is_search() {
         let new = if wide > 330.0 {
             Button::new(w("New Mail")).id("new-mail").beside(style::PLAIN_SIZE).enabled(may).on_click(does(cx, "new-mail")).into_element()
         } else {
@@ -291,7 +302,7 @@ fn list_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
         let find = if wide > 640.0 { find_field(cx, v, 200.0) } else { tool("find", w("Search"), Mark::Find, does(cx, "find")).into_element() };
         row = row.child(find);
     }
-    row.into_element()
+    row
 }
 
 /// Where was looked, and whether it goes on.
@@ -332,10 +343,7 @@ fn mail_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
         // Done with its word come after all of them.)
         let room = wide - if over { 32.0 } else { 0.0 };
         if room > 360.0 && left.fits(2.0 * SIGN_BUTTON + m::TIGHT) {
-            let snooze = cx.listener(|v: &mut Main, e: &ClickEvent, cx| {
-                let menu = more::snooze_menu(v.one().as_ref());
-                v.menu_at_point(menu, e.position(), cx);
-            });
+            let snooze = cx.listener(|v: &mut Main, e: &ClickEvent, cx| _ = more::snooze(v, Some(e.position()), cx));
             row = row.child(tool("set-aside", w("Set Aside"), Mark::Aside, does(cx, "set-aside")).enabled(may && !gone));
             row = row.child(tool("snooze", w("Snooze"), Mark::Clock, snooze).enabled(may && !gone));
         }
@@ -378,11 +386,8 @@ fn several(v: &mut Main, cx: &mut Cx<Main>) -> Element {
     let unread = acts::any_unread(&v.on());
     let row = |a: Button, b: Button| div().flex().flex_row().gap(px(m::SPACING)).child(a).child(b);
     let read = if unread { w("Mark as Read") } else { w("Mark as Unread") };
-    let at = cx.listener(|v: &mut Main, e: &ClickEvent, cx| {
-        let menu = more::snooze_menu(None);
-        v.menu_at_point(menu, e.position(), cx);
-    });
-    let snooze = Button::new(w("Snooze")).id("all-snooze").menu().enabled(may).min_width(124.0).on_click(at);
+    let at = cx.listener(|v: &mut Main, e: &ClickEvent, cx| _ = more::snooze(v, Some(e.position()), cx));
+    let snooze = Button::new(w("Snooze…")).id("all-snooze").enabled(may).min_width(124.0).on_click(at);
     div()
         .size_full()
         .flex()

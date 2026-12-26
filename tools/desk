@@ -12,6 +12,8 @@
   desk tell NAME JSON               tells the stand-in something (gmail/src/standin/mod.rs)
   desk others NAME                  someone with a known name and another address writes, and one that names others only
   desk strangers NAME               two people who never wrote before write to the studio
+  desk answers NAME WORD            what the person said in Datebook to the invitation to the spring fair,
+                                    as Google has it: accepted, declined, tentative or needsAction
   desk shell NAME                   starts Olo's notifications and Deskbar there (build them in
                                     the checkout first: cargo build -p olo-notifications -p olo-deskbar)
   desk quit NAME                    closes the app; the desktop stays
@@ -27,7 +29,7 @@ desktop has a home, a bus and a runtime folder of its own, and the app
 gets the stand-in's address, its accounts and its sign-ins.
 OLO_TREE names the Olo checkout that tools/build made (work/olo-TAG).
 """
-import json, os, shutil, signal, socket, subprocess, sys, time, urllib.request
+import contextlib, json, os, shutil, signal, socket, sqlite3, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -85,6 +87,17 @@ def others(api):
 def strangers(api):
     for s in STRANGERS:
         tell(api, {"deliver": {"account": "sam@harbour.example", **s}})
+
+
+def answers(own, word):
+    """Datebook writes its copy, and then touches the file that says so."""
+    folder, who = Path(own["XDG_DATA_HOME"]) / "datebook", "sam@harbour.example"
+    at = lambda hour: {"dateTime": f"2027-01-14T{hour}:00:00+01:00", "timeZone": "Europe/Amsterdam"}
+    event = {"id": "fair", "iCalUID": "fair-2027@example.com", "summary": "Plan the spring fair", "status": "confirmed", "start": at(15), "end": at(16),
+             "attendees": [{"email": who, "self": True, "responseStatus": word}]}
+    with contextlib.closing(sqlite3.connect(folder / "copy.db")) as db, db:
+        db.execute("INSERT OR REPLACE INTO events(account, calendar, id, json, standing, change) VALUES(?, ?, 'fair', ?, 0, 1)", (who, who, json.dumps(event)))
+    (folder / "changed").write_bytes(b"")
 
 
 STUB = """from pathlib import Path
@@ -295,6 +308,8 @@ def main():
         filters(d.env())
     elif verb == "strangers":
         strangers(d.env()["OLO_GOOGLE_API"])
+    elif verb == "answers":
+        answers(d.own(), args[0])
     elif verb == "shell":
         bus = d.own()["DBUS_SESSION_BUS_ADDRESS"]
         ts("run", name, BIN / "olo-notifications", "--bus", bus, stdout=subprocess.DEVNULL)

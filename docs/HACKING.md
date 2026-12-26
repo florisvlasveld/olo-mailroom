@@ -231,6 +231,7 @@ looks in the kit's source for what only a newer one has.
 The engine is made apart, by `.github/workflows/engine.yml`, and kept as the release
 `engine-VERSION` of the repository. That has to be there before `build.yml` can work. For a new
 WebKit, change `VERSION` and `SHA256` in `tools/engine`, start `engine.yml`, and then `build.yml`.
+`newer-engine.yml` looks once a day whether there is one, and opens an issue.
 `tools/engine pack` and `unpack` do here what the two do there.
 
 The engine is built on Fedora 44 and has to run elsewhere. Fedora 45 and Arch have a newer ICU and

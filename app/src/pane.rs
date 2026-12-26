@@ -70,7 +70,8 @@ pub struct Pane {
     /// Where the messages are on the page, and what of ours can be clicked.
     pub places: Vec<Place>,
     pub things: Vec<Thing>,
-    /// The words on it, for agents.
+    /// What it is and the words on it, for agents.
+    pub name: SharedString,
     pub said: SharedString,
     /// How high the page is and how far down it shows.
     height: f64,
@@ -113,8 +114,16 @@ pub fn look() -> Look {
         size: f64::from(sizes().plain()) + 1.0,
         space: sizes().space(),
         print: false,
+        bare: false,
         button: [css(olo_theme::mix(p.control_background, p.document_text, 0.45)), css(face(0.08)), css(face(0.0))],
-        words: Words { save_all: w("Save All").into(), quoted: w("Quoted text").into(), remove: w("Remove").into(), ..Words::default() },
+        words: Words {
+            save_all: w("Save All").into(),
+            quoted: w("Quoted text").into(),
+            remove: w("Remove").into(),
+            forwarded: w("Forwarded message").into(),
+            to: w("to {}").into(),
+            ..Words::default()
+        },
     }
 }
 
@@ -137,6 +146,7 @@ impl Pane {
             parts: Vec::new(),
             places: Vec::new(),
             things: Vec::new(),
+            name: w("Conversation"),
             said: SharedString::default(),
             height: 0.,
             top: 0.,
@@ -491,7 +501,7 @@ pub fn body<V: Holds>(v: &mut V, cx: &mut Cx<V>) -> Element {
         // (Its ground is the whole pane's, below: a page on whole points may
         // end a device pixel before it.)
         g.place_external(p.surface, place(whole, p.drawn, g.scale_factor()));
-        agent::record(g, agent::Node { role: "Document", name: Some(w("Conversation")), value: Some(p.said.clone()), bounds: whole, enabled: true, ..Default::default() });
+        agent::record(g, agent::Node { role: "Document", name: Some(p.name.clone()), value: Some(p.said.clone()), bounds: whole, enabled: true, ..Default::default() });
         // What of ours can be clicked there. (It is in the picture, so
         // nothing else tells an agent.)
         for t in &p.things {

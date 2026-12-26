@@ -775,9 +775,6 @@ Goes To
 No time
 कोई समय नहीं
 
-came back
-वापस आया
-
 back {}
 वापसी: {}
 
@@ -1302,6 +1299,37 @@ Labels and More
 
 Templates
 टेम्पलेट
+
+Write or paste HTML here
+यहाँ HTML लिखें या पेस्ट करें
+
+This HTML can’t be read for certain, so only its words are sent.
+यह HTML निश्चित रूप से पढ़ा नहीं जा सकता, इसलिए केवल इसका टेक्स्ट भेजा जाता है।
+
+{n} pictures aren’t on the web, so others won’t see them.
+one: {n} तस्वीर वेब पर नहीं है, इसलिए दूसरे उसे नहीं देखेंगे।
+other: {n} तस्वीरें वेब पर नहीं हैं, इसलिए दूसरे उन्हें नहीं देखेंगे।
+
+Many mail programs leave out style sheets.
+कई मेल प्रोग्राम स्टाइल शीट छोड़ देते हैं।
+
+As others see it
+दूसरों को ऐसा दिखता है
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+टेक्स्ट, लिंक और उनका रूप बना रहेगा। तस्वीरें और लेआउट हट जाएँगे।
+
+Edit This Signature as Text?
+इस हस्ताक्षर को टेक्स्ट के रूप में संपादित करें?
+
+Edit as Text
+टेक्स्ट के रूप में संपादित करें
+
+Edit as HTML
+HTML के रूप में संपादित करें
+
+New from Gmail’s Signature
+Gmail के हस्ताक्षर से नया
 
 New Signature
 नया हस्ताक्षर
@@ -1952,3 +1980,48 @@ Set Aside [mailbox]
 
 Mail
 मेल
+
+came back {}
+वापस आया: {}
+
+Labels in the List
+सूची में लेबल
+
+Show Labels
+लेबल दिखाएँ
+
+Show in the List
+सूची में दिखाएँ
+
+This Week
+इस सप्ताह
+
+Last Week
+पिछला सप्ताह
+
+Times…
+समय…
+
+Times for Later
+बाद के लिए समय
+
+This Weekend
+इस सप्ताहांत
+
+Next Weekend
+अगला सप्ताहांत
+
+Morning
+सुबह
+
+Afternoon
+दोपहर
+
+Evening
+शाम
+
+Weekend
+सप्ताहांत
+
+For Snooze and Send Later, and for a day that you type without a time.
+“बाद में याद दिलाएँ” और “बाद में भेजें” के लिए, और बिना समय लिखे दिन के लिए।

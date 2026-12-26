@@ -159,9 +159,14 @@ impl Invitation {
         (!uid.trim().is_empty() && !uid.contains('\0')).then(|| Said { me: me.email, uid, start, begins: self.begins(), answer, note: c.text("COMMENT").unwrap_or_default().trim().replace('\0', "") })
     }
 
+    /// It is there to be answered.
+    pub fn can_answer(&self) -> bool {
+        self.method == Method::Asks && !self.is_cancelled() && self.organizer().is_some()
+    }
+
     /// It waits for an answer: it was asked, and it isn't over.
     pub fn asks(&self, now: &Zoned) -> bool {
-        self.method == Method::Asks && !self.is_cancelled() && self.organizer().is_some() && self.when(now).1 > *now
+        self.can_answer() && self.when(now).1 > *now
     }
 
     /// The answer as a calendar part. `me` is the address that was invited,

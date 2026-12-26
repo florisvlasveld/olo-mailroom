@@ -4,6 +4,7 @@
 mod look;
 pub mod open;
 pub mod people;
+mod sign;
 mod text;
 
 use std::{
@@ -36,12 +37,14 @@ use crate::{
     begin::{self, Drawn, Letter, THEIRS, Why},
     forms,
     hub::hub,
+    later,
     outbox::{self, Go},
     rich::{
         self, Doc,
         doc::{self, Align, Change, List, Style},
         table,
     },
+    settings::Settings,
     words::{self, w},
 };
 use text::{Pasted, Text};
@@ -1380,7 +1383,8 @@ impl Write {
             }
             "send-later" => {
                 let doer = Mutex::new(cx.doer());
-                forms::later(move |at| _ = doer.lock().unwrap().run(move |v: &mut Write, cx| v.send(v.about.is_some(), Some(at), cx)));
+                let send = move |at| _ = doer.lock().unwrap().run(move |v: &mut Write, cx| v.send(v.about.is_some(), Some(at), cx));
+                later::open(w("Send Later"), None, None, outbox::goes, send, cx);
                 true
             }
             // In so many days without an answer it comes back. 0: it doesn't.
@@ -1632,7 +1636,7 @@ impl Write {
     fn later_menu(&self) -> Menu {
         let now = clock::now();
         let mut menu = Menu::new(w("Send Later"));
-        for (name, at) in outbox::moments(&now) {
+        for (name, at) in outbox::moments(&now, &Settings::shared().times) {
             menu = menu.item(name, format!("send-at:{}", at.timestamp().as_second())).detail(words::ahead(&at, &now));
         }
         menu.separator().item(w("Another Time…"), "send-later").english("Another Time…")

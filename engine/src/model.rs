@@ -119,6 +119,9 @@ pub struct Place {
     pub alone: bool,
     #[serde(default)]
     pub shown: Shown,
+    /// The provider doesn't name it in a list, beside a mail that is in it.
+    #[serde(default)]
+    pub unlisted: bool,
     /// The ground and the text on it, as the provider draws it.
     #[serde(default)]
     pub colour: Option<(Rgb, Rgb)>,

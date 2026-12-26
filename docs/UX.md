@@ -65,6 +65,10 @@ colour of the account, and is left out with one account.
 A conversation is one stack, with your own answers in it. The last message is open, and so
 is every unread one. The others are a line each. Text that was quoted folds into “…”.
 
+**A mail that somebody passed on** has a card of its own in the message, with who wrote it, when and to
+whom. It never folds. Mailroom knows it by its subject, or by the lines that Gmail, Outlook, Apple
+Mail and Thunderbird write above it.
+
 A mail is marked as read when you chose it. One that shows by itself, when the window opens or
 the one before it went, stays unread until you do something with it. Done is there for mail in
 the inbox only.
@@ -109,6 +113,14 @@ The menu beside “Inbox”, View ▸ List, or ⌥⌘1, ⌥⌘2 and ⌥⌘3.
 | **Focused List**, at the start | Priority on top. Then people by date, and one line for each other kind, on the day of its newest mail |
 | **Unread Cards** | Only what is unread, in a card per kind. What you read moves to Seen, except in Priority |
 | **Simple List** | Everything by date, with no groups. Priority has its yellow ground |
+
+The headings are Today, Yesterday, This Week, Last Week, Earlier This Month, and then the months. A week
+begins on the day that it begins on where you live, as Olo has it.
+
+**Labels** stand at the right in a row, by their own name and in their own colour. When there isn't room for
+all, a “+2” says how many more there are. The label whose list you look at isn't repeated. A right click on a
+label in the sidebar has Show in the List, and View ▸ Labels in the List has all that occur in the list you
+see. A label that you hid in Gmail's own message list isn't there at the start.
 
 Each mailbox and account remembers its own list. The tick beside a day or a group marks all
 of it done, and ⌘Z brings it all back.
@@ -193,6 +205,11 @@ View ▸ Open Mail ▸ Beside the List or Over the List, or ⌥⌘4. Over the li
 group names its senders. A mail then takes the whole width, with ‹ to go back. Any
 list goes with either.
 
+A group then opens as a page of its own, with headings for its days. At the top is ‹ to go back to the inbox,
+and a tick that marks the whole group done. A mail that you open there goes back to that page, and Previous
+and Next stay in the group. When its last mail is done, the inbox shows again. Beside the list a group opens
+in its place, as before.
+
 The strip has the same places as the sidebar. The sign for labels opens them as a list.
 
 ## 5. Finding and doing
@@ -234,9 +251,17 @@ token changes what it means. Gmail's own words work too, such as `from:mona has:
 | **Set Aside** | Later, without a time | Set Aside, out of the inbox | W |
 | **Snooze** | Later, at a time | Snoozed. At the time it comes back on top, with a notification | B |
 
-A new answer brings a snoozed conversation back at once. The menu of Snooze begins with the day that
-the mail names, if that is still to come. It comes back in the morning of that day, or two hours
-before the time beside it.
+What came back stands on top, at the time that it came back, and has the sign of Snooze in its row.
+A new answer brings a snoozed conversation back at once.
+
+**One panel asks when**, after B, the clock in the header or the clock in a row. Its field reads a moment as
+you type it, such as “friday 9”, and says when the mail comes back. Under it are the choices, each with
+its time: This Evening, Tomorrow Morning, Tomorrow Afternoon, This Weekend and Monday Morning. The first
+is the day that the mail names, if that is still to come. The mail then comes back in the morning of that
+day, or two hours before the time beside it. What you type also finds a choice by its name.
+
+Times… at the end of the panel has the hours of a morning, an afternoon, an evening and the weekend. They
+are 8:00, 13:00, 18:00 and 9:00 at the start. Send Later has the same choices and the same times.
 
 **No Answer Yet.** While writing, the arrow that turns back is Tell Me When Nobody Answers: in 1, 2,
 4, 7 or 14 days. It then says “Tell me in 4 days”. If nobody has answered by then, your mail comes
@@ -281,9 +306,16 @@ C or ⌘N. **New Mail from Anywhere** in the Mail menu has keys that work in eve
 | To | People you wrote with, the most recent first. Someone outside your organisation has an orange ground. An address that is known gets its name |
 | Text | Fonts, sizes, bold, lists, quotes, links ⇧⌘K, tables, pictures in the text and spelling. Return is one line, without room of its own. “- ” and “1. ” start a list, Return in an empty item ends it, and ⇧⌘V pastes without a look |
 | Templates | Your own, with blanks such as [name]. Mailroom doesn't send while a blank is empty |
-| Signature | Gmail's own at first. Signatures… makes others, and says which address has which. A picture from the internet in one shows as a word while you write |
+| Signature | Gmail's own at first. Signatures… makes others, and says which address has which. While you write, it stands under the text as it will be sent, with its pictures and its layout. On a dark desktop its colours are turned, as those of a mail are |
 | Files | Drop them anywhere. Gmail takes 35 MB in all, and the window says so before you send |
 | Saved | Every pause on this computer, and shortly after that in Gmail's Drafts |
+
+**A signature in HTML.** Edit as HTML, in the window Signatures, shows the HTML of the chosen one with
+a preview beside it, or below it in a narrow window. The preview is what others get: on white, with
+its pictures. The line under it says when something won't arrive: a picture without an address on
+the web, a style sheet, or HTML that can be read in two ways. Scripts and forms never go along. Edit
+as Text goes back. It asks first when a layout or pictures would be lost. New from Gmail's
+Signature, in the menu Mail there, begins with a copy of the one that Gmail has.
 
 **Before it goes** Mailroom asks only when something looks wrong: “attached” in the text and
 no file, no subject, an empty blank, or an address that is new and looks like one you know.
@@ -318,7 +350,8 @@ Only for programs that are on this computer.
 The card shows your day from Datebook with the new event in it, and what it crosses. Yes, Maybe and
 No send the usual answer by mail to who invited you, with a note if you like, from the address that
 was invited. Undo Send counts for it too. An answer is for one address and one time: another day of
-the same series asks again, and so does an event that was moved. Once the mail went, Datebook notes
+the same series asks again, and so does an event that was moved. In the list an answered invitation has
+“You said yes” (or maybe, or no) in the place of its first words, wherever you answered. Once the mail went, Datebook notes
 the answer in your own calendar, and nobody gets a second mail about it. If Datebook doesn't want
 to, because its changes are off, the card says that it didn't write it down. When Google hasn't put
 the event there yet, Datebook is asked once more after a quarter of an hour. An older Datebook

@@ -30,7 +30,7 @@ impl Folders {
             // message has, or the place it is in.
             let mut w = world.lock().unwrap();
             let b = w.boxes.get_mut(address).expect("an account of the stand-in");
-            let folder = |id: &str, name: &str, role| Place { id: id.into(), name: name.into(), role, alone: true, shown: Default::default(), colour: None };
+            let folder = |id: &str, name: &str, role| Place { id: id.into(), name: name.into(), role, alone: true, shown: Default::default(), unlisted: false, colour: None };
             let mut places = vec![
                 folder("in", "Inbox", Role::Inbox),
                 folder("sent", "Sent", Role::Sent),
@@ -173,7 +173,7 @@ impl Provider for Folders {
             if b.places.iter().any(|p| p.name == name) {
                 return Err(Fault::Refused(409, "There is a folder by that name".into()));
             }
-            let p = Place { id: format!("folder {}", b.places.len()), name: name.into(), role: Role::Own, alone: true, shown: Default::default(), colour: None };
+            let p = Place { id: format!("folder {}", b.places.len()), name: name.into(), role: Role::Own, alone: true, shown: Default::default(), unlisted: false, colour: None };
             b.places.push(p.clone());
             Ok(p)
         })

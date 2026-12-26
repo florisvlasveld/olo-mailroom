@@ -105,7 +105,11 @@ impl Act {
             "move-to" => Act::Move(rest.into()),
             "set-aside" => Act::Aside,
             // (A menu knows the second, and a person types a moment.)
-            "snooze" => Act::Snooze(rest.strip_prefix('@').and_then(|n| n.parse().ok()).or_else(|| Some(crate::outbox::moment(rest, &mailroom_engine::clock::now())?.timestamp().as_second()))?),
+            "snooze" => Act::Snooze(
+                rest.strip_prefix('@')
+                    .and_then(|n| n.parse().ok())
+                    .or_else(|| Some(crate::outbox::moment(rest, &mailroom_engine::clock::now(), &crate::settings::Settings::shared().times)?.timestamp().as_second()))?,
+            ),
             "mute" => Act::Mute(true),
             "unmute" => Act::Mute(false),
             _ => return None,

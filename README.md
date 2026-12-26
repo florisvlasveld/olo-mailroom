@@ -86,12 +86,15 @@ there.
   such as `from:mona has:attachment`.
 - **You answer under the mail**: R to the sender, A to everyone. Undo Send holds a mail for 10
   seconds. Send Later takes `friday 9`, in English, Dutch, German or Spanish.
+- **Signatures** begin as the ones that Gmail has. Mail ▸ Signatures… makes others, as a text
+  or as HTML with a preview. Under your letter they look as they will be sent.
 - Mailroom warns you before a mail goes without the file it speaks of, when a link leads
   somewhere else than it says, and when a name you know writes from an address you don't.
 - **Unsubscribe** and **Block** stand above a newsletter. Mail ▸ Filters… changes what
   Gmail itself does with new mail. That needs an extra permission, which Google asks you for.
 - With [Datebook](https://github.com/florisvlasveld/olo-datebook) on the same computer, an
-  invitation shows your own day beside it, and your answer is kept in your calendar. With
+  invitation shows your own day beside it, and your answer is kept in your calendar. The list says
+  what you answered, also when you did that in Datebook. With
   [Tickbox](https://github.com/florisvlasveld/olo-tickbox), ⇧T makes a task of a mail.
 - View ▸ Text Size and Spacing change how much fits. A pinch makes a designed mail larger,
   and that is kept for each sender.

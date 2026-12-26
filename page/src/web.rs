@@ -279,7 +279,14 @@ const HELD: &str = "olo-held:";
 fn dress(part: &Part, look: &Look) -> String {
     let html = part.html.as_deref().unwrap_or_default();
     let mut css = if part.designed {
-        if part.dark { "html{background:#fff;filter:invert(.93) hue-rotate(180deg)}img,video,[background]{filter:invert(1) hue-rotate(180deg)}".to_owned() } else { String::new() }
+        // (Its paper is ours, and so are the letters that it says nothing of.)
+        let ours = if look.bare { format!(":root{{font:{}px/1.45 {}}}body{{margin:0;overflow-wrap:anywhere}}", look.size, safe(&look.font)) } else { String::new() };
+        let turned = "filter:invert(.93) hue-rotate(180deg)}img,video,[background]{filter:invert(1) hue-rotate(180deg)}";
+        match (part.dark, look.bare) {
+            (true, true) => format!("{ours}html{{{turned}"),
+            (true, false) => format!("html{{background:#fff;{turned}"),
+            (false, _) => ours,
+        }
     } else {
         format!(
             ":root{{color-scheme:{};color:{};font:{}px/1.45 {}}}body{{margin:0;overflow-wrap:anywhere}}a:link,a:visited{{color:{}}}pre{{white-space:pre-wrap;font-family:{}}}img{{max-width:100%;height:auto}}blockquote[type=cite]{{margin:0;padding-left:11px;border-left:2px solid {};color:{}}}hr{{border:0;border-top:1px solid {}}}.mailroom_text{{white-space:pre-wrap}}",
@@ -426,13 +433,17 @@ fn article(page: &mut Page, at: usize, look: &Look) -> String {
                 (_, 0) => " data-whole".into(),
                 _ => format!(" data-out=\"{}\"", escape(&look.words.left_out)),
             };
+            let passed = part.passed.map(|p| format!(" data-passed={p}")).unwrap_or_default();
             // No scripts, forms or downloads. With `allow-popups` a click on a
             // link reaches `decide`, which refuses it and tells.
             let _ = write!(
                 out,
-                "<div class=mail><iframe sandbox=\"allow-same-origin allow-popups\" data-zoom=\"{}\" data-quoted=\"{}\"{paper} src=\"{address}\"></iframe></div>",
+                "<div class=mail><iframe sandbox=\"allow-same-origin allow-popups\" data-zoom=\"{}\" data-quoted=\"{}\" data-forwarded=\"{}\" data-to=\"{}\" data-subject=\"{}\"{passed}{paper} src=\"{address}\"></iframe></div>",
                 if part.zoom > 0. { part.zoom } else { 1. },
-                escape(&look.words.quoted)
+                escape(&look.words.quoted),
+                escape(&look.words.forwarded),
+                escape(&look.words.to),
+                escape(&part.subject)
             );
             page.addresses[at] = Some(address);
         }
@@ -454,7 +465,11 @@ fn html(page: &mut Page, look: &Look) -> String {
         style(look),
         include_str!("page.css"),
         page.load,
-        if look.print { " class=print" } else { "" },
+        match (look.print, look.bare) {
+            (_, true) => " class=\"print bare\"",
+            (true, _) => " class=print",
+            _ => "",
+        },
         title(page),
         stack(page)
     );

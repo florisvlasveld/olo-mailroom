@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Opens an issue when there is a newer stable WPE WebKit than tools/engine
+# builds. One issue for each version, also when it was closed.
+#
+#   tools/newer-engine          at GitHub: .github/workflows/newer-engine.yml
+#   tools/newer-engine --say    only says what it found
+set -euo pipefail
+have=$("$(dirname "$0")/engine" version)
+have=${have#engine-}
+# (An even second number is a stable one.)
+there=$(curl -fsS --retry 3 --max-time 60 https://wpewebkit.org/releases/ | grep -o 'wpewebkit-[0-9]*\.[0-9]*[02468]\.[0-9]*\.tar\.xz' | sed 's/wpewebkit-//; s/\.tar\.xz//' | sort -uV | tail -1)
+[ -n "$there" ] || { echo "no release in the list of WPE WebKit" >&2; exit 1; }
+echo "ships $have, newest is $there"
+[ "$(printf '%s\n' "$have" "$there" | sort -V | tail -1)" != "$have" ] || exit 0
+[ "${1:-}" != --say ] || exit 0
+title="WPE WebKit $there is out"
+[ "$(gh issue list -R "$GITHUB_REPOSITORY" --state all --search "in:title \"$title\"" --json number -q length)" = 0 ] || exit 0
+gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "Mailroom ships $have. What changed: https://wpewebkit.org/release/wpewebkit-$there.html and https://wpewebkit.org/security/
+
+1. Put the new VERSION and SHA256 in \`tools/engine\` (the sum is beside the archive at https://wpewebkit.org/releases/).
+2. Run the workflow \"Engine\". When it ends unfinished, run it again.
+3. Run the workflow \"Build\" with \"publish\"."

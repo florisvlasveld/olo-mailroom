@@ -775,9 +775,6 @@ Va dans
 No time
 Sans date
 
-came back
-de retour
-
 back {}
 de retour {}
 
@@ -1302,6 +1299,37 @@ Libellés et plus
 
 Templates
 Modèles
+
+Write or paste HTML here
+Écrivez ou collez du HTML ici
+
+This HTML can’t be read for certain, so only its words are sent.
+Ce HTML ne peut pas être lu avec certitude, seul le texte est donc envoyé.
+
+{n} pictures aren’t on the web, so others won’t see them.
+one: {n} image n’est pas sur le Web, les autres ne la verront donc pas.
+other: {n} images ne sont pas sur le Web, les autres ne les verront donc pas.
+
+Many mail programs leave out style sheets.
+Beaucoup de logiciels de messagerie ignorent les feuilles de style.
+
+As others see it
+Ce que voient les autres
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+Le texte, les liens et leur apparence restent. Les images et la mise en page sont perdues.
+
+Edit This Signature as Text?
+Modifier cette signature en texte ?
+
+Edit as Text
+Modifier en texte
+
+Edit as HTML
+Modifier en HTML
+
+New from Gmail’s Signature
+Nouvelle à partir de la signature Gmail
 
 New Signature
 Nouvelle signature
@@ -1952,3 +1980,48 @@ Mis de côté
 
 Mail
 E-mail
+
+came back {}
+de retour : {}
+
+Labels in the List
+Libellés dans la liste
+
+Show Labels
+Afficher les libellés
+
+Show in the List
+Afficher dans la liste
+
+This Week
+Cette semaine
+
+Last Week
+La semaine dernière
+
+Times…
+Horaires…
+
+Times for Later
+Horaires pour plus tard
+
+This Weekend
+Ce week-end
+
+Next Weekend
+Le week-end prochain
+
+Morning
+Matin
+
+Afternoon
+Après-midi
+
+Evening
+Soir
+
+Weekend
+Week-end
+
+For Snooze and Send Later, and for a day that you type without a time.
+Pour « Mettre en attente », « Envoyer plus tard » et un jour saisi sans heure.

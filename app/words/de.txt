@@ -775,9 +775,6 @@ Kommt zu
 No time
 Ohne Zeitpunkt
 
-came back
-wieder da
-
 back {}
 {} zurück
 
@@ -1302,6 +1299,37 @@ Labels und mehr
 
 Templates
 Vorlagen
+
+Write or paste HTML here
+HTML hier eingeben oder einfügen
+
+This HTML can’t be read for certain, so only its words are sent.
+Dieses HTML ist nicht eindeutig lesbar, daher wird nur der Text gesendet.
+
+{n} pictures aren’t on the web, so others won’t see them.
+one: {n} Bild steht nicht im Web, andere sehen es also nicht.
+other: {n} Bilder stehen nicht im Web, andere sehen sie also nicht.
+
+Many mail programs leave out style sheets.
+Viele Mailprogramme lassen Stylesheets weg.
+
+As others see it
+So sehen es andere
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+Text, Links und ihr Aussehen bleiben. Bilder und Layout gehen verloren.
+
+Edit This Signature as Text?
+Diese Signatur als Text bearbeiten?
+
+Edit as Text
+Als Text bearbeiten
+
+Edit as HTML
+Als HTML bearbeiten
+
+New from Gmail’s Signature
+Neu aus Gmail-Signatur
 
 New Signature
 Neue Signatur
@@ -1955,3 +1983,48 @@ Posteingang
 
 Mail
 E-Mail
+
+came back {}
+wieder da: {}
+
+Labels in the List
+Labels in der Liste
+
+Show Labels
+Labels zeigen
+
+Show in the List
+In der Liste zeigen
+
+This Week
+Diese Woche
+
+Last Week
+Letzte Woche
+
+Times…
+Zeiten …
+
+Times for Later
+Zeiten für später
+
+This Weekend
+Dieses Wochenende
+
+Next Weekend
+Nächstes Wochenende
+
+Morning
+Morgen
+
+Afternoon
+Nachmittag
+
+Evening
+Abend
+
+Weekend
+Wochenende
+
+For Snooze and Send Later, and for a day that you type without a time.
+Für „Zurückstellen“ und „Später senden“ und für einen Tag, den du ohne Uhrzeit eingibst.

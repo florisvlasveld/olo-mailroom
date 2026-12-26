@@ -27,14 +27,26 @@ fn has_mark(subject: &str, marks: &[&str]) -> bool {
     subject.trim().split_once(':').is_some_and(|(b, _)| marks.contains(&b.split('[').next().unwrap_or(b).trim().to_lowercase().as_str()))
 }
 
+/// Whether a subject says that the mail was passed on, or that it is an
+/// answer, in what programs write before it.
+pub fn passed(subject: &str) -> Option<bool> {
+    if has_mark(subject, &["fwd", "fw", "wg", "doorst", "tr", "rv", "enc", "vb", "i", "转发", "轉寄", "轉發", "転送", "전달"]) {
+        Some(true)
+    } else {
+        has_mark(subject, ANSWERS).then_some(false)
+    }
+}
+
+const ANSWERS: &[&str] = &["re", "aw", "antw", "sv", "vs", "res", "odp", "ynt", "回复", "回覆", "答复"];
+
 pub fn subject(how: How, subject: &str) -> String {
     let s = subject.trim();
     match how {
-        How::Forward if has_mark(s, &["fwd", "fw", "wg", "doorst"]) => s.into(),
+        How::Forward if passed(s) == Some(true) => s.into(),
         How::Forward if s.is_empty() => "Fwd:".into(),
         // (It isn't an answer any more.)
         How::Forward => format!("Fwd: {}", crate::list::bare(s)),
-        _ if has_mark(s, &["re", "aw", "antw", "sv", "vs", "res", "odp", "ynt"]) => s.into(),
+        _ if passed(s) == Some(false) => s.into(),
         _ => format!("Re: {s}").trim_end().into(),
     }
 }

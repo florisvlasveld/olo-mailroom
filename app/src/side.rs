@@ -17,7 +17,7 @@ use crate::{
     acts::{Act, On},
     at::{At, Mailbox, spaced},
     marks::{self, Mark},
-    settings::Settings,
+    settings::{self, Settings},
     sizes::sized,
     view::does_that,
     win::Main,
@@ -423,6 +423,11 @@ fn menu(v: &mut Main, e: &MouseDownEvent, cx: &mut Cx<Main>) {
             Menu::new(name.clone()).item(w("Name and Colour…"), format!("name-account:{address}")).item(w("Accounts…"), "accounts")
         }
         Row::Inbox(address, name, _) => Menu::new(name.clone()).item(w("Name and Colour…"), format!("name-account:{address}")).item(w("Accounts…"), "accounts"),
+        Row::Label { account, id, name, .. } => {
+            let Some(p) = v.book.account(account).and_then(|a| a.places.all.iter().find(|p| p.1.id == *id)) else { return };
+            let word = format!("label-in-list:{}", settings::label_word(account, id));
+            Menu::new(name.clone()).item(w("Show in the List"), word).english("Show in the List").checked(v.settings.lists(account, &p.1)).enabled(v.settings.labels)
+        }
         _ => return,
     };
     v.menu_at_point(menu, e.position, cx);

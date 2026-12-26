@@ -2,7 +2,11 @@
 //! that Datebook keeps on this computer, and nothing is ever written there.
 //! Datebook reads the tasks of Tickbox in the same way.
 
-use std::{collections::BTreeSet, path::PathBuf, time::Duration};
+use std::{
+    collections::{BTreeSet, HashMap},
+    path::PathBuf,
+    time::{Duration, SystemTime},
+};
 
 use jiff::{Timestamp, ToSpan as _, Zoned, tz::TimeZone};
 use olo_calendar::{
@@ -10,6 +14,7 @@ use olo_calendar::{
     ical::Line,
     rrule::{Freq, Rule},
 };
+use olo_sync::Mutex;
 use rusqlite::{Connection, OpenFlags, params};
 use serde_json::Value;
 
@@ -35,6 +40,14 @@ pub struct About<'a> {
     /// person's other accounts may have an answer of their own to it.
     pub me: &'a str,
     pub account: &'a str,
+}
+
+impl About<'_> {
+    /// The answer to it, of all days with its name.
+    fn answer(&self, own: &[Taken]) -> Option<Answer> {
+        let same = || own.iter().filter(|t| t.from.timestamp() == self.from.timestamp());
+        same().find(|t| t.me == self.me).or_else(|| same().find(|t| t.account == self.account))?.answer
+    }
 }
 
 impl Day {
@@ -159,7 +172,7 @@ fn event(v: &Value, home: &TimeZone) -> Option<Event> {
 /// What is in the person's own calendars between two moments, in order,
 /// around an event. None: Datebook isn't here, or has nothing to read yet.
 pub fn day(folder: &std::path::Path, from: &Zoned, to: &Zoned, about: About<'_>) -> Option<Day> {
-    match read(folder, from, to) {
+    match read(folder, from, to, "") {
         Ok(all) => {
             let (own, mut taken): (Vec<Taken>, Vec<Taken>) = all?.into_iter().partition(|t| t.uid == about.uid);
             // (The same event is in the calendar of each account that was
@@ -169,15 +182,45 @@ pub fn day(folder: &std::path::Path, from: &Zoned, to: &Zoned, about: About<'_>)
             // here itself, isn't something else.)
             let here: BTreeSet<u64> = taken.iter().map(|t| t.uid.as_str()).chain([about.uid]).map(sign).collect();
             taken.retain(|t| t.answer != Some(Answer::No) && t.keeps.is_none_or(|k| !here.contains(&k)));
-            let same = || own.iter().filter(|t| t.from.timestamp() == about.from.timestamp());
-            let mine = same().find(|t| t.me == about.me).or_else(|| same().find(|t| t.account == about.account));
-            Some(Day { taken, answer: mine.and_then(|t| t.answer) })
+            Some(Day { taken, answer: about.answer(&own) })
         }
         Err(e) => {
             tracing::debug!("the day from Datebook: {e}");
             None
         }
     }
+}
+
+/// What Datebook said of each event, since its marker had this time.
+type Known = (Option<(PathBuf, SystemTime)>, HashMap<(String, i64, String, String), Option<Answer>>);
+
+/// Only the answer to one event, which ends at `to`. None: Datebook isn't
+/// here, or doesn't have it. A list asks this for each of its invitations
+/// whenever it is read, and a look takes 30 ms in a calendar with 10,000
+/// events. So what it found counts until something changes there.
+pub fn answered(folder: &std::path::Path, to: &Zoned, about: About<'_>) -> Option<Answer> {
+    static KNOWN: Mutex<Option<Known>> = Mutex::new(None);
+    // (Read before the copy: Datebook writes it after.)
+    let Some(since) = std::fs::metadata(folder.join("changed")).and_then(|m| m.modified()).ok() else { return look(folder, to, about) };
+    let since = Some((folder.to_owned(), since));
+    let key = (about.uid.to_owned(), about.from.timestamp().as_second(), about.me.to_owned(), about.account.to_owned());
+    if let Some(k) = KNOWN.lock().unwrap().as_ref().filter(|k| k.0 == since).and_then(|k| k.1.get(&key)) {
+        return *k;
+    }
+    let found = look(folder, to, about);
+    let mut known = KNOWN.lock().unwrap();
+    let known = known.get_or_insert_default();
+    if known.0 != since {
+        *known = (since, HashMap::new());
+    }
+    known.1.insert(key, found);
+    found
+}
+
+fn look(folder: &std::path::Path, to: &Zoned, about: About<'_>) -> Option<Answer> {
+    let mut own = read(folder, about.from, to, about.uid).inspect_err(|e| tracing::debug!("an answer from Datebook: {e}")).ok()??;
+    own.retain(|t| t.uid == about.uid);
+    about.answer(&own)
 }
 
 /// Whether it tells the person of invitations, as its settings have it.
@@ -203,7 +246,9 @@ pub fn told(folder: &std::path::Path, uid: &str, from: &Zoned) -> Option<bool> {
     db.query_row("SELECT shown > 0 FROM rang WHERE key=?1", [format!("invite {uid} {}", from.timestamp().as_second())], |r| r.get(0)).ok()
 }
 
-fn read(folder: &std::path::Path, from: &Zoned, to: &Zoned) -> rusqlite::Result<Option<Vec<Taken>>> {
+/// (`only`: the events with this name. SQLite looks for it in the text of
+/// each, which costs far less than reading them.)
+fn read(folder: &std::path::Path, from: &Zoned, to: &Zoned, only: &str) -> rusqlite::Result<Option<Vec<Taken>>> {
     let path = folder.join("copy.db");
     if !path.exists() {
         return Ok(None);
@@ -235,15 +280,17 @@ fn read(folder: &std::path::Path, from: &Zoned, to: &Zoned) -> rusqlite::Result<
     let day = |z: &Zoned, n: i64| z.date().checked_add(n.days()).unwrap_or(z.date()).to_string();
     let (first, last) = (day(from, -1), day(to, 1));
     let mut s = db.prepare(
-        "SELECT json FROM events WHERE account=?1 AND calendar=?2 AND standing IN (0, 1) AND (
+        "SELECT json FROM events WHERE account=?1 AND calendar=?2 AND standing IN (0, 1) AND (?5='' OR instr(json, ?5)>0) AND (
            json_extract(json, '$.recurrence') IS NOT NULL
            OR substr(coalesce(json_extract(json, '$.originalStartTime.dateTime'), json_extract(json, '$.originalStartTime.date'), ''), 1, 10) BETWEEN ?3 AND ?4
            OR (substr(coalesce(json_extract(json, '$.start.dateTime'), json_extract(json, '$.start.date'), '9'), 1, 10) <= ?4
                AND substr(coalesce(json_extract(json, '$.end.dateTime'), json_extract(json, '$.end.date'), ''), 1, 10) >= ?3))",
     )?;
+    // (As it stands in there, with its signs written another way.)
+    let only = Value::from(only).to_string().trim_matches('"').to_owned();
     let mut all: Vec<Taken> = Vec::new();
     for (account, id, home) in &calendars {
-        let rows: Vec<Value> = s.query_map(params![account, id, first, last], |r| r.get::<_, String>(0))?.filter_map(|t| serde_json::from_str(&t.ok()?).ok()).collect();
+        let rows: Vec<Value> = s.query_map(params![account, id, first, last, only], |r| r.get::<_, String>(0))?.filter_map(|t| serde_json::from_str(&t.ok()?).ok()).collect();
         let series: BTreeSet<&str> = rows.iter().filter(|v| v.get("recurrence").is_some()).map(|v| text(v, "id")).collect();
         for v in rows.iter().filter(|v| !matches!(text(v, "eventType"), "workingLocation" | "birthday") && text(v, "status") != "cancelled") {
             // (A changed day of a series stands in for the day it was.)
@@ -287,7 +334,14 @@ mod tests {
     fn a_day_with_series_and_copies() {
         let folder = tempfile::tempdir_in("/var/tmp").unwrap();
         let home = "sam@harbour.example";
-        let asked = |uid: &str, from: &str, me: &str| super::day(folder.path(), &at("00:00"), &at("23:59"), About { uid, from: &at(from), me, account: me });
+        let asked = |uid: &str, from: &str, me: &str| {
+            let about = || at(from);
+            let day = super::day(folder.path(), &at("00:00"), &at("23:59"), About { uid, from: &about(), me, account: me });
+            // The short way says the same, whatever is in the day.
+            let short = super::answered(folder.path(), &at(from).checked_add(1.hours()).unwrap(), About { uid, from: &about(), me, account: me });
+            assert_eq!(short, day.as_ref().and_then(|d| d.answer), "{uid} at {from} for {me}");
+            day
+        };
         let look = |uid: &str| asked(uid, "15:00", home);
         assert_eq!(look(""), None);
         let weekly = |id: &str, title: &str| Has { json: serde_json::json!({ "recurrence": ["RRULE:FREQ=WEEKLY"] }), ..Has::new(id, title, "2026-11-05T09:00", "2026-11-05T09:30") };
@@ -314,6 +368,19 @@ mod tests {
         assert_eq!(d.crossed(&at("14:00"), &at("15:30")).map(|t| t.title.as_str()).collect::<Vec<_>>(), ["Print meeting"]);
         assert_eq!(d.crossed(&at("14:30"), &at("15:30")).count(), 0);
         assert_eq!(look("no").unwrap().answer, Some(Answer::No));
+        // What it said once counts until its marker says that something changed.
+        let short = |t: SystemTime| {
+            std::fs::File::create(folder.path().join("changed")).unwrap().set_modified(t).unwrap();
+            super::answered(folder.path(), &at("16:00"), About { uid: "no", from: &at("15:00"), me: home, account: home })
+        };
+        let early = SystemTime::UNIX_EPOCH + Duration::from_secs(1000);
+        assert_eq!(short(early), Some(Answer::No));
+        let copy = Connection::open(folder.path().join("copy.db")).unwrap();
+        copy.execute("UPDATE events SET json=replace(json, 'declined', 'accepted') WHERE id='no'", []).unwrap();
+        assert_eq!(short(early), Some(Answer::No));
+        assert_eq!(short(early + Duration::from_secs(1)), Some(Answer::Yes));
+        copy.execute("UPDATE events SET json=replace(json, 'accepted', 'declined') WHERE id='no'", []).unwrap();
+        std::fs::remove_file(folder.path().join("changed")).unwrap();
         // What was said about another time, or by another account, isn't it.
         assert_eq!(asked("fair", "16:00", home).unwrap().answer, None);
         assert_eq!(asked("fair", "15:00", "sam@example.org").unwrap().answer, None);

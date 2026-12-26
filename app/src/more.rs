@@ -12,18 +12,19 @@ use mailroom_engine::{
     store::Store,
 };
 use mailroom_gmail::outside::Outside;
-use olo_kit::{Cx, Menu, widgets::open_alert};
+use olo_kit::{Cx, Menu, Pixels, Point, widgets::open_alert};
 
 use crate::{
     acts::{self, About},
     apps, filters, forms,
     hub::{Book, hub},
-    invite,
+    invite, later,
     lay::Id,
     mail::Conv,
     outbox,
     reader::{self, Msg, Shows},
     sender,
+    settings::Settings,
     words::{self, count, w},
 };
 
@@ -55,20 +56,32 @@ impl One {
 
 /// When it can come back. The day that the mail names is first.
 pub fn snooze_menu(one: Option<&One>) -> Menu {
+    outbox::moments_menu(w("Snooze"), "snooze:@", named(one)).item(w("Another Time…"), "snooze").english("Another Time…").item(w("Times…"), "later-times").english("Times…")
+}
+
+/// The day that a mail names.
+fn named(one: Option<&One>) -> Option<jiff::Zoned> {
     let now = clock::now();
-    let named = one.and_then(|o| outbox::named(&format!("{}\n{}", o.subject, o.words), &words::at(o.sent, &now), &now));
-    outbox::moments_menu(w("Snooze"), "snooze:@", named).item(w("Another Time…"), "snooze").english("Another Time…")
+    one.and_then(|o| outbox::named(&format!("{}\n{}", o.subject, o.words), &words::at(o.sent, &now), &now, &Settings::shared().times))
+}
+
+/// The panel that asks when it comes back.
+pub fn snooze<V: Shows>(v: &mut V, press: Option<Point<Pixels>>, cx: &mut Cx<V>) -> bool {
+    if !v.some() || !v.may_some() {
+        return false;
+    }
+    let (named, doer) = (named(v.one().as_ref()), cx.doer());
+    let says = |z: &jiff::Zoned, now: &jiff::Zoned| say!("It comes back {}.", words::ahead(z, now));
+    later::open(w("Snooze"), named, press, says, move |at| _ = doer.run(move |v: &mut V, cx| v.does(&format!("snooze:@{at}"), cx)), cx);
+    true
 }
 
 /// None: it is no command of these.
 pub fn command<V: Shows>(v: &mut V, name: &str, rest: &str, cx: &mut Cx<V>) -> Option<bool> {
     Some(match name {
-        "snooze" if rest.is_empty() => {
-            if !v.some() || !v.may_some() {
-                return Some(false);
-            }
-            let doer = cx.doer();
-            forms::snooze(move |at| _ = doer.run(move |v: &mut V, cx| v.does(&format!("snooze:@{at}"), cx)));
+        "snooze" if rest.is_empty() => snooze(v, None, cx),
+        "later-times" => {
+            later::times();
             true
         }
         "toggle-mute" => {

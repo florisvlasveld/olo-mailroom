@@ -12,7 +12,7 @@ use std::{
 
 use jiff::Zoned;
 use mailroom_engine::{
-    answer::How,
+    answer::{self, How},
     clean::REMOTE,
     datebook,
     doubt::Blind,
@@ -388,7 +388,7 @@ impl Reader {
             if paper {
                 in_full(&mut heading, m, now);
             }
-            let mut part = Part { heading: Some(heading), folded: !m.open, zoom: zoom(m, &s), ..Part::default() };
+            let mut part = Part { heading: Some(heading), folded: !m.open, zoom: zoom(m, &s), subject: m.line.subject.clone(), passed: answer::passed(&m.line.subject), ..Part::default() };
             match &m.body {
                 Some(b) if m.open => {
                     let html = if may_fetch(m, c, self.allowed, s.pictures) { b.html.clone() } else { b.html.replace(REMOTE, "olo-held:") };
@@ -925,6 +925,12 @@ fn pictures_lane() -> mpsc::Sender<Job> {
     lane.lock().unwrap().clone()
 }
 
+/// Fetches a picture from the internet. `then` hears of it on another
+/// thread.
+pub fn from_outside(address: String, then: impl FnOnce(Option<(String, Vec<u8>)>) + Send + 'static) {
+    if olo_net::online() { _ = pictures_lane().send(Box::new(move |p: &Outside| then(p.picture(&address)))) } else { then(None) }
+}
+
 /// The page asks for a picture: one of the mail's own, a small one of a
 /// file, or one from the internet. Those that are held back never get
 /// here, since the page has another address for them.
@@ -943,13 +949,10 @@ fn wants<V: Shows>(v: &mut V, want: Want, address: String, cx: &mut Cx<V>) {
     let messenger = cx.messenger();
     let set = Settings::shared().pictures;
     if let Some(remote) = address.strip_prefix(REMOTE) {
-        if !c.messages.iter().any(|m| may_fetch(m, &c, allowed, set)) || !olo_net::online() {
+        if !c.messages.iter().any(|m| may_fetch(m, &c, allowed, set)) {
             return none();
         }
-        let remote = remote.to_owned();
-        let job = move |p: &Outside| _ = messenger.send(V::heard(Msg::Picture(page, want, p.picture(&remote))));
-        _ = pictures_lane().send(Box::new(job));
-        return;
+        return from_outside(remote.to_owned(), move |p| _ = messenger.send(V::heard(Msg::Picture(page, want, p))));
     }
     let name = address.strip_prefix("cid:").unwrap_or(&address).to_owned();
     let of_file = name.strip_prefix("olo-file-").and_then(|r| r.split_once('-')).and_then(|(p, n)| Some((p.parse::<usize>().ok()?, n.parse::<usize>().ok()?)));

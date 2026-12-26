@@ -782,9 +782,6 @@ Goes To
 No time
 Без срока
 
-came back
-вернулось
-
 back {}
 вернётся: {}
 
@@ -1324,6 +1321,38 @@ Labels and More
 
 Templates
 Шаблоны
+
+Write or paste HTML here
+Введите или вставьте HTML
+
+This HTML can’t be read for certain, so only its words are sent.
+Этот HTML нельзя прочитать однозначно, поэтому отправляется только текст.
+
+{n} pictures aren’t on the web, so others won’t see them.
+one: {n} изображения нет в интернете, и другие его не увидят.
+few: {n} изображений нет в интернете, и другие их не увидят.
+many: {n} изображений нет в интернете, и другие их не увидят.
+
+Many mail programs leave out style sheets.
+Многие почтовые программы отбрасывают таблицы стилей.
+
+As others see it
+Так это видят другие
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+Текст, ссылки и их оформление останутся. Изображения и вёрстка пропадут.
+
+Edit This Signature as Text?
+Изменить эту подпись как текст?
+
+Edit as Text
+Изменить как текст
+
+Edit as HTML
+Изменить как HTML
+
+New from Gmail’s Signature
+Новая из подписи Gmail
 
 New Signature
 Новая подпись
@@ -1991,3 +2020,48 @@ Set Aside
 
 Mail
 Почта
+
+came back {}
+вернулось: {}
+
+Labels in the List
+Ярлыки в списке
+
+Show Labels
+Показывать ярлыки
+
+Show in the List
+Показывать в списке
+
+This Week
+На этой неделе
+
+Last Week
+На прошлой неделе
+
+Times…
+Время…
+
+Times for Later
+Время для «позже»
+
+This Weekend
+В эти выходные
+
+Next Weekend
+В следующие выходные
+
+Morning
+Утро
+
+Afternoon
+День
+
+Evening
+Вечер
+
+Weekend
+Выходные
+
+For Snooze and Send Later, and for a day that you type without a time.
+Для «Отложить» и «Отправить позже», а также для дня без указания времени.

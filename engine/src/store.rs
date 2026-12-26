@@ -416,7 +416,7 @@ impl Store {
         }
         self.write(|w| {
             let alone = w.places.role(Role::Archive).is_some();
-            let p = Place { id: format!("{TO_MAKE}{name}"), name: (*name).into(), role, alone, shown: Default::default(), colour: None };
+            let p = Place { id: format!("{TO_MAKE}{name}"), name: (*name).into(), role, alone, shown: Default::default(), unlisted: false, colour: None };
             w.t.execute(
                 "INSERT INTO places SELECT max(coalesce(max(n), 0) + 1, ?1), ?2, ?3, coalesce(max(position), 0) + 1 FROM places WHERE true ON CONFLICT DO NOTHING",
                 params![FIRST, p.id, serde_json::to_string(&p).unwrap_or_default()],

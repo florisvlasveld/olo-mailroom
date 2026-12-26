@@ -963,7 +963,7 @@ mod tests {
     use super::*;
 
     fn places() -> Places {
-        let one = |n: i64, id: &str, name: &str, role: Role| (n, Place { id: id.into(), name: name.into(), role, alone: false, shown: Default::default(), colour: None });
+        let one = |n: i64, id: &str, name: &str, role: Role| (n, Place { id: id.into(), name: name.into(), role, alone: false, shown: Default::default(), unlisted: false, colour: None });
         Places { all: vec![one(1, "INBOX", "INBOX", Role::Inbox), one(2, "TRASH", "TRASH", Role::Trash), one(3, "SPAM", "SPAM", Role::Spam), one(4, "Label_4", "Clients/Ferry", Role::Own)] }
     }
 

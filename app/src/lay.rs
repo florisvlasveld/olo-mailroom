@@ -13,7 +13,7 @@ use mailroom_engine::{
     doubt,
     list::{Entry, Row},
     model::{Address, Group, flag},
-    own::{Time, Wait},
+    own::{Choices, Time, Wait},
     search::Query,
     store::{Store, Trouble},
     sync::{FOUND, search_here},
@@ -22,6 +22,7 @@ use mailroom_engine::{
 use crate::{
     at::{At, Mailbox},
     hub::{Book, Desk},
+    invite,
     settings::List,
     words,
 };
@@ -112,6 +113,8 @@ pub struct Away {
 pub struct Ask {
     pub at: At,
     pub list: List,
+    /// This kind has the page to itself.
+    pub only: Option<Group>,
     /// Kinds that are open in their place, and those that show in full.
     pub open: Vec<Group>,
     pub all: Vec<Group>,
@@ -138,6 +141,7 @@ pub struct Ask {
 pub struct Laid {
     pub at: At,
     pub list: Option<List>,
+    pub only: Option<Group>,
     pub accounts: Vec<Arc<str>>,
     /// The number of the place in the copy of each.
     pub places: Vec<i64>,
@@ -211,7 +215,7 @@ impl Laid {
 /// Lays out a place that isn't a search, from what each account has there,
 /// the newest first.
 pub fn lay(sets: Vec<(Arc<str>, i64, Vec<Entry>)>, ask: &Ask) -> Laid {
-    let mut out = Laid { at: ask.at.clone(), list: Some(ask.list), ..Laid::default() };
+    let mut out = Laid { at: ask.at.clone(), list: Some(ask.list), only: ask.only, ..Laid::default() };
     let several = sets.len() > 1;
     for (n, (account, place, entries)) in sets.into_iter().enumerate() {
         out.accounts.push(account);
@@ -232,6 +236,7 @@ pub fn lay(sets: Vec<(Arc<str>, i64, Vec<Entry>)>, ask: &Ask) -> Laid {
         k.1 += usize::from(i.e.is(flag::UNREAD));
     }
     match ask.list {
+        _ if ask.only.is_some() => simple(&mut out, ask),
         List::Simple => simple(&mut out, ask),
         List::Focused => focused(&mut out, ask),
         List::Cards => cards(&mut out, ask),
@@ -257,7 +262,7 @@ impl Days<'_> {
 
 fn simple(out: &mut Laid, ask: &Ask) {
     let mut days = Days { now: &ask.now, begins: i64::MAX };
-    for (n, i) in out.items.iter().enumerate() {
+    for (n, i) in out.items.iter().enumerate().filter(|(_, i)| ask.only.is_none_or(|g| g == i.e.group)) {
         days.before(i.e.at, &mut out.lines);
         out.lines.push(Line::Mail(n as u32, Under::Day));
     }
@@ -274,9 +279,14 @@ fn opened(items: &[Item], g: Group, ask: &Ask, lines: &mut Vec<Line>) {
     }
 }
 
+/// The kinds that can be one line.
+pub fn can_fold(g: Group) -> bool {
+    matches!(g, Group::Invitations | Group::Notifications | Group::Newsletters)
+}
+
 /// The kinds that are one line.
 fn folds(g: Group, ask: &Ask) -> bool {
-    matches!(g, Group::Invitations | Group::Notifications | Group::Newsletters) && !ask.full.contains(&g)
+    can_fold(g) && !ask.full.contains(&g)
 }
 
 fn priority(out: &mut Laid, ask: &Ask) {
@@ -556,7 +566,7 @@ pub fn read(desk: &mut Desk, book: &Book, ask: &Ask) -> Laid {
         laid.letter = ask.letter.and_then(|n| letter_at(desk, n));
         let from = ask.from.min(laid.lines.len());
         let first: Vec<usize> = (from..laid.lines.len()).filter_map(|l| laid.mail(l).map(|m| m.0)).take(WORDS).collect();
-        laid.rows = rows(desk, &laid, &first)?;
+        laid.rows = rows(desk, &book.choices, &laid, &first)?;
         Ok(laid)
     };
     laid().unwrap_or_else(|e| {
@@ -566,12 +576,15 @@ pub fn read(desk: &mut Desk, book: &Book, ask: &Ask) -> Laid {
 }
 
 /// The words of some of its conversations.
-pub fn rows(desk: &Desk, laid: &Laid, items: &[usize]) -> Result<Vec<(Id, Arc<Row>)>, Trouble> {
+pub fn rows(desk: &Desk, choices: &Choices, laid: &Laid, items: &[usize]) -> Result<Vec<(Id, Arc<Row>)>, Trouble> {
     let mut out = Vec::with_capacity(items.len());
     for (n, account) in laid.accounts.iter().enumerate() {
         let threads: Vec<i64> = items.iter().map(|i| laid.items[*i]).filter(|i| i.account as usize == n).map(|i| i.e.thread).collect();
         let Some(store) = desk.store(account).filter(|_| !threads.is_empty()) else { continue };
-        out.extend(store.rows(laid.places[n], &threads)?.into_iter().map(|r| (Id { account: account.clone(), thread: r.shown.thread }, Arc::new(r))));
+        out.extend(store.rows(laid.places[n], &threads)?.into_iter().map(|mut r| {
+            r.said = r.invite.and_then(|m| invite::answered(store, choices, account, m));
+            (Id { account: account.clone(), thread: r.shown.thread }, Arc::new(r))
+        }));
     }
     Ok(out)
 }
@@ -592,6 +605,7 @@ mod tests {
         Ask {
             at: At::default(),
             list,
+            only: None,
             open: vec![],
             all: vec![],
             seen: false,
@@ -636,6 +650,10 @@ mod tests {
         assert_eq!(said(&l), ["Priority(1)", "b1!", "Today", "a1", "Kind(Newsletters, false)", "Yesterday", "a3", "b2", "Kind(Notifications, false)"]);
         let l = lay(some(), &Ask { open: vec![Group::Newsletters], under_today: true, ..ask(List::Focused) });
         assert_eq!(said(&l), ["Priority(1)", "b1!", "Today", "Kind(Notifications, false)", "Kind(Newsletters, true)", "a2!", "a4!", "a1", "Yesterday", "a3", "b2"]);
+        assert_eq!(l.kinds[&Group::Newsletters], (2, 1));
+        // Its own page has days, and nothing else.
+        let l = lay(some(), &Ask { only: Some(Group::Newsletters), ..ask(List::Focused) });
+        assert_eq!(said(&l), ["Today", "a2", "Yesterday", "a4"]);
         assert_eq!(l.kinds[&Group::Newsletters], (2, 1));
         let l = lay(some(), &Ask { full: vec![Group::Newsletters], invitations: true, ..ask(List::Focused) });
         assert_eq!(said(&l), ["Priority(1)", "b1!", "Today", "a1", "a2", "Yesterday", "a3", "Kind(Invitations, false)", "a4", "Kind(Notifications, false)"]);

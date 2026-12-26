@@ -28,9 +28,10 @@ rm -rf "$PREFIX/lib/.mailroom.old"
 cp "$HERE/bin/mailroom" "$PREFIX/bin/.mailroom.new"
 chmod 755 "$PREFIX/bin/.mailroom.new"
 mv -f "$PREFIX/bin/.mailroom.new" "$PREFIX/bin/mailroom"
+# (The icon before the entry that names it: who doesn't find it remembers that.)
+cp "$HERE/share/icons/hicolor/scalable/apps/$ID.svg" "$PREFIX/share/icons/hicolor/scalable/apps/$ID.svg"
 # (By its path: Olo's session has only Olo's own folder on PATH.)
 sed "s|^Exec=mailroom|Exec=$PREFIX/bin/mailroom|" "$HERE/share/applications/$ID.desktop" > "$PREFIX/share/applications/$ID.desktop"
-cp "$HERE/share/icons/hicolor/scalable/apps/$ID.svg" "$PREFIX/share/icons/hicolor/scalable/apps/$ID.svg"
 echo "Mailroom is installed in $PREFIX ($(cat "$HERE/BUILT-FOR" 2> /dev/null || echo 'Olo release unknown'))."
 if [ -n "$OLD" ]; then
     echo "A Mailroom window that is open is still the old version. Quit Mailroom and start it again."

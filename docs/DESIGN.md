@@ -195,6 +195,16 @@ A letter is one view (`app/src/write/`) in three places: under a mail, in a wind
 windows of signatures and templates without its people. What it holds is on the disk at each
 pause, and before an upgrade closes the window. So it comes back with all of its text.
 
+A signature that is written as HTML keeps that HTML as it was typed (`begin::as_source`). What goes
+with a mail is made from it by `clean::signature`, the same way as the original under an answer: no
+scripts or forms, and a style sheet that holds within the signature alone. The browser engine draws
+that result for the preview, so the preview and the mail can't differ.
+
+Under a letter stands a picture of the same result (`app/src/write/sign.rs`). A page process draws it
+once, the way it draws a sheet for paper, and ends. The picture is kept for every letter with that
+signature. A signature of words alone needs none: the letter draws those itself. It does the same
+until the picture is there, and when there is no engine.
+
 ## 9. Showing mail
 
 **WPE WebKit**, in a process of its own, `mailroom-page`. It draws into memory of the GPU, and Olo's

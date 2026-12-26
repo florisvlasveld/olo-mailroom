@@ -47,6 +47,7 @@ ENTRIES = {
     "Unread Cards": ("ordinary", ["list:cards"]),
     "Simple List": ("ordinary", ["list:simple"]),
     "Newsletter": ("ordinary", [WEEKLY]),
+    "Forwarded Mail": ("ordinary", ["go:search:moorings", "next"]),
     "Small Sidebar": ("ordinary", ["sidebar:strip", COVER]),
     "No Sidebar": ("ordinary", ["sidebar:hidden", COVER]),
     "Over the List": ("ordinary", ["open-mail:over"]),
@@ -67,6 +68,7 @@ ENTRIES = {
     "Answer": ("ordinary", [COVER, "reply:all"]),
     "Answer, Every Field": ("ordinary", [COVER, "reply:all", "addresses", "show-row:1", "show-row:2"]),
     "Answer, Quote": ("ordinary", [COVER, "reply", "quote-show"]),
+    "Answer, Signature": ("ordinary", [COVER, "reply", "from:2"]),
     "Answer Over the List": ("ordinary", ["open-mail:over", COVER, "reply:all"]),
     "Forward": ("ordinary", [COVER, "reply:forward"]),
     "Draft": ("ordinary", ["go:drafts", POSTER]),
@@ -87,17 +89,20 @@ ENTRIES = {
     "Set Aside": ("ordinary", [COVER, "set-aside", "go:aside"]),
     "No Answer Yet": ("ordinary", ["go:no-answer"]),
     "Snooze": ("ordinary", [COVER, "snooze"]),
+    "Newsletters": ("ordinary", ["open-mail:over", "kind:newsletters"]),
+    "Times for Later": ("ordinary", ["later-times"]),
     "Make a Task": ("ordinary", [COVER, "task"]),
     "Add a Note": ("ordinary", [FAIR, "invite-note"]),
     "Tell Me": ("ordinary", ["new-mail", "New Mail>remind:4", "close"]),
     "Signatures": ("ordinary", ["signatures", "Signatures>add", "close"]),
+    "Signature in HTML": ("ordinary", ["signatures", "Signatures>from-gmail:info@harbour.example", "close"]),
     "Templates": ("ordinary", ["templates", "Templates>add", "close"]),
     "No Templates": ("ordinary", ["templates", "close"]),
     "Single Keys": ("ordinary", ["keys"]),
     "About": ("ordinary", ["about-app"]),
 }
 # These open a window of their own.
-WINDOWS = {"open-window", "keys", "about-app", "new-mail", "to-window", "signatures", "templates", "snooze", "task", "invite-note", "priority-people", "print", "show-both", "filters", "edit"}
+WINDOWS = {"open-window", "keys", "about-app", "new-mail", "to-window", "signatures", "templates", "later-times", "task", "invite-note", "priority-people", "print", "show-both", "filters", "edit"}
 WORK = Path(tempfile.mkdtemp(prefix="ui-lint-", dir=desk.DESKS))
 STANDINS = []
 SIZES = {}
@@ -230,6 +235,8 @@ def main():
                 or kind == "after-commit" and 'Button "Done"' in text
                 or kind == "near-edge" and re.search("…” \\(x .*…” under it", text)
                 or kind == "near-level" and (re.match(r"“.” and “\D", text) or re.match(r"“[A-Z@.]+” and ", text) or re.match(rf"“\d\d?” and “{free}", text))
+                # (A label in a row is as wide as its name.)
+                or kind == "near-edge" and re.match("“(Museum|Ferry|Trade fair|Invoices|Travel|Home|Rowing club)” ", text)
                 or kind == "uneven-rows" and cards
                 # (The leaf's month, in a language that writes it longer.)
                 or kind == "near-level" and "” and “Plan the spring fair”" in text

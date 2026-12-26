@@ -49,4 +49,6 @@ iframe { display: block; width: 100%; height: 0; border: 0; }
 .print :not(.folded) > .head p { white-space: normal; }
 .print .plain .mail, .print .papers, .print .note { padding-left: 0; padding-right: 0; }
 .print .shot img { height: 90px; }
+.bare article { margin: 0; border: 0; }
+.bare .designed .mail, .bare .designed.dark .mail { background: none; }
 .button { display: inline-flex; align-items: center; height: 24px; padding: 0 12px; border: 1px solid var(--edge); background: linear-gradient(var(--upper), var(--lower)); color: var(--ink); font-size: .92em; }

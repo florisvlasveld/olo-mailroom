@@ -116,11 +116,12 @@ case ${1:-} in
         # The engine as it ships, what the page process is built on, and the source.
         [ $# -eq 3 ] || { say "pack ARCH OUT"; exit 2; }
         mkdir -p "$3"
+        to=$(cd "$3" && pwd)
         pack() { tar --owner=0 --group=0 --numeric-owner "${@:2}" -cf - | zstd -19 -T0 -q -f -o "$1"; }
-        (cd "$REPO/work" && pack "$3/engine-$VERSION-$2.tar.zst" --exclude=engine/libexec/mailroom-page engine)
-        pack "$3/engine-$VERSION-$2-headers.tar.zst" -C "$DIR/out" mailroom/include mailroom/lib/pkgconfig mailroom/lib64/pkgconfig
-        cp "$DIR/wpewebkit-$VERSION.tar.xz" "$3/"
-        (cd "$3" && for f in "engine-$VERSION-$2.tar.zst" "engine-$VERSION-$2-headers.tar.zst" "wpewebkit-$VERSION.tar.xz"; do sha256sum "$f" > "$f.sha256"; done)
+        (cd "$REPO/work" && pack "$to/engine-$VERSION-$2.tar.zst" --exclude=engine/libexec/mailroom-page engine)
+        pack "$to/engine-$VERSION-$2-headers.tar.zst" -C "$DIR/out" mailroom/include mailroom/lib/pkgconfig mailroom/lib64/pkgconfig
+        cp "$DIR/wpewebkit-$VERSION.tar.xz" "$to/"
+        (cd "$to" && for f in "engine-$VERSION-$2.tar.zst" "engine-$VERSION-$2-headers.tar.zst" "wpewebkit-$VERSION.tar.xz"; do sha256sum "$f" > "$f.sha256"; done)
         ;;
     unpack)
         [ $# -eq 2 ] || { say "unpack FOLDER"; exit 2; }

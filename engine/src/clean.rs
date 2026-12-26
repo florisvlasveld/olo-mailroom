@@ -4,7 +4,10 @@
 //! is a question to Mailroom. The engine has locks of its own behind this
 //! one.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 use lol_html::{
     RewriteStrSettings, comments, doc_comments, doctype, element,
@@ -135,6 +138,49 @@ pub fn along(dirty: &str, scope: &str) -> String {
     let Ok(done) = done else { return text(&html_to_text(dirty), false) };
     let style = Some(ground.take()).filter(|g| !g.is_empty()).map(|g| format!(" style=\"{g}\"")).unwrap_or_default();
     format!("<div class=\"{scope}\"{style}>{}</div>", done.trim()).replace(REMOTE, "")
+}
+
+/// A signature that a person wrote as HTML.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Signed {
+    /// What goes with a mail.
+    pub html: String,
+    /// The same as a page of its own, for the browser engine: in its own
+    /// colours, whatever they are.
+    pub page: String,
+    /// It couldn't be read for certain, so only its words go.
+    pub words: bool,
+    /// Pictures that have no address on the web: nobody else gets them.
+    pub unseen: usize,
+    /// It has a style sheet, which many mail programs leave out.
+    pub sheet: bool,
+}
+
+/// What goes with a mail of a signature that a person wrote as HTML. It
+/// loses what [`along`] takes out, and shows the same to everyone.
+pub fn signature(source: &str) -> Signed {
+    if source.trim().is_empty() {
+        return Signed::default();
+    }
+    let html = along(source, "mr-sign");
+    let (unseen, sheet) = (Cell::new(0), Cell::new(false));
+    _ = rewrite_str(
+        &html,
+        RewriteStrSettings::new()
+            .append_element_content_handler(element!("img", |e| {
+                if e.get_attribute("src").is_none_or(|s| remote(&s).is_none()) {
+                    unseen.set(unseen.get() + 1);
+                }
+                Ok(())
+            }))
+            .append_element_content_handler(element!("style", |_| {
+                sheet.set(true);
+                Ok(())
+            })),
+    );
+    let page = format!("<!DOCTYPE html><html><body>{}</body></html>", pass(&html, None).map_or_else(String::new, |c| c.html));
+    let (unseen, sheet) = (unseen.get(), sheet.get());
+    Signed { html, page, words: pass(source, None).is_none(), unseen, sheet }
 }
 
 /// A style sheet that holds within the class `scope` alone.
@@ -773,6 +819,21 @@ script:a()">two</a> <a href="https://e.example/a?b=1&amp;c=2">three</a> <a href=
     fn what_can_be_read_in_two_ways_is_shown_as_words() {
         let c = clean("<select><xmp><script>\"use strict\";</script></select>Hello");
         assert!(!c.html.contains("<script") && c.html.contains("mailroom_text"), "{}", c.html);
+    }
+
+    #[test]
+    fn a_signature_written_as_html() {
+        let s = signature(
+            "<html><head><style>b{color:red}</style></head><body onload=x()><table><tr><td><img src=\"https://h.example/logo.png\" width=40><td><b>Sam</b><script>x()</script></table><img src=\"data:image/png;base64,AA==\"><img src=logo.png></body></html>",
+        );
+        assert_eq!((s.words, s.unseen, s.sheet), (false, 2, true), "{}", s.html);
+        assert!(s.html.starts_with("<div class=\"mr-sign\">") && s.html.contains(".mr-sign b{color:red}") && s.html.contains("src=\"https://h.example/logo.png\""), "{}", s.html);
+        assert!(!s.html.contains("script") && !s.html.contains("onload") && !s.html.contains(REMOTE), "{}", s.html);
+        assert!(s.page.contains("color:red") && s.page.contains("src=\"olo-remote:https://h.example/logo.png\""), "{}", s.page);
+        let s = signature("<b>Sam</b>");
+        assert_eq!((s.html.as_str(), s.words, s.unseen, s.sheet), ("<div class=\"mr-sign\"><b>Sam</b></div>", false, 0, false));
+        assert!(signature("<select><xmp><script>x</script></select>Sam").words);
+        assert_eq!(signature(" \n"), Signed::default());
     }
 
     #[test]

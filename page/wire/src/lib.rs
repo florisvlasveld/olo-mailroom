@@ -47,6 +47,8 @@ pub struct Look {
     pub words: Words,
     /// For paper: what is there to click is left out.
     pub print: bool,
+    /// Only what the one message says, with nothing around it.
+    pub bare: bool,
 }
 
 /// The line above a message, or all there is of one that is folded.
@@ -96,6 +98,9 @@ pub struct Part {
     pub dark: bool,
     pub zoom: f64,
     pub papers: Vec<Paper>,
+    pub subject: String,
+    /// Its subject says that it was passed on, or that it is an answer.
+    pub passed: Option<bool>,
 }
 
 /// A label at the title.
@@ -125,6 +130,9 @@ pub struct Words {
     pub remove: String,
     /// On paper, in place of the sign for what was quoted.
     pub left_out: String,
+    /// Above a mail that was passed on, and to whom that was: “to {}”.
+    pub forwarded: String,
+    pub to: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

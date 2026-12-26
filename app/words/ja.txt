@@ -768,9 +768,6 @@ Goes To
 No time
 日時の指定なし
 
-came back
-戻りました
-
 back {}
 {}に戻る
 
@@ -1280,6 +1277,36 @@ Labels and More
 
 Templates
 テンプレート
+
+Write or paste HTML here
+HTMLをここに入力またはペースト
+
+This HTML can’t be read for certain, so only its words are sent.
+このHTMLは確実に読み取れないため、文字だけが送信されます。
+
+{n} pictures aren’t on the web, so others won’t see them.
+other: 画像{n}点はWeb上にないため、相手には表示されません。
+
+Many mail programs leave out style sheets.
+多くのメールソフトはスタイルシートを無視します。
+
+As others see it
+相手にはこう表示されます
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+文字、リンクとその書式は残ります。画像とレイアウトは失われます。
+
+Edit This Signature as Text?
+この署名をテキストとして編集しますか?
+
+Edit as Text
+テキストとして編集
+
+Edit as HTML
+HTMLとして編集
+
+New from Gmail’s Signature
+Gmailの署名から新規作成
 
 New Signature
 新規署名
@@ -1928,3 +1955,48 @@ Move to Inbox
 
 Mail
 メール
+
+came back {}
+{}に戻りました
+
+Labels in the List
+リストのラベル
+
+Show Labels
+ラベルを表示
+
+Show in the List
+リストに表示
+
+This Week
+今週
+
+Last Week
+先週
+
+Times…
+時刻…
+
+Times for Later
+あとでの時刻
+
+This Weekend
+今週末
+
+Next Weekend
+来週末
+
+Morning
+朝
+
+Afternoon
+午後
+
+Evening
+夕方
+
+Weekend
+週末
+
+For Snooze and Send Later, and for a day that you type without a time.
+スヌーズ、あとで送信、時刻なしで入力した日に使います。

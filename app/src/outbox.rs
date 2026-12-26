@@ -17,7 +17,7 @@ use crate::{
     at::At,
     begin::Why,
     hub::{Did, hub},
-    settings::Settings,
+    settings::{Settings, Times},
     words::{self, w},
 };
 
@@ -204,7 +204,7 @@ fn just_later(errands: &[Errand], now: i64) -> Option<&Errand> {
 pub fn goes(at: &Zoned, now: &Zoned) -> String {
     let when = words::ahead(at, now);
     // (Without the service it is this program that has to be there.)
-    if crate::settings::Settings::shared().background { say!("Goes {}, if this computer is on.", when) } else { say!("Goes {}, if Mailroom is open.", when) }
+    if Settings::shared().background { say!("Goes {}, if this computer is on.", when) } else { say!("Goes {}, if Mailroom is open.", when) }
 }
 
 /// How long until the line says something else, in seconds.
@@ -214,19 +214,35 @@ pub fn counts(errands: &[Errand], now: i64) -> bool {
 
 // ---- Send Later, and Snooze ----
 
-/// The moments that the menu offers.
-pub fn moments(now: &Zoned) -> Vec<(SharedString, Zoned)> {
-    let at = |days: i64, hour: i8| now.checked_add(days.days()).ok().and_then(|z| z.date().at(hour, 0, 0, 0).to_zoned(now.time_zone().clone()).ok());
+/// An hour and a minute.
+fn hour(minutes: u16) -> (i8, i8) {
+    ((minutes / 60) as i8, (minutes % 60) as i8)
+}
+
+/// The moments that are offered, in order.
+pub fn moments(now: &Zoned, times: &Times) -> Vec<(SharedString, Zoned)> {
+    let at = |days: i64, minutes: u16| {
+        let (h, m) = hour(minutes);
+        now.checked_add(days.days()).ok().and_then(|z| z.date().at(h, m, 0, 0).to_zoned(now.time_zone().clone()).ok())
+    };
+    let next = |day: Weekday| (1..=7).find(|d| now.checked_add(d.days()).is_ok_and(|z| z.weekday() == day)).unwrap_or(7);
     let mut out = Vec::new();
-    if now.hour() < 17 {
-        out.extend(at(0, 18).map(|z| (w("This Evening"), z)));
+    // (Not when it is evening within the hour.)
+    out.extend(at(0, times.evening).filter(|z| now.checked_add(1.hours()).is_ok_and(|soon| soon < *z)).map(|z| (w("This Evening"), z)));
+    out.extend(at(1, times.morning).map(|z| (w("Tomorrow Morning"), z)));
+    out.extend(at(1, times.afternoon).map(|z| (w("Tomorrow Afternoon"), z)));
+    // (On Friday tomorrow says it already.)
+    let (saturday, monday) = (next(Weekday::Saturday), next(Weekday::Monday));
+    let mut later = Vec::new();
+    if saturday > 1 {
+        let name = if saturday > 5 { w("Next Weekend") } else { w("This Weekend") };
+        later.extend(at(saturday, times.weekend).map(|z| (name, z)));
     }
-    out.extend(at(1, 8).map(|z| (w("Tomorrow Morning"), z)));
-    out.extend(at(1, 13).map(|z| (w("Tomorrow Afternoon"), z)));
-    let monday = (1..=7).find(|d| now.checked_add(d.days()).is_ok_and(|z| z.weekday() == Weekday::Monday)).unwrap_or(7);
     if monday > 1 {
-        out.extend(at(monday, 8).map(|z| (w("Monday Morning"), z)));
+        later.extend(at(monday, times.morning).map(|z| (w("Monday Morning"), z)));
     }
+    later.sort_by(|a, b| a.1.cmp(&b.1));
+    out.extend(later);
     out
 }
 
@@ -257,7 +273,7 @@ const MONTHS: [&[&str]; 12] = [
 
 /// Reads a moment as a person types it: “tomorrow 8”, “fri 14:30”, “in 2
 /// hours”, “14 jan 9:00”, “18:00”. None: not a moment, or one that has gone.
-pub fn moment(said: &str, now: &Zoned) -> Option<Zoned> {
+pub fn moment(said: &str, now: &Zoned, times: &Times) -> Option<Zoned> {
     let said = said.to_lowercase().replace([',', '@'], " ");
     let small = ["at", "on", "next", "the", "om", "op", "de", "volgende", "um", "am", "den", "nächsten", "a", "las", "el", "de", "la", "por", "próximo", "uur", "uhr"];
     // (“3. März”, and “fr.”)
@@ -295,13 +311,13 @@ pub fn moment(said: &str, now: &Zoned) -> Option<Zoned> {
             let d = jiff::civil::Date::new(now.year(), m as i8 + 1, day).ok()?;
             date = Some(if d < now.date() { d.checked_add(1.years()).ok()? } else { d });
         } else if matches!(word, "morning" | "ochtend" | "morgen" | "vormittag" | "früh") {
-            time = time.or(Some((8, 0)));
+            time = time.or(Some(hour(times.morning)));
         } else if matches!(word, "noon" | "mittag" | "mediodía") {
             time = Some((12, 0));
         } else if matches!(word, "afternoon" | "middag" | "nachmittag" | "tarde") {
-            time = time.or(Some((13, 0)));
+            time = time.or(Some(hour(times.afternoon)));
         } else if matches!(word, "evening" | "avond" | "abend" | "noche") {
-            (time, late) = (time.or(Some((18, 0))), true);
+            (time, late) = (time.or(Some(hour(times.evening))), true);
         } else if word == "am" || word == "pm" {
             let (h, m) = number.take().map(|n| (n, 0)).or(time)?;
             time = Some(half(h, m, word == "pm")?);
@@ -323,7 +339,7 @@ pub fn moment(said: &str, now: &Zoned) -> Option<Zoned> {
     let (mut h, m) = match (number, time) {
         (Some(n), _) => (n, 0),
         (None, Some(t)) => t,
-        (None, None) if date.is_some() => (8, 0),
+        (None, None) if date.is_some() => hour(times.morning),
         _ => return None,
     };
     if late && h < 12 {
@@ -343,7 +359,7 @@ pub fn moment(said: &str, now: &Zoned) -> Option<Zoned> {
 pub fn moments_menu(title: SharedString, command: &str, named: Option<Zoned>) -> olo_kit::Menu {
     let now = clock::now();
     let mut menu = olo_kit::Menu::new(title);
-    let rest = moments(&now).into_iter().filter(|m| named.as_ref() != Some(&m.1));
+    let rest = moments(&now, &Settings::shared().times).into_iter().filter(|m| named.as_ref() != Some(&m.1));
     for (name, at) in named.iter().map(|z| (w("The Day in the Mail"), z.clone())).chain(rest) {
         menu = menu.item(name, format!("{command}{}", at.timestamp().as_second())).detail(words::ahead(&at, &now));
     }
@@ -352,9 +368,10 @@ pub fn moments_menu(title: SharedString, command: &str, named: Option<Zoned>) ->
 
 /// The day that a mail names, if it is still to come: it comes back in the
 /// morning of that day, or two hours before the time beside it.
-pub fn named(text: &str, sent: &Zoned, now: &Zoned) -> Option<Zoned> {
+pub fn named(text: &str, sent: &Zoned, now: &Zoned, times: &Times) -> Option<Zoned> {
     let (day, time) = day_in(text, sent, now)?;
-    let morning = day.at(8, 0, 0, 0).to_zoned(now.time_zone().clone()).ok()?;
+    let (h, m) = hour(times.morning);
+    let morning = day.at(h, m, 0, 0).to_zoned(now.time_zone().clone()).ok()?;
     let before = time.and_then(|(h, m)| day.at(h, m, 0, 0).to_zoned(now.time_zone().clone()).ok()?.checked_sub(2.hours()).ok());
     Some(before.map_or(morning.clone(), |z| z.min(morning))).filter(|z| z > now)
 }
@@ -411,11 +428,11 @@ mod tests {
     fn the_examples_are_understood_in_every_language() {
         let now: Zoned = "2027-01-13T14:05:00+01:00[Europe/Amsterdam]".parse().unwrap();
         for english in ["Such as: tomorrow 9:00, Friday 14:30, in 2 hours, 3 March.", "Such as: friday 9, tomorrow, in 3 days"] {
-            let meant: Vec<_> = english.split_once(':').unwrap().1.trim_end_matches('.').split(',').map(|x| moment(x, &now)).collect();
+            let meant: Vec<_> = english.split_once(':').unwrap().1.trim_end_matches('.').split(',').map(|x| moment(x, &now, &Times::default())).collect();
             assert!(meant.iter().all(Option::is_some), "{meant:?}");
             for (code, said) in words::everywhere(english) {
                 let examples = said.split_once([':', '：']).unwrap().1.trim_end_matches(['.', '。']);
-                let read: Vec<_> = examples.split([',', '、', '，']).map(|x| moment(x, &now)).collect();
+                let read: Vec<_> = examples.split([',', '、', '，']).map(|x| moment(x, &now, &Times::default())).collect();
                 assert_eq!(read, meant, "{code}: {examples}");
             }
         }
@@ -460,10 +477,10 @@ mod tests {
             ("el viernes a las 9", "2027-01-15T09:00"),
             ("en 2 horas", "2027-01-13T16:05"),
         ] {
-            assert_eq!(moment(said, &now).map(|z| z.strftime("%Y-%m-%dT%H:%M").to_string()).unwrap_or_default(), is, "{said}");
+            assert_eq!(moment(said, &now, &Times::default()).map(|z| z.strftime("%Y-%m-%dT%H:%M").to_string()).unwrap_or_default(), is, "{said}");
         }
         for said in ["", "soon", "today 9:00", "in 0 hours", "25:00", "31 feb", "8 9", "13pm", "tomorrow 8 cows"] {
-            assert_eq!(moment(said, &now), None, "{said}");
+            assert_eq!(moment(said, &now, &Times::default()), None, "{said}");
         }
         // The day that a mail names, sent on Tuesday.
         let sent: Zoned = "2027-01-12T09:00:00+01:00[Europe/Amsterdam]".parse().unwrap();
@@ -480,9 +497,9 @@ mod tests {
             ("Goede morgen Sam, hoe gaat het?", ""),
             ("Invoice 2026-114 is paid. See you", ""),
         ] {
-            assert_eq!(named(text, &sent, &now).map(|z| z.strftime("%Y-%m-%dT%H:%M").to_string()).unwrap_or_default(), is, "{text}");
+            assert_eq!(named(text, &sent, &now, &Times::default()).map(|z| z.strftime("%Y-%m-%dT%H:%M").to_string()).unwrap_or_default(), is, "{text}");
         }
-        let offers: Vec<String> = moments(&now).iter().map(|m| m.1.strftime("%a %H:%M").to_string()).collect();
-        assert_eq!(offers, ["Wed 18:00", "Thu 08:00", "Thu 13:00", "Mon 08:00"]);
+        let offers: Vec<String> = moments(&now, &Times::default()).iter().map(|m| m.1.strftime("%a %H:%M").to_string()).collect();
+        assert_eq!(offers, ["Wed 18:00", "Thu 08:00", "Thu 13:00", "Sat 09:00", "Mon 08:00"]);
     }
 }

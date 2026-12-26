@@ -2,7 +2,7 @@
 //! under it, and the buttons at its foot. What fits is counted here, so
 //! that a low or narrow window loses the least of it first.
 
-use std::{cell::RefCell, collections::HashMap};
+use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
 use mailroom_engine::{answer::outside, clock, model::Address, post::State};
 use olo_kit::{
@@ -14,7 +14,7 @@ use olo_kit::{
     widgets::{Button, Control, ControlState, MenuField, SCROLL_BAR, ScrollView, StringView, button_face, control},
 };
 
-use super::{Event, FONTS, Write, text};
+use super::{Event, FONTS, Write, sign, text};
 use crate::{
     begin::Drawn,
     marks::{self, Mark},
@@ -673,8 +673,19 @@ impl Write {
         high
     }
 
+    /// The signature as others will see it, when its words alone don't say
+    /// that.
+    fn sign_shot(&self, across: f32, cx: &Cx<Self>) -> Option<Arc<sign::Shot>> {
+        let html = &self.letter.as_ref()?.draft.sign.html;
+        let to = cx.messenger();
+        sign::picture(html, across, cx.scale_factor(), move || _ = to.send(()))
+    }
+
     /// The signature: its height, when there is one.
-    fn sign_high(&self, across: f32) -> f32 {
+    fn sign_high(&self, across: f32, cx: &Cx<Self>) -> f32 {
+        if let Some(shot) = self.sign_shot(across, cx) {
+            return shot.high.ceil();
+        }
         let html = self.letter.as_ref().map_or("", |l| l.draft.sign.html.as_str());
         if html.is_empty() { 0.0 } else { signature(html, across, &mut |_, _, _, _| {}).ceil() }
     }
@@ -682,8 +693,16 @@ impl Write {
     fn sign_view(&self, across: f32, high: f32, cx: &Cx<Self>) -> Element {
         let l = self.letter.as_ref().map(|l| &l.draft.sign);
         let (html, words) = l.map(|s| (s.html.clone(), s.text.clone())).unwrap_or_default();
-        let key = style::key((&html, across.to_bits()));
+        let shot = self.sign_shot(across, cx);
+        let shown = shot.as_ref().map(|s| s.wide);
+        let key = style::key((&html, across.to_bits(), shot.as_ref().map(|s| Arc::as_ptr(s) as usize)));
         let drawn = canvas(move |g, b| {
+            if let Some(shot) = &shot {
+                let at = style::snap(g, Bounds { origin: b.origin, size: olo_kit::size(px(shot.wide), px(shot.high)) });
+                _ = g.paint_image(at, olo_kit::Corners::default(), shot.image.clone(), 0, false);
+                agent::record(g, agent::Node { role: "Image", name: Some(w("Signature")), value: Some(words.clone().into()), bounds: at, enabled: true, ..Default::default() });
+                return;
+            }
             let ink = style::c(theme::palette().document_text);
             signature(&html, across, &mut |y, x, _, laid| laid.paint(g, point(b.left() + px(x), b.top() + px(y)), ink, (f32::from(b.top()), f32::from(b.bottom()))));
             agent::record(g, agent::Node { role: "Label", name: Some(w("Signature")), value: Some(words.clone().into()), bounds: b, enabled: true, ..Default::default() });
@@ -703,7 +722,8 @@ impl Write {
             });
             sign.look(24).focusable().agent("Button", w("Another Signature"), None).tip(w("Another Signature")).on_click(does(cx, "sign-next"))
         });
-        let beside = SIGNED.with_borrow(|s| s.as_ref().map_or(0.0, |s| s.1.text().lines().map(|l| wide(l, sized().plain())).fold(0.0, f32::max))).min(across - 30.0);
+        let said = || SIGNED.with_borrow(|s| s.as_ref().map_or(0.0, |s| s.1.text().lines().map(|l| wide(l, sized().plain())).fold(0.0, f32::max)));
+        let beside = shown.unwrap_or_else(said).min(across - 30.0);
         div()
             .relative()
             .w_full()
@@ -937,7 +957,7 @@ impl Write {
         }
         let head = if self.full { self.rows(room, cx).1 } else { self.people_line(room, cx).1 };
         let across = room - 2.0 * INSET.0;
-        let sign = self.sign_high(across);
+        let sign = self.sign_high(across, cx);
         let text = self.text_high(room).max(if sign > 0.0 { USUAL - 24.0 } else { USUAL });
         head + TOOLS + text + sign + self.quote_high() + UNDER + self.files(room, cx).1 + self.strip_view(room, cx).1 + FOOT
     }
@@ -1031,7 +1051,7 @@ impl Write {
         let quote_high = self.quote_high();
         let quote = quote_high > 0.0 && left - quote_high - UNDER >= LEAST;
         left -= if quote { quote_high + UNDER } else { UNDER };
-        let sign_high = self.sign_high(across);
+        let sign_high = self.sign_high(across, cx);
         let sign = sign_high > 0.0 && left - sign_high >= LEAST;
         left -= if sign { sign_high } else { 0.0 };
         let natural = self.text_high(room);
@@ -1082,6 +1102,11 @@ fn signature(html: &str, across: f32, each: &mut dyn FnMut(f32, f32, &editor::Pa
 
 impl View for Write {
     type Message = ();
+
+    /// The picture of the signature is there.
+    fn message(&mut self, _: (), cx: &mut Cx<Self>) {
+        cx.invalidate();
+    }
 
     fn command(&mut self, command: &str, cx: &mut Cx<Self>) -> bool {
         self.run(command, cx).unwrap_or(false)

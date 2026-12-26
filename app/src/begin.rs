@@ -165,6 +165,50 @@ pub fn sign(n: Option<i64>, alias: &Alias, all: &[Signature]) -> Piece {
     }
 }
 
+/// A signature that is written as HTML: that HTML, from what is kept of it.
+pub fn source(doc: &str) -> Option<String> {
+    #[derive(serde::Deserialize)]
+    struct Kept {
+        html: String,
+    }
+    serde_json::from_str::<Kept>(doc).ok().map(|k| k.html)
+}
+
+/// How that HTML is kept.
+pub fn as_source(html: &str) -> String {
+    serde_json::json!({ "html": html }).to_string()
+}
+
+/// What goes with a mail of a signature that is kept like this.
+pub fn signed(doc: &str) -> Piece {
+    match source(doc) {
+        Some(s) => {
+            let html = clean::signature(&s).html;
+            let text = rich::html::plain(&rich::read::read(&html, &|_| None));
+            Piece { html, text }
+        }
+        None => piece(&Doc::read(doc)),
+    }
+}
+
+/// A text as HTML that a person can read and change: a line for each of its
+/// own.
+pub fn readable(d: &Doc) -> String {
+    let mut out = if d.is_empty() { String::new() } else { rich::html::html(d) };
+    for end in ["</div>", "</li>", "</ul>", "</ol>", "</tr>", "</table>", "</blockquote>"] {
+        out = out.replace(&format!("{end}<"), &format!("{end}\n<"));
+    }
+    out
+}
+
+/// The same signature as a text to write in, and whether that is all of it.
+pub fn as_text(source: &str) -> (Doc, bool) {
+    let d = rich::read::read(&clean::signature(source).html, &|_| None);
+    let bare = |s: &str| s.split_whitespace().collect::<String>();
+    let whole = bare(&readable(&d)) == bare(source);
+    (d, whole)
+}
+
 /// The letter's own piece of the mail.
 pub fn piece(d: &Doc) -> Piece {
     Piece { html: rich::html::html(d), text: rich::html::plain(d) }
@@ -646,5 +690,31 @@ impl Desk {
     pub fn draw(&mut self, k: &Kept) -> Result<(), Trouble> {
         let (own, stores) = self.both()?;
         stores.iter().find(|s| s.0 == k.account).map_or(Ok(()), |s| post::show(own, &s.1, k))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_signature_as_html_and_as_text() {
+        let d = rich::read::read("<div><b>Sam</b> Example</div><ul><li>Kade 12</li><li><a href=\"https://h.example\">here</a></li></ul>", &|_| None);
+        // A text is no HTML until someone makes it that, and then it is the
+        // same one.
+        assert_eq!((source(&d.keep()), source(&as_source("<b>x</b>")).as_deref()), (None, Some("<b>x</b>")));
+        let html = readable(&d);
+        assert!(html.lines().count() > 3, "{html}");
+        let (back, whole) = as_text(&html);
+        assert_eq!((back.keep(), whole), (d.keep(), true), "{html}");
+        assert_eq!(signed(&as_source(&html)).text, signed(&d.keep()).text);
+        assert_eq!(readable(&Doc::new(String::new(), None)), "");
+        // A layout is lost in a text.
+        let own = "<table><tr><td><img src=\"https://h.example/a.png\"></td><td>Sam</td></tr></table>";
+        let (d, whole) = as_text(own);
+        assert!(!whole && d.text().contains("Sam"));
+        let s = signed(&as_source(own));
+        assert!(s.html.contains("https://h.example/a.png") && s.html.starts_with("<div class=\"mr-sign\">") && s.text.trim() == "Sam", "{s:?}");
+        assert_eq!(signed(&as_source("  ")), Piece::default());
     }
 }

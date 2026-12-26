@@ -1,11 +1,17 @@
 //! The windows Signatures and Templates: a list of texts that go into
-//! letters, and the one that is chosen, to write in.
+//! letters, and the one that is chosen, to write in. A signature can be
+//! written as HTML too, with what becomes of it beside it.
 
 use std::{collections::HashMap, time::Duration};
 
-use mailroom_engine::own::{Signature, Template};
+use mailroom_engine::{
+    clean::{self, REMOTE},
+    own::{Signature, Template},
+};
+use mailroom_wire::{Part, Title};
 use olo_kit::{
-    Child, ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, MenuBar, ParentElement as _, ScrollHandle, SharedString, Styled as _, TimerId, View, WindowOptions,
+    Child, ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, MenuBar, MouseButton, MouseDownEvent, ParentElement as _, ScrollHandle, SharedString, Styled as _,
+    TimerId, View, WindowOptions,
     app_menu::{ABOUT, SHORTCUTS, on_about},
     canvas, div, metrics as m, open_window, px, style, theme,
     widgets::{Button, ControlState, MenuField, ScrollView, StringView, TextControl, TextField, TextFieldEvent, control, text_field},
@@ -15,9 +21,11 @@ use olo_sync::Mutex;
 use crate::{
     begin::{self, Mine, THEIRS},
     hub::{Ear, Told, hub},
-    rich::Doc,
+    pane::{self, Holds, OnPage, Pane, Size},
+    rich::{self, Doc},
+    room::Said,
     win::{LEAST, first_items},
-    words::w,
+    words::{count, w},
     write::{self, Event, Write},
 };
 
@@ -33,11 +41,21 @@ struct Entry {
     name: String,
     subject: String,
     doc: String,
+    /// It is written as HTML.
+    html: bool,
 }
+
+/// A picture, and what kind of file it is.
+type Picture = Option<(String, Vec<u8>)>;
 
 pub enum Msg {
     Told(Told),
     Raise,
+    Said(Said),
+    Sized(Size),
+    /// A picture that the preview wants: its page, its number there, its
+    /// address.
+    Picture(u64, u64, String, Picture),
 }
 
 struct Texts {
@@ -47,6 +65,13 @@ struct Texts {
     name: Child<TextField>,
     subject: Child<TextField>,
     text: Child<Write>,
+    source: Child<TextField>,
+    source_scroll: ScrollHandle,
+    /// What becomes of that HTML, and what is to be said about it.
+    pane: Pane,
+    note: SharedString,
+    /// The pictures that it had, by their address.
+    pictures: HashMap<String, Picture>,
     /// The addresses, and which signature each has.
     mine: Vec<Mine>,
     usual: HashMap<String, Option<i64>>,
@@ -80,6 +105,10 @@ const NARROW: f32 = 480.0;
 const LOW: f32 = 290.0;
 /// How wide the addresses are beside the text.
 const BESIDE: f32 = 330.0;
+/// With this much room the preview is beside the HTML, and not below it.
+const SIDE_BY_SIDE: f32 = 540.0;
+/// And with less than this in height there is no preview.
+const BOTH: f32 = 130.0;
 
 fn show(kind: Kind) {
     if OPEN.lock().unwrap()[kind as usize].as_ref().is_some_and(|raise| raise()) {
@@ -107,8 +136,34 @@ fn show(kind: Kind) {
                 v.wrote(cx);
             }
         });
-        let mut v =
-            Texts { kind, all: Vec::new(), on: None, name, subject, text, mine: Vec::new(), usual: HashMap::new(), timer: None, scroll: ScrollHandle::new(), below: ScrollHandle::new(), _ear: ear };
+        let source_scroll = ScrollHandle::new();
+        let source = text_field(cx, |f| f.name("HTML").hint(w("Write or paste HTML here")).multiline(false).font(style::mono_font(olo_kit::FontWeight::NORMAL)).scrolled_by(&source_scroll));
+        cx.subscribe(&source, |v: &mut Texts, e: &TextFieldEvent, cx| {
+            if matches!(e, TextFieldEvent::Changed) {
+                v.wrote(cx);
+            }
+        });
+        let mut pane = Pane::new();
+        pane.name = w("Preview");
+        let mut v = Texts {
+            kind,
+            all: Vec::new(),
+            on: None,
+            name,
+            subject,
+            text,
+            source,
+            source_scroll,
+            pane,
+            note: SharedString::default(),
+            pictures: HashMap::new(),
+            mine: Vec::new(),
+            usual: HashMap::new(),
+            timer: None,
+            scroll: ScrollHandle::new(),
+            below: ScrollHandle::new(),
+            _ear: ear,
+        };
         v.read(cx);
         v
     });
@@ -122,8 +177,8 @@ impl Texts {
             doer.run(move |v: &mut Texts, cx| {
                 (v.mine, v.usual) = (mine, usual);
                 v.all = match v.kind {
-                    Kind::Signatures => signatures.into_iter().map(|s| Entry { n: s.n, name: s.name, subject: String::new(), doc: s.doc }).collect(),
-                    Kind::Templates => templates.into_iter().map(|t| Entry { n: t.n, name: t.name, subject: t.subject, doc: t.doc }).collect(),
+                    Kind::Signatures => signatures.into_iter().map(|s| Entry { n: s.n, name: s.name, subject: String::new(), html: begin::source(&s.doc).is_some(), doc: s.doc }).collect(),
+                    Kind::Templates => templates.into_iter().map(|t| Entry { n: t.n, name: t.name, subject: t.subject, doc: t.doc, html: false }).collect(),
                 };
                 if v.on.is_none_or(|n| !v.all.iter().any(|e| e.n == n)) {
                     v.choose(v.all.first().map(|e| e.n), cx);
@@ -137,21 +192,112 @@ impl Texts {
         self.keep(cx);
         self.on = n;
         let e = self.all.iter().find(|e| Some(e.n) == n).cloned().unwrap_or_default();
-        self.name.update(cx, |f, cx| f.set_text(&e.name, cx));
-        self.subject.update(cx, |f, cx| f.set_text(&e.subject, cx));
-        self.text.update(cx, |t, cx| t.set_text(Doc::read(&e.doc), cx));
+        anew(&self.name, &e.name, cx);
+        anew(&self.subject, &e.subject, cx);
+        self.fill(&e, cx);
+    }
+
+    /// Puts the text of one where it is written.
+    fn fill(&mut self, e: &Entry, cx: &mut Cx<Self>) {
+        let html = begin::source(&e.doc).filter(|_| e.html);
+        self.text.update(cx, |t, cx| t.set_text(if e.html { Doc::new(String::new(), None) } else { Doc::read(&e.doc) }, cx));
+        anew(&self.source, html.as_deref().unwrap_or_default(), cx);
+        self.source_scroll.set_offset_once_laid_out(cx, olo_kit::point(px(0.0), px(0.0)));
+        self.preview(html.as_deref());
         cx.invalidate();
+    }
+
+    fn chosen(&self) -> Option<&Entry> {
+        self.on.and_then(|n| self.all.iter().find(|e| e.n == n))
+    }
+
+    fn is_html(&self) -> bool {
+        self.chosen().is_some_and(|e| e.html)
+    }
+
+    /// Draws what becomes of the HTML, as others get it.
+    fn preview(&mut self, source: Option<&str>) {
+        let Some(source) = source.filter(|s| !s.trim().is_empty()) else {
+            self.note = SharedString::default();
+            return self.pane.clear();
+        };
+        let s = clean::signature(source);
+        self.note = if s.words {
+            w("This HTML can’t be read for certain, so only its words are sent.")
+        } else if s.unseen > 0 {
+            count(s.unseen, "1 picture isn’t on the web, so others won’t see it.", "{n} pictures aren’t on the web, so others won’t see them.").into()
+        } else if s.sheet {
+            w("Many mail programs leave out style sheets.")
+        } else {
+            w("As others see it")
+        };
+        self.pane.said = rich::html::plain(&rich::read::read(&s.html, &|_| None)).into();
+        // (On white, as most people read their mail.)
+        let part = Part { html: Some(s.page), designed: true, zoom: 1.0, ..Part::default() };
+        self.pane.change(Title::default(), vec![part]);
+    }
+
+    /// Goes on with the same signature as HTML, or as a text with looks.
+    fn turn(&mut self, cx: &mut Cx<Self>) {
+        let Some(e) = self.chosen().filter(|_| self.kind == Kind::Signatures) else { return };
+        if !e.html {
+            let html = begin::readable(self.text.read(cx).doc());
+            return self.become_like(begin::as_source(&html), true, cx);
+        }
+        let (doc, whole) = begin::as_text(self.source.read(cx).text());
+        let doc = doc.keep();
+        if whole {
+            return self.become_like(doc, false, cx);
+        }
+        let (doer, n) = (cx.doer(), self.on);
+        let said = w("The words, the links and their looks stay. Pictures and the layout are lost.");
+        olo_kit::widgets::open_alert(cx, &w("Edit This Signature as Text?"), "warning", &said, &[&w("Cancel"), &w("Edit as Text")], move |answer, _| {
+            if *answer == Some(1) {
+                let doc = doc.clone();
+                doer.run(move |v: &mut Texts, cx| {
+                    if v.on == n {
+                        v.become_like(doc, false, cx);
+                    }
+                });
+            }
+        });
+    }
+
+    fn become_like(&mut self, doc: String, html: bool, cx: &mut Cx<Self>) {
+        let Some(e) = self.on.and_then(|n| self.all.iter_mut().find(|e| e.n == n)) else { return };
+        (e.doc, e.html) = (doc, html);
+        let e = e.clone();
+        self.fill(&e, cx);
+        if html {
+            self.source.focus(cx)
+        } else {
+            self.text.update(cx, |t, cx| t.take_keys(cx))
+        }
+        self.soon(cx);
+    }
+
+    /// A signature that begins as the one that Gmail has for an address.
+    fn adopt(&mut self, email: &str, cx: &mut Cx<Self>) {
+        let Some(html) = self.mine.iter().find(|a| a.alias.who.email == email).map(|a| a.alias.signature.clone()).filter(|s| !s.is_empty()) else { return };
+        let (doc, whole) = begin::as_text(&html);
+        let doc = if whole { doc.keep() } else { begin::as_source(&html) };
+        self.new_one(Entry { name: email.to_owned(), doc, html: !whole, ..Entry::default() }, cx);
     }
 
     /// Something was typed: it is kept a moment later.
     fn wrote(&mut self, cx: &mut Cx<Self>) {
         let Some(n) = self.on else { return };
-        let (name, subject, doc) = (self.name.read(cx).text().trim().to_owned(), self.subject.read(cx).text().trim().to_owned(), self.text.read(cx).doc().keep());
+        let (name, subject) = (self.name.read(cx).text().trim().to_owned(), self.subject.read(cx).text().trim().to_owned());
+        let doc = if self.is_html() { begin::as_source(self.source.read(cx).text()) } else { self.text.read(cx).doc().keep() };
         let Some(e) = self.all.iter_mut().find(|e| e.n == n) else { return };
         if (&e.name, &e.subject, &e.doc) == (&name, &subject, &doc) {
             return;
         }
         (e.name, e.subject, e.doc) = (name, subject, doc);
+        self.soon(cx);
+    }
+
+    fn soon(&mut self, cx: &mut Cx<Self>) {
         if let Some(t) = self.timer.take() {
             cx.cancel(t);
         }
@@ -162,15 +308,22 @@ impl Texts {
     fn keep(&mut self, cx: &mut Cx<Self>) {
         let Some(t) = self.timer.take() else { return };
         cx.cancel(t);
-        let Some(e) = self.on.and_then(|n| self.all.iter().find(|e| e.n == n)).cloned() else { return };
+        let Some(e) = self.chosen().cloned() else { return };
+        if e.html {
+            self.preview(begin::source(&e.doc).as_deref());
+            cx.invalidate();
+        }
         put(self.kind, e, |_| {});
     }
 
     fn add(&mut self, cx: &mut Cx<Self>) {
+        let name = if self.kind == Kind::Signatures { w("New Signature") } else { w("New Template") };
+        self.new_one(Entry { name: name.into(), ..Entry::default() }, cx);
+    }
+
+    fn new_one(&mut self, e: Entry, cx: &mut Cx<Self>) {
         self.keep(cx);
         let doer = cx.doer();
-        let name = if self.kind == Kind::Signatures { w("New Signature") } else { w("New Template") };
-        let e = Entry { name: name.into(), ..Entry::default() };
         put(self.kind, e.clone(), move |n| {
             doer.run(move |v: &mut Texts, cx| {
                 v.all.push(Entry { n, ..e });
@@ -250,12 +403,63 @@ impl Texts {
     }
 }
 
+/// Another text in a field. Undo doesn't bring the one before back, since
+/// that is another signature's.
+fn anew(field: &Child<TextField>, text: &str, cx: &mut Cx<Texts>) {
+    field.update(cx, |f, cx| {
+        f.clear_secret(cx);
+        f.set_text(text, cx);
+    });
+}
+
+/// The HTML of a signature, with what becomes of it beside it or below it.
+fn html_view(v: &mut Texts, room: (f32, f32), cx: &mut Cx<Texts>) -> Element {
+    let p = theme::palette();
+    let across = room.0 >= SIDE_BY_SIDE;
+    // (In a very low window there is room for one of them.)
+    let alone = !across && room.1 < BOTH;
+    let half = if across {
+        (((room.0 - m::SPACING) / 2.0).floor(), room.1)
+    } else if alone {
+        room
+    } else {
+        (room.0, ((room.1 - m::STACK) / 2.0).floor())
+    };
+    let focused = v.source.is_focused(cx);
+    let all = |v: &mut Texts, _: &MouseDownEvent, cx: &mut Cx<Texts>| {
+        v.source.focus(cx);
+        v.source.update(cx, |f, cx| f.caret_to_end(cx));
+    };
+    let field = div().min_h(px(half.1 - 4.0)).flex().flex_col().px(px(m::TEXT_INSET)).py(px(3.0)).child(&v.source).child(div().flex_1().on_mouse_down(MouseButton::Left, cx.listener(all)));
+    let source = div()
+        .w(px(half.0))
+        .h(px(half.1))
+        .flex_shrink_0()
+        .on_focus_changed(cx.listener(|_: &mut Texts, _: &bool, cx| cx.invalidate()))
+        .child(ScrollView::new(&v.source_scroll).auto_hide(true).focused(focused).background(p.document_background).child(field));
+    let edge = canvas(|g, b| style::frame_rect(g, style::snap(g, b), crate::marks::line(&theme::palette()))).paint_key(33).absolute().inset_0();
+    let page = match v.pane.trouble.clone() {
+        Some(why) => div().size_full().p(px(m::SPACING)).child(StringView::new(why).dim(true).wrap(true)).into_element(),
+        None => pane::body(v, cx),
+    };
+    let note = div().w_full().h(px(m::CONTROL_HEIGHT)).flex_shrink_0().flex().items_center().child(StringView::new(v.note.clone()).dim(true).cut_words(true));
+    let page = div().relative().w_full().flex_1().min_h_0().child(div().size_full().p(px(1.0)).child(page)).child(edge);
+    let page = div().w(px(half.0)).flex_1().min_h_0().min_w_0().flex().flex_col().child(page).child(note);
+    let both = div().w(px(room.0)).h(px(room.1)).flex_shrink_0().flex();
+    let both = if across { both.flex_row().gap(px(m::SPACING)) } else { both.flex_col().gap(px(m::STACK)) };
+    both.child(source).children((!alone).then_some(page)).into_element()
+}
+
 /// Tab goes from the last field to the text, over its tools.
 fn tab(last: bool, cx: &Cx<Texts>) -> impl Fn(&KeyDownEvent, &mut olo_kit::WindowCx) + 'static {
     cx.listener(move |v: &mut Texts, e: &KeyDownEvent, cx| {
         let k = e.keystroke.modifiers;
         if last && e.keystroke.key == "tab" && !(k.shift || k.control || k.alt || k.platform) {
-            v.text.update(cx, |t, cx| t.take_keys(cx));
+            if v.is_html() {
+                v.source.focus(cx)
+            } else {
+                v.text.update(cx, |t, cx| t.take_keys(cx))
+            }
             cx.stop_propagation();
         }
     })
@@ -266,7 +470,7 @@ fn put(kind: Kind, e: Entry, then: impl FnOnce(i64) + Send + 'static) {
     hub().choose(move |own| {
         let n = match kind {
             Kind::Signatures => {
-                let sign = begin::piece(&Doc::read(&e.doc));
+                let sign = begin::signed(&e.doc);
                 own.save_signature(&Signature { n: e.n, name: e.name, doc: e.doc, sign })?
             }
             Kind::Templates => own.save_template(&Template { n: e.n, name: e.name, subject: e.subject, doc: e.doc })?,
@@ -286,17 +490,30 @@ impl View for Texts {
             // (One was saved from a letter. What is typed here goes first.)
             Msg::Told(Told::Drafts) if self.timer.is_none() => self.read(cx),
             Msg::Told(_) => {}
+            Msg::Said(said) => pane::heard(self, said, cx),
+            Msg::Sized(size) => pane::sized(self, size, cx),
+            Msg::Picture(page, want, address, picture) => {
+                if page == self.pane.page() {
+                    self.pane.picture(want, picture.clone());
+                }
+                self.pictures.insert(address, picture);
+            }
         }
     }
 
     fn command(&mut self, command: &str, cx: &mut Cx<Self>) -> bool {
+        if let Some(email) = command.strip_prefix("from-gmail:") {
+            self.adopt(email, cx);
+            return true;
+        }
         match command {
             "close" => cx.close_window(),
+            "html" => self.turn(cx),
             "add" => self.add(cx),
             "remove" => self.remove(cx),
             ABOUT | SHORTCUTS => return olo_kit::app_menu::run(command, cx),
             _ => {
-                for f in [&self.name, &self.subject] {
+                for f in [&self.name, &self.subject, &self.source] {
                     if !f.read(cx).is_focused() {
                         continue;
                     }
@@ -333,7 +550,8 @@ impl View for Texts {
             room.0 -= BESIDE + m::WINDOW_INSET;
         }
         room.1 = room.1.max(0.0);
-        self.text.update(cx, |t, cx| t.set_room(room, cx));
+        let html = self.is_html();
+        self.text.update(cx, |t, cx| t.set_room(if html { (0.0, 0.0) } else { room }, cx));
         let rows: Vec<Element> = self.all.iter().map(|e| self.row(e, list_wide - 4.0, cx)).collect();
         let small = |word: SharedString, id: &'static str, cx: &Cx<Self>| Button::new(word).id(id).on_click(cx.listener(move |v: &mut Texts, _: &ClickEvent, cx| _ = v.command(id, cx)));
         let list = div()
@@ -364,18 +582,20 @@ impl View for Texts {
         let mut right = div().flex_1().min_w_0().min_h_0().flex().flex_col().gap(px(m::STACK));
         right = if above { right.w_full() } else { right.h_full() };
         if some {
-            right = right.child(div().w_full().capture_key_down(tab(signs, cx)).child(TextControl::new(cx, &self.name)));
+            let name = div().flex_1().min_w_0().capture_key_down(tab(signs, cx)).child(TextControl::new(cx, &self.name));
+            let turn = signs.then(|| small(if html { w("Edit as Text") } else { w("Edit as HTML") }, "html", cx));
+            right = right.child(div().w_full().flex().flex_row().items_center().gap(px(m::TIGHT)).child(name).children(turn));
             if !signs {
                 right = right.child(div().w_full().capture_key_down(tab(true, cx)).child(TextControl::new(cx, &self.subject)));
             }
-            right = right.child(div().w(px(room.0)).h(px(room.1)).flex_shrink_0().child(&self.text));
+            right = right.child(if html { html_view(self, room, cx) } else { div().w(px(room.0)).h(px(room.1)).flex_shrink_0().child(&self.text).into_element() });
             if !signs {
                 let note = StringView::new(w("Words in [brackets] are blanks. Mailroom asks you to fill them in.")).dim(true).cut(true);
                 right = right.child(div().w_full().h(px(m::CONTROL_HEIGHT)).flex_shrink_0().flex().items_center().child(note));
             }
         } else {
             let said = if signs { w("Add a signature to put it under your letters.") } else { w("Add a text that you send more often.") };
-            right = right.child(div().flex_1().w_full().flex().items_center().justify_center().child(StringView::new(said).dim(true)));
+            right = right.child(div().flex_1().w_full().flex().items_center().justify_center().child(div().max_w_full().child(StringView::new(said).dim(true).wrap(true))));
         }
         if uses {
             let line = canvas(|g, b| style::hline(g, b.left(), b.right(), b.center().y, crate::marks::line(&theme::palette()))).paint_key(31).w_full().h(px(8.0)).flex_shrink_0();
@@ -384,22 +604,22 @@ impl View for Texts {
         let beside = beside.then(|| div().w(px(BESIDE)).flex_shrink_0().ml(px(m::WINDOW_INSET - m::SPACING)).child(self.uses(cx)));
         let bar = MenuBar::of(self, cx, |v, cx| {
             let (add, remove) = if v.kind == Kind::Signatures { ("New Signature", "Remove Signature") } else { ("New Template", "Remove Template") };
-            let file = first_items(Menu::new(w("Mail")))
-                .separator()
-                .item(w(add), "add")
-                .english(add)
-                .key("n")
-                .item(w(remove), "remove")
-                .english(remove)
-                .enabled(v.on.is_some())
-                .separator()
-                .item(w("Close Window"), "close")
-                .english("Close Window")
-                .key("w");
+            let mut file = first_items(Menu::new(w("Mail"))).separator().item(w(add), "add").english(add).key("n");
+            if v.kind == Kind::Signatures {
+                let theirs: Vec<&str> = v.mine.iter().filter(|a| !a.alias.signature.is_empty()).map(|a| a.alias.who.email.as_str()).collect();
+                file = match theirs[..] {
+                    [] => file,
+                    [one] => file.item(w("New from Gmail’s Signature"), format!("from-gmail:{one}")).english("New from Gmail’s Signature"),
+                    _ => file.submenu(theirs.iter().fold(Menu::new(w("New from Gmail’s Signature")), |m, a| m.item(a.to_string(), format!("from-gmail:{a}")))),
+                };
+                let word = if v.is_html() { "Edit as Text" } else { "Edit as HTML" };
+                file = file.item(w(word), "html").english(word).enabled(v.on.is_some());
+            }
+            let file = file.item(w(remove), "remove").english(remove).enabled(v.on.is_some()).separator().item(w("Close Window"), "close").english("Close Window").key("w");
             let t = v.text.read(cx);
-            let field = [&v.name, &v.subject].into_iter().find(|f| f.read(cx).is_focused());
+            let field = [&v.name, &v.subject, &v.source].into_iter().find(|f| f.read(cx).is_focused());
             let mut all = vec![file, field.map(|f| write::field_menu(f, cx)).or_else(|| t.edit_menu(cx)).unwrap_or_else(write::no_menu)];
-            if v.on.is_some() {
+            if v.on.is_some() && !v.is_html() {
                 all.push(t.format_menu());
             }
             all
@@ -425,5 +645,41 @@ impl View for Texts {
     fn window_closing(&mut self, cx: &mut Cx<Self>) {
         self.keep(cx);
         OPEN.lock().unwrap()[self.kind as usize] = None;
+    }
+}
+
+impl Holds for Texts {
+    fn pane(&mut self) -> &mut Pane {
+        &mut self.pane
+    }
+
+    fn pane_ref(&self) -> &Pane {
+        &self.pane
+    }
+
+    fn said(said: Said) -> Msg {
+        Msg::Said(said)
+    }
+
+    fn sized(size: Size) -> Msg {
+        Msg::Sized(size)
+    }
+
+    fn on_page(&mut self, what: OnPage, cx: &mut Cx<Self>) {
+        match what {
+            // (The person's own, so nothing is held back. One that is asked
+            // for again after each change comes once from the internet.)
+            OnPage::Wants(want, address) => {
+                if let Some(had) = self.pictures.get(&address) {
+                    return self.pane.picture(want, had.clone());
+                }
+                let Some(there) = address.strip_prefix(REMOTE) else { return self.pane.picture(want, None) };
+                let (messenger, page) = (cx.messenger(), self.pane.page());
+                crate::reader::from_outside(there.to_owned(), move |p| _ = messenger.send(Msg::Picture(page, want, address, p)));
+            }
+            OnPage::Link(link) if link.starts_with("mailto:") => crate::letter::link(&link),
+            OnPage::Link(link) => crate::apps::open_page(&link),
+            _ => {}
+        }
     }
 }

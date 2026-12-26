@@ -10,7 +10,7 @@ use std::{
 
 use jiff::Zoned;
 use mailroom_engine::{
-    Provider, Store, clock,
+    Provider, Store, clock, datebook,
     list::Row,
     model::{Address, Group, Role, flag},
     own::{self, Choice, Hold},
@@ -81,6 +81,8 @@ pub enum Msg {
     Laid(u64, Box<Laid>),
     /// The words of rows that came into view.
     Words(u64, Vec<(Id, Arc<Row>)>),
+    /// Something changed in Datebook, and an invitation is in the list.
+    Day,
     Reader(reader::Msg),
     Command(String),
     /// What the provider found: for which question, from which account, and
@@ -116,6 +118,8 @@ pub struct Saved {
     pub at: String,
     pub on: Option<(String, i64)>,
     pub open: bool,
+    /// The kind that has the page to itself.
+    pub kind: Option<String>,
 }
 
 /// The words to mark in what a search found.
@@ -158,6 +162,10 @@ pub struct Main {
     pub list_pane: SidePane,
     open: Vec<Group>,
     all: Vec<Group>,
+    /// The kind that has the page to itself, and how far the list was
+    /// scrolled before.
+    pub only: Option<Group>,
+    above: Option<Pixels>,
     seen: bool,
     pub laid: Rc<Laid>,
     run: u64,
@@ -170,6 +178,9 @@ pub struct Main {
     serial: u64,
     /// The rows whose words are on their way.
     wanted: Vec<Id>,
+    /// On Datebook's copy, while an invitation is in the list: its row says
+    /// what the person answered, also there.
+    day: Option<olo_kit::watch::Watch>,
     pub scroll: ScrollHandle,
     pub hover: Option<usize>,
     /// Which of the signs of that line the pointer is on.
@@ -253,6 +264,8 @@ impl Main {
             at: At::read(&saved.at).unwrap_or_default(),
             before: None,
             list_pane: list_pane(&settings),
+            only: saved.kind.and_then(|k| acts::kind_of(&k)),
+            above: None,
             open: Vec::new(),
             all: Vec::new(),
             seen: false,
@@ -264,6 +277,7 @@ impl Main {
             visit: 0,
             serial: 0,
             wanted: Vec::new(),
+            day: None,
             scroll: ScrollHandle::new(),
             hover: None,
             on_tool: None,
@@ -373,6 +387,7 @@ impl Main {
         Ask {
             at: self.at.clone(),
             list: self.list_kind(),
+            only: self.only,
             open: self.open.clone(),
             all: self.all.clone(),
             seen: self.seen,
@@ -403,7 +418,12 @@ impl Main {
 
     fn laid(&mut self, mut laid: Laid, cx: &mut Cx<Self>) {
         self.laying = None;
-        let same = self.laid.at == laid.at && self.laid.list == laid.list;
+        if laid.only.is_some_and(|g| laid.only == self.only && !laid.kinds.contains_key(&g)) {
+            // (Its last mail went.)
+            self.only = None;
+            return self.lay(cx);
+        }
+        let same = self.laid.at == laid.at && self.laid.list == laid.list && self.laid.only == laid.only;
         for (id, r) in std::mem::take(&mut laid.rows) {
             self.keep(id, r);
         }
@@ -444,6 +464,9 @@ impl Main {
             self.spot = None;
         }
         list::settled(self, &was, same, cx);
+        if let Some(y) = self.above.take_if(|_| self.laid.only.is_none()) {
+            self.scroll.set_offset_once_laid_out(cx, point(px(0.0), y));
+        }
         self.reveal(cx);
         if self.spot.is_none() && !self.over_list() && !self.at.is_search() {
             self.spot_first();
@@ -469,6 +492,8 @@ impl Main {
         // (The kind first, and all of it when that wasn't enough.)
         let kind = self.laid.item_of(&id).map(|i| i.e.group).filter(|_| self.laid.list.is_some());
         match kind {
+            g if self.only.is_some() && self.only != g => self.only = None,
+            Some(g) if self.over_list() && lay::can_fold(g) && self.only.is_none() => self.only = Some(g),
             Some(g) if !self.open.contains(&g) => self.open.push(g),
             Some(g) if !self.all.contains(&g) => self.all.push(g),
             // Not in the list, or not yet.
@@ -501,15 +526,19 @@ impl Main {
 
     /// Asks for the words of the rows in view that aren't here.
     pub fn want(&mut self, cx: &mut Cx<Self>) {
+        if self.day.is_none() && self.words.values().any(|r| r.1.invite.is_some()) {
+            let messenger = cx.messenger();
+            self.day = olo_kit::watch::watch([datebook::marker()], move |_| _ = messenger.send(Msg::Day));
+        }
         let need: Vec<usize> = list::in_view(self).filter_map(|l| self.laid.mail(l).map(|m| m.0)).filter(|i| !self.words.contains_key(&self.laid.id(*i))).take(lay::WORDS * 2).collect();
         let ids: Vec<Id> = need.iter().map(|i| self.laid.id(*i)).collect();
         if ids.is_empty() || ids == self.wanted {
             return;
         }
         self.wanted = ids;
-        let (run, laid, messenger) = (self.visit, Laid { rows: Vec::new(), ..Laid::clone(&self.laid) }, cx.messenger());
+        let (run, book, laid, messenger) = (self.visit, self.book.clone(), Laid { rows: Vec::new(), ..Laid::clone(&self.laid) }, cx.messenger());
         hub().job(move |desk| {
-            let rows = lay::rows(desk, &laid, &need).unwrap_or_default();
+            let rows = lay::rows(desk, &book.choices, &laid, &need).unwrap_or_default();
             messenger.send(Msg::Words(run, rows));
         });
     }
@@ -558,10 +587,14 @@ impl Main {
         cx.invalidate();
     }
 
-    /// Back to the list. False when it shows already.
+    /// Back to the list, and from the page of a kind to the inbox. False
+    /// when that shows already.
     pub fn leave(&mut self, cx: &mut Cx<Self>) -> bool {
         if !self.over_list() || !self.mail {
-            return false;
+            let Some(g) = self.only else { return false };
+            self.page(None, cx);
+            self.spot = Some(Spot::Kind(g));
+            return true;
         }
         self.mail = false;
         self.show_spot(cx);
@@ -655,14 +688,51 @@ impl Main {
         if need.is_empty() {
             return;
         }
-        let (run, laid, messenger) = (self.visit, Laid::clone(&self.laid), cx.messenger());
+        let (run, book, laid, messenger) = (self.visit, self.book.clone(), Laid::clone(&self.laid), cx.messenger());
         hub().job(move |desk| {
-            let rows = lay::rows(desk, &laid, &need).unwrap_or_default();
+            let rows = lay::rows(desk, &book.choices, &laid, &need).unwrap_or_default();
             messenger.send(Msg::Words(run, rows));
         });
     }
 
+    /// The page of one kind, or the whole list again.
+    fn page(&mut self, only: Option<Group>, cx: &mut Cx<Self>) {
+        if only.is_some() {
+            self.above = Some(self.scroll.offset().y);
+        }
+        self.scroll.set_offset(cx, point(px(0.0), px(0.0)));
+        self.only = only;
+        (self.spot, self.mail, self.slide, self.hover) = (None, false, None, None);
+        self.marked.clear();
+        self.here.forget();
+        self.show_spot(cx);
+        self.lay(cx);
+        cx.invalidate();
+    }
+
+    /// Beside the mail a kind is open in its place in the list. Where mail
+    /// opens over the list it has a page, and what was open is that page when
+    /// the chosen mail is in it, and closed when not.
+    fn settle(&mut self, cx: &mut Cx<Self>) {
+        if !self.over_list() {
+            let Some(g) = self.only.take() else { return };
+            self.open.push(g);
+        } else if self.list_kind() == List::Focused && !self.open.is_empty() {
+            let on = if let Some(Spot::Mail(id)) = &self.spot { self.laid.item_of(id).map(|i| i.e.group) } else { None };
+            self.only = self.only.or(on.filter(|g| self.open.contains(g) && lay::can_fold(*g)));
+            self.open.clear();
+        } else {
+            return;
+        }
+        self.lay(cx);
+    }
+
+    /// Opens a kind in its place, or closes it. Where mail opens over the
+    /// list, a kind has a page.
     pub fn turn_kind(&mut self, g: Group, cx: &mut Cx<Self>) {
+        if self.over_list() && self.list_kind() == List::Focused && !self.open.contains(&g) {
+            return self.page(Some(g), cx);
+        }
         self.here.now();
         match self.open.iter().position(|o| *o == g) {
             Some(i) => {
@@ -684,6 +754,9 @@ impl Main {
             if self.mail && self.over_list() {
                 self.leave(cx);
             }
+            if self.only.is_some() {
+                self.leave(cx);
+            }
             return;
         }
         if !at.is_search() {
@@ -692,6 +765,7 @@ impl Main {
             self.before = Some(self.at.clone());
         }
         (self.open, self.all, self.seen) = (Vec::new(), Vec::new(), false);
+        (self.only, self.above) = (None, None);
         (self.spot, self.mail, self.slide, self.hover) = (None, false, None, None);
         self.marked.clear();
         self.at = at;
@@ -1180,6 +1254,8 @@ impl Main {
 
     fn set_kind(&mut self, l: List, cx: &mut Cx<Self>) -> bool {
         self.settings.lists.insert(self.at.word(), l);
+        self.only = None;
+        self.settle(cx);
         self.save();
         self.lay(cx);
         true
@@ -1425,6 +1501,7 @@ impl Main {
                 };
                 self.settings.over = over;
                 self.mail = false;
+                self.settle(cx);
                 self.save();
                 list::sized_again(self);
                 if !over && self.spot.is_none() {
@@ -1435,6 +1512,7 @@ impl Main {
             }
             // The window has another width.
             "fits" => {
+                self.settle(cx);
                 list::sized_again(self);
                 if !self.over_list() && self.spot.is_none() && !self.at.is_search() {
                     self.spot_first();
@@ -1475,6 +1553,14 @@ impl Main {
                 list::sized_again(self);
                 true
             }),
+            "labels" => self.change(|s| s.labels ^= true),
+            "label-in-list" => {
+                let Some((account, id)) = rest.split_once('/') else { return false };
+                let Some(p) = self.book.account(account).and_then(|a| a.places.all.iter().find(|p| p.1.id == id)).map(|p| p.1.clone()) else { return false };
+                let to = !self.settings.lists(account, &p);
+                // (As Gmail has it isn't a choice.)
+                self.change(|s| _ = if to == p.unlisted { s.label.insert(rest.to_owned(), to) } else { s.label.remove(rest) })
+            }
             "full" => {
                 let word = rest.to_owned();
                 self.change(|s| match s.full.iter().position(|f| *f == word) {
@@ -1771,7 +1857,7 @@ impl Main {
             .item(w("Back to the List"), "back")
             .english("Back to the List")
             .keys("U")
-            .enabled(mail && (self.over_list() && self.mail || self.at.is_search() || self.at.is_new()));
+            .enabled(mail && (self.over_list() && self.mail || self.at.is_search() || self.at.is_new() || self.only.is_some()));
         let mut lists = Menu::new(w("List"));
         for (l, key) in List::ALL.into_iter().zip(["1", "2", "3"]) {
             lists = lists.item(w(l.name()), format!("list:{}", l.word())).english(l.name()).shortcut(alt(key)).checked(list == l).enabled(mail && !self.at.is_search());
@@ -1813,6 +1899,11 @@ impl Main {
         for n in 1..=3 {
             lines = lines.item(n.to_string(), format!("lines:{n}")).checked(s.lines == n);
         }
+        let mut labels = Menu::new(w("Labels in the List")).item(w("Show Labels"), "labels").english("Show Labels").checked(s.labels);
+        for (n, (account, id, name, on)) in list::labels_here(self).into_iter().take(30).enumerate() {
+            labels = if n == 0 { labels.separator() } else { labels };
+            labels = labels.item(name, format!("label-in-list:{}", settings::label_word(&account, &id))).checked(on).enabled(s.labels);
+        }
         let mut pictures = Menu::new(w("Pictures from the Internet"));
         for (to, word, name) in [(Pictures::Ask, "ask", "Ask for Each Sender"), (Pictures::Known, "known", "Show for Senders I Know"), (Pictures::Always, "always", "Always Show")] {
             pictures = pictures.item(w(name), format!("pictures:{word}")).english(name).checked(s.pictures == to);
@@ -1847,6 +1938,7 @@ impl Main {
             .submenu(groups)
             .submenu(sides)
             .submenu(lines)
+            .submenu(labels)
             .submenu(pictures)
             .separator()
             .item(w("Zoom In on This Sender"), "zoom-in")
@@ -1906,7 +1998,7 @@ impl Main {
     /// The window as it was, for after an upgrade.
     pub fn saved(&self) -> Saved {
         let on = if let Some(Spot::Mail(id)) = &self.spot { Some((id.account.to_string(), id.thread)) } else { None };
-        Saved { at: self.at.word(), on, open: self.mail }
+        Saved { at: self.at.word(), on, open: self.mail, kind: self.only.map(|g| acts::kind_word(g).into()) }
     }
 
     /// How many are marked, in words.
@@ -2402,6 +2494,12 @@ impl View for Main {
                     self.words.retain(|id, _| near.contains(id) || self.marked.contains(id));
                 }
                 self.want(cx);
+            }
+            Msg::Day => {
+                // (What isn't in view is read again when it comes there.)
+                let near: Vec<Id> = list::in_view(self).filter_map(|l| self.laid.id_at(l)).collect();
+                self.words.retain(|id, r| r.1.invite.is_none() || near.contains(id));
+                self.lay(cx);
             }
             Msg::Reader(m) => return reader::message(self, m, cx),
             Msg::Command(c) => _ = self.command(&c, cx),

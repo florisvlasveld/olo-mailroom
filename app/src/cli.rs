@@ -5,6 +5,7 @@ use std::process::ExitCode;
 use mailroom_engine::{
     clock,
     fill::{self, Step},
+    invite::Answer,
     model::flag,
     post,
     provider::Provider,
@@ -97,6 +98,7 @@ pub fn print(what: Option<&str>) -> ExitCode {
     let ask = Ask {
         at: place(&b, what),
         list: List::Simple,
+        only: None,
         open: Vec::new(),
         all: Vec::new(),
         seen: false,
@@ -116,7 +118,7 @@ pub fn print(what: Option<&str>) -> ExitCode {
             return Err(t.to_string());
         }
         let items: Vec<usize> = (0..laid.items.len().min(MOST)).collect();
-        let rows = lay::rows(desk, &laid, &items).map_err(|e| e.to_string())?;
+        let rows = lay::rows(desk, &b.choices, &laid, &items).map_err(|e| e.to_string())?;
         Ok(rows.iter().map(|(id, r)| told(&b, id, r)).collect::<Vec<Value>>())
     });
     match out {
@@ -145,6 +147,13 @@ fn told(b: &Book, id: &Id, r: &mailroom_engine::list::Row) -> Value {
         "files": r.flags & flag::FILE != 0,
         "page": page(&id.account, &r.id),
     });
+    if let Some(a) = r.said {
+        v["answered"] = json!(match a {
+            Answer::Yes => "yes",
+            Answer::No => "no",
+            _ => "maybe",
+        });
+    }
     if b.accounts.len() > 1 {
         v["account_name"] = json!(b.account(&id.account).map(|a| a.name.clone()));
     }

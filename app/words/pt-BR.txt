@@ -775,9 +775,6 @@ Vai para
 No time
 Sem data
 
-came back
-voltou
-
 back {}
 volta: {}
 
@@ -1302,6 +1299,37 @@ Marcadores e mais
 
 Templates
 Modelos
+
+Write or paste HTML here
+Escreva ou cole HTML aqui
+
+This HTML can’t be read for certain, so only its words are sent.
+Não é possível ler este HTML com certeza, então só o texto é enviado.
+
+{n} pictures aren’t on the web, so others won’t see them.
+one: {n} imagem não está na web, então os outros não a verão.
+other: {n} imagens não estão na web, então os outros não as verão.
+
+Many mail programs leave out style sheets.
+Muitos programas de e-mail descartam folhas de estilo.
+
+As others see it
+Como os outros veem
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+O texto, os links e sua aparência ficam. As imagens e o layout se perdem.
+
+Edit This Signature as Text?
+Editar esta assinatura como texto?
+
+Edit as Text
+Editar como texto
+
+Edit as HTML
+Editar como HTML
+
+New from Gmail’s Signature
+Nova a partir da assinatura do Gmail
 
 New Signature
 Nova assinatura
@@ -1952,3 +1980,48 @@ Postos de lado
 
 Mail
 E-mail
+
+came back {}
+voltou: {}
+
+Labels in the List
+Marcadores na lista
+
+Show Labels
+Mostrar marcadores
+
+Show in the List
+Mostrar na lista
+
+This Week
+Esta semana
+
+Last Week
+Semana passada
+
+Times…
+Horários…
+
+Times for Later
+Horários para mais tarde
+
+This Weekend
+Neste fim de semana
+
+Next Weekend
+No próximo fim de semana
+
+Morning
+Manhã
+
+Afternoon
+Tarde
+
+Evening
+Noite
+
+Weekend
+Fim de semana
+
+For Snooze and Send Later, and for a day that you type without a time.
+Para Adiar e Enviar mais tarde, e para um dia digitado sem horário.

@@ -92,6 +92,7 @@ find() {
     shot s2 found +28
     shot s2 commands back commands =arch
     shot s2 label +1 $cover label
+    shot s2 passed-on +1 go:search:moorings next
     $desk stop s2 > /dev/null
 }
 
@@ -100,7 +101,8 @@ dark() {
     shot s3 dark $cover
     shot s3 dark-newsletter $weekly
     shot s3 over list:cards open-mail:over
-    shot s3 over-mail $cover
+    shot s3 over-group list:focused kind:newsletters
+    shot s3 over-mail list:cards $cover
     $desk stop s3 > /dev/null
 }
 
@@ -156,6 +158,7 @@ writing() {
     shot s8 undo discard $cover reply:all "=B it is. The title has room now." send-done
     shot s8 answer undo $'= Two things before Thursday:\n\n- a darker blue for the sail\na larger sign for the museum\n\n\nThe measures are with it.' "attach:$with/Measures.pdf"
     shot s8 send-later send-later "=friday 9"
+    shot s8 answer-signed +1 from:2
     $desk stop s8 > /dev/null
     begin s9 --light
     shot s9 new new-mail =mona +28 =lotte +28 +15 "=The sail for the poster" +15 $'=Hi both,\n\nThis is the one with the red sun:\n' "picture:$with/Sail B.png" $'=\nIs the blue dark enough?'
@@ -166,6 +169,7 @@ texts() {
     begin s10 --light
     shot s10 templates templates "Templates>add" "=Thanks for the proofs" +15 +15 $'=Hi [name],\n\nThank you, they look good. Please go ahead with [number] copies.'
     shot s10 signatures "Templates>close" signatures "Signatures>add" =Short +15 "=Sam, by the water"
+    shot s10 signature-html "Signatures>from-gmail:info@harbour.example" =Studio
     $desk stop s10 > /dev/null
 }
 
@@ -200,7 +204,8 @@ later() {
     shot s14 tell-me $cover reply:all "=B it is. Can you send me the final file?" remind:4
     shot s14 snooze discard "show:19b00000000014c7" snooze "=friday 9"
     shot s14 snoozed +28 $cover "snooze:monday 8:00" go:snoozed
-    shot s14 set-aside go:inbox "show:19b0000000001505" set-aside go:aside
+    shot s14 later-times go:inbox later-times
+    shot s14 set-aside "Times for Later>close" "show:19b0000000001505" set-aside go:aside
     # (The mail goes after the time for Undo.)
     shot s14 no-answer reply "=Hello, is there a price yet?" remind:4 send
     sleep 11
@@ -216,7 +221,13 @@ later() {
 apps() {
     begin s15 --light
     shot s15 invitation $fair
-    shot s15 invitation-note invite-note "=I'll be ten minutes late"
+    # (The person answers in Datebook. The list says so, and the card.)
+    $desk answers s15 accepted
+    sleep 1
+    shot s15 answered $cover
+    $desk answers s15 needsAction
+    sleep 1
+    shot s15 invitation-note $fair invite-note "=I'll be ten minutes late"
     shot s15 task +1 $cover task "=Choose the cover thursday 10:00 #Museum p2"
     $desk stop s15 > /dev/null
 }

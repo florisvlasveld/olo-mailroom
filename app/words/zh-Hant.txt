@@ -768,9 +768,6 @@ Goes To
 No time
 未設時間
 
-came back
-已重新出現
-
 back {}
 {} 重新出現
 
@@ -1280,6 +1277,36 @@ Labels and More
 
 Templates
 範本
+
+Write or paste HTML here
+在此輸入或貼上 HTML
+
+This HTML can’t be read for certain, so only its words are sent.
+無法確定地讀取此 HTML，因此只傳送其中的文字。
+
+{n} pictures aren’t on the web, so others won’t see them.
+other: {n} 張圖片不在網路上，其他人看不到。
+
+Many mail programs leave out style sheets.
+許多郵件程式會略過樣式表。
+
+As others see it
+其他人看到的樣子
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+文字、連結及其樣式會保留，圖片和版面會遺失。
+
+Edit This Signature as Text?
+將此簽名作為文字編輯？
+
+Edit as Text
+作為文字編輯
+
+Edit as HTML
+作為 HTML 編輯
+
+New from Gmail’s Signature
+用 Gmail 簽名新增
 
 New Signature
 新增簽名
@@ -1934,3 +1961,48 @@ Signatures
 
 Mail
 郵件
+
+came back {}
+{} 已重新出現
+
+Labels in the List
+清單中的標籤
+
+Show Labels
+顯示標籤
+
+Show in the List
+在清單中顯示
+
+This Week
+本週
+
+Last Week
+上週
+
+Times…
+時間…
+
+Times for Later
+稍後的時間
+
+This Weekend
+本週末
+
+Next Weekend
+下週末
+
+Morning
+早上
+
+Afternoon
+下午
+
+Evening
+晚上
+
+Weekend
+週末
+
+For Snooze and Send Later, and for a day that you type without a time.
+用於「延後」和「稍後傳送」，以及只輸入日期而未寫時間的情況。

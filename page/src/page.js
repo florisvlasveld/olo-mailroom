@@ -150,6 +150,160 @@ if (window === top) {
     inside.querySelectorAll?.("style, script, title").forEach((e) => e.remove());
     return inside.textContent.trim().length > 0 || inside.querySelector?.("img") != null;
   };
+
+  // The lines that programs write above a mail that is passed on, and what
+  // each of them is.
+  const names = {
+    from: "from|van|von|de|da|od|fra|från|от|差出人|寄件者|发件人|보낸 사람|보낸사람|प्रेषक",
+    date: "date|sent|datum|verzonden|gesendet|enviado|enviada|enviado el|inviato|data|fecha|envoyé|skickat|sendt|wysłano|дата|отправлено|日付|日時|送信日時|日期|发送时间|寄件日期|傳送時間|날짜|보낸 날짜|दिनांक|तारीख",
+    subject: "subject|onderwerp|betreff|objet|asunto|oggetto|assunto|temat|ämne|emne|тема|件名|主题|主題|主旨|제목|विषय",
+    to: "to|aan|an|à|a|para|do|till|til|кому|宛先|收件人|收件者|받는 사람|받는사람|प्राप्तकर्ता|प्रति",
+    cc: "cc|copia|kopie|kopia|копия|抄送|副本|참조",
+  };
+  const kinds = new Map(Object.entries(names).flatMap(([kind, all]) => all.split("|").map((name) => [name, kind])));
+  const passed = /forwarded message|begin forwarded|doorgestuurd|weitergeleitete|weergeleitet|reenviado|message transféré|messaggio inoltrato|inizio messaggio inoltrato|mensagem encaminhada|пересылаемое|пересланное|転送|전달된|转发|轉寄|轉發|फ़ॉरवर्ड|vidarebefordrat|videresendt/i;
+
+  // The lines of a mail one by one, as they stand under each other, each with
+  // where it begins and ends.
+  function* lines(root) {
+    const blocks = /^(address|article|blockquote|center|div|dl|dd|dt|fieldset|footer|form|h[1-6]|header|hr|li|ol|p|pre|section|table|tbody|tr|ul)$/i;
+    let now = null, seen = 0;
+    const walk = function* (node) {
+      if (node.nodeType === 3) {
+        const kept = /pre/.test(getComputedStyle(node.parentElement).whiteSpace);
+        for (const piece of kept ? node.data.matchAll(/[^\n]+|\n/g) : [Object.assign([node.data], { index: 0 })]) {
+          if (piece[0] === "\n") {
+            if (now) yield now;
+            now = null;
+          } else {
+            now ??= { text: "", from: [node, piece.index] };
+            now.text += piece[0];
+            now.to = [node, piece.index + piece[0].length];
+          }
+        }
+        return;
+      }
+      if (node.nodeType !== 1 || /^(style|script|title|head|template)$/i.test(node.tagName) || ++seen > 4000) return;
+      const apart = node.tagName === "BR" || blocks.test(node.tagName);
+      if (apart && now) {
+        yield now;
+        now = null;
+      }
+      for (const inside of [...node.childNodes]) yield* walk(inside);
+      if (apart && now) {
+        yield now;
+        now = null;
+      }
+    };
+    yield* walk(root);
+    if (now) yield now;
+  }
+
+  // What stands above a mail that is passed on: who wrote it, when and to
+  // whom. Nothing when it can't be read, or when this is an answer.
+  const above = (root) => {
+    let title = null, found = null, open = null, unsure = null;
+    const good = () => found && found.from && (found.date !== undefined) + (found.subject !== undefined) + (found.to !== undefined) > 1;
+    for (const line of lines(root)) {
+      const text = line.text.replace(/[\s*]+/g, " ").trim();
+      if (!text) continue;
+      const [, name, said] = text.match(/^([^:：]{1,20}?) ?[:：] ?(.*)$/) ?? [];
+      const kind = name && kinds.get(name.toLowerCase());
+      if (kind && !(found && kind in found)) {
+        found ??= { begin: (title ?? line).from, title: !!title, more: [] };
+        // (What stood between two of them was the rest of a long line, or
+        // something else about the mail.)
+        if (unsure?.name) found.more.push(unsure.text);
+        else if (unsure) found[open] += " " + unsure.text;
+        found[kind] = said;
+        found.end = line.to;
+        [open, unsure] = [kind, null];
+      } else if (found && !unsure && /^(to|cc)$/.test(open) && /[,;]$/.test(found[open])) {
+        found[open] += " " + text;
+        found.end = line.to;
+      } else if (found && !unsure) {
+        unsure = { name, text };
+      } else if (good()) {
+        break;
+      } else {
+        found = open = unsure = null;
+        title = text.length < 80 && passed.test(text) ? line : null;
+      }
+    }
+    return good() && (found.title || frame.dataset.passed === "true") ? found : null;
+  };
+
+  // A mail that was passed on gets a card of its own, with who wrote it above
+  // it. Says whether this is one, also when that can't be read.
+  const card = () => {
+    const body = document.body, { passed: is } = frame.dataset;
+    // (In an answer it is what was answered that was passed on.)
+    if (!body || is === "false" || !(is || passed.test(body.textContent))) return false;
+    const found = above(body);
+    if (!found) return !!is;
+    const range = document.createRange();
+    range.setStart(...found.begin);
+    range.setEnd(...found.end);
+    // Up to the end of what holds it, or of the mail.
+    const holds = [...document.querySelectorAll(quotes + ", .moz-forward-container")].find((q) => q.contains(found.begin[0]) && q.contains(found.end[0]) && !q.matches("#divRplyFwdMsg, .moz-cite-prefix"));
+    range.deleteContents();
+    range.setEnd(holds ?? body, (holds ?? body).childNodes.length);
+    const inside = range.extractContents();
+
+    const look = getComputedStyle(parent.document.documentElement);
+    const own = !!frame.closest(".designed");
+    const [ink, quiet, line, ground] = own ? ["#1c1c1c", "#666", "#d4d4d4", "#fff"] : ["--ink", "--quiet", "--line", "--paper"].map((n) => look.getPropertyValue(n));
+    const make = (style, ...of) => {
+      const e = document.createElement("div");
+      e.style.cssText = style;
+      e.append(...of);
+      return e;
+    };
+    const word = (text, style = "") => {
+      const e = document.createElement("span");
+      e.style.cssText = style;
+      e.textContent = text;
+      return e;
+    };
+    const [, name, address] = found.from.match(/^["'“”]*(.*?)["'“”]* ?(?:<|\[mailto:|\()+(?:mailto:)?([^<>()\[\]\s]+@[^<>()\[\]\s]+)/) ?? [, found.from, ""];
+    const bare = (s) => s.toLowerCase().replace(/^(\s*[^\s:：]{1,6}\s*[:：])+/, "").replace(/\s+/g, " ").trim();
+    const about = found.subject && bare(found.subject) !== bare(frame.dataset.subject ?? "") ? found.subject : "";
+    const to = [found.to, found.cc].filter(Boolean).join(", ");
+    const said = [found.date, to && frame.dataset.to.replace("{}", () => to)].filter(Boolean).join(" · ");
+    const wraps = "all:initial;display:block;font:inherit;color:inherit;overflow-wrap:anywhere;";
+    const head = make(
+      `all:initial;display:flex;gap:4px 16px;padding:9px 14px 8px;border-bottom:1px solid ${line};background:${ground};color:${ink};font:${look.getPropertyValue("--size")}/1.4 ${look.getPropertyValue("--font")};cursor:default`,
+      make(
+        wraps + "flex:1;min-width:0",
+        make(wraps, word(name.trim() || address, "font-weight:600"), word(name.trim() && address ? " " + address : "", `color:${quiet};font-size:.94em`)),
+        ...(about ? [make(wraps, about)] : []),
+        ...[said, ...found.more].map((s) => make(wraps + `color:${quiet}`, s)),
+      ),
+      word(frame.dataset.forwarded, `color:${quiet};font-size:.92em;white-space:nowrap;flex:none`),
+    );
+    const mail = make("display:block;padding:10px 14px 12px", inside);
+    const whole = make(`display:block;margin:10px 0 2px;border:1px solid ${line}`, head, mail);
+    whole.id = "mailroom-passed";
+    range.insertNode(whole);
+
+    // (No empty lines at its edges, and nothing left of what held it.)
+    const blank = (n) => n && (n.nodeType === 8 || (n.nodeType === 3 && !n.data.trim()) || /^(BR|HR)$/.test(n.tagName) || (/^(P|DIV|SPAN|B|FONT|O:P|BLOCKQUOTE)$/.test(n.tagName) && !n.textContent.trim() && !n.querySelector("img, table, svg")));
+    for (let e = mail; e.firstChild; ) {
+      if (blank(e.firstChild)) e.firstChild.remove();
+      else if (/^(DIV|P|BLOCKQUOTE)$/.test(e.firstChild.tagName)) e = e.firstChild;
+      else break;
+    }
+    for (const [e, side] of [[mail.firstElementChild, "margin-top"], [mail.lastElementChild, "margin-bottom"]]) e?.style.setProperty(side, "0");
+    if (holds) {
+      const left = document.createRange();
+      left.selectNodeContents(holds);
+      left.setEndBefore(whole);
+      if (!words(left)) holds.replaceWith(whole);
+    }
+    while (blank(whole.previousSibling)) whole.previousSibling.remove();
+    return true;
+  };
+
   const fold = () => {
     const body = document.body;
     if (!body || "whole" in frame.dataset) return;
@@ -163,7 +317,7 @@ if (window === top) {
       after.setEnd(body, body.childNodes.length);
       if (!words(before)) return;
       if (!rest && words(after)) continue;
-      if (/^\s*(-{3,}|_{3,})?\s*(forwarded message|begin forwarded|doorgestuurd|weitergeleitete|mensaje reenviado)/i.test(quote.textContent)) return;
+      if (frame.dataset.passed !== "false" && passed.test(quote.textContent.trim().slice(0, 60))) return;
       let hidden = [quote];
       if (rest) for (let e = quote.nextSibling; e; e = e.nextSibling) hidden.push(e);
       hidden = hidden.map((e) => {
@@ -196,7 +350,7 @@ if (window === top) {
       return;
     }
   };
-  fold();
+  if (!card()) fold();
   // (On paper there is no later.)
   if (parent.document.body.classList.contains("print")) for (const i of document.images) i.loading = "eager";
   // WebKit asks about a link before it checks our policy for frames only when

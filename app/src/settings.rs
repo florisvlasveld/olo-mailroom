@@ -3,6 +3,7 @@
 
 use std::{collections::BTreeMap, path::PathBuf};
 
+use mailroom_engine::model::Place;
 use olo_sync::Mutex;
 use serde::{Deserialize, Serialize};
 
@@ -63,6 +64,36 @@ pub enum Pictures {
     Always,
 }
 
+/// When a day begins to be morning, and so on: what Snooze and Send Later
+/// offer. In minutes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Times {
+    pub morning: u16,
+    pub afternoon: u16,
+    pub evening: u16,
+    /// On Saturday.
+    pub weekend: u16,
+}
+
+impl Default for Times {
+    fn default() -> Times {
+        Times { morning: 8 * 60, afternoon: 13 * 60, evening: 18 * 60, weekend: 9 * 60 }
+    }
+}
+
+impl Times {
+    /// By its word.
+    pub fn of(&mut self, word: &str) -> &mut u16 {
+        match word {
+            "morning" => &mut self.morning,
+            "afternoon" => &mut self.afternoon,
+            "evening" => &mut self.evening,
+            _ => &mut self.weekend,
+        }
+    }
+}
+
 /// What `Settings::first` can be.
 pub const FIRST: [usize; 5] = [0, 1, 3, 5, 10];
 
@@ -79,6 +110,12 @@ pub struct Settings {
     pub over: bool,
     /// Lines of the mail's text in the list.
     pub lines: u8,
+    pub times: Times,
+    /// The labels of a mail stand in its row.
+    pub labels: bool,
+    /// What the person chose for one label, by its account and its ID. Else
+    /// it is as at Gmail.
+    pub label: BTreeMap<String, bool>,
     /// Kinds that show in full, like people's mail.
     pub full: Vec<String>,
     /// Invitations are a kind of their own.
@@ -123,6 +160,9 @@ impl Default for Settings {
             lists: BTreeMap::new(),
             over: false,
             lines: 1,
+            times: Times::default(),
+            labels: true,
+            label: BTreeMap::new(),
             full: Vec::new(),
             invitations: false,
             under_today: false,
@@ -149,6 +189,11 @@ pub fn path() -> PathBuf {
     olo_xdg::user_config_home().unwrap_or_else(|| PathBuf::from("/nonexistent")).join("mailroom").join("settings.json")
 }
 
+/// The word that `Settings::label` has for one.
+pub fn label_word(account: &str, id: &str) -> String {
+    format!("{account}/{id}")
+}
+
 static SHARED: Mutex<Option<Settings>> = Mutex::new(None);
 
 impl Settings {
@@ -166,6 +211,11 @@ impl Settings {
         *SHARED.lock().unwrap() = Some(self.clone());
         olo_kit::store::save(path(), self);
         hub().settings();
+    }
+
+    /// Whether this label stands in the rows of the list.
+    pub fn lists(&self, account: &str, p: &Place) -> bool {
+        self.labels && self.label.get(&label_word(account, &p.id)).copied().unwrap_or(!p.unlisted)
     }
 
     pub fn sizes(&self) -> Sizes {

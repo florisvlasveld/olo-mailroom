@@ -775,9 +775,6 @@ Gaat naar
 No time
 Zonder tijdstip
 
-came back
-teruggekomen
-
 back {}
 {} terug
 
@@ -1302,6 +1299,37 @@ Labels en meer
 
 Templates
 Sjablonen
+
+Write or paste HTML here
+Schrijf of plak hier HTML
+
+This HTML can’t be read for certain, so only its words are sent.
+Deze HTML is niet met zekerheid te lezen, dus alleen de tekst wordt verstuurd.
+
+{n} pictures aren’t on the web, so others won’t see them.
+one: {n} afbeelding staat niet op het web, dus anderen zien die niet.
+other: {n} afbeeldingen staan niet op het web, dus anderen zien ze niet.
+
+Many mail programs leave out style sheets.
+Veel mailprogramma’s laten stijlbladen weg.
+
+As others see it
+Zo zien anderen het
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+De tekst, de links en hun opmaak blijven. Afbeeldingen en de indeling gaan verloren.
+
+Edit This Signature as Text?
+Deze handtekening als tekst bewerken?
+
+Edit as Text
+Als tekst bewerken
+
+Edit as HTML
+Als HTML bewerken
+
+New from Gmail’s Signature
+Nieuw van Gmail-handtekening
 
 New Signature
 Nieuwe handtekening
@@ -1955,3 +1983,48 @@ Postvak IN
 
 Mail
 Mail
+
+came back {}
+teruggekomen: {}
+
+Labels in the List
+Labels in de lijst
+
+Show Labels
+Labels tonen
+
+Show in the List
+In de lijst tonen
+
+This Week
+Deze week
+
+Last Week
+Vorige week
+
+Times…
+Tijden…
+
+Times for Later
+Tijden voor later
+
+This Weekend
+Dit weekend
+
+Next Weekend
+Volgend weekend
+
+Morning
+Ochtend
+
+Afternoon
+Middag
+
+Evening
+Avond
+
+Weekend
+Weekend
+
+For Snooze and Send Later, and for a day that you type without a time.
+Voor Uitstellen en Later verzenden, en voor een dag die je zonder tijd typt.

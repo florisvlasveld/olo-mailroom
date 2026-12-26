@@ -190,7 +190,7 @@ fn join(kind: &str, mut parts: Vec<(String, String)>) -> (String, String) {
 
 /// The labels of an account: Gmail's own, and these of the person.
 pub fn labels(own: &[(&str, &str)]) -> Vec<Place> {
-    let place = |id: &str, name: &str, role| Place { id: id.into(), name: name.into(), role, alone: false, shown: Shown::Always, colour: None };
+    let place = |id: &str, name: &str, role| Place { id: id.into(), name: name.into(), role, alone: false, shown: Shown::Always, unlisted: false, colour: None };
     let mut all = vec![
         place("INBOX", "INBOX", Role::Inbox),
         place("SENT", "SENT", Role::Sent),
@@ -227,6 +227,7 @@ pub fn picture(path: &str) -> Option<&'static str> {
         "dots.svg" => include_str!("art/dots.svg"),
         "boats.svg" => include_str!("art/boats.svg"),
         "mark.svg" => include_str!("art/mark.svg"),
+        "studio.svg" => include_str!("art/studio.svg"),
         _ => return None,
     })
 }
@@ -264,7 +265,21 @@ pub fn harbour(now: &Zoned) -> Mailbox {
     let mut b = Mailbox::new(SAM.1, labels(&[("Clients", "#4986e7"), ("Clients/Ferry", "#2da2bb"), ("Clients/Museum", "#b99aff"), ("Invoices", "#ffad47"), ("Trade fair", "#fb4c2f")]));
     let signed = |line: &str| format!("<div dir=\"ltr\"><b>Sam Example</b><br><span style=\"color:#666666\">{line}</span></div>");
     let alias = |name: &str, email: &str, line: &str, usual| Alias { who: Address::new(name, email), reply_to: None, signature: signed(line), usual };
-    b.aliases = vec![alias(SAM.0, SAM.1, "Harbour Studio, Kade 12", true), alias("Harbour Studio", "info@harbour.example", "Harbour Studio, open from Monday to Friday", false)];
+    b.aliases = vec![alias(SAM.0, SAM.1, "Harbour Studio, Kade 12", true), alias("Harbour Studio", "info@harbour.example", "", false)];
+    // (As a company has them made: laid out in a table, with a picture.)
+    b.aliases[1].signature = concat!(
+        "<table cellpadding=\"0\" cellspacing=\"0\" style=\"font-family:Arial,sans-serif;font-size:13px;color:#333333\">\n",
+        "  <tr>\n",
+        "    <td style=\"padding-right:14px;border-right:2px solid #e36414\"><img src=\"https://harbour.example/studio.svg\" width=\"64\" height=\"64\" alt=\"Harbour Studio\"></td>\n",
+        "    <td style=\"padding-left:14px;line-height:1.5\">\n",
+        "      <b style=\"font-size:15px;color:#0f4c5c\">Harbour Studio</b><br>\n",
+        "      Open from Monday to Friday<br>\n",
+        "      <a href=\"https://harbour.example\" style=\"color:#0f4c5c\">harbour.example</a>\n",
+        "    </td>\n",
+        "  </tr>\n",
+        "</table>"
+    )
+    .into();
     let (museum, ferry, invoices, fair) = ("Label_3", "Label_2", "Label_4", "Label_5");
     let mona = || Letter::from("Mona Visser", "mona@harbour.example");
     let karim = || Letter::from("Karim Aziz", "karim@harbour.example");
@@ -379,6 +394,9 @@ pub fn harbour(now: &Zoned) -> Mailbox {
     b.deliver(&sam().to("Mona Visser <mona@harbour.example>").subject("Poster for the fair").text("Hi Mona,\n\nA first idea for the poster:\n").on(now, 1, "17:50").labels(&["DRAFT"]));
     b.deliver(&Letter::from("Prize Office", "win@prize.example").subject("You have been chosen").html(HOSTILE).on(now, 3, "03:14").labels(&["SPAM", "UNREAD"]));
     b.deliver(&Letter::from("Printworks", "status@printworks.example").subject("Your password was used").text("From a new computer.\n").on(now, 9, "11:11").labels(&["TRASH"]));
+    // (As Outlook on the web passes a mail on: only the subject says so.)
+    let passed = "<html><body dir=\"ltr\"><div class=\"elementToProof\">Hi Sam,</div><div class=\"elementToProof\"><br></div><div class=\"elementToProof\">Can we still be there with the stand on Friday? Then I’ll ask for a mooring close by.</div><div class=\"elementToProof\"><br></div><div class=\"elementToProof\">Karim</div><div id=\"appendonsend\"></div><hr style=\"display:inline-block;width:98%\" tabindex=\"-1\"><div id=\"divRplyFwdMsg\" dir=\"ltr\"><font face=\"Calibri, sans-serif\" style=\"font-size:11pt\"><b>From:</b> Harbour Office &lt;office@quay.example&gt;<br><b>Sent:</b> Monday, 11 January 2027 08:30<br><b>To:</b> Karim Aziz &lt;karim@harbour.example&gt;<br><b>Subject:</b> Moorings on the east quay</font><div>&nbsp;</div></div><div><p>Dear guests,</p><p>The east quay is closed from <b>Friday 15 to Sunday 17 January</b>. Two places are free on the north side:</p><ul><li>number 12, up to 14 metres</li><li>number 15, up to 9 metres, with electricity</li></ul><p>Tell us before Wednesday which one you want.</p><p>The Harbour Office</p></div></body></html>";
+    b.deliver(&karim().subject("FW: Moorings on the east quay").html(passed).on(now, 2, "08:52").labels(&[]));
     b
 }
 

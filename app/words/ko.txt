@@ -768,9 +768,6 @@ Goes To
 No time
 시간 미정
 
-came back
-다시 표시됨
-
 back {}
 {}에 다시 표시
 
@@ -1280,6 +1277,36 @@ Labels and More
 
 Templates
 템플릿
+
+Write or paste HTML here
+여기에 HTML을 쓰거나 붙여넣으세요
+
+This HTML can’t be read for certain, so only its words are sent.
+이 HTML은 확실하게 읽을 수 없어 텍스트만 보냅니다.
+
+{n} pictures aren’t on the web, so others won’t see them.
+other: 이미지 {n}개가 웹에 없어서 다른 사람에게는 보이지 않습니다.
+
+Many mail programs leave out style sheets.
+많은 메일 프로그램이 스타일 시트를 무시합니다.
+
+As others see it
+다른 사람에게 보이는 모습
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+텍스트와 링크, 그 서식은 남습니다. 이미지와 레이아웃은 사라집니다.
+
+Edit This Signature as Text?
+이 서명을 텍스트로 편집할까요?
+
+Edit as Text
+텍스트로 편집
+
+Edit as HTML
+HTML로 편집
+
+New from Gmail’s Signature
+Gmail 서명으로 새로 만들기
 
 New Signature
 새 서명
@@ -1919,3 +1946,48 @@ Inbox
 
 Mail
 메일
+
+came back {}
+{}에 다시 표시됨
+
+Labels in the List
+목록의 라벨
+
+Show Labels
+라벨 보기
+
+Show in the List
+목록에 보기
+
+This Week
+이번 주
+
+Last Week
+지난주
+
+Times…
+시간…
+
+Times for Later
+나중에 쓸 시간
+
+This Weekend
+이번 주말
+
+Next Weekend
+다음 주말
+
+Morning
+아침
+
+Afternoon
+오후
+
+Evening
+저녁
+
+Weekend
+주말
+
+For Snooze and Send Later, and for a day that you type without a time.
+다시 알림과 보내기 예약, 그리고 시간 없이 입력한 날짜에 사용합니다.

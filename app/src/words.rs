@@ -208,21 +208,28 @@ pub fn when(ms: i64, now: &Zoned) -> String {
     clock::with_time(&day, &time(&z))
 }
 
-/// The heading over the mail of a day, and when what stands under it
-/// begins. What is older than a week stands together by month.
+/// The heading over the mail of a day or of a longer time, and when what
+/// stands under it begins.
 pub fn period(ms: i64, now: &Zoned) -> (String, i64) {
+    period_from(ms, now, clock::week_start())
+}
+
+/// `first`: the day that a week begins on, 0 for Monday.
+fn period_from(ms: i64, now: &Zoned, first: u8) -> (String, i64) {
     let d = at(ms, now).date();
     let today = now.date();
     let month = Date::constant(d.year(), d.month(), 1);
+    let into = (i64::from(today.weekday().to_monday_zero_offset()) - i64::from(first)).rem_euclid(7);
+    let week = |back: i64| today.checked_sub(jiff::Span::new().days(into + 7 * back)).unwrap_or(d);
     let (said, from) = match away(d, today) {
         0.. => (w("Today").into(), today),
         -1 => (w("Yesterday").into(), d),
-        -6..=-2 => (weekday(d, false), d),
+        _ if d >= week(0) => (w("This Week").into(), week(0)),
+        _ if d >= week(1) => (w("Last Week").into(), week(1)),
         _ if (d.year(), d.month()) == (today.year(), today.month()) => (w("Earlier This Month").into(), month),
         _ if d.year() == today.year() => (clock::month_name(d.month() as u8, false).to_owned(), month),
         _ => (clock::month_year(d.year().into(), d.month() as u8, false), month),
     };
-    // (The days before today that belong to last month stand by weekday.)
     let begins = from.to_zoned(now.time_zone().clone()).map_or(i64::MIN, |z| z.timestamp().as_millisecond());
     (said, begins)
 }
@@ -311,10 +318,17 @@ mod tests {
     #[test]
     fn days_as_people_say_them() {
         let n = now();
-        let h = |s| period(ms(s), &n).0;
-        assert_eq!([h("2027-01-13T09:00"), h("2027-01-12T23:59"), h("2027-01-10T09:00")], ["Today", "Yesterday", "Sunday"]);
-        assert_eq!([h("2027-01-02T09:00"), h("2026-12-31T09:00")], ["Earlier This Month", "December 2026"]);
+        let h = |s, first| period_from(ms(s), &n, first).0;
+        // (Now it is a Wednesday, and a week begins on Monday, or on Sunday.)
+        assert_eq!([h("2027-01-13T09:00", 0), h("2027-01-12T23:59", 0), h("2027-01-11T09:00", 0)], ["Today", "Yesterday", "This Week"]);
+        assert_eq!([h("2027-01-10T09:00", 0), h("2027-01-10T09:00", 6), h("2027-01-04T00:00", 0)], ["Last Week", "This Week", "Last Week"]);
+        assert_eq!([h("2027-01-02T09:00", 0), h("2026-12-31T09:00", 0)], ["Earlier This Month", "December 2026"]);
         assert_eq!(period(ms("2027-01-12T23:59"), &n).1, ms("2027-01-12T00:00"));
+        assert_eq!([period_from(ms("2027-01-11T09:00"), &n, 0).1, period_from(ms("2027-01-06T09:00"), &n, 0).1], [ms("2027-01-11T00:00"), ms("2027-01-04T00:00")]);
+        // On the first day of a week there is no This Week, and Yesterday was
+        // in the last one.
+        let monday = "2027-01-11T10:00+01:00[Europe/Amsterdam]".parse().unwrap();
+        assert_eq!([period_from(ms("2027-01-10T09:00"), &monday, 0).0, period_from(ms("2027-01-09T09:00"), &monday, 0).0], ["Yesterday", "Last Week"]);
         assert_eq!(when_short(ms("2027-01-12T13:41"), &n), "Tue");
         assert_eq!(count(1, "1 mail", "{n} mails"), "1 mail");
         assert_eq!(count(15400, "1 mail", "{n} mails"), "15,400 mails");

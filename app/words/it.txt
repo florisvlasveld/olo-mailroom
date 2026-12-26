@@ -775,9 +775,6 @@ Va in
 No time
 Senza data
 
-came back
-tornata
-
 back {}
 torna: {}
 
@@ -1302,6 +1299,37 @@ Etichette e altro
 
 Templates
 Modelli
+
+Write or paste HTML here
+Scrivi o incolla qui l’HTML
+
+This HTML can’t be read for certain, so only its words are sent.
+Questo HTML non si può leggere con certezza, quindi viene inviato solo il testo.
+
+{n} pictures aren’t on the web, so others won’t see them.
+one: {n} immagine non è sul web, quindi gli altri non la vedranno.
+other: {n} immagini non sono sul web, quindi gli altri non le vedranno.
+
+Many mail programs leave out style sheets.
+Molti programmi di posta tralasciano i fogli di stile.
+
+As others see it
+Come la vedono gli altri
+
+The words, the links and their looks stay. Pictures and the layout are lost.
+Restano il testo, i link e il loro aspetto. Immagini e layout vanno persi.
+
+Edit This Signature as Text?
+Modificare questa firma come testo?
+
+Edit as Text
+Modifica come testo
+
+Edit as HTML
+Modifica come HTML
+
+New from Gmail’s Signature
+Nuova dalla firma di Gmail
 
 New Signature
 Nuova firma
@@ -1955,3 +1983,48 @@ Posta in arrivo
 
 Mail
 Email
+
+came back {}
+tornata: {}
+
+Labels in the List
+Etichette nell’elenco
+
+Show Labels
+Mostra etichette
+
+Show in the List
+Mostra nell’elenco
+
+This Week
+Questa settimana
+
+Last Week
+La settimana scorsa
+
+Times…
+Orari…
+
+Times for Later
+Orari per dopo
+
+This Weekend
+Questo weekend
+
+Next Weekend
+Il prossimo weekend
+
+Morning
+Mattina
+
+Afternoon
+Pomeriggio
+
+Evening
+Sera
+
+Weekend
+Weekend
+
+For Snooze and Send Later, and for a day that you type without a time.
+Per Posticipa e Invia più tardi, e per un giorno scritto senza ora.

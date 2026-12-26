@@ -447,7 +447,9 @@ impl Writer<'_> {
         }
         let cells = |r: &Node| -> Vec<usize> { r.inside.iter().enumerate().filter(|(_, c)| matches!(c.tag.as_str(), "td" | "th")).map(|(i, _)| i).collect() };
         let columns = rows.first().map_or(0, |r| cells(r).len());
-        let words = columns > 1 && rows.iter().all(|r| cells(r).len() == columns && cells(r).iter().all(|&i| one_line(&r.inside[i])));
+        // (A logo beside a name: without the logo that is the name alone.)
+        let logo = rows.len() == 1 && cells(rows[0]).iter().any(|&i| only_pictures(&rows[0].inside[i]));
+        let words = columns > 1 && !logo && rows.iter().all(|r| cells(r).len() == columns && cells(r).iter().all(|&i| one_line(&r.inside[i])));
         self.end();
         if !words {
             for r in rows {
@@ -508,6 +510,22 @@ impl Writer<'_> {
             }
         }
     }
+}
+
+/// Nothing but pictures from the internet, which don't come along.
+fn only_pictures(n: &Node) -> bool {
+    fn all(n: &Node, seen: &mut bool) -> bool {
+        match n.tag.as_str() {
+            "" => n.words.trim().is_empty(),
+            "img" => {
+                *seen = true;
+                n.with.get("src").is_none_or(|s| !s.starts_with("cid:"))
+            }
+            _ => n.inside.iter().all(|c| all(c, seen)),
+        }
+    }
+    let mut seen = false;
+    all(n, &mut seen) && seen
 }
 
 /// A cell that shows one line of words.

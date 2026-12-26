@@ -22,7 +22,9 @@ use crate::{
     at::{At, Mailbox, last, spaced},
     hub::{Book, hub},
     marks::{self, Mark},
-    outbox, people, side,
+    outbox, people,
+    settings::Settings,
+    side,
     sizes::sized,
     win::{Main, Msg, Spot},
     words::{self, count, w},
@@ -378,7 +380,7 @@ fn mark_for(command: &str) -> Option<Mark> {
 }
 
 /// Whether every word that was typed begins a word of `said`.
-fn fits(typed: &str, said: &str) -> bool {
+pub fn fits(typed: &str, said: &str) -> bool {
     let said = said.to_lowercase();
     let mut has = said.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty());
     let all: Vec<&str> = has.by_ref().collect();
@@ -631,14 +633,15 @@ impl Finder {
         if !acts::may(&self.on, &self.book) {
             return vec![Line::Heading(w("Choose a mail first"))];
         }
+        let times = Settings::shared().times;
         let row = |z: &Zoned, name: String| Line::Row(Row { more: words::ahead(z, &self.now).into(), ..Row::command(Mark::Clock, name, format!("snooze:@{}", z.timestamp().as_second())) });
         if !typed.trim().is_empty() {
-            return match outbox::moment(typed, &self.now) {
+            return match outbox::moment(typed, &self.now, &times) {
                 Some(z) => vec![row(&z, w("Snooze").into())],
                 None => vec![Line::Heading(w("Such as: friday 9, tomorrow, in 3 days"))],
             };
         }
-        outbox::moments(&self.now).iter().map(|(name, z)| row(z, name.to_string())).collect()
+        outbox::moments(&self.now, &times).iter().map(|(name, z)| row(z, name.to_string())).collect()
     }
 
     fn went_row(&self, id: &str, name: &str) -> Row {

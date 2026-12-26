@@ -212,6 +212,7 @@ fn place(l: &Value) -> Option<Place> {
             "labelShowIfUnread" => Shown::WhenUnread,
             _ => Shown::Always,
         },
+        unlisted: text(l, "messageListVisibility") == "hide",
         colour: colour("backgroundColor").map(|c| (c, colour("textColor").unwrap_or(Rgb(255, 255, 255)))),
     })
 }

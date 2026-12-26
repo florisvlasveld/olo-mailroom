@@ -6,6 +6,8 @@ use std::collections::HashMap;
 
 use rusqlite::{OptionalExtension as _, params, types::Value as Sql};
 
+use olo_calendar::event::Answer;
+
 use crate::{
     model::{Address, Group, NEW, Role, flag},
     queue::Shown,
@@ -55,6 +57,13 @@ pub struct Row {
     pub group: Group,
     /// A change of it was refused.
     pub refused: bool,
+    /// The message with the invitation that it ends with, apart from the
+    /// person's own answer to it.
+    pub invite: Option<i64>,
+    /// The labels of its messages, without the one whose list this is.
+    pub labels: Vec<i64>,
+    /// What the person said to that. (`Store::rows` doesn't know it.)
+    pub said: Option<Answer>,
 }
 
 /// How many conversations a place has, and how many of them aren't read.
@@ -163,13 +172,15 @@ impl Store {
     /// The words of these conversations, as they are in `place`. One that
     /// went meanwhile is left out.
     pub fn rows(&self, place: i64, threads: &[i64]) -> Result<Vec<Row>> {
-        let outbound = self.places()?.get(place).is_some_and(|p| matches!(p.role, Role::Sent | Role::Drafts));
+        let places = self.places()?;
+        let outbound = places.get(place).is_some_and(|p| matches!(p.role, Role::Sent | Role::Drafts));
         let db = self.db.lock().unwrap();
         let mut lines = db.prepare_cached(&format!("SELECT {LINE} FROM messages m WHERE m.thread=?1 ORDER BY m.at, m.n"))?;
         let mut head = db.prepare_cached(
             "SELECT t.id, r.at, r.kind, EXISTS(SELECT 1 FROM changes c JOIN changing g ON g.change=c.n JOIN messages m ON m.n=g.message WHERE m.thread=t.n AND c.why<>''), r.flags
              FROM threads t LEFT JOIN rows r ON r.thread=t.n AND r.place=?2 WHERE t.n=?1",
         )?;
+        let mut labels = db.prepare_cached("SELECT DISTINCT p.place FROM messages m JOIN placed p ON p.message=m.n WHERE m.thread=?1 AND p.place<>?2")?;
         let mut out = Vec::with_capacity(threads.len());
         for t in threads {
             type Head = (String, Option<i64>, Option<i64>, bool, Option<i64>);
@@ -188,6 +199,7 @@ impl Store {
                     (all.next().cloned().unwrap_or_default(), all.count())
                 }
             };
+            let invite = all.iter().rev().find(|l| !l.is(flag::DRAFT) && !(l.is(flag::MINE) && l.is(flag::INVITE))).filter(|l| !outbound && l.is(flag::INVITE));
             out.push(Row {
                 shown: Shown { thread: *t, upto: all.iter().map(|l| l.n).max().unwrap_or(0) },
                 id,
@@ -203,6 +215,13 @@ impl Store {
                 flags: flags.unwrap_or_else(|| all.iter().fold(0, |f, l| f | l.flags)) | new(kind.unwrap_or(0)),
                 group: Group::from_code(kind.unwrap_or(last.group.code())),
                 refused,
+                invite: invite.map(|l| l.n),
+                // (In the order of the places.)
+                labels: {
+                    let on: Vec<i64> = labels.query_map([*t, place], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+                    places.all.iter().filter(|p| p.1.role == Role::Own && on.contains(&p.0)).map(|p| p.0).collect()
+                },
+                said: None,
             });
         }
         Ok(out)

@@ -1,0 +1,22 @@
+# Looks once a day whether there is a newer WPE WebKit than the one that
+# Mailroom ships, and opens an issue when there is: most of them mend faults
+# that a mail could use. What to do then is in the issue.
+name: Newer engine
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/newer-engine

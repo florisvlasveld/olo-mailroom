@@ -69,23 +69,54 @@ pub fn read(store: &Store, choices: &Choices, id: &Id, messages: &[Message]) -> 
         let Some((raw, slim)) = store.raw(m.line.n)? else { continue };
         let mail = Mail::read(&raw, slim);
         let Some(of) = mail.calendar.as_deref().and_then(Invitation::read) else { continue };
-        let aliases: Vec<Address> = store.aliases()?.into_iter().map(|a| a.who).collect();
-        let invited = of.invited(&aliases);
-        // (An invitation to a list names nobody of the person's. The one that
-        // it came to answers.)
-        let me = invited.as_ref().map(|i| i.0.clone()).or_else(|| aliases.iter().find(|a| m.line.others.to.iter().chain(&m.line.others.cc).any(|t| t.email == a.email)).cloned());
+        let (me, by_mail) = whose(store, &of, &m.line)?;
         let (from, to) = of.when(&now);
         let (dawn, night) = (from.start_of_day().unwrap_or_else(|_| from.clone()), to.end_of_day().unwrap_or_else(|_| to.clone()));
         let who = me.as_ref().map_or(&*id.account, |m| m.email.as_str());
         let day = datebook::day(&datebook::folder(), &dawn, &night, About { uid: &of.event.uid, from: &from, me: who, account: &id.account });
         let ours = choices.reply(who, &of.event.uid, of.begins());
         let there = day.as_ref().and_then(|d| d.answer);
-        let (said, missed) = said(there, ours, invited.map(|i| i.1).unwrap_or_default());
+        let (said, missed) = said(there, ours, by_mail);
         let thread = store.thread_id(m.line.thread)?.unwrap_or_default();
         let answers = mailroom_engine::answer::answers(&mail.head, &thread, &m.line.id);
         return Ok(Some(Arc::new(Invite { message: m.line.n, asks: of.asks(&now), of, sender: m.line.from.clone(), me, from, to, day, said, missed, answers })));
     }
     Ok(None)
+}
+
+/// The address of the person's that an invitation is for, and the answer that
+/// it has itself.
+fn whose(store: &Store, of: &Invitation, line: &Line) -> Result<(Option<Address>, Answer), Trouble> {
+    let aliases: Vec<Address> = store.aliases()?.into_iter().map(|a| a.who).collect();
+    Ok(match of.invited(&aliases) {
+        Some((me, a)) => (Some(me), a),
+        // (An invitation to a list names nobody of the person's. The one that
+        // it came to answers.)
+        None => (aliases.into_iter().find(|a| line.others.to.iter().chain(&line.others.cc).any(|t| t.email == a.email)), Answer::NotYet),
+    })
+}
+
+/// What the person said to the invitation in this message, for its row in the
+/// list: the same as the card says.
+pub fn answered(store: &Store, choices: &Choices, account: &str, message: i64) -> Option<Answer> {
+    let line = store.line(message).ok()??;
+    let (raw, slim) = store.raw(message).ok()??;
+    let of = Mail::read(&raw, slim).calendar.as_deref().and_then(Invitation::read).filter(Invitation::can_answer)?;
+    let (me, by_mail) = whose(store, &of, &line).ok()?;
+    let who = me.as_ref().map_or(account, |m| m.email.as_str());
+    let (from, to) = of.when(&clock::now());
+    let there = datebook::answered(&datebook::folder(), &to, About { uid: &of.event.uid, from: &from, me: who, account });
+    Some(said(there, choices.reply(who, &of.event.uid, of.begins()), by_mail).0).filter(|a| *a != Answer::NotYet)
+}
+
+/// “You said yes”.
+pub fn you_said(a: Answer) -> Option<SharedString> {
+    Some(match a {
+        Answer::Yes => w("You said yes"),
+        Answer::Maybe => w("You said maybe"),
+        Answer::No => w("You said no"),
+        Answer::NotYet => return None,
+    })
 }
 
 /// Whose it is to tell the person of an invitation that came by mail.
@@ -113,8 +144,8 @@ pub fn tells(store: &Store, account: &str, line: &Line) -> Tells {
     let aliases: Vec<Address> = store.aliases().unwrap_or_default().into_iter().map(|a| a.who).collect();
     let me = of.invited(&aliases).map_or_else(|| account.to_owned(), |i| i.0.email);
     let (from, to) = of.when(&now);
-    let day = datebook::day(&folder, &from, &to, About { uid: &of.event.uid, from: &from, me: &me, account });
-    if day.and_then(|d| d.answer).is_some_and(|a| a != Answer::NotYet) { Tells::Datebook } else { Tells::NotKnown }
+    let there = datebook::answered(&folder, &to, About { uid: &of.event.uid, from: &from, me: &me, account });
+    if there.is_some_and(|a| a != Answer::NotYet) { Tells::Datebook } else { Tells::NotKnown }
 }
 
 /// What the person said, and whether their calendar should have known that
@@ -195,11 +226,8 @@ impl Invite {
             };
             return Some((said.into(), Tone::Quiet));
         }
-        match self.said {
-            Answer::Yes => return Some((w("You said yes").into(), Tone::Good)),
-            Answer::Maybe => return Some((w("You said maybe").into(), Tone::Quiet)),
-            Answer::No => return Some((w("You said no").into(), Tone::Quiet)),
-            Answer::NotYet => {}
+        if let Some(said) = you_said(self.said) {
+            return Some((said.to_string(), if self.said == Answer::Yes { Tone::Good } else { Tone::Quiet }));
         }
         self.fits().map(|(s, good)| (s, if good { Tone::Good } else { Tone::Bad }))
     }

@@ -1,10 +1,11 @@
 //! How the list looks, and what a press in it does. Rows are made as they
 //! come into view and drawn again when what they show changes.
 
-use std::ops::Range;
+use std::{collections::HashSet, ops::Range, sync::Arc};
 
 use mailroom_engine::{
-    model::{Group, flag},
+    list::Row,
+    model::{Group, Rgb, flag},
     own::Wait,
     post::State,
     search::Query,
@@ -14,17 +15,17 @@ use olo_kit::{
     Styled as _, WindowCx, agent, canvas, div, metrics as m, point, px, size, style, theme,
     widgets::{Button, EmptyState, ScrollView},
 };
-use olo_theme::{Hue, Palette, Rgba, mix};
+use olo_theme::{Hue, Palette, Rgba, ThemeMode, mix};
 
 use crate::{
     acts,
-    at::{At, Mailbox},
+    at::{At, Mailbox, spaced},
+    invite,
     lay::{Id, Laid, Line, Looking, Under},
     marks::{self, Mark},
     more,
     motion::{self, Slide},
     people,
-    reader::Shows as _,
     settings::List,
     sizes::sized,
     view::does_that,
@@ -304,6 +305,79 @@ fn is_cursor(v: &Main, i: usize) -> bool {
     v.ticking && !v.marked.is_empty() && matches!(&v.spot, Some(Spot::Mail(id)) if v.laid.line_of(id) == Some(i))
 }
 
+type Colour = Option<(Rgb, Rgb)>;
+
+/// The labels that stand in a row: their whole names, and their colours.
+fn labels(v: &Main, account: &str, row: &Row) -> Vec<(String, Colour)> {
+    let Some(a) = v.book.account(account).filter(|_| v.settings.labels) else { return Vec::new() };
+    row.labels.iter().filter_map(|n| a.places.get(*n)).filter(|p| v.settings.lists(account, p)).map(|p| (p.name.clone(), p.colour)).collect()
+}
+
+/// Every label that a mail in this list has: its account, its ID and its name,
+/// and whether it stands in the rows.
+pub fn labels_here(v: &Main) -> Vec<(String, String, String, bool)> {
+    let mut on: HashSet<(Arc<str>, i64)> = HashSet::new();
+    for i in 0..v.laid.items.len() {
+        let id = v.laid.id(i);
+        if let Some(row) = v.row(&id) {
+            on.extend(row.labels.iter().map(|l| (id.account.clone(), *l)));
+        }
+    }
+    let one = |(account, n): (Arc<str>, i64)| {
+        let p = v.book.account(&account)?.places.get(n)?.clone();
+        Some((account.to_string(), p.id.clone(), spaced(&p.name), v.settings.lists(&account, &p)))
+    };
+    let mut all: Vec<_> = on.into_iter().filter_map(one).collect();
+    all.sort_by_key(|l| (l.2.to_lowercase(), l.0.clone()));
+    all
+}
+
+/// Draws labels with their right side at `end`, as many as fit in `room`, and
+/// how many more there are. Where they begin.
+#[allow(clippy::too_many_arguments)]
+fn tags(g: &mut Painter, all: &[(String, Colour)], end: Pixels, cy: Pixels, room: f32, ground: Rgba, sel: Option<Hsla>, p: &Palette) -> Pixels {
+    let z = sized();
+    // (Only its own name, without the label that it is in.)
+    let name = |l: &str| l.rsplit('/').next().unwrap_or(l).trim().to_owned();
+    let wide = |s: &str| (style::text_width_app(s, z.small(), &marks::plain()) + 12.0).ceil();
+    let mut fit = 0;
+    let mut used = 0.0;
+    for (n, (l, _)) in all.iter().enumerate() {
+        let more = if n + 1 < all.len() { wide(&format!("+{}", all.len() - n - 1)) } else { 0.0 };
+        // (The first one is cut when it has to be.)
+        used += wide(&name(l)) + 4.0;
+        if n > 0 && used + more > room {
+            break;
+        }
+        fit = n + 1;
+    }
+    let mut x = end;
+    // (On one line with the larger words beside it.)
+    let on = style::baseline_at(g, cy, z.plain());
+    let cy = on - px(z.small() * style::CAP_HEIGHT / 2.0);
+    let mut tag = |g: &mut Painter, said: String, most: f32, colour: Colour| {
+        let r = Bounds { origin: point(x - px(most), cy - px(z.small() * 0.85)), size: size(px(most), px((z.small() * 1.7).round())) };
+        let r = style::snap(g, r);
+        let sign = marks::label_sign(colour, p, ground);
+        let behind = mix(ground, sign, if p.mode == ThemeMode::Light { 0.14 } else { 0.24 });
+        g.paint_quad(olo_kit::fill(r, style::c(behind)).corner_radii(px(3.0)));
+        let ink = sel.unwrap_or(style::c(olo_theme::readable(mix(behind, p.document_text, 0.8), behind, 4.5)));
+        style::label_on_baseline_fit(g, r.left() + px(6.0), on, style::Align::Left, said, z.small(), marks::plain(), ink, r.size.width - px(11.0));
+        x = r.left() - px(4.0);
+    };
+    if fit < all.len() {
+        let said = format!("+{}", all.len() - fit);
+        let most = wide(&said);
+        tag(g, said, most, None);
+    }
+    for (l, colour) in all[..fit].iter().rev() {
+        let said = name(l);
+        let most = wide(&said).min(room);
+        tag(g, said, most, *colour);
+    }
+    x
+}
+
 fn line_key(v: &Main, i: usize) -> u64 {
     let way = v.slide.as_ref().filter(|s| i < s.at.own.len()).and_then(|s| s.stands(i)).map(|(own, strong)| (own.to_bits(), strong.to_bits()));
     let hover = v.hover == Some(i);
@@ -315,7 +389,8 @@ fn line_key(v: &Main, i: usize) -> u64 {
             let id = v.laid.id(*n as usize);
             let e = v.laid.items[*n as usize].e;
             let back = v.laid.back.get(&(v.laid.items[*n as usize].account, id.thread));
-            style::key((v.words.get(&id).map(|w| w.0), id, u, e.at, e.flags, e.group, ring(v, &v.laid, *n as usize), v.now.date(), back))
+            let named = v.row(&id).map(|r| labels(v, &id.account, r));
+            style::key((v.words.get(&id).map(|w| w.0), named, id, u, e.at, e.flags, e.group, ring(v, &v.laid, *n as usize), v.now.date(), back))
         }
         Some(Line::Kind(g, open)) => style::key((g, open, v.laid.kinds.get(g), v.laid.senders.get(g))),
         Some(l @ Line::New(_)) => style::key((format!("{l:?}"), &v.laid.strangers)),
@@ -867,7 +942,12 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
                 None => w("No time").into(),
             },
             Some(l) if l.state == State::Waiting && l.later => words::goes_short(l.due * 1000, &v.now),
-            _ => words::when_short(if time.is_some() { row.sent } else { row.at }, &v.now),
+            // (What was snoozed stands at the time that it came back.)
+            _ => match time {
+                Some(Some(t)) if t.back && t.wait == Wait::Snooze => words::when_short(t.at * 1000, &v.now),
+                Some(_) => words::when_short(row.sent, &v.now),
+                None => words::when_short(row.at, &v.now),
+            },
         };
         end = style::label(g, end, top, style::Align::Right, when, z.plain(), marks::plain(), quiet).left() - px(GAP + 2.0);
         let mut sign = |g: &mut Painter, k: Mark, c: Hsla| {
@@ -909,6 +989,7 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
     let unanswered = time.and_then(|t| t.as_ref()).filter(|t| t.back && t.wait == Wait::Answer);
     let begins: String = match unanswered {
         Some(t) => no_answer(row.sent, t.days, &v.now),
+        None if let Some(said) = row.said.and_then(invite::you_said) => said.to_string(),
         None if row.mine && !row.to => words::fill(w("You: {}"), &[&row.first]),
         None => row.first.clone(),
     };
@@ -929,12 +1010,20 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
         }
     };
     let lines = v.settings.lines.clamp(1, 3) as usize;
+    let named = labels(v, &id.account, row);
+    let mut until = if one { end } else { right };
+    let begin = if one { who_end + px(12.0) } else { x };
+    // (In one line the buttons take their place.)
+    if !named.is_empty() && !(one && offers) {
+        let room = f32::from(until - begin) * if one { 0.3 } else { 0.4 };
+        until = tags(g, &named, until, if one { cy } else { top + px(line) }, room, ground, sel, p) - px(GAP);
+    }
     if one {
-        along(g, who_end + px(12.0), cy, end);
+        along(g, begin, cy, until);
     } else if lines == 1 {
-        along(g, x, top + px(line), right);
+        along(g, x, top + px(line), until);
     } else {
-        marked(g, x, top + px(line), &subject, z.plain(), marks::plain(), ink, right - x, find);
+        marked(g, x, top + px(line), &subject, z.plain(), marks::plain(), ink, until - x, find);
         for (n, said) in wrapped(&begins, z.plain(), f32::from(right - x), lines - 1).iter().enumerate() {
             marked(g, x, top + px(line * (n + 2) as f32), said, z.plain(), marks::plain(), quiet, right - x, find);
         }
@@ -944,7 +1033,7 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
         if let Some(t) = time {
             said.push(match t {
                 Some(t) if t.back && t.wait == Wait::Answer => begins.clone(),
-                Some(t) if t.back => w("came back").into(),
+                Some(t) if t.back => say!("came back {}", words::when(t.at * 1000, &v.now)),
                 Some(t) => words::fill(w("back {}"), &[&words::ahead(&words::at(t.at * 1000, &v.now), &v.now)]),
                 None => w("no time").into(),
             });
@@ -957,6 +1046,8 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
         if row.count > 1 {
             said.push(count(row.count, "1 message", "{n} messages"));
         }
+        said.extend(row.said.and_then(invite::you_said).map(|s| s.to_string()));
+        said.extend(named.iter().map(|l| spaced(&l.0)));
         let node = agent::Node {
             role: "ListItem",
             name: Some(who.into()),
@@ -1102,8 +1193,7 @@ fn press(v: &mut Main, e: &MouseDownEvent, cx: &mut Cx<Main>) {
                         if !v.marked.contains(&id) && v.spot != Some(Spot::Mail(id.clone())) {
                             v.choose(Some(Spot::Mail(id)), cx);
                         }
-                        let menu = more::snooze_menu(v.one().as_ref());
-                        v.menu_at_point(menu, e.position, cx);
+                        more::snooze(v, Some(e.position), cx);
                     }
                     what => v.command_later(format!("row:{what}:{i}"), cx),
                 }

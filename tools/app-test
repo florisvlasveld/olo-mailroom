@@ -370,7 +370,7 @@ class T:
 
     def answer_alert(self, word):
         """Presses a button of the question that is asked."""
-        title = self.wait("a question", lambda: next((w["title"] for w in self.d.windows() if w["title"] not in ("Mailroom",)), None))
+        title = self.wait("a question", lambda: next((w["title"] for w in self.d.windows() if w["title"] not in ("Mailroom", "Signatures")), None))
         self.press("Button", word, title)
 
     def notifications(self):
@@ -494,7 +494,8 @@ def every_menu_is_in_every_language():
         one = re.search(r"\b1 ", word) and any(l.startswith(shape[0]) for l in words)
         return one or any(all(p in words or p + "…" in words for p in ps) for ps in parts)
     def is_word(w):
-        return re.search("[A-Za-z]{2}", w) and w not in theirs and "@" not in w
+        # (A label in another has the names of both.)
+        return re.search("[A-Za-z]{2}", w) and w.split(" / ")[0] not in theirs and "@" not in w
     missing = sorted({f"{c}: {word}" for word in filter(is_word, said) for c in own if not there(word, own[c] | olo[c])})
     assert len(own) == 12 and not missing, missing
 
@@ -1734,6 +1735,69 @@ def a_signature_of_ones_own():
 
 
 @test
+def a_signature_in_html():
+    t = yield T("sign-html")
+    t.whole()
+    t.do("signatures")
+    w = "Signatures"
+    # It begins as the one that Gmail has for the other address.
+    t.do("from-gmail:info@harbour.example", w)
+    source = lambda: next((n.get("value") or "" for n in t.nodes(w) if n["role"] == "TextInput" and n.get("name") == "HTML"), "")
+    preview = lambda: next((n.get("value") or "" for n in t.nodes(w) if n["role"] == "Document"), "")
+    t.wait("its HTML", lambda: "<table" in source())
+    t.wait("the preview", lambda: "Open from Monday" in preview())
+    t.wait("its picture", lambda: "https://harbour.example/studio.svg" in t.tell(pictures=True))
+    t.sees("As others see it", title=w)
+    # Undo in the next one doesn't bring the name of this one back.
+    t.type("Studio")
+    name = lambda: next((n.get("value") or "" for n in t.nodes(w) if n["role"] == "TextInput" and n.get("name") == "Name"), "")
+    t.wait("its name", lambda: name() == "Studio")
+    t.press("Button", "Add", w)
+    t.wait("the next one", lambda: name() == "New Signature")
+    t.key(CTRL, Z)
+    time.sleep(0.5)
+    assert name() == "New Signature"
+    t.do("remove", w)
+    t.press("Row", "Studio", w)
+    t.wait("the first again", lambda: name() == "Studio" and "<table" in source())
+    # What is written after it, and what of that never leaves.
+    t.press("TextInput", "HTML", w)
+    t.key(CTRL, 107)
+    t.type("<p>By the water</p><script>no()</script><img src=boat.png>")
+    t.wait("the words in the preview", lambda: "By the water" in preview() and "no()" not in preview())
+    t.sees("1 picture isn’t on the web", title=w)
+    t.do("close", w)
+    t.wait("the window to close", lambda: not t.d.window(w))
+    # It is there in the next window, and goes with a mail.
+    t.do("signatures")
+    t.wait("its HTML again", lambda: "By the water" in source())
+    t.answers("Mona Visser", "Cover, second round", text="Hello.")
+    for _ in range(3):
+        if "By the water" not in t.text():
+            t.press("Button", "Another Signature")
+            time.sleep(0.3)
+    t.sees("By the water")
+    # And looks there as it will be sent, once it is drawn.
+    t.wait("its picture under the letter", lambda: any(n["role"] == "Image" and n.get("name") == "Signature" and "By the water" in (n.get("value") or "") for n in t.nodes()))
+    t.key(CTRL, SHIFT, ENTER)
+    m = t.wait("it to be sent", lambda: (m := t.at_gmail("Cover, second round", STUDIO)) and "SENT" in m["places"] and m, 40)
+    assert "padding-right:14px" in m["words"] and "https://harbour.example/studio.svg" in m["words"], m["words"]
+    assert "<p>By the water</p>" in m["words"] and not any(no in m["words"] for no in ("script", "olo-", "boat.png")), m["words"]
+    # As text it would lose its layout, so that is asked first.
+    t.do("html", w)
+    t.answer_alert("Cancel")
+    assert "<table" in source()
+    t.do("html", w)
+    t.answer_alert("Edit as Text")
+    t.wait("the words", lambda: "Open from Monday" in (t.written(w) or ""))
+    # And back, which loses nothing.
+    t.do("html", w)
+    t.wait("the HTML of the text", lambda: "<div>" in source() and "<table" not in source())
+    t.do("html", w)
+    t.wait("the same words", lambda: "By the water" in (t.written(w) or ""))
+
+
+@test
 def files_go_along():
     t = yield T("files", *SOON)
     t.whole()
@@ -1859,9 +1923,10 @@ def a_snoozed_mail_comes_back():
     t.whole()
     t.pick("Karim Aziz", "Proofs")
     t.key(48)  # B
-    t.wait("the question", lambda: t.d.window("Snooze"))
+    # (The mail speaks of Thursday morning, which is tomorrow.)
+    t.wait("the choices, with their times", lambda: any("The Day in the Mail Thu 08:00" in l for l in t.pop()) and any("This Weekend Sat 09:00" in l for l in t.pop()))
     t.type("friday 9")
-    t.sees("It comes back Friday at 09:00.", title="Snooze")
+    t.wait("the moment that was typed", lambda: any("It comes back Friday at 09:00." in l for l in t.pop()))
     t.key(ENTER)
     t.wait("it to be gone", lambda: not t.row("Karim Aziz", "Proofs"))
     t.wait("the label at Gmail", lambda: (p := t.at_gmail("Proofs are at the printer", STUDIO)["places"]) and "INBOX" not in p)
@@ -1874,8 +1939,108 @@ def a_snoozed_mail_comes_back():
     assert not t.row("Karim Aziz", "Proofs")
     t.later(FRIDAY)
     row = t.wait("it to be back", lambda: t.row("Karim Aziz", "Proofs"))
-    assert "Today" in row["value"], row
+    # (It says when it came back, and not only when it was sent.)
+    assert "came back Today, 09:00" in row["value"], row
     t.wait("the inbox at Gmail", lambda: (p := t.at_gmail("Proofs are at the printer", STUDIO)["places"]) and "INBOX" in p and len(p) == 1)
+
+
+@test
+def labels_stand_in_the_rows():
+    t = yield T("rows")
+    t.whole()
+    has = lambda label: lambda: (r := t.row("Mona Visser", "Cover, second round")) and label in r["value"]
+    t.wait("the label in the row", has("Clients / Museum"))
+    # In the list of the label itself it says nothing new.
+    t.do(f"go:label:{STUDIO}:Label_3")
+    t.wait("the mail in the label's list", lambda: t.row("Mona Visser", "Cover, second round"))
+    assert not has("Museum")(), t.row("Mona Visser", "Cover, second round")
+    t.do("go:inbox")
+    t.wait("the inbox again", has("Clients / Museum"))
+    # One label is left out, and then all are.
+    t.do(f"label-in-list:{STUDIO}/Label_3")
+    t.wait("the row without it", lambda: t.row("Mona Visser", "Cover, second round") and not has("Museum")())
+    t.wait("another label", lambda: (r := t.row("Joost Bakker", "Plan the spring fair")) and "Trade fair" in r["value"])
+    assert t.settings()["label"] == {f"{STUDIO}/Label_3": False}, t.settings()["label"]
+    t.do(f"label-in-list:{STUDIO}/Label_3")
+    t.wait("the label back", has("Clients / Museum"))
+    assert t.settings()["label"] == {}, t.settings()["label"]
+    t.do("labels")
+    t.wait("no labels", lambda: (r := t.row("Joost Bakker", "Plan the spring fair")) and "Trade fair" not in r["value"])
+
+
+@test
+def times_that_the_person_chose():
+    t = yield T("times")
+    t.app()
+    t.pick("Karim Aziz", "Proofs")
+    t.key(48)  # B
+    t.wait("the way to the times", lambda: any("Times…" in l for l in t.pop()))
+    # (The last row stays chosen, however often.)
+    for _ in range(8):
+        t.key(DOWN)
+    t.key(ENTER)
+    t.sees("Weekend", title="Times for Later")
+    t.do("morning:450", title="Times for Later")
+    t.wait("the setting", lambda: t.settings().get("times", {}).get("morning") == 450)
+    t.press("Button", "Close", "Times for Later")
+    t.wait("the window to go", lambda: not t.d.window("Times for Later"))
+    t.pick("Karim Aziz", "Proofs")
+    t.key(48)  # B
+    t.wait("the new time", lambda: any("The Day in the Mail Thu 07:30" in l for l in t.pop()))
+    # A name finds its moment, and a day without a time has the new morning.
+    t.type("thursday")
+    t.wait("the day", lambda: any("It comes back tomorrow at 07:30." in l for l in t.pop()))
+    t.key(ENTER)
+    t.wait("it to be gone", lambda: not t.row("Karim Aziz", "Proofs"))
+    t.do("go:snoozed")
+    t.wait("its moment", lambda: t.row("Karim Aziz", "07:30"))
+
+
+@test
+def a_group_has_its_own_page():
+    t = yield T("page")
+    t.app()
+    t.do("open-mail:over")
+    t.wait("the inbox", lambda: t.row("Karim Aziz", "Proofs"))
+    t.pick("Newsletters")
+    t.wait("the page", lambda: t.node("Button", "Back to the Inbox") and t.row("Paper & Ink Weekly") and not t.row("Karim Aziz"))
+    # It has its own days.
+    assert any(n["role"] == "Heading" and n["name"] == "Today" for n in t.nodes()), t.text()
+    # A mail opens over it, and goes back to it.
+    t.pick("Paper & Ink Weekly")
+    t.key(ENTER)
+    t.reads("The return of the risograph")
+    t.sees("1 of 8")
+    t.key(ESC)
+    t.wait("the page again", lambda: t.row("Museum Noord") and not t.row("Karim Aziz"))
+    t.key(ESC)
+    t.wait("the inbox again", lambda: t.row("Karim Aziz", "Proofs") and t.row("Newsletters"))
+    # The tick is for all of it, and then there is no page.
+    t.key(ENTER)
+    t.press("Button", "Mark All Done")
+    t.wait("the inbox without them", lambda: t.row("Karim Aziz", "Proofs") and not t.row("Newsletters"))
+    t.do("undo")
+    t.wait("them back", lambda: t.row("Newsletters"))
+    # Beside the list it opens in its place.
+    t.pick("Newsletters")
+    t.wait("the page", lambda: t.node("Button", "Back to the Inbox"))
+    t.do("open-mail:beside")
+    t.wait("both", lambda: t.row("Karim Aziz", "Proofs") and t.row("Newsletters") and t.row("Paper & Ink Weekly"))
+    # And over the list again it is a page, with the mail that was chosen in it.
+    t.pick("Paper & Ink Weekly")
+    t.do("open-mail:over")
+    t.wait("the page", lambda: t.node("Button", "Back to the Inbox") and t.row("Paper & Ink Weekly") and not t.row("Karim Aziz"))
+    t.key(ESC)
+    t.wait("one line", lambda: t.row("Karim Aziz", "Proofs") and t.row("Newsletters") and not t.row("Paper & Ink Weekly"))
+    # Open beside the list, and with another mail chosen, it is closed over it.
+    t.do("open-mail:beside")
+    t.pick("Newsletters")
+    t.wait("it open", lambda: t.row("Paper & Ink Weekly"))
+    t.pick("Karim Aziz", "Proofs")
+    t.do("open-mail:over")
+    t.wait("one line again", lambda: t.row("Newsletters") and not t.row("Paper & Ink Weekly"))
+    t.do("kind:newsletters")
+    t.wait("the page at once", lambda: t.node("Button", "Back to the Inbox"))
 
 
 @test
@@ -1960,6 +2125,7 @@ def an_invitation_is_answered():
     t.click(yes)
     t.sees("You said yes")
     t.wait("it to be sent", lambda: t.went() == 1)
+    t.wait("the answer in the list", lambda: t.row("Joost Bakker", "You said yes"))
     m = t.wait("the answer", lambda: (m := t.at_gmail("Accepted: Plan the spring fair", STUDIO)).get("calendar") and m)
     assert m["to"] == ["joost@fair.example"], m
     assert "METHOD:REPLY" in m["calendar"] and "PARTSTAT=ACCEPTED" in m["calendar"] and "UID:fair-2027@example.com" in m["calendar"], m
@@ -2026,7 +2192,9 @@ def an_answer_is_for_one_day():
     t.pick("Joost Bakker", "Choir on 28 January")
     t.reads("Choir on 28 January")
     t.sees("You’re free")
-    t.misses("You said")
+    # (Only the row of the other day says it.)
+    t.wait("the answer in its row alone", lambda: t.text().count("You said") == 1 and t.row("Choir on 21 January", "You said yes"))
+    assert t.node("Button", "Maybe") and not t.row("Choir on 28 January", "You said")
     t.pick("Joost Bakker", "Choir on 21 January")
     t.sees("You said yes, but Datebook didn’t write it down")
 
@@ -2039,18 +2207,24 @@ def an_answer_given_in_datebook():
     t.whole()
     t.pick("Joost Bakker", "Plan the spring fair")
     t.sees("You’re free")
-    folder = Path(t.d.own()["XDG_DATA_HOME"]) / "datebook"
-    def answers(word):
-        at = lambda hour: {"dateTime": f"2027-01-14T{hour}:00:00+01:00", "timeZone": "Europe/Amsterdam"}
-        event = {"id": "fair", "iCalUID": "fair-2027@example.com", "summary": "Plan the spring fair", "status": "confirmed", "start": at(15), "end": at(16),
-                 "attendees": [{"email": STUDIO, "self": True, "responseStatus": word}]}
-        with contextlib.closing(sqlite3.connect(folder / "copy.db")) as db, db:
-            db.execute("INSERT OR REPLACE INTO events(account, calendar, id, json, standing, change) VALUES(?, ?, 'fair', ?, 0, 1)", (STUDIO, STUDIO, json.dumps(event)))
-        (folder / "changed").write_bytes(b"")
+    answers = lambda word: desk.answers(t.d.own(), word)
     answers("accepted")
     t.sees("You said yes")
     answers("declined")
     t.sees("You said no")
+    # The list says it too, also while another mail is open, and until then
+    # it has the first words of the mail.
+    t.wait("the answer in the list", lambda: t.row("Joost Bakker", "You said no"))
+    t.pick("Karim Aziz", "Proofs")
+    t.misses("You’re free")
+    answers("tentative")
+    t.wait("the other answer in the list", lambda: t.row("Joost Bakker", "You said maybe"))
+    answers("needsAction")
+    t.wait("no answer in the list", lambda: t.row("Joost Bakker") and not t.row("Joost Bakker", "You said"))
+    answers("accepted")
+    t.wait("the answer in the list", lambda: t.row("Joost Bakker", "You said yes"))
+    printed = next(m for m in json.loads(t.cli("--print")) if m["subject"] == "Plan the spring fair")
+    assert printed["answered"] == "yes", printed
     assert t.went() == 0
 
 

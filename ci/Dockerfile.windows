@@ -3,10 +3,10 @@
 # need to draw a desktop in software, without a screen. The packages are
 # those of "run" in Olo's tools/needs.txt, and the libraries of
 # olo-app-server. Those after them are what tools/install.sh asks for: the
-# engine that draws mail.
+# engine that draws mail. (With poppler-utils a test reads what was printed.)
 ARG FEDORA=44
 FROM registry.fedoraproject.org/fedora:$FEDORA
-RUN dnf -y install --setopt=install_weak_deps=False python3 python3-pillow git zstd util-linux procps-ng \
+RUN dnf -y install --setopt=install_weak_deps=False python3 python3-pillow git zstd util-linux procps-ng poppler-utils \
       libwayland-client libwayland-server libwayland-cursor libwayland-egl libglvnd-egl libglvnd-gles libglvnd-opengl \
       libdisplay-info libdrm libinput libseat libxkbcommon xkeyboard-config pixman mesa-libgbm mesa-libEGL \
       mesa-dri-drivers mesa-vulkan-drivers vulkan-loader pulseaudio-libs pipewire-libs fontconfig \

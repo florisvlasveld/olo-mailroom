@@ -236,7 +236,8 @@ WebKit, change `VERSION` and `SHA256` in `tools/engine`, start `engine.yml`, and
 
 The engine is built on Fedora 44 and has to run elsewhere. Fedora 45 and Arch have a newer ICU and
 libxml2, and Arch another libjpeg, so six libraries go with it (`tools/engine libraries`). The
-installer names the packages that the rest needs. Tried: an installation on Fedora 44 and 45, and the
+installer names the packages that the rest needs. On x86_64 the engine also needs `libatomic`, for atomic
+operations of 16 bytes, which ARM has built in: a build on ARM alone doesn't show that. Tried: an installation on Fedora 44 and 45, and the
 engine's own tests on Arch Linux ARM.
 
 ## With a very full account

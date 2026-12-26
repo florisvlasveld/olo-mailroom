@@ -48,6 +48,7 @@ command -v xdg-dbus-proxy > /dev/null || lacks xdg-dbus-proxy xdg-dbus-proxy xdg
 for lib in $(LD_LIBRARY_PATH="$ENGINE/lib" ldd "$ENGINE/lib/libWPEWebKit-2.0.so.1" "$ENGINE/libexec/mailroom-page" 2> /dev/null | sed -n 's/^[[:space:]]*\([^ ]*\) => not found.*/\1/p' | sort -u); do
     case $lib in
         libatk* | libatspi*) lacks "$lib" at-spi2-atk at-spi2-core ;;
+        libatomic*) lacks "$lib" libatomic libatomic ;;
         libavif*) lacks "$lib" libavif libavif ;;
         libepoxy*) lacks "$lib" libepoxy libepoxy ;;
         libgcrypt*) lacks "$lib" libgcrypt libgcrypt ;;
@@ -59,7 +60,8 @@ for lib in $(LD_LIBRARY_PATH="$ENGINE/lib" ldd "$ENGINE/lib/libWPEWebKit-2.0.so.
         libsqlite3*) lacks "$lib" sqlite-libs sqlite ;;
         libtasn1*) lacks "$lib" libtasn1 libtasn1 ;;
         libwebp* | libsharpyuv*) lacks "$lib" libwebp libwebp ;;
-        *) lacks "$lib" "" "" ;;
+        # (dnf finds a package by a library in it. pacman doesn't.)
+        *) lacks "$lib" "'$lib()(64bit)'" "" ;;
     esac
 done
 once() { printf '%s\n' "$@" | sort -u | tr '\n' ' ' | sed 's/ $//'; }
@@ -68,7 +70,8 @@ if [ -n "$LACKS" ]; then
     echo "To show mail as it was made, Mailroom needs something that isn't on this computer:$LACKS"
     # (Split on purpose: each word is a package.)
     # shellcheck disable=SC2086
-    if command -v pacman > /dev/null; then echo "Install it with: sudo pacman -S --needed $(once $ARCH)"; else echo "Install it with: sudo dnf install $(once $FEDORA)"; fi
+    if ! command -v pacman > /dev/null; then echo "Install it with: sudo dnf install $(once $FEDORA)"
+    elif [ -n "$(once $ARCH)" ]; then echo "Install it with: sudo pacman -S --needed $(once $ARCH)"; fi
 elif ! bwrap --unshare-user --unshare-net --ro-bind / / true 2> /dev/null; then
     echo
     echo "This computer doesn't let a program make a room of its own (user namespaces are off)."

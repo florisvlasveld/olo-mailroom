@@ -2,7 +2,7 @@
 # with what an Olo there has, and what tools/install.sh asks for.
 FROM docker.io/library/archlinux:latest
 RUN pacman -Syu --noconfirm --needed --disable-sandbox zstd fontconfig freetype2 harfbuzz libxkbcommon wayland libglvnd mesa vulkan-icd-loader libpulse pipewire noto-fonts \
-      at-spi2-core bubblewrap hyphen lcms2 libavif libepoxy libgcrypt libseccomp libsoup3 libtasn1 libwebp sqlite xdg-dbus-proxy \
+      at-spi2-core bubblewrap hyphen lcms2 libatomic libavif libepoxy libgcrypt libseccomp libsoup3 libtasn1 libwebp sqlite xdg-dbus-proxy \
     && rm -rf /var/cache/pacman/pkg/*
 RUN useradd -m tester
 USER tester

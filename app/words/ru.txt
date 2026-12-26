@@ -2068,3 +2068,15 @@ For Snooze and Send Later, and for a day that you type without a time.
 
 All Addresses
 Все адреса
+
+Copy as Markdown
+Скопировать как Markdown
+
+Copied as Markdown.
+Скопировано как Markdown.
+
+Hide Fonts
+Скрыть шрифты
+
+Always Show Fonts
+Всегда показывать шрифты

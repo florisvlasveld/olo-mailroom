@@ -26,6 +26,7 @@ desk.__spec__.loader.exec_module(desk)
 
 COVER, WEEKLY, POSTER, FAIR = "show:19b000000000144b", "show:19b00000000015bf", "show:19b0000000001752", "show:19b00000000014a8"
 STUDIO = "sam@harbour.example"
+FAVORITES = [f"favorite:{STUDIO}/Label_3", "favorite:sam@example.org/Label_2", f"favorite:{STUDIO}/Label_2"]
 # Whose accounts, and what is done in the window before it is looked at.
 ENTRIES = {
     "Inbox": ("ordinary", [COVER]),
@@ -49,6 +50,8 @@ ENTRIES = {
     "Newsletter": ("ordinary", [WEEKLY]),
     "Forwarded Mail": ("ordinary", ["go:search:moorings", "next"]),
     "Small Sidebar": ("ordinary", ["sidebar:strip", COVER]),
+    "Favorites": ("ordinary", [*FAVORITES, COVER]),
+    "Small Sidebar, Favorites": ("ordinary", [*FAVORITES, COVER, "set-aside", "sidebar:strip"]),
     "No Sidebar": ("ordinary", ["sidebar:hidden", COVER]),
     "Over the List": ("ordinary", ["open-mail:over"]),
     "Over the List, Cards": ("ordinary", ["open-mail:over", "list:cards"]),
@@ -74,6 +77,7 @@ ENTRIES = {
     "Draft": ("ordinary", ["go:drafts", POSTER]),
     "Goes Later": ("ordinary", [COVER, "reply:all", "send-at:1799935500", "go:drafts", COVER]),
     "New Mail": ("ordinary", ["new-mail", "close"]),
+    "Fonts Beside the Text": ("ordinary", ["new-mail:mailto:mona@harbour.example?subject=Boats%20on%20Paper&body=The%20second%20one%20is%20lovely.%0ACould%20the%20title%20be%20larger%3F", "Boats on Paper>fonts", "Boats on Paper>select-all", "close"]),
     "Answer, Own Window": ("ordinary", [COVER, "reply:all", "to-window", "close"]),
     # ("+" are accounts where two new senders wrote.)
     "Inbox, New Senders": ("ordinary+", [COVER]),
@@ -227,7 +231,10 @@ def main():
         code = Path(f"/proc/{pid}/environ").read_text().split("OLO_LANGUAGE=")[1:]
         in_words = lambda english: desk.said(english, code[0].split("\0")[0] if code else None)
         free = f"(You’re |{re.escape(in_words('You’re free'))})"
-        cards = any(n["role"] == "Heading" and n.get("name") == in_words("Newsletters") for w in lint.ask_app(pid, {"tree": True}) or [] for n in w["nodes"])
+        shown = [(n["role"], n.get("name")) for w in lint.ask_app(pid, {"tree": True}) or [] for n in w["nodes"]]
+        cards = ("Heading", in_words("Newsletters")) in shown
+        # (The bar beside text that is chosen stands over the row above that.)
+        bar = ("Button", in_words("Always Show Fonts")) in shown
 
         def meant(f):
             kind, text = f["kind"], f["text"]
@@ -239,6 +246,7 @@ def main():
                 # (A label in a row is as wide as its name.)
                 or kind == "near-edge" and re.match("“(Museum|Ferry|Trade fair|Invoices|Travel|Home|Rowing club)” ", text)
                 or kind == "uneven-rows" and cards
+                or bar and ("Boats on Paper" in text or f'"{in_words("Subject")}"' in text or f"“{in_words('Subject')}”" in text)
                 # (The leaf's month, in a language that writes it longer.)
                 or kind == "near-level" and "” and “Plan the spring fair”" in text
                 # (Bcc's word ends where the fields do. The room around it that

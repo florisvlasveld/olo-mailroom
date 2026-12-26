@@ -6,7 +6,7 @@ use std::{cell::RefCell, collections::HashMap, sync::Arc};
 
 use mailroom_engine::{answer::outside, clock, model::Address, post::State};
 use olo_kit::{
-    Bounds, ClickEvent, Corner, Cx, Element, FontStyle, FontWeight, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, MouseButton, MouseDownEvent, MouseMoveEvent, Painter,
+    Bounds, ClickEvent, Corner, Cx, Element, FontStyle, FontWeight, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Painter,
     ParentElement as _, Pixels, SharedString, Styled as _, View, WindowCx, agent, canvas, div,
     editor::{self, Options},
     menu::popup,
@@ -20,6 +20,7 @@ use crate::{
     marks::{self, Mark},
     outbox, people,
     rich::{self, Doc, doc},
+    settings::Settings,
     sizes::sized,
     view::{Room, SIGN_BUTTON, signed, signed_width, tool},
     words::{self, count, w},
@@ -30,6 +31,13 @@ const LINE: f32 = 28.0;
 const PAD: f32 = 4.0;
 /// The tools, and the buttons at the foot.
 const TOOLS: f32 = 36.0;
+/// How wide it is with everything in it, without the fonts, and without the
+/// sizes too.
+const ALL_TOOLS: f32 = 536.0;
+const FEWER_TOOLS: f32 = 366.0;
+const LEAST_TOOLS: f32 = 302.0;
+/// How far it is from the text that it is about.
+const BESIDE: f32 = 6.0;
 const FOOT: f32 = 46.0;
 /// The text is never lower than this, and is this high when it is empty.
 const LEAST: f32 = 52.0;
@@ -609,9 +617,57 @@ impl Write {
 
     // ---- The tools ----
 
+    /// The row of fonts, over the text.
     fn tools(&self, room: f32, cx: &mut Cx<Self>) -> Element {
+        self.tools_in(div().relative().w_full().h(px(TOOLS)).flex_shrink_0().child(panel(true, true)), room, cx)
+    }
+
+    /// The same beside the text that is chosen, while the row itself is
+    /// hidden. `text`: how far down the text is, and how high.
+    fn tools_beside(&mut self, text: (f32, f32), room: (f32, f32), cx: &mut Cx<Self>) -> Option<Element> {
+        let part = self.editor.selection();
+        // (Not while the pointer is still choosing: it would be in its way.)
+        if part.is_empty() || self.pressed || !self.editor.is_focused(cx) {
+            return None;
+        }
+        let across = room.0 - 2.0 * INSET.0;
+        let (top, down) = self.editor.view();
+        let key = (self.version, across.to_bits(), part.clone(), top);
+        if self.chosen_at.as_ref().is_none_or(|c| c.0 != key) {
+            let mut t = text::Text { doc: &mut self.doc, pictures: &self.pictures, pasted: &mut None, room: across };
+            // (The text is scrolled to a paragraph, and a way into it: at the
+            // top of all of it that is less than nothing, by the margin.)
+            let gone = if top == 0 { 0.0 } else { text::start(&mut t, across, top) };
+            let at = text::place(&mut t, across, part).map(|(x, from, to)| (x, from - gone, to - gone));
+            self.chosen_at = Some((key, at));
+        }
+        let (x, from, to) = self.chosen_at.as_ref()?.1?;
+        let shown = |y: f32| text.0 + y - down;
+        let (from, to) = (shown(from), shown(to));
+        if to <= text.0 || from >= text.0 + text.1 {
+            return None;
+        }
+        // Above it, and where there is no room, under it.
+        let above = from.max(text.0) - TOOLS - BESIDE;
+        let y = if above >= BESIDE { above } else { (to + BESIDE).min(text.0 + text.1 - TOOLS) };
+        let wide = [ALL_TOOLS, FEWER_TOOLS].into_iter().find(|w| *w <= room.0 - 16.0).unwrap_or(LEAST_TOOLS).min(room.0 - 16.0);
+        let x = (INSET.0 + x - 10.0).min(room.0 - wide - 8.0).max(8.0);
+        self.beside = Some((x, y.round() - text.0, wide));
+        let ground = canvas(|g, b| {
+            let p = theme::palette();
+            let b = style::snap(g, b);
+            style::soft_shadow(g, b, &p);
+            g.paint_quad(quad(b, px(3.0), style::c(p.panel_background), style::hairline(g), style::shade(&p, p.panel_background, 1.4), olo_kit::BorderStyle::Solid));
+        })
+        .paint_key(38)
+        .absolute()
+        .inset_0();
+        Some(self.tools_in(div().raised().occlude().absolute().left(px(x)).top(px(y.round())).w(px(wide)).h(px(TOOLS)).child(ground), wide, cx))
+    }
+
+    fn tools_in(&self, row: Element, room: f32, cx: &mut Cx<Self>) -> Element {
         let (s, para) = (self.style(), self.para().clone());
-        let mut row = div().relative().w_full().h(px(TOOLS)).flex_shrink_0().px(px(10.0)).flex().flex_row().items_center().gap(px(m::TIGHT)).child(panel(true, true));
+        let mut row = row.px(px(10.0)).flex().flex_row().items_center().gap(px(m::TIGHT));
         if room > if self.bare { 470.0 } else { 502.0 } {
             let mut names: Vec<SharedString> = FONTS.iter().map(|f| w(f.0)).collect();
             let at = FONTS.iter().position(|f| f.1 == s.family).unwrap_or_else(|| {
@@ -653,6 +709,12 @@ impl Write {
                 .child(format("link", w("Link…"), Ok(Mark::Link), s.link.is_some(), cx))
                 .children((!self.bare).then(|| format("picture", w("Picture…"), Ok(Mark::Picture), false, cx)));
         }
+        // (A signature is about its looks: there the row stays.)
+        if !self.bare && room >= ALL_TOOLS {
+            let shows = Settings::has_fonts();
+            let (word, mark) = if shows { (w("Hide Fonts"), Mark::Up) } else { (w("Always Show Fonts"), Mark::Down) };
+            row = row.child(div().flex_1()).child(tool("fonts", word, mark, does(cx, "fonts")));
+        }
         row.into_element()
     }
 
@@ -668,7 +730,7 @@ impl Write {
         }
         let across = across - 2.0 * INSET.0;
         let mut t = text::Text { doc: &mut self.doc, pictures: &self.pictures, pasted: &mut None, room: across };
-        let high = (text::lay(&mut t, across, 4000.0, &mut |_, _, _, _| {}) + 2.0 * INSET.1).ceil();
+        let high = (text::lay(&mut t, across, 4000.0, &mut |_, _, _, _, _| {}) + 2.0 * INSET.1).ceil();
         self.high.set(Some((key.0, key.1, high)));
         high
     }
@@ -687,7 +749,7 @@ impl Write {
             return shot.high.ceil();
         }
         let html = self.letter.as_ref().map_or("", |l| l.draft.sign.html.as_str());
-        if html.is_empty() { 0.0 } else { signature(html, across, &mut |_, _, _, _| {}).ceil() }
+        if html.is_empty() { 0.0 } else { signature(html, across, &mut |_, _, _, _, _| {}).ceil() }
     }
 
     fn sign_view(&self, across: f32, high: f32, cx: &Cx<Self>) -> Element {
@@ -704,7 +766,7 @@ impl Write {
                 return;
             }
             let ink = style::c(theme::palette().document_text);
-            signature(&html, across, &mut |y, x, _, laid| laid.paint(g, point(b.left() + px(x), b.top() + px(y)), ink, (f32::from(b.top()), f32::from(b.bottom()))));
+            signature(&html, across, &mut |_, y, x, _, laid| laid.paint(g, point(b.left() + px(x), b.top() + px(y)), ink, (f32::from(b.top()), f32::from(b.bottom()))));
             agent::record(g, agent::Node { role: "Label", name: Some(w("Signature")), value: Some(words.clone().into()), bounds: b, enabled: true, ..Default::default() });
         })
         .paint_key(key)
@@ -959,7 +1021,7 @@ impl Write {
         let across = room - 2.0 * INSET.0;
         let sign = self.sign_high(across, cx);
         let text = self.text_high(room).max(if sign > 0.0 { USUAL - 24.0 } else { USUAL });
-        head + TOOLS + text + sign + self.quote_high() + UNDER + self.files(room, cx).1 + self.strip_view(room, cx).1 + FOOT
+        head + if Settings::has_fonts() { TOOLS } else { 0.0 } + text + sign + self.quote_high() + UNDER + self.files(room, cx).1 + self.strip_view(room, cx).1 + FOOT
     }
 
     /// Instead of a letter: why there is none here.
@@ -996,6 +1058,18 @@ impl Write {
             .capture_key_down(cx.listener(|v: &mut Write, e: &KeyDownEvent, cx| {
                 if v.text_key(e, cx) {
                     cx.stop_propagation();
+                }
+            }))
+            .on_window_mouse_down(cx.listener(|v: &mut Write, e: &MouseDownEvent, cx| {
+                let b = cx.listener_bounds();
+                let at = (f32::from(e.position.x - b.left()), f32::from(e.position.y - b.top()));
+                // (The bar is over the text, and is no part of it.)
+                let on_bar = v.beside.is_some_and(|(x, y, wide)| (x..x + wide).contains(&at.0) && (y..y + TOOLS).contains(&at.1));
+                v.pressed = e.button == MouseButton::Left && b.contains(&e.position) && !on_bar;
+            }))
+            .on_window_mouse_up(cx.listener(|v: &mut Write, _: &MouseUpEvent, cx| {
+                if std::mem::take(&mut v.pressed) {
+                    cx.invalidate();
                 }
             }))
             .child(div().absolute().left(px(-frame)).top(px(-frame)).right(px(-frame - bar)).bottom(px(-frame)).child(text))
@@ -1042,7 +1116,8 @@ impl Write {
         };
         // (In a small window the text needs the room more. The Format menu
         // has all of them.)
-        let tools = high - head_high - strip_high - FOOT - TOOLS >= LEAST + UNDER;
+        let fits = high - head_high - strip_high - FOOT - TOOLS >= LEAST + UNDER;
+        let tools = fits && Settings::has_fonts();
         let mut left = high - head_high - if tools { TOOLS } else { 0.0 } - strip_high - FOOT;
         // What is under the text gives way to it, the last first.
         let (files, files_high) = self.files(room, cx);
@@ -1058,6 +1133,8 @@ impl Write {
         let least = if self.card { USUAL - if sign { 24.0 } else { 0.0 } } else { 0.0 };
         let text_high = natural.max(least).min(left).max(LEAST.min(left)).max(0.0);
 
+        self.beside = None;
+        let beside = if fits && !tools { self.tools_beside((head_high, text_high), (room, high), cx) } else { None };
         let text = self.text_view(natural, text_high, cx);
         let sign = sign.then(|| self.sign_view(across, sign_high, cx));
         let quote = quote.then(|| self.quote_view(cx));
@@ -1082,13 +1159,14 @@ impl Write {
             .children(files)
             .children(strip)
             .child(self.foot(room, cx))
+            .children(beside)
             .children(hints)
             .into_element()
     }
 }
 
 /// Lays out a signature, `across` points wide. Its height.
-fn signature(html: &str, across: f32, each: &mut dyn FnMut(f32, f32, &editor::Paragraph, &editor::Laid)) -> f32 {
+fn signature(html: &str, across: f32, each: text::Each) -> f32 {
     SIGNED.with_borrow_mut(|kept| {
         if kept.as_ref().is_none_or(|k| k.0 != html) {
             // (A picture from the internet is not fetched for this.)

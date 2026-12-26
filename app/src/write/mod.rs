@@ -90,6 +90,11 @@ struct Misspelled {
     guesses: Vec<String>,
 }
 
+/// Where the text that is chosen begins and ends, for the bar beside it: how
+/// far in, and how far down from what shows first. Before that, what it was
+/// so for: the text, its width, the part, and what shows first.
+type ChosenAt = ((u64, u32, Range<usize>, usize), Option<(f32, f32, f32)>);
+
 pub struct Write {
     /// Under a mail, and not in a window of its own.
     pub card: bool,
@@ -141,6 +146,11 @@ pub struct Write {
     room: Cell<(f32, f32)>,
     /// The height of the text: for which text and width.
     high: Cell<Option<(u64, u32, f32)>>,
+    /// The pointer is choosing text.
+    pressed: bool,
+    chosen_at: Option<ChosenAt>,
+    /// Where that bar is, from the top left of the text, and how wide.
+    beside: Option<(f32, f32, f32)>,
     claim: Option<open::Claim>,
     /// Another window has it.
     away: Option<i64>,
@@ -256,6 +266,9 @@ impl Write {
             about: None,
             room: Cell::default(),
             high: Cell::default(),
+            pressed: false,
+            chosen_at: None,
+            beside: None,
             claim: None,
             away: None,
             unfolded: false,
@@ -1376,6 +1389,17 @@ impl Write {
                 self.send(name == "send-done", None, cx);
                 true
             }
+            "fonts" => {
+                let mut s = Settings::shared();
+                s.fonts ^= true;
+                s.save();
+                // (A click there leaves the keyboard nowhere.)
+                if self.field(cx).is_none() {
+                    self.take_keys(cx);
+                }
+                cx.invalidate();
+                true
+            }
             "send-at" => {
                 let Ok(at) = rest.parse() else { return Some(false) };
                 self.send(self.about.is_some(), Some(at), cx);
@@ -1733,6 +1757,10 @@ impl Write {
             .submenu(self.font_menu())
             .submenu(sizes)
             .submenu(colours)
+            .item(w("Always Show Fonts"), "fonts")
+            .english("Always Show Fonts")
+            .checked(Settings::has_fonts())
+            .enabled(!self.bare)
             .item(w("Without Looks"), "plain")
             .english("Without Looks")
             .key("\\")

@@ -4,7 +4,7 @@
 use std::{collections::HashSet, ops::Range, sync::Arc};
 
 use mailroom_engine::{
-    list::Row,
+    list::{Row, Sender},
     model::{Group, Rgb, flag},
     own::Wait,
     post::State,
@@ -46,6 +46,8 @@ const DOT_X: f32 = 14.0;
 const RIGHT: f32 = 15.0;
 /// Between the words of a row.
 const GAP: f32 = 6.0;
+/// A name begins only where it has this much room.
+const LEAST_NAME: f32 = 34.0;
 /// A list this wide has room for a mail in one line.
 pub const ONE: f32 = 520.0;
 /// The sender of a mail in one line.
@@ -556,11 +558,11 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
             let n = figure(if unread > 0 { unread } else { all });
             x = style::label(g, x, cy, style::Align::Left, n.clone(), z.plain(), marks::plain(), quiet).right() + px(GAP);
             let senders = laid.senders.get(kind).map(Vec::as_slice).unwrap_or_default();
+            let dot = sel.unwrap_or(style::c(marks::accent(&p, ground)));
             if one(v) && !*open {
-                chips(g, senders, x, end, cy, ground, quiet, &p);
+                chips(g, senders, x, end, cy, ground, (quiet, dot), &p);
             } else if !*open {
-                let names = senders.iter().map(|(a, _)| a.shown().to_owned()).collect::<Vec<_>>().join(", ");
-                style::label_fit(g, x, cy, style::Align::Left, names, z.plain(), marks::plain(), quiet, end - x);
+                names(g, senders, x, end, cy, (ink, quiet, dot));
             }
             let mut node = press("ListItem", name.into(), Some(n));
             (node.selected, node.focused) = (Some(on), on && v.focused);
@@ -652,21 +654,52 @@ fn section(g: &mut Painter, b: Bounds<Pixels>, said: &str, more: Option<&str>, q
     }
 }
 
+/// A sender in the line of a kind, for the tree.
+fn tell(g: &mut Painter, s: &Sender, at: Bounds<Pixels>) {
+    g.agent(agent::Node { role: "Label", name: Some(s.who.shown().to_owned().into()), value: (s.unread > 0).then(|| w("unread")), bounds: at, enabled: true, ..Default::default() });
+}
+
+/// The names of a kind's senders, those with something unread first, each
+/// with a dot.
+fn names(g: &mut Painter, senders: &[Sender], mut x: Pixels, end: Pixels, cy: Pixels, (ink, quiet, dot): (Hsla, Hsla, Hsla)) {
+    let z = sized();
+    let level = marks::level(g, cy, z.plain());
+    for (n, s) in senders.iter().enumerate() {
+        let (new, last) = (s.unread > 0, n + 1 == senders.len());
+        if end - x < px(LEAST_NAME) {
+            return;
+        }
+        if new {
+            marks::disc(g, point(x + px(3.0), level), 6.0, dot);
+            x += px(10.0);
+        }
+        let said = if last { s.who.shown().to_owned() } else { format!("{},", s.who.shown()) };
+        let at = style::label_fit(g, x, cy, style::Align::Left, said, z.plain(), marks::plain(), if new { ink } else { quiet }, end - x);
+        tell(g, s, at);
+        x = at.right() + px(GAP);
+    }
+}
+
 /// The names of a kind's senders, each with how many.
 #[allow(clippy::too_many_arguments)]
-fn chips(g: &mut Painter, senders: &[(mailroom_engine::model::Address, usize)], mut x: Pixels, end: Pixels, cy: Pixels, ground: Rgba, quiet: Hsla, p: &Palette) {
+fn chips(g: &mut Painter, senders: &[Sender], mut x: Pixels, end: Pixels, cy: Pixels, ground: Rgba, (quiet, dot): (Hsla, Hsla), p: &Palette) {
     let z = sized();
-    for (who, n) in senders {
-        let (name, n) = (who.shown().to_owned(), figure(*n));
+    for s in senders {
+        let (name, n) = (s.who.shown().to_owned(), figure(s.all));
         let (a, c) = (style::text_width_app(&name, z.small(), &marks::plain()), style::text_width_app(&n, z.small(), &marks::plain()));
-        let wide = (a + c + 4.0 + 16.0).ceil();
+        let new = if s.unread > 0 { 9.0 } else { 0.0 };
+        let wide = (new + a + c + 4.0 + 16.0).ceil();
         if x + px(wide) > end {
             return;
         }
         let r = style::snap(g, Bounds { origin: point(x, cy - px(z.small() * 0.85)), size: size(px(wide), px((z.small() * 1.7).round())) });
         g.paint_quad(olo_kit::fill(r, style::c(mix(ground, p.document_text, 0.07))).corner_radii(px(3.0)));
-        let at = marks::beside(g, r.left() + px(8.0), cy, style::Align::Left, name, (z.small(), z.plain()), marks::plain(), style::c(p.document_text));
+        if s.unread > 0 {
+            marks::disc(g, point(r.left() + px(10.0), marks::level(g, cy, z.plain())), 6.0, dot);
+        }
+        let at = marks::beside(g, r.left() + px(8.0 + new), cy, style::Align::Left, name, (z.small(), z.plain()), marks::plain(), style::c(p.document_text));
         marks::beside(g, at.right() + px(4.0), cy, style::Align::Left, n, (z.small(), z.plain()), marks::plain(), quiet);
+        tell(g, s, r);
         x += px(wide + 6.0);
     }
 }

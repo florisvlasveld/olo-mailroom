@@ -2031,3 +2031,15 @@ Voor Uitstellen en Later verzenden, en voor een dag die je zonder tijd typt.
 
 All Addresses
 Alle adressen
+
+Copy as Markdown
+Kopiëren als Markdown
+
+Copied as Markdown.
+Gekopieerd als Markdown.
+
+Hide Fonts
+Lettertypen verbergen
+
+Always Show Fonts
+Lettertypen altijd tonen

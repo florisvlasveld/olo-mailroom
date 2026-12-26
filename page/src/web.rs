@@ -936,6 +936,9 @@ pub fn ask(ask: Ask, files: Vec<std::os::fd::OwnedFd>) {
         Ask::Focus { on } => unsafe { if on { wpe_view_focus_in(wpe()) } else { wpe_view_focus_out(wpe()) } },
         Ask::SelectAll | Ask::Copy => {
             let command = if ask == Ask::Copy { c"Copy" } else { c"SelectAll" };
+            if ask == Ask::SelectAll {
+                run("enter()");
+            }
             // SAFETY: a live view and a fixed string.
             unsafe { webkit_web_view_execute_editing_command(VIEW.get(), command.as_ptr()) };
         }

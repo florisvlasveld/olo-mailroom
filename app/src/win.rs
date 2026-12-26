@@ -1561,6 +1561,15 @@ impl Main {
                 // (As Gmail has it isn't a choice.)
                 self.change(|s| _ = if to == p.unlisted { s.label.insert(rest.to_owned(), to) } else { s.label.remove(rest) })
             }
+            "favorite" => {
+                let word = rest.to_owned();
+                self.change(|s| match s.favorites.iter().position(|f| *f == word) {
+                    Some(i) => _ = s.favorites.remove(i),
+                    None => s.favorites.push(word),
+                });
+                side::lay(self);
+                true
+            }
             "full" => {
                 let word = rest.to_owned();
                 self.change(|s| match s.full.iter().position(|f| *f == word) {
@@ -1791,6 +1800,10 @@ impl Main {
             .english("Copy")
             .key("c")
             .enabled(shows)
+            .item(w("Copy as Markdown"), "copy-markdown")
+            .english("Copy as Markdown")
+            .shortcut(alt("c"))
+            .enabled(shows)
             .item(w("Select All in This Mail"), "select-all")
             .english("Select All in This Mail")
             .key("a")
@@ -1840,11 +1853,9 @@ impl Main {
         ] {
             to = go(to, b, key);
         }
+        let to = to.item(w("Label…"), "go-label").english("Label…").key("l").enabled(mail);
+        let to = if let At::Label(account, id) = &self.at { side::favorite_item(self, to, account, id) } else { to };
         let to = to
-            .item(w("Label…"), "go-label")
-            .english("Label…")
-            .key("l")
-            .enabled(mail)
             .separator()
             .item(w("Next"), "next")
             .english("Next")
@@ -2038,7 +2049,7 @@ impl Main {
 }
 
 /// ⌥⌘ and a key.
-fn alt(key: &str) -> Shortcut {
+pub fn alt(key: &str) -> Shortcut {
     Shortcut { alt: true, ..Shortcut::command(olo_kit::keys::evdev(key)) }
 }
 

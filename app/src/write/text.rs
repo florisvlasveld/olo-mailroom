@@ -162,10 +162,40 @@ pub fn begins_list(d: &Doc, caret: usize) -> Option<(Range<usize>, List)> {
     Some((r.start..r.start + n, list))
 }
 
-/// Lays a text out `wide` points wide, and hands over each piece with how
-/// far down and how far in it is. The height of all of it, or of so much as
+/// Where a part of a text is, laid out `wide` points wide: how far in it
+/// begins, and how far down it begins and ends.
+pub fn place(d: &mut dyn Document, wide: f32, part: Range<usize>) -> Option<(f32, f32, f32)> {
+    let mut found: Option<(f32, f32, f32)> = None;
+    lay(d, wide, f32::INFINITY, &mut |at, top, left, _, laid| {
+        let end = at.end + 1;
+        if part.start < end && part.end >= at.start {
+            let within = part.start.saturating_sub(at.start)..part.end.min(at.end) - at.start;
+            for (x, y, _, bottom) in laid.range_rects(within, part.end > at.end) {
+                found = Some(found.map_or((left + x, top + y, top + bottom), |f| (f.0, f.1, f.2.max(top + bottom))));
+            }
+        }
+    });
+    found
+}
+
+/// Gets a piece of a text that was laid out.
+pub type Each<'a> = &'a mut dyn FnMut(Range<usize>, f32, f32, &Paragraph, &Laid);
+
+/// How far down the piece that begins at `at` is.
+pub fn start(d: &mut dyn Document, wide: f32, at: usize) -> f32 {
+    let mut found = 0.0;
+    lay(d, wide, f32::INFINITY, &mut |r, top, _, f, _| {
+        if r.start == at {
+            found = top - if f.row.is_some() { editor::CELL_INSET.1 } else { f.above };
+        }
+    });
+    found
+}
+
+/// Lays a text out `wide` points wide, and hands over each piece: which bytes
+/// it is, and how far down and how far in. The height of all of it, or of so much as
 /// is more than `most`.
-pub fn lay(d: &mut dyn Document, wide: f32, most: f32, each: &mut dyn FnMut(f32, f32, &Paragraph, &Laid)) -> f32 {
+pub fn lay(d: &mut dyn Document, wide: f32, most: f32, each: Each) -> f32 {
     let sh = olo_kit::thread_text_system();
     let (mut y, mut at) = (0.0f32, 0);
     let mut spans = Vec::new();
@@ -182,7 +212,7 @@ pub fn lay(d: &mut dyn Document, wide: f32, most: f32, each: &mut dyn FnMut(f32,
                 let space = spans.first().map_or(4.0, |s| f32::from(style::text_width(" ", s.size, s.font.clone())));
                 let laid = editor::lay_out(&*sh, &d.text()[at..end], &spans, &params(width, space));
                 y += f.above;
-                each(y, f.left, &f, &laid);
+                each(at..end, y, f.left, &f, &laid);
                 y += laid.height() + f.below;
             }
             Some(row) => {
@@ -193,7 +223,7 @@ pub fn lay(d: &mut dyn Document, wide: f32, most: f32, each: &mut dyn FnMut(f32,
                     spans.clear();
                     d.spans(at + from..at + from + len, &mut spans);
                     let laid = editor::lay_out(&*sh, &text[*from..from + len], &spans, &params((w - 2.0 * editor::CELL_INSET.0).max(1.0), 4.0));
-                    each(y + editor::CELL_INSET.1, x + editor::CELL_INSET.0, &f, &laid);
+                    each(at + from..at + from + len, y + editor::CELL_INSET.1, x + editor::CELL_INSET.0, &f, &laid);
                     tall = tall.max(laid.height());
                 }
                 y += (tall + 2.0 * editor::CELL_INSET.1).round();

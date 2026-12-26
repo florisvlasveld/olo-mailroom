@@ -2009,3 +2009,15 @@ For Snooze and Send Later, and for a day that you type without a time.
 
 All Addresses
 所有地址
+
+Copy as Markdown
+複製為 Markdown
+
+Copied as Markdown.
+已複製為 Markdown。
+
+Hide Fonts
+隱藏字型
+
+Always Show Fonts
+永遠顯示字型

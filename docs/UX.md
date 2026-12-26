@@ -34,6 +34,7 @@ edges between them can be dragged.
 | Part | What it holds |
 | --- | --- |
 | Mailboxes | Inbox with a line per account, Starred, Set Aside, Snoozed, No Answer Yet, Drafts, Sent, All Mail. A last line unfolds Spam and Trash |
+| Favorites | Labels that you want at hand, in the order you added them. It isn't there while you have none |
 | An account | Its labels, nested and in Gmail's colours |
 | Saved searches | Yours |
 
@@ -43,6 +44,8 @@ edges between them can be dragged.
 - What is in Trash or Spam shows there and nowhere else, also when it has a label.
 - Dragging mail to a label adds it. With ⌥ it also leaves the inbox.
 - Labels that Gmail hides in its own list are hidden here too.
+- A right click on a label adds it to Favorites or takes it out, and so does the Go menu for the label you
+  look at. It also stays under its account.
 - ⌘S makes the sidebar a narrow strip of signs (section 4). View ▸ Sidebar also has Hidden.
 
 ### The list
@@ -102,6 +105,11 @@ address at another site. It also comes when the name itself is an address, and n
 mail came from. Show Both says which address you know, with Trust This Address. Until then the
 pictures of that mail wait, whatever the setting. The card of a new sender has the sign too, and
 Accept All leaves them out. It isn't there for lists, notifications and newsletters.
+
+**Copy as Markdown**, ⌥⌘C, copies the words that you chose with their headings, lists, tables and links, for
+notes and for programs that read Markdown. When you chose nothing, it copies the messages that are open, each
+with who, when and the names of its files. Quoted text that stands above it already is left out, and says so.
+Select All selects one message: the one you clicked in, or else the one that shows most.
 
 **Print…**, ⌘P, prints the conversation as it shows: an open message in full, a folded one as its
 line. On paper every message has its names, addresses and whole date. Quoted text that stands above
@@ -210,7 +218,7 @@ waiting goes into the list at once.
 ![Mail over the list, with the small sidebar](pictures/over.png)
 
 View ▸ Open Mail ▸ Beside the List or Over the List, or ⌥⌘4. Over the list, a row is one line and the
-group names its senders. A mail then takes the whole width, with ‹ to go back. Any
+group names its senders: those with something unread first, each with a dot. A mail then takes the whole width, with ‹ to go back. Any
 list goes with either.
 
 A group then opens as a page of its own, with headings for its days. At the top is ‹ to go back to the inbox,
@@ -218,7 +226,9 @@ and a tick that marks the whole group done. A mail that you open there goes back
 and Next stay in the group. When its last mail is done, the inbox shows again. Beside the list a group opens
 in its place, as before.
 
-The strip has the same places as the sidebar. The sign for labels opens them as a list.
+The strip has the same places as the sidebar. The Inbox has a blue number for what is unread, and Set Aside
+a grey one for how many wait there. Your favorites are squares in their own colours with a first letter, as
+many as fit. The sign for labels opens them all as a list.
 
 ## 5. Finding and doing
 
@@ -300,6 +310,9 @@ the keyboard into it.
 - **Send and Done**, ⌘Return, also finishes the conversation. ⇧⌘Return only sends. In a new
   mail ⌘Return is Send.
 - The arrows beside the signature go through your signatures.
+- **The row of fonts** can be hidden with the arrow at its end. It then comes back beside text that you
+  select, once you let go of the button, and goes when nothing is selected. Format ▸ Always Show Fonts, or
+  the arrow in that small bar, brings the row back. In a new mail it is the same.
 
 ### New mail
 
@@ -466,16 +479,16 @@ for 30 days. Only Trash itself has Delete Forever, which asks first.
 - **Mail**: About Mailroom, Keyboard Shortcuts…, Single Keys…, New Mail ⌘N, Check Now ⇧⌘N, Accounts…,
   Signatures…, Templates…, Notifications…, Filters…, New Senders ▸, New Mail from Anywhere
   ▸, Read-only, Close ⌘W, Quit ⌘Q
-- **Edit**: Undo ⌘Z, Redo ⇧⌘Z, Cut, Copy, Paste, Paste Without Look ⇧⌘V, Select All ⌘A, Find…
-  ⌘F, Find in This Mail… ⇧⌘F
+- **Edit**: Undo ⌘Z, Redo ⇧⌘Z, Cut, Copy, Copy as Markdown ⌥⌘C, Paste, Paste Without Look ⇧⌘V, Select All
+  ⌘A, Find… ⌘F, Find in This Mail… ⇧⌘F
 - **Message**: Reply ⌘R, Reply to All ⇧⌘R, Forward, Done, Star, Set Aside, Snooze…, Label…,
   Move…, Mark as Unread, Mute, Spam, Delete ⌘⌫, Make a Task, New Event…, Sender…, Show Source,
   Save as File…, Print… ⌘P. While writing also Send and Done ⌘Return, Send ⇧⌘Return, Send Later ▸,
   Attach Files…, Templates ▸, Discard Draft. In the window of a letter they are in **Mail**
 - **Go**: Commands… ⌘K, Inbox ⌘1, Starred ⌘2, Set Aside ⌘3, Snoozed ⌘4, Drafts ⌘5, Sent ⌘6, All
-  Mail ⌘7, Spam, Trash, Label… ⌘L, Next, Previous, New Senders
+  Mail ⌘7, Spam, Trash, Label… ⌘L, Add to Favorites, Next, Previous, New Senders
 - **Format**, while writing: Bold ⌘B, Italic ⌘I, Underline ⌘U, Strikethrough, Without Looks ⌘\,
-  Bulleted List ⇧⌘8, Numbered List ⇧⌘7, Quotation ⇧⌘9, Indent More ⌘], Indent Less ⌘[, Link… ⇧⌘K,
+  Always Show Fonts, Bulleted List ⇧⌘8, Numbered List ⇧⌘7, Quotation ⇧⌘9, Indent More ⌘], Indent Less ⌘[, Link… ⇧⌘K,
   Picture…
 - **View**: List ▸, Open Mail ▸, Groups…, Sidebar ▸, Preview Lines ▸, Pictures ▸, Own Colours in
   the Dark, Text Size ▸, Spacing ▸, Undo Send ▸, Animations, Show Done

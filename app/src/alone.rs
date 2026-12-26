@@ -25,7 +25,7 @@ use crate::{
     settings::Settings,
     sizes,
     view::{HEADER, tool},
-    win::{self, About, menu_of},
+    win::{self, About, alt, menu_of},
     words::w,
 };
 
@@ -188,6 +188,10 @@ impl Alone {
             .item(w("Copy"), "copy")
             .english("Copy")
             .key("c")
+            .enabled(shows)
+            .item(w("Copy as Markdown"), "copy-markdown")
+            .english("Copy as Markdown")
+            .shortcut(alt("c"))
             .enabled(shows)
             .item(w("Select All"), "select-all")
             .english("Select All")

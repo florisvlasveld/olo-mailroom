@@ -2031,3 +2031,15 @@ Per Posticipa e Invia più tardi, e per un giorno scritto senza ora.
 
 All Addresses
 Tutti gli indirizzi
+
+Copy as Markdown
+Copia come Markdown
+
+Copied as Markdown.
+Copiato come Markdown.
+
+Hide Fonts
+Nascondi caratteri
+
+Always Show Fonts
+Mostra sempre i caratteri

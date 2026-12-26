@@ -9,6 +9,7 @@ use olo_kit::{
 use std::cell::Cell;
 
 use crate::{
+    rich,
     room::{Engine, Said},
     sizes::sized as sizes,
     words::w,
@@ -90,6 +91,8 @@ pub struct Pane {
     /// Why no mail can be drawn.
     pub trouble: Option<String>,
     pub engine_name: Option<String>,
+    /// What the page copies next goes on the clipboard as Markdown.
+    as_markdown: bool,
 }
 
 fn css(c: olo_theme::Rgba) -> String {
@@ -159,6 +162,7 @@ impl Pane {
             back_to: None,
             trouble: None,
             engine_name: None,
+            as_markdown: false,
         }
     }
 
@@ -311,7 +315,8 @@ impl Pane {
         there
     }
 
-    pub fn copy(&self) {
+    pub fn copy(&mut self, as_markdown: bool) {
+        self.as_markdown = as_markdown;
         self.ask(Ask::Copy);
     }
 
@@ -431,7 +436,10 @@ pub fn heard<V: Holds>(v: &mut V, said: Said, cx: &mut Cx<V>) {
             Told::Cursor { name } => p.cursor = name,
             Told::Clicked { link } if is_link(&link) => return v.on_page(OnPage::Link(link), cx),
             Told::Words { page, words } if page == p.page => return v.on_page(OnPage::Words(words), cx),
-            Told::Copied { text, html: _ } => clipboard::write(ClipboardItem::new_string(text)),
+            Told::Copied { text, html } => {
+                let html = html.filter(|_| std::mem::take(&mut p.as_markdown));
+                clipboard::write(ClipboardItem::new_string(html.map_or(text, |h| rich::markdown::markdown(&rich::read::read(&h, &|_| Some((1.0, 1.0))), 0))));
+            }
             Told::Wants { page, want, address } => {
                 if page == p.page {
                     return v.on_page(OnPage::Wants(want, address), cx);

@@ -58,7 +58,8 @@ shot() {
         case $c in
             =*) written "$name" "${c#=}" ;;
             *'>'*) $desk do "$name" "${c#*>}" "${c%%>*}" > /dev/null ;;
-            +*) $desk key "$name" "${c#+}" > /dev/null ;;
+            # shellcheck disable=SC2046
+            +*) $desk key "$name" $(tr , ' ' <<< "${c#+}") > /dev/null ;;
             *) $desk do "$name" "$c" > /dev/null ;;
         esac
         sleep 0.6
@@ -278,7 +279,20 @@ dark_later() {
     $desk stop s17 > /dev/null
 }
 
-[ $# -eq 0 ] && set -- light find dark sizes others narrow writing texts dark_writing senders later apps first filters dark_later
+favorites() {
+    local museum=sam@harbour.example/Label_3 club=sam@example.org/Label_2 ferry=sam@harbour.example/Label_2
+    begin s20 --light
+    shot s20 favorites favorite:$museum favorite:$club favorite:$ferry $cover
+    shot s20 copied copy-markdown
+    # (With the row of fonts hidden, the first line of the text is chosen.)
+    shot s20 fonts-beside reply "=The second one is lovely, and the title has room now." fonts +42,102
+    $desk stop s20 > /dev/null
+    begin s21 --dark --set '{"side": "strip"}'
+    shot s21 dark-favorites favorite:$museum favorite:$club favorite:$ferry $cover set-aside show:19b00000000014a8 set-aside
+    $desk stop s21 > /dev/null
+}
+
+[ $# -eq 0 ] && set -- light find dark sizes others narrow writing texts dark_writing senders later apps first filters dark_later favorites
 # (Four at a time: each is a whole desktop.)
 for part in "$@"; do
     [ "$(jobs -rp | wc -l)" -lt 4 ] || wait -n

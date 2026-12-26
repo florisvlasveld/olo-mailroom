@@ -2003,3 +2003,15 @@ For Snooze and Send Later, and for a day that you type without a time.
 
 All Addresses
 すべてのアドレス
+
+Copy as Markdown
+Markdownとしてコピー
+
+Copied as Markdown.
+Markdownとしてコピーしました。
+
+Hide Fonts
+フォントを隠す
+
+Always Show Fonts
+フォントを常に表示

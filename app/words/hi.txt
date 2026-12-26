@@ -2028,3 +2028,15 @@ For Snooze and Send Later, and for a day that you type without a time.
 
 All Addresses
 सभी पते
+
+Copy as Markdown
+Markdown के रूप में कॉपी करें
+
+Copied as Markdown.
+Markdown के रूप में कॉपी किया गया।
+
+Hide Fonts
+फ़ॉन्ट छिपाएँ
+
+Always Show Fonts
+हमेशा फ़ॉन्ट दिखाएँ

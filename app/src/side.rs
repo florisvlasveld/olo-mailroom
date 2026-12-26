@@ -13,6 +13,8 @@ use olo_kit::{
     widgets::{ControlState, ScrollView, control, sidebar},
 };
 
+use olo_theme::mix;
+
 use crate::{
     acts::{Act, On},
     at::{At, Mailbox, spaced},
@@ -101,6 +103,48 @@ pub fn mark_of(b: Mailbox) -> Mark {
     }
 }
 
+/// A label that stands by itself.
+#[derive(Clone, Hash, PartialEq)]
+struct Favorite {
+    account: String,
+    id: String,
+    name: String,
+    colour: Option<(Rgb, Rgb)>,
+}
+
+/// The labels that the person put there and that are still at the provider.
+/// Each has the last part of its name, or all of it where another ends the
+/// same.
+fn favorites(v: &Main) -> Vec<Favorite> {
+    let found: Vec<(&str, &mailroom_engine::model::Place)> = v
+        .settings
+        .favorites
+        .iter()
+        .filter_map(|f| {
+            let (account, id) = f.split_once('/')?;
+            let a = v.book.account(account)?;
+            Some((a.address.as_str(), &a.places.all.iter().find(|p| p.1.id == id && p.1.role == Role::Own)?.1))
+        })
+        .collect();
+    let last = |p: &mailroom_engine::model::Place| p.name.rsplit('/').next().unwrap_or(&p.name).to_owned();
+    found
+        .iter()
+        .map(|(account, p)| {
+            let alone = found.iter().filter(|o| last(o.1) == last(p)).count() == 1;
+            Favorite { account: (*account).into(), id: p.id.clone(), name: if alone { last(p) } else { spaced(&p.name) }, colour: p.colour }
+        })
+        .collect()
+}
+
+/// Puts a label among the favorites, or takes it from there. In a menu it is
+/// one item, that says which of the two it does.
+pub fn favorite_item(v: &Main, menu: Menu, account: &str, id: &str) -> Menu {
+    let Some(p) = v.book.account(account).and_then(|a| a.places.all.iter().find(|p| p.1.id == *id)) else { return menu };
+    let (word, name) = (settings::label_word(account, id), spaced(&p.1.name));
+    let there = v.settings.favorites.contains(&word);
+    menu.item(if there { say!("Remove “{}” from Favorites", name) } else { say!("Add “{}” to Favorites", name) }, format!("favorite:{word}"))
+}
+
 pub fn lay(v: &mut Main) {
     let folded = |s: &Settings, word: &str| s.folded.iter().any(|f| f == word);
     let (s, book) = (&v.settings, &v.book);
@@ -117,6 +161,14 @@ pub fn lay(v: &mut Main) {
     rows.push(Row::More(more));
     if !more {
         rows.extend([Mailbox::Spam, Mailbox::Trash].map(place));
+    }
+    let favorites = favorites(v);
+    if !favorites.is_empty() {
+        let shut = folded(s, "favorites");
+        rows.push(Row::Heading("favorites".into(), w("Favorites"), None, shut));
+        if !shut {
+            rows.extend(favorites.into_iter().map(|f| Row::Label { account: f.account, id: f.id, name: f.name, colour: f.colour, depth: 0, folds: None }));
+        }
     }
     for a in &book.accounts {
         // (A label that Gmail hides is hidden here, unless it is one that
@@ -426,7 +478,8 @@ fn menu(v: &mut Main, e: &MouseDownEvent, cx: &mut Cx<Main>) {
         Row::Label { account, id, name, .. } => {
             let Some(p) = v.book.account(account).and_then(|a| a.places.all.iter().find(|p| p.1.id == *id)) else { return };
             let word = format!("label-in-list:{}", settings::label_word(account, id));
-            Menu::new(name.clone()).item(w("Show in the List"), word).english("Show in the List").checked(v.settings.lists(account, &p.1)).enabled(v.settings.labels)
+            let menu = Menu::new(name.clone()).item(w("Show in the List"), word).english("Show in the List").checked(v.settings.lists(account, &p.1)).enabled(v.settings.labels);
+            favorite_item(v, menu, account, id)
         }
         _ => return,
     };
@@ -435,9 +488,22 @@ fn menu(v: &mut Main, e: &MouseDownEvent, cx: &mut Cx<Main>) {
 
 // ---- The strip ----
 
+/// The number on a sign of the strip.
+#[derive(Clone, Copy, PartialEq, Hash)]
+enum Number {
+    None,
+    /// So much isn't read.
+    New(usize),
+    /// So much waits there.
+    Waits(usize),
+}
+
 /// A sign in the strip, with a number on it.
-fn sign(cx: &Cx<Main>, id: String, name: SharedString, k: Mark, n: usize, on: bool, command: String) -> Element {
-    let said = name.clone();
+fn sign(cx: &Cx<Main>, id: String, name: SharedString, k: Mark, number: Number, on: bool, command: String) -> Element {
+    let said = match number {
+        Number::New(n @ 1..) | Number::Waits(n @ 1..) => SharedString::from(format!("{name}, {}", figure(n))),
+        _ => name.clone(),
+    };
     control(SharedString::from(id), STRIP - 1.0, SIGN, move |g, b, s: ControlState| {
         let p = theme::palette();
         let r = style::snap(g, Bounds { origin: point(b.left() + px(6.0), b.top() + px(1.0)), size: size(b.size.width - px(12.0), b.size.height - px(2.0)) });
@@ -448,16 +514,55 @@ fn sign(cx: &Cx<Main>, id: String, name: SharedString, k: Mark, n: usize, on: bo
             style::frame_rect(g, r, style::c(p.control_highlight));
         }
         marks::mark_of(g, k, r.center(), 16.0, if on { sidebar::row_text(&p, true, true) } else { style::secondary_text(&p) });
-        if n > 0 {
-            let said = if n > 99 { "99+".into() } else { n.to_string() };
-            let wide = (style::text_width_app(&said, 9.0, &marks::bold()) + 8.0).max(14.0).ceil();
-            let at = style::snap(g, Bounds { origin: point(r.right() - px(wide - 1.0), r.top() + px(1.0)), size: size(px(wide), px(14.0)) });
-            let ground = marks::accent(&p, [255, 255, 255, 255]);
-            g.paint_quad(olo_kit::fill(at, style::c(ground)).corner_radii(px(7.0)));
-            style::label(g, at.center().x, at.center().y, style::Align::Center, said, 9.0, marks::bold(), style::c(olo_theme::readable([255, 255, 255, 255], ground, 4.5)));
-        }
+        badge(g, r, number, &p);
     })
-    .look((k, n, on))
+    .look((k, number, on))
+    .focusable()
+    .agent("Button", said, Some(on))
+    .tip(name)
+    .on_click(does_that(cx, command))
+    .into_element()
+}
+
+/// How many, in the corner of a sign that is at `r`.
+fn badge(g: &mut Painter, r: Bounds<Pixels>, number: Number, p: &olo_theme::Palette) {
+    let (Number::New(n @ 1..) | Number::Waits(n @ 1..)) = number else { return };
+    let said = if n > 99 { "99+".into() } else { n.to_string() };
+    let wide = (style::text_width_app(&said, 9.0, &marks::bold()) + 8.0).max(14.0).ceil();
+    let at = style::snap(g, Bounds { origin: point(r.right() - px(wide - 1.0), r.top() + px(1.0)), size: size(px(wide), px(14.0)) });
+    let (ground, ink) = if matches!(number, Number::New(_)) {
+        let ground = marks::accent(p, [255, 255, 255, 255]);
+        (ground, olo_theme::readable([255, 255, 255, 255], ground, 4.5))
+    } else {
+        let ground = mix(sidebar::row_behind(p, false, false), p.document_text, 0.2);
+        (ground, olo_theme::readable(p.document_text, ground, 4.5))
+    };
+    g.paint_quad(olo_kit::fill(at, style::c(ground)).corner_radii(px(7.0)));
+    style::label(g, at.center().x, at.center().y, style::Align::Center, said, 9.0, marks::bold(), style::c(ink));
+}
+
+/// A label's sign there: the first letter of its name, in its colours.
+fn square(cx: &Cx<Main>, f: &Favorite, unread: usize, on: bool, command: String) -> Element {
+    let (name, colour) = (SharedString::from(f.name.clone()), f.colour);
+    let letter = f.name.chars().find(|c| c.is_alphanumeric()).unwrap_or('?').to_uppercase().to_string();
+    let said = if unread > 0 { SharedString::from(format!("{name}, {}", figure(unread))) } else { name.clone() };
+    let look = (f.clone(), unread, on);
+    control(SharedString::from(format!("strip-label-{}-{}", f.account, f.id)), STRIP - 1.0, SIGN, move |g, b, s: ControlState| {
+        let p = theme::palette();
+        let r = style::snap(g, Bounds { origin: point(b.left() + px(6.0), b.top() + px(1.0)), size: size(b.size.width - px(12.0), b.size.height - px(2.0)) });
+        if let Some(c) = sidebar::row_ground(&p, on, true, s.hovered) {
+            style::fill_rect(g, r, c);
+        }
+        if s.focused {
+            style::frame_rect(g, r, style::c(p.control_highlight));
+        }
+        let sign = marks::label_sign(colour, &p, sidebar::row_behind(&p, on, true));
+        let at = style::snap_centred(g, r.center(), 20.0, 20.0);
+        g.paint_quad(olo_kit::fill(at, style::c(sign)).corner_radii(px(4.0)));
+        style::label(g, at.center().x, at.center().y, style::Align::Center, letter.clone(), 11.0, marks::bold(), style::c(olo_theme::readable([255, 255, 255, 255], sign, 4.5)));
+        badge(g, r, Number::New(unread), &p);
+    })
+    .look(look)
     .focusable()
     .agent("Button", said, Some(on))
     .tip(name)
@@ -475,11 +580,24 @@ pub fn strip(v: &mut Main, high: f32, cx: &mut Cx<Main>) -> Element {
     let accounts = if v.book.several() { v.book.ready().count() } else { 0 };
     let below = SIGN * 2.0 + accounts as f32 * ACCOUNT + UNDER;
     let fit = ((high - above(SIGN) - below) / SIGN).max(0.0) as usize;
-    for b in [Mailbox::Inbox, Mailbox::Starred, Mailbox::Aside, Mailbox::Snoozed, Mailbox::Waiting, Mailbox::Drafts, Mailbox::Sent, Mailbox::All].into_iter().take(fit) {
+    let boxes = [Mailbox::Inbox, Mailbox::Starred, Mailbox::Aside, Mailbox::Snoozed, Mailbox::Waiting, Mailbox::Drafts, Mailbox::Sent, Mailbox::All];
+    for b in boxes.into_iter().take(fit) {
         let on = matches!(&v.at, At::Mailbox(x, _) if *x == b || b == Mailbox::Inbox && *x == Mailbox::New);
-        col = col.child(sign(cx, format!("strip-{}", b.word()), b.name(), mark_of(b), if b == Mailbox::Inbox { At::Mailbox(b, None).number(&v.book) } else { 0 }, on, format!("go:{}", b.word())));
+        let n = At::Mailbox(b, None).number(&v.book);
+        let number = match b {
+            Mailbox::Inbox => Number::New(n),
+            Mailbox::Aside => Number::Waits(n),
+            _ => Number::None,
+        };
+        col = col.child(sign(cx, format!("strip-{}", b.word()), b.name(), mark_of(b), number, on, format!("go:{}", b.word())));
     }
-    let on = matches!(v.at, At::Label(..));
+    let favorites = favorites(v);
+    let room = fit.saturating_sub(boxes.len());
+    for f in favorites.iter().take(room) {
+        let at = At::Label(f.account.clone(), f.id.clone());
+        col = col.child(square(cx, f, at.number(&v.book), v.at == at, format!("go:{}", at.word())));
+    }
+    let on = matches!(&v.at, At::Label(a, id) if !favorites.iter().take(room).any(|f| f.account == *a && f.id == *id));
     let labels = cx.listener(|v: &mut Main, e: &ClickEvent, cx| {
         let menu = places_menu(v);
         v.menu_at_point(menu, e.position(), cx);
@@ -501,7 +619,7 @@ pub fn strip(v: &mut Main, high: f32, cx: &mut Cx<Main>) -> Element {
     .agent("Button", name.clone(), Some(on))
     .tip(name)
     .on_click(labels);
-    let mut foot = div().w_full().flex_shrink_0().pb(px(UNDER)).flex().flex_col().child(sign(cx, "strip-find".into(), w("Find"), Mark::Find, 0, v.at.is_search(), "find".into()));
+    let mut foot = div().w_full().flex_shrink_0().pb(px(UNDER)).flex().flex_col().child(sign(cx, "strip-find".into(), w("Find"), Mark::Find, Number::None, v.at.is_search(), "find".into()));
     if v.book.several() {
         for a in v.book.ready() {
             foot = foot.child(account(cx, a, letter_of(v, a), matches!(&v.at, At::Mailbox(Mailbox::Inbox, Some(x)) if *x == a.address)));

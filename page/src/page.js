@@ -54,6 +54,18 @@ if (window === top) {
     tell({ words: (chosen ?? "").slice(0, 20000) });
   };
 
+  // Select All is about a message, also before one was clicked: about the one
+  // that shows most.
+  window.enter = () => {
+    if (document.activeElement?.matches("iframe")) return;
+    const seen = (f) => {
+      const r = f.getBoundingClientRect();
+      return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    };
+    const frames = [...document.querySelectorAll("iframe")].sort((a, b) => seen(b) - seen(a));
+    frames[0]?.contentWindow.focus();
+  };
+
   window.pan = (part, to) => {
     const mail = articles()[part]?.querySelector(".mail");
     if (mail) mail.scrollLeft = to;

@@ -1994,3 +1994,15 @@ For Snooze and Send Later, and for a day that you type without a time.
 
 All Addresses
 모든 주소
+
+Copy as Markdown
+Markdown으로 복사
+
+Copied as Markdown.
+Markdown으로 복사했습니다.
+
+Hide Fonts
+글꼴 숨기기
+
+Always Show Fonts
+항상 글꼴 보기

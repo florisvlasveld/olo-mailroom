@@ -2031,3 +2031,15 @@ Für „Zurückstellen“ und „Später senden“ und für einen Tag, den du oh
 
 All Addresses
 Alle Adressen
+
+Copy as Markdown
+Als Markdown kopieren
+
+Copied as Markdown.
+Als Markdown kopiert.
+
+Hide Fonts
+Schriften ausblenden
+
+Always Show Fonts
+Schriften immer zeigen

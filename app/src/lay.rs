@@ -11,7 +11,7 @@ use std::{
 use jiff::Zoned;
 use mailroom_engine::{
     doubt,
-    list::{Entry, Row},
+    list::{Entry, Row, Sender},
     model::{Address, Group, flag},
     own::{Choices, Time, Wait},
     search::Query,
@@ -149,7 +149,8 @@ pub struct Laid {
     pub lines: Vec<Line>,
     /// Of each kind: how many there are, and how many aren't read.
     pub kinds: HashMap<Group, (usize, usize)>,
-    pub senders: HashMap<Group, Vec<(Address, usize)>>,
+    /// Who they are from, those with something unread first.
+    pub senders: HashMap<Group, Vec<Sender>>,
     /// Who wrote for the first time, with how many conversations.
     pub strangers: Vec<(Address, usize)>,
     /// Those of them with the name of somebody who has another address.
@@ -551,16 +552,12 @@ pub fn read(desk: &mut Desk, book: &Book, ask: &Ask) -> Laid {
         // Who is in each kind, for its line.
         let lined: Vec<Group> = laid.lines.iter().filter_map(|l| if let Line::Kind(g, _) = l { Some(*g) } else { None }).collect();
         for g in lined {
-            let mut all: Vec<(Address, usize)> = Vec::new();
+            let mut all: Vec<Sender> = Vec::new();
             for (a, place) in laid.accounts.iter().zip(&laid.places) {
                 let holds = ask.at.is_inbox() && book.choices.hold(a).holds();
-                for (who, n) in desk.store(a).map(|s| s.senders(*place, g, holds)).transpose()?.unwrap_or_default() {
-                    match all.iter_mut().find(|o| o.0.email == who.email) {
-                        Some(o) => o.1 += n,
-                        None => all.push((who, n)),
-                    }
-                }
+                desk.store(a).map(|s| s.senders(*place, g, holds)).transpose()?.unwrap_or_default().into_iter().for_each(|s| s.join(&mut all));
             }
+            all.sort_by_key(|s| s.unread == 0);
             laid.senders.insert(g, all);
         }
         laid.letter = ask.letter.and_then(|n| letter_at(desk, n));

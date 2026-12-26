@@ -2028,3 +2028,15 @@ Pour « Mettre en attente », « Envoyer plus tard » et un jour saisi sans heur
 
 All Addresses
 Toutes les adresses
+
+Copy as Markdown
+Copier en Markdown
+
+Copied as Markdown.
+Copié en Markdown.
+
+Hide Fonts
+Masquer les polices
+
+Always Show Fonts
+Toujours afficher les polices

@@ -2028,3 +2028,15 @@ Para Adiar e Enviar mais tarde, e para um dia digitado sem horário.
 
 All Addresses
 Todos os endereços
+
+Copy as Markdown
+Copiar como Markdown
+
+Copied as Markdown.
+Copiado como Markdown.
+
+Hide Fonts
+Ocultar Fontes
+
+Always Show Fonts
+Sempre Mostrar Fontes

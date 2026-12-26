@@ -83,6 +83,26 @@ impl Count {
     }
 }
 
+/// Someone whose mail is in a list: how many conversations, and in how many
+/// of them something isn't read.
+#[derive(Debug, Clone, PartialEq, Hash)]
+pub struct Sender {
+    pub who: Address,
+    pub all: usize,
+    pub unread: usize,
+}
+
+impl Sender {
+    /// Adds them to `all`, or to who is there already under this address or
+    /// this name.
+    pub fn join(self, all: &mut Vec<Sender>) {
+        match all.iter_mut().find(|o| o.who.email == self.who.email || (!self.who.name.is_empty() && o.who.name == self.who.name)) {
+            Some(o) => (o.all, o.unread) = (o.all + self.all, o.unread + self.unread),
+            None => all.push(self),
+        }
+    }
+}
+
 /// Someone who never wrote before and that the person hasn't decided about.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Stranger {
@@ -227,24 +247,23 @@ impl Store {
         Ok(out)
     }
 
-    /// Who the mail of a kind in a place is from, those with the newest
-    /// first, and how many conversations each has. Only the newest 300 are
-    /// looked at.
+    /// Who the mail of a kind in a place is from: those with something unread
+    /// first, and of both the one with the newest. Only the newest 300
+    /// conversations are looked at.
     /// Without new senders when those are held.
-    pub fn senders(&self, place: i64, group: Group, hold: bool) -> Result<Vec<(Address, usize)>> {
+    pub fn senders(&self, place: i64, group: Group, hold: bool) -> Result<Vec<Sender>> {
         let db = self.db.lock().unwrap();
         let mut s = db.prepare_cached(
-            "SELECT (SELECT m.from_name || char(0) || m.from_email FROM messages m WHERE m.thread=r.thread AND m.flags & 48 = 0 ORDER BY m.at DESC LIMIT 1) FROM rows r WHERE r.place=?1 AND r.kind IN (?2, ?3) ORDER BY r.at DESC LIMIT 300",
+            "SELECT (SELECT m.from_name || char(0) || m.from_email FROM messages m WHERE m.thread=r.thread AND m.flags & 48 = 0 ORDER BY m.at DESC LIMIT 1), r.flags & 1 FROM rows r WHERE r.place=?1 AND r.kind IN (?2, ?3) ORDER BY r.at DESC LIMIT 300",
         )?;
-        let mut out: Vec<(Address, usize)> = Vec::new();
-        for who in s.query_map([place, group.code(), group.code() | if hold { 0 } else { NEW }], |r| r.get::<_, Option<String>>(0))? {
-            let who = who?.unwrap_or_default();
+        let mut out: Vec<Sender> = Vec::new();
+        for r in s.query_map([place, group.code(), group.code() | if hold { 0 } else { NEW }], |r| Ok((r.get::<_, Option<String>>(0)?, r.get::<_, bool>(1)?)))? {
+            let (who, new) = r?;
+            let who = who.unwrap_or_default();
             let (name, email) = who.split_once('\0').unwrap_or(("", &who));
-            match out.iter_mut().find(|o| o.0.email == email || (!name.is_empty() && o.0.name == name)) {
-                Some(o) => o.1 += 1,
-                None => out.push((Address { name: name.into(), email: email.into() }, 1)),
-            }
+            Sender { who: Address { name: name.into(), email: email.into() }, all: 1, unread: usize::from(new) }.join(&mut out);
         }
+        out.sort_by_key(|s| s.unread == 0);
         Ok(out)
     }
 

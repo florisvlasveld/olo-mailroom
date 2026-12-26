@@ -116,6 +116,12 @@ pub struct Settings {
     /// What the person chose for one label, by its account and its ID. Else
     /// it is as at Gmail.
     pub label: BTreeMap<String, bool>,
+    /// The row of fonts and lists shows while writing. Without it, it comes
+    /// beside text that is chosen.
+    pub fonts: bool,
+    /// The labels that stand by themselves under the mailboxes, each by its
+    /// account and its ID, as the person added them.
+    pub favorites: Vec<String>,
     /// Kinds that show in full, like people's mail.
     pub full: Vec<String>,
     /// Invitations are a kind of their own.
@@ -163,6 +169,8 @@ impl Default for Settings {
             times: Times::default(),
             labels: true,
             label: BTreeMap::new(),
+            fonts: true,
+            favorites: Vec::new(),
             full: Vec::new(),
             invitations: false,
             under_today: false,
@@ -205,6 +213,11 @@ impl Settings {
     /// As this program's windows have them.
     pub fn shared() -> Settings {
         SHARED.lock().unwrap().get_or_insert_with(Settings::load).clone()
+    }
+
+    /// Whether the row of fonts always shows.
+    pub fn has_fonts() -> bool {
+        SHARED.lock().unwrap().get_or_insert_with(Settings::load).fonts
     }
 
     pub fn save(&self) {

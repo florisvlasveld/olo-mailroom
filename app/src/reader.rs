@@ -48,10 +48,12 @@ use crate::{
     pane::{self, Holds, OnPage, Pane, Size},
     people,
     print::{self, Step},
+    rich::{self, markdown},
     room::{Engine, Said},
     settings::{self, Settings},
     sizes::sized,
     view::{signed, tool},
+    win::alt,
     words::{self, count, figure, w},
     write::{Event, Write},
 };
@@ -181,6 +183,8 @@ pub struct Reader {
     /// An answer waits for the conversation, or for the words that are
     /// chosen in it. Whether it gets a window of its own.
     asking: Option<(How, bool)>,
+    /// The words that are chosen are asked for to copy them as Markdown.
+    as_markdown: bool,
     /// The draft that couldn't be read. Once, the conversation is read again
     /// for it.
     lost: Option<Begun>,
@@ -219,6 +223,7 @@ impl Reader {
             scroll: ScrollHandle::new(),
             write: None,
             asking: None,
+            as_markdown: false,
             lost: None,
             deaf: None,
             early: String::new(),
@@ -358,6 +363,43 @@ fn clickable(h: &mut Heading, m: &Message, at: usize, full: bool, now: &Zoned) {
     if full && m.goes.is_none() {
         h.people.push(People { word: w("Date").into(), who: Vec::new(), said: words::in_full(m.line.at, now) });
     }
+}
+
+/// Puts the messages that are open on the clipboard as Markdown, each with who
+/// and when.
+fn copy_whole<V: Shows>(v: &mut V) {
+    let now = v.now();
+    let Some(c) = &v.reader_ref().conv else { return };
+    let sign = |a: &Address| if a.name.is_empty() { format!("<{}>", a.email) } else { format!("{} <{}>", markdown::escape(&a.name), a.email) };
+    let mut parts = Vec::new();
+    for (n, m) in c.messages.iter().enumerate().filter(|(_, m)| m.open) {
+        let Some(b) = &m.body else { continue };
+        let mut head = Vec::new();
+        let mut line = |word: &'static str, said: String| {
+            if !said.is_empty() {
+                head.push(format!("**{}:** {said}", w(word)));
+            }
+        };
+        for (word, of) in [("From", "from"), ("Reply to", "reply"), ("To", "to"), ("Cc", "cc")] {
+            line(word, those(m, of).iter().map(sign).collect::<Vec<_>>().join(", "));
+        }
+        line("Date", words::in_full(m.line.at, &now));
+        line("Files", b.files.iter().map(|f| markdown::escape(&f.name)).collect::<Vec<_>>().join(", "));
+        let whole = rich::read::read(&b.html, &|_| Some((1.0, 1.0)));
+        // (What stands above it in the conversation needn't come again.)
+        let own = if n > 0 { markdown::without_quote(&whole) } else { None };
+        let mut said = markdown::markdown(own.as_ref().unwrap_or(&whole), 1);
+        if own.is_some() {
+            said.push_str(&format!("\n\n*{}*", w("Quoted text left out")));
+        }
+        parts.push(format!("{}\n\n{said}", head.join("  \n")));
+    }
+    if parts.is_empty() {
+        return;
+    }
+    let subject = if c.subject.is_empty() { w("(no subject)").into() } else { markdown::escape(&c.subject) };
+    clipboard::write(ClipboardItem::new_string(format!("# {subject}\n\n{}\n", parts.join("\n\n---\n\n"))));
+    v.reader().note = Some(w("Copied as Markdown.").into());
 }
 
 /// Paper has every name and address, and the whole date.
@@ -1232,7 +1274,16 @@ pub fn command<V: Shows>(v: &mut V, command: &str, cx: &mut Cx<V>) -> Option<boo
             true
         }
         "copy" => {
-            v.reader_ref().pane.copy();
+            v.reader().pane.copy(false);
+            true
+        }
+        "copy-markdown" if shows => {
+            // (What is chosen of it, or else all of it: the page knows.)
+            let r = v.reader();
+            r.as_markdown = r.pane.ask_words();
+            if !r.as_markdown {
+                copy_whole(v);
+            }
             true
         }
         "select-all" => {
@@ -1468,7 +1519,15 @@ pub fn on_page<V: Shows>(v: &mut V, what: OnPage, cx: &mut Cx<V>) {
         OnPage::Wants(want, address) => wants(v, Want::Shown(want), address, cx),
         OnPage::Whole => {}
         OnPage::Words(words) => {
-            if let Some((how, window)) = v.reader().asking.take() {
+            if std::mem::take(&mut v.reader().as_markdown) {
+                if words.trim().is_empty() {
+                    copy_whole(v);
+                } else {
+                    v.reader().pane.copy(true);
+                    v.reader().note = Some(w("Copied as Markdown.").into());
+                }
+                cx.invalidate();
+            } else if let Some((how, window)) = v.reader().asking.take() {
                 answer(v, how, window, words, cx);
             }
         }
@@ -1555,7 +1614,14 @@ pub fn on_page<V: Shows>(v: &mut V, what: OnPage, cx: &mut Cx<V>) {
                     to_address(Menu::new(who.shown().to_owned()), &who.email, v.book().read_only).separator().item(w("Show All"), format!("go:search:from:{} ", who.email))
                 }
                 (None, Some(("label", rest))) => label_menu(v, rest).unwrap_or_else(|| v.menu(cx)),
-                _ => Menu::new(w("Mail")).item(w("Copy"), "copy").key("c").item(w("Select All"), "select-all").separator().submenu(v.menu(cx)),
+                _ => Menu::new(w("Mail"))
+                    .item(w("Copy"), "copy")
+                    .key("c")
+                    .item(w("Copy as Markdown"), "copy-markdown")
+                    .shortcut(alt("c"))
+                    .item(w("Select All"), "select-all")
+                    .separator()
+                    .submenu(v.menu(cx)),
             };
             v.menu_at(menu, at, cx);
         }
@@ -1783,7 +1849,7 @@ fn foot<V: Shows>(v: &mut V, cx: &mut Cx<V>) -> Element {
     .paint_key(5)
     .absolute()
     .inset_0();
-    let answers = answers(v);
+    let answers = if r.write.is_some() { Vec::new() } else { answers(v) };
     // (One that goes later is the last of its conversation.)
     let waits = r.conv.as_ref().and_then(|c| c.messages.last()?.goes).filter(|g| g.1 > v.now().timestamp().as_second() + 60 && v.may());
     let high = if answers.is_empty() && waits.is_none() { FOOT } else { ANSWERS };
@@ -1936,7 +2002,10 @@ pub fn view<V: Shows>(v: &mut V, cx: &mut Cx<V>) -> Element {
     } else {
         0.0
     };
+    // (It has a name for the same reason. With a foot under it, it is as large
+    // as the box with only the mail was.)
     let both = div()
+        .id("mail-and-letter")
         .flex_1()
         .min_h_0()
         .w_full()

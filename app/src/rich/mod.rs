@@ -3,6 +3,7 @@
 
 pub mod doc;
 pub mod html;
+pub mod markdown;
 pub mod read;
 pub mod table;
 
@@ -92,6 +93,44 @@ mod tests {
             html::plain(&d),
             "Hi  Mona,\n\nB it is. See the page <https://harbour.example/?a=1&b=2> <now>\n- one\n  1. deeper\n- first\n1. second\n> quoted\n>> twice\nlet x;\nin the middle\na | b\n1 |\n[Cover] end"
         );
+    }
+
+    #[test]
+    fn as_markdown() {
+        let md = |html: &str| markdown::markdown(&back(html), 0);
+        assert_eq!(
+            md(
+                "<p>Hi Sam,<p>Here are <b>both </b>versions, <i>with</i> <a href=\"https://x.example/a_b?c=1\">the <b>new</b> title</a>:<ul><li><b>A</b> keeps the sail<li>B<ol><li>red<li>blue</ol><li>C</ul><p>Until <s>Friday</s> Thursday.<br>Mona"
+            ),
+            "Hi Sam,\n\nHere are **both** versions, *with* [the **new** title](https://x.example/a_b?c=1):\n\n- **A** keeps the sail\n- B\n    1. red\n    2. blue\n- C\n\nUntil ~~Friday~~ Thursday.  \nMona"
+        );
+        // Headings, code, and a table with a header and one without.
+        assert_eq!(
+            md(
+                "<h1>Spring</h1><h2>Two <i>colours</i></h2><p>Run <code>make</code>:<pre>a\n\n  b</pre><table><tr><th>Who<th>What</tr><tr><td>Ivo<td>a|b</tr></table><p>x<table><tr><td>1<td>2</tr></table>"
+            ),
+            "# Spring\n\n## Two *colours*\n\nRun `make`:\n\n```\na\n\n  b\n```\n\n| Who | What |\n| --- | --- |\n| Ivo | a\\|b |\n\nx\n\n|  |  |\n| --- | --- |\n| 1 | 2 |"
+        );
+        // Quotations end where they end.
+        assert_eq!(md("Yes.<blockquote>Shall we?<blockquote>When?</blockquote>At nine.</blockquote>Fine."), "Yes.\n\n> Shall we?\n>\n> > When?\n>\n> At nine.\n\nFine.");
+        // Signs are signs, addresses are links, and a list that was typed is
+        // a list.
+        assert_eq!(
+            markdown::markdown(&read::words("# 5 * 3 < 20 [x] snake_case _so_ C:\\new\n- one\n--\nEva\nhttps://club.example/a mail eva@club.example"), 0),
+            "\\# 5 \\* 3 \\< 20 \\[x\\] snake_case \\_so\\_ C:\\\\new  \n- one  \n\\--  \nEva  \n<https://club.example/a> mail <eva@club.example>"
+        );
+        // Under a heading of the mail itself, and a page in one width.
+        assert_eq!(markdown::markdown(&back("<h1>Spring</h1>"), 1), "## Spring");
+        assert_eq!(md("<pre>one\ntwo</pre>"), "one  \ntwo");
+        assert_eq!(md(""), "");
+        // The mail before it, with the line above it, can stay behind.
+        let own = |html: &str| markdown::without_quote(&back(html)).map(|d| markdown::markdown(&d, 0));
+        assert_eq!(own("<p><b>Yes</b>.</p><p>On Monday Eva wrote:</p><blockquote>Shall we?<br>Eva</blockquote><br>").as_deref(), Some("**Yes**."));
+        assert_eq!(own("Yes.<blockquote>Shall we?</blockquote>Fine."), None);
+        assert_eq!(own("<blockquote>Shall we?</blockquote>"), None);
+        // But not a mail that is passed on.
+        assert_eq!(own("See below.<blockquote>Begin forwarded message:<br>From: Jo<br>Hello</blockquote>"), None);
+        assert_eq!(own("See below.<br>---------- Doorgestuurd bericht ---------<blockquote>Hallo</blockquote>"), None);
     }
 
     #[test]

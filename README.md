@@ -84,6 +84,9 @@ there.
   faster. The single keys are Gmail's. Mail ▸ Single Keys… lists them.
 - **Search** (/) looks on your computer first and then at Gmail. It reads what Gmail reads,
   such as `from:mona has:attachment`.
+- **Labels** that you use a lot can stand together under the mailboxes: right-click one and add
+  it to Favorites.
+- **Copy as Markdown**, ⌥⌘C, takes a mail along to your notes, or only the part you selected.
 - **You answer under the mail**: R to the sender, A to everyone. Undo Send holds a mail for 10
   seconds. Send Later takes `friday 9`, in English, Dutch, German or Spanish.
 - **Signatures** begin as the ones that Gmail has. Mail ▸ Signatures… makes others, as a text

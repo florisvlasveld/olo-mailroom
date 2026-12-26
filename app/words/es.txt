@@ -2034,3 +2034,15 @@ Para Posponer y Enviar más tarde, y para un día que escribas sin hora.
 
 All Addresses
 Todas las direcciones
+
+Copy as Markdown
+Copiar como Markdown
+
+Copied as Markdown.
+Copiado como Markdown.
+
+Hide Fonts
+Ocultar tipos de letra
+
+Always Show Fonts
+Mostrar siempre los tipos de letra

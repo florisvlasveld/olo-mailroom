@@ -270,7 +270,7 @@ pub fn who_writes_for_the_first_time(d: Desk) {
     w.d.lists();
     // In a list of Newsletters or People they are only when nobody is held.
     let inbox = w.d.place(Role::Inbox);
-    let has = |hold: bool| w.d.store.senders(inbox, Group::People, hold).unwrap().iter().any(|s| s.0.email == "pim@ferrydesk.example");
+    let has = |hold: bool| w.d.store.senders(inbox, Group::People, hold).unwrap().iter().any(|s| s.who.email == "pim@ferrydesk.example");
     assert!(!has(true) && has(false));
     // Let in, and blocked. The mail of the second goes, and what comes later
     // too, also in a conversation with others.

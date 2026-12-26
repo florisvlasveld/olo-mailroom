@@ -207,7 +207,7 @@ fn mark(paras: &[Para], i: usize, p: &Para, out: &mut String) {
 }
 
 /// The text of a link says where it goes.
-fn same(url: &str, text: &str) -> bool {
+pub(super) fn same(url: &str, text: &str) -> bool {
     let bare = |s: &str| s.trim().trim_start_matches("mailto:").trim_start_matches("https://").trim_start_matches("http://").trim_end_matches('/').to_lowercase();
     bare(url) == bare(text)
 }

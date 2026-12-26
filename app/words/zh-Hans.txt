@@ -1997,3 +1997,15 @@ For Snooze and Send Later, and for a day that you type without a time.
 
 All Addresses
 所有地址
+
+Copy as Markdown
+复制为 Markdown
+
+Copied as Markdown.
+已复制为 Markdown。
+
+Hide Fonts
+隐藏字体
+
+Always Show Fonts
+始终显示字体

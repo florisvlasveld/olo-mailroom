@@ -40,6 +40,8 @@ Read in the source of 2.54.6, unless it says tried.
 - **A link must ask for a window of its own**, or WebKit's security policy stops it before we hear of
   the click (tried). So our script gives each one `target=_blank`, and the frame's sandbox has
   `allow-popups`. The navigation is refused all the same.
+- **A click needs what it was pressed on.** If a message is replaced between the press and the letting go, there is
+  no click. So `page/src/web.rs` keeps changes back while a button is held, and for 60 ms after it.
 - **A policy in the answer's headers doesn't count** for an address of our own kind (tried). So a mail
   can't be told that way to have no frames.
 - **A mail must not come in as `srcdoc`.** HTML gives such a document the new rules always. Mail
@@ -249,7 +251,8 @@ While a release is being built, don't push a commit that changes `.github/workfl
 built and tested, and GitHub refuses to publish it: “Resource not accessible by integration”. (2026-12-27, twice.)
 
 The top part of `NEWS.md` stands at the top of each release, where What’s New in Mailroom leads. Write it
-before you publish one.
+before you publish one. Only the part under the first heading goes there: what is new since the last release
+has to stand under that one.
 
 Olo's kit changes between releases. Mailroom builds for v2026.12.23 and v2026.12.25, and `app/build.rs`
 looks in the kit's source for what only a newer one has.

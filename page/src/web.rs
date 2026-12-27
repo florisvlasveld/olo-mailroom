@@ -55,6 +55,20 @@ struct Page {
     late: (Option<usize>, BTreeSet<usize>),
 }
 
+/// A button of the mouse on the page. What it was pressed on has to be there
+/// still when it is let go, or the click does nothing: a mail is marked read
+/// just after it opens, for one. So what changes meanwhile waits.
+#[derive(Clone, Copy, PartialEq)]
+enum Press {
+    None,
+    Held,
+    /// Let go, and the click may be on its way.
+    Goes,
+}
+
+/// So long, in milliseconds, may a click be on its way.
+const CLICK: u32 = 60;
+
 thread_local! {
     static LOADS: Cell<u64> = const { Cell::new(0) };
     static VIEW: Cell<*mut WebKitWebView> = const { Cell::new(null_mut()) };
@@ -62,6 +76,7 @@ thread_local! {
     static LOOK: RefCell<Option<Look>> = const { RefCell::new(None) };
     static PAGE: RefCell<Page> = RefCell::default();
     static READY: Cell<bool> = const { Cell::new(false) };
+    static PRESS: Cell<Press> = const { Cell::new(Press::None) };
     static SIZE: Cell<(u32, u32, f64)> = const { Cell::new((1, 1, 1.)) };
     static WANTS: RefCell<HashMap<u64, *mut WebKitURISchemeRequest>> = RefCell::default();
     static WANTED: Cell<u64> = const { Cell::new(0) };
@@ -697,6 +712,7 @@ unsafe extern "C" fn decide(_: *mut WebKitWebView, decision: *mut WebKitPolicyDe
         if clicked {
             if let Some(what) = acted(&address) {
                 tell(&Told::Acted { page: PAGE.with_borrow(|p| p.number), act: what }, &[]);
+                released();
                 return 1;
             }
             match place(&address) {
@@ -802,6 +818,10 @@ fn arrived() {
         std::mem::take(&mut p.late)
     });
     platform::arrived();
+    put_late(title, parts);
+}
+
+fn put_late(title: Option<usize>, parts: BTreeSet<usize>) {
     if let Some(earlier) = title {
         retitle(earlier);
     }
@@ -810,14 +830,35 @@ fn arrived() {
     }
 }
 
+/// Nothing is pressed any more. What waited for that is put in the page.
+fn released() {
+    PRESS.set(Press::None);
+    let late = PAGE.with_borrow_mut(|p| p.here.then(|| std::mem::take(&mut p.late)));
+    if let Some((title, parts)) = late {
+        put_late(title, parts);
+    }
+}
+
+unsafe extern "C" fn click_went(_: gpointer) -> gboolean {
+    if PRESS.get() == Press::Goes {
+        released();
+    }
+    0
+}
+
+/// Whether a change can be put in the page now.
+fn takes(p: &Page) -> bool {
+    p.here && PRESS.get() == Press::None
+}
+
 /// Makes the title once more. `earlier`: how many messages stood together in
 /// one line before.
 fn retitle(earlier: usize) {
     let now = PAGE.with_borrow_mut(|p| {
-        if !p.here {
+        if !takes(p) {
             p.late.0.get_or_insert(earlier);
         }
-        p.here.then(|| p.title.earlier.as_ref().map_or(0, |e| e.0))
+        takes(p).then(|| p.title.earlier.as_ref().map_or(0, |e| e.0))
     });
     let Some(now) = now else { return };
     put("title", with_look(|p, _| title(p)));
@@ -834,13 +875,13 @@ fn retitle(earlier: usize) {
 
 /// Makes a message of the page that shows once more.
 fn renew(at: usize) {
-    let here = PAGE.with_borrow_mut(|p| {
-        if !p.here {
+    let now = PAGE.with_borrow_mut(|p| {
+        if !takes(p) {
             p.late.1.insert(at);
         }
-        p.here
+        takes(p)
     });
-    if !here {
+    if !now {
         return;
     }
     put(&format!("part-{at}"), with_look(|p, look| if at < p.parts.len() { article(p, at, look) } else { String::new() }));
@@ -940,6 +981,16 @@ pub fn ask(ask: Ask, files: Vec<std::os::fd::OwnedFd>) {
             });
             if selects {
                 run("moved()");
+            }
+            match what {
+                Pointer::Down => PRESS.set(Press::Held),
+                // (Or it was let go where nobody told.)
+                _ if PRESS.get() == Press::Held && (what == Pointer::Up || held == 0) => {
+                    PRESS.set(Press::Goes);
+                    // SAFETY: a function of ours that needs nothing.
+                    unsafe { glib_sys::g_timeout_add(CLICK, Some(click_went), null_mut()) };
+                }
+                _ => {}
             }
         }
         // SAFETY: a live view.

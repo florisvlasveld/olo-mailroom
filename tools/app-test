@@ -1280,6 +1280,8 @@ def another_look_reaches_the_mail():
         t.reads("Cover, second round")
         # All of it: the first message comes from Gmail a little later.
         t.wait("the first message", lambda: t.node("Button", "Mona Visser: Two directions") and t.node("Button", "Save All"))
+        # (Read, the name of who wrote it is less bold.)
+        t.wait("that it is read", lambda: not t.at_gmail("Cover, second round", STUDIO)["unread"])
     t.ts("move", 5, 5)
     cover()
     light = t.still_looks(page)
@@ -2288,6 +2290,7 @@ def a_group_says_who_is_unread():
         return next((n for n in t.nodes() if n["role"] == "Label" and n.get("name") == name), None)
     t.wait("who has something new", lambda: (n := said("Paper & Ink Weekly")) and n.get("value") == "unread")
     t.wait("and who hasn’t, after them", lambda: (n := said("Letters & Type")) and not n.get("value") and n["x"] > said("Paper & Ink Weekly")["x"])
+    assert said("Ferry Booking")["x"] == said("Kade Cycling")["x"], "the groups begin their names in different places"
     # Read, it has no dot any more, and stands with the others.
     t.pick("Newsletters")
     t.pick("Paper & Ink Weekly", "risograph")
@@ -2427,7 +2430,7 @@ class Releases:
     2026.12.25-5 that was installed from there. It has a release 6. A 7 is a
     prerelease, and an 8 has no checksum."""
 
-    def __init__(self, t, starts=True, more=(), automatic=True):
+    def __init__(self, t, starts=True, more=(), slow=0, automatic=True):
         if desk.BIN.name != "debug":
             raise NotHere("a release can't say that it is another one")
         self.t, self.asked, top = t, [], t.d.dir / "releases"
@@ -2472,6 +2475,8 @@ class Releases:
                 self.send_response(200 if body else 404)
                 self.send_header("Content-Length", str(len(body or b"")))
                 self.end_headers()
+                if name.endswith(".zst"):
+                    time.sleep(slow)
                 self.wfile.write(body or b"")
             def log_message(self, *_):
                 pass
@@ -2553,6 +2558,35 @@ def nobody_looks_for_a_new_mailroom_when_it_is_off():
     r.archive.write_bytes(whole)
     t.press("Button", "Try Again")
     t.wait("the new one", r.runs)
+
+
+@test
+def a_double_click_on_install_installs():
+    """Stop comes where Install was, and the second click doesn't press it."""
+    t = yield T("updates-twice")
+    r = Releases(t, slow=3)
+    r.app()
+    t.sees(OFFER)
+    at = t.still("Install", lambda: t.node("Button", "Install"))
+    c = next(v for v in json.loads(t.ts("ipc", json.dumps({"type": "list_windows"})))["windows"] if v["id"] == t.d.window("Mailroom")["id"])["content"]
+    t.ts("move", c["x"] + at["x"] + at["width"] / 2, c["y"] + at["y"] + at["height"] / 2)
+    click = lambda: t.ts("ipc", json.dumps({"type": "synthetic", "events": [{"type": "button", "button": 0x110, "pressed": p} for p in (True, False)]}))
+    for _ in range(8):
+        began = time.monotonic()
+        click()
+        t.wait("Stop", lambda: t.node("Button", "Stop"))
+        if time.monotonic() - began < 0.25:
+            break
+        # (Too late to be a double click. Stop does what it says then.)
+        time.sleep(0.6)
+        click()
+        t.wait("Install", lambda: t.node("Button", "Install"))
+        time.sleep(0.6)
+    else:
+        raise NotHere("this computer is too busy to click twice in time")
+    click()
+    t.wait("the new one", r.runs)
+    assert r.installed()
 
 
 @test
@@ -2659,6 +2693,8 @@ def email_links_are_offered():
         return next(e for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"] if e.get("command") == "mail-links")
     t.app()
     t.sees(offer)
+    at = [t.node("Button", name)["x"] for name in ("Don’t Ask Again", "Not Now", "Use Mailroom")]
+    assert at == sorted(at), at
     t.press("Button", "Not Now")
     t.misses(offer)
     # Not now is until the next time.
@@ -2729,8 +2765,11 @@ def a_group_has_its_own_page():
     t.wait("the page again", lambda: t.row("Museum Noord") and not t.row("Karim Aziz"))
     t.key(ESC)
     t.wait("the inbox again", lambda: t.row("Karim Aziz", "Proofs") and t.row("Newsletters"))
-    # The tick is for all of it, and then there is no page.
+    # The button is for all of it, and then there is no page. It says so, and
+    # isn't where a mail has its own Done.
     t.key(ENTER)
+    all, back, new = (t.wait(name, lambda: t.node("Button", name)) for name in ("Mark All Done", "Back to the Inbox", "New Mail"))
+    assert all["width"] > 100 and back["x"] + 200 < all["x"] < new["x"], (back, all, new)
     t.press("Button", "Mark All Done")
     t.wait("the inbox without them", lambda: t.row("Karim Aziz", "Proofs") and not t.row("Newsletters"))
     t.do("undo")

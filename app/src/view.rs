@@ -109,7 +109,7 @@ pub fn signed(id: &'static str, word: SharedString, k: Mark, quiet: bool, on_cli
         let text = style::text_width_app(&said, style::PLAIN_SIZE, &marks::plain());
         let all = marks::SIGN + 8.0 + text;
         let x = b.center().x - px(all / 2.0);
-        let sign = if id == "done" && k == Mark::Tick { marks::done(&p, p.button_face(s.pressed, s.hovered).gradient.1) } else { ink };
+        let sign = if matches!(id, "done" | "all-done") && k == Mark::Tick { marks::done(&p, p.button_face(s.pressed, s.hovered).gradient.1) } else { ink };
         marks::mark(g, k, point(x + px(marks::SIGN / 2.0), b.center().y), sign);
         style::label(g, x + px(marks::SIGN + 8.0), b.center().y, style::Align::Left, said.clone(), style::PLAIN_SIZE, marks::plain(), ink);
     })
@@ -237,7 +237,8 @@ fn unread_words(v: &Main) -> Option<String> {
 /// Over the list: where it is, and which list it is.
 fn list_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
     let mut row = header();
-    if v.wide < STRIP || v.settings.side == Side::Hidden {
+    let without_side = v.wide < STRIP || v.settings.side == Side::Hidden;
+    if without_side {
         row = row.child(tool("open-side", w("Sidebar"), Mark::Side, does(cx, "sidebar")));
     }
     let search = v.at.is_search();
@@ -248,10 +249,28 @@ fn list_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
     if let Some(g) = v.only {
         // The page of a kind, with what does something to all of it.
         let (all, unread) = v.laid.kinds.get(&g).copied().unwrap_or_default();
-        let done = tool("all-done", w("Mark All Done"), Mark::Tick, does_that(cx, format!("kind-done:{}", acts::kind_word(g)))).enabled(v.at.may(&v.book) && v.at.is_inbox());
+        let (word, all_done) = (w("Mark All Done"), does_that(cx, format!("kind-done:{}", acts::kind_word(g))));
+        // (With its word where that leaves room for the name and what is at
+        // the end. Not after ‹: a mail has its own Done there, and a click
+        // for one mail would do it to all of them.)
+        let name = f32::from(style::text_width(acts::kind(g), TITLE, marks::bold()));
+        let new = if wide > 330.0 { button_width(&w("New Mail"), false) } else { SIGN_BUTTON };
+        let find = match v.over_list() {
+            false => 0.0,
+            true if wide > 640.0 => 200.0,
+            true => SIGN_BUTTON,
+        };
+        let signs = if without_side { 2.0 } else { 1.0 } * (SIGN_BUTTON + m::TIGHT);
+        let done = if name + signed_width(&word) + new + find + signs + 2.0 * 14.0 + 8.0 + 4.0 * m::TIGHT <= wide {
+            signed("all-done", word, Mark::Tick, false, all_done)
+        } else {
+            tool("all-done", word, Mark::Tick, all_done)
+        };
+        let done = done.enabled(v.at.may(&v.book) && v.at.is_inbox());
         let said = if unread > 0 { count(unread, "1 unread", "{n} unread") } else { count(all, "1 conversation", "{n} conversations") };
-        row = row.child(tool("back", w("Back to the Inbox"), Mark::Left, does(cx, "back"))).child(done).child(title(acts::kind(g)));
+        row = row.child(tool("back", w("Back to the Inbox"), Mark::Left, does(cx, "back"))).child(title(acts::kind(g)));
         row = if wide > 420.0 { row.child(div().ml(px(8.0)).flex_1().min_w_0().child(remark(said))) } else { row.child(space()) };
+        row = row.child(done);
         return ends(v, row, wide, cx).into_element();
     }
     row = row.child(title(if search { w("Search") } else { v.at.name(&v.book) }));
@@ -543,11 +562,12 @@ fn state_line(v: &Main) -> Option<Foot> {
         return None;
     }
     let said = app.as_ref().map_or_else(|| w("No app opens email links.").into(), |a| say!("Email links open in {}.", a));
-    Some((said, vec![(w("Use Mailroom"), "mail-links".into()), (w("Not Now"), "mail-links-later".into()), (w("Don’t Ask Again"), "ask-links:no".into())]))
+    Some((said, vec![(w("Don’t Ask Again"), "ask-links:no".into()), (w("Not Now"), "mail-links-later".into()), (w("Use Mailroom"), "mail-links".into())]))
 }
 
 /// A new version of Mailroom, and how far it is. What there is needs room for
-/// its buttons; what happens is told in any window.
+/// its buttons; what happens is told in any window. What goes on is at the
+/// right, as in an alert.
 fn update_line(v: &Main) -> Option<Foot> {
     let of = |word: &'static str, command: &str| (w(word), command.to_owned());
     Some(match &v.doing {
@@ -556,15 +576,15 @@ fn update_line(v: &Main) -> Option<Foot> {
         Doing::Installs(r) => (say!("Installing Mailroom {}…", r), Vec::new()),
         Doing::Waits(r) => (say!("Mailroom {} is ready to install.", r), Vec::new()),
         Doing::Installed(r) => (say!("Mailroom {} is installed. Quit Mailroom and start it again.", r), Vec::new()),
-        Doing::Failed(r, why) => (say!("Mailroom {} couldn’t be installed: {}. Nothing was changed.", r, why), vec![of("Try Again", "update:install"), of("Later", "update:later")]),
+        Doing::Failed(r, why) => (say!("Mailroom {} couldn’t be installed: {}. Nothing was changed.", r, why), vec![of("Later", "update:later"), of("Try Again", "update:install")]),
         Doing::Nothing if v.wide < OFFER => return None,
         Doing::Nothing => match v.update? {
             // (Where its installer didn't put it, the person knows how it came there.)
             Offer::New(r) => {
                 let get = v.can_update.then(|| of("Install", "update:install"));
-                (say!("Mailroom {} is available.", r), get.into_iter().chain([of("What’s New", "update:news"), of("Later", "update:later")]).collect())
+                (say!("Mailroom {} is available.", r), [of("Later", "update:later"), of("What’s New", "update:news")].into_iter().chain(get).collect())
             }
-            Offer::NewerOlo(r) => (say!("Mailroom {} is available for Olo {}.", r, r.olo), vec![of("What’s New", "update:news"), of("OK", "update:seen")]),
+            Offer::NewerOlo(r) => (say!("Mailroom {} is available for Olo {}.", r, r.olo), vec![of("OK", "update:seen"), of("What’s New", "update:news")]),
         },
     })
 }

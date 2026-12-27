@@ -3,6 +3,14 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## A button for a whole group
+
+- The page of a group, such as Newsletters, has a Mark All Done button at the right. It was only a tick, in the
+  place where a mail has its own Done.
+- With Open Mail ▸ Over the List, the senders of a group begin where the subjects of mails do.
+- A click in a mail also counts when the mail is marked read at that very moment. It could do nothing.
+- In the lines at the foot of the window, Install, Try Again and Use Mailroom are at the right, as in a note.
+
 ## Send stands out
 
 - The button that ⌘Return presses is filled: Send, or Send and Done in an answer. With Spark's

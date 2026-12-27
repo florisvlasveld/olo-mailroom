@@ -52,6 +52,8 @@ const LEAST_NAME: f32 = 34.0;
 pub const ONE: f32 = 520.0;
 /// The sender of a mail in one line.
 const WHO: f32 = 172.0;
+/// From there to what it is about.
+const ABOUT: f32 = 12.0;
 /// A sign that does something.
 const TOOL: f32 = 22.0;
 
@@ -591,6 +593,8 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
             let senders = laid.senders.get(kind).map(Vec::as_slice).unwrap_or_default();
             let dot = sel.unwrap_or(style::c(marks::accent(&p, ground)));
             if one(v) && !*open {
+                // (Under each other, where the mails say what they are about.)
+                let x = x.max(text_x + px(z.wide(WHO) + ABOUT));
                 chips(g, senders, x, end, cy, ground, (quiet, dot), &p);
             } else if !*open {
                 names(g, senders, x, end, cy, (ink, quiet, dot));
@@ -1086,7 +1090,7 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
     let lines = v.settings.lines.clamp(1, 3) as usize;
     let named = labels(v, &id.account, row);
     let mut until = if one { end } else { right };
-    let begin = if one { who_end + px(12.0) } else { x };
+    let begin = if one { who_end + px(ABOUT) } else { x };
     // (In one line the buttons take their place.)
     if !named.is_empty() && !(one && offers) {
         let room = f32::from(until - begin) * if one { 0.3 } else { 0.4 };

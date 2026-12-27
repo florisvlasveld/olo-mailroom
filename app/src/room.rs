@@ -700,6 +700,28 @@ mod tests {
         assert!(!p.heard.iter().any(|t| matches!(t, Told::Clicked { .. })));
     }
 
+    /// A mail is marked read just after it opens, and then the page has
+    /// another message in its place. Who had pressed something had nothing.
+    #[test]
+    fn a_click_outlives_a_change_of_the_message() {
+        let mut p = Page::new();
+        let heading = |unread| Some(Heading { name: "Mona".into(), to: "to you".into(), unread, ..Heading::default() });
+        let mail = |unread, html| Part { heading: heading(unread), ..part(html) };
+        p.ask(Ask::Show { page: 1, title: Title::default(), parts: vec![mail(true, OLD)] });
+        let was = p.whole(1)[0].height;
+        let (x, y) = p.thing("part:0");
+        let does = |p: &Page, what, held| p.ask(Ask::Pointer { what, x, y, button: u32::from(what != Pointer::Move), count: 1, held, shift: false, ctrl: false, alt: false });
+        does(&p, Pointer::Move, 0);
+        does(&p, Pointer::Down, 0);
+        std::thread::sleep(Duration::from_millis(100));
+        p.ask(Ask::Part { page: 1, at: 0, part: mail(false, NEW) });
+        std::thread::sleep(Duration::from_millis(300));
+        does(&p, Pointer::Up, 1);
+        p.until(|t| matches!(t, Told::Acted { act, .. } if act == "part:0").then_some(()));
+        // And then the change is there.
+        p.until(|t| matches!(t, Told::Laid { parts, .. } if parts[0].height < was - 100.).then_some(()));
+    }
+
     #[test]
     fn a_message_that_changes_before_the_page_is_there() {
         let mut page = Page::new();

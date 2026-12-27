@@ -219,13 +219,14 @@ waiting goes into the list at once.
 ![Mail over the list, with the small sidebar](pictures/over.png)
 
 View ▸ Open Mail ▸ Beside the List or Over the List, or ⌥⌘4. Over the list, a row is one line and the
-group names its senders: those with something unread first, each with a dot. A mail then takes the whole width, with ‹ to go back. Any
-list goes with either. R, A and F, or Reply in the menu of a right click, open the chosen mail and begin the answer.
+group names its senders where a mail has its subject: those with something unread first, each with a dot. A mail then
+takes the whole width, with ‹ to go back. Any list goes with either. R, A and F, or Reply in the menu of a right
+click, open the chosen mail and begin the answer.
 
 A group then opens as a page of its own, with headings for its days. At the top is ‹ to go back to the inbox,
-and a tick that marks the whole group done. A mail that you open there goes back to that page, and Previous
-and Next stay in the group. When its last mail is done, the inbox shows again. Beside the list a group opens
-in its place, as before.
+and Mark All Done at the right, for the whole group. It isn't beside ‹, because a mail has its own Done there. In a
+narrow window it is only the tick. A mail that you open there goes back to that page, and Previous and Next stay in
+the group. When its last mail is done, the inbox shows again. Beside the list a group opens in its place, as before.
 
 The strip has the same places as the sidebar. The Inbox has a blue number for what is unread, and Set Aside
 a grey one for how many wait there. Your favorites are squares in their own colours with a first letter, as
@@ -435,8 +436,8 @@ account has the same switch for itself, in its menu on that page. The buttons fo
 the foot of the window says why, and a new mail goes from another account.
 
 **Email links.** When it opens, Mailroom looks where email links open on this computer. If that is
-another app, the foot of the window says “Email links open in Google Chrome.” with Use Mailroom, Not
-Now and Don’t Ask Again. Not Now is until Mailroom opens again. The line comes after everything
+another app, the foot of the window says “Email links open in Google Chrome.” with Don’t Ask Again,
+Not Now and Use Mailroom. Not Now is until Mailroom opens again. The line comes after everything
 else the foot can say, and not in a window narrower than 560. Mail ▸ Email Links ▸ has Use Mailroom, and
 Check When Mailroom Opens to turn the check off or on. The choice is the one in Olo's Preferences ▸
 Default Applications, and it can be changed back there.
@@ -491,12 +492,12 @@ window is open. It comes before Read-only and the offer for email links, because
 
 | State | Line |
 | --- | --- |
-| There is one | “Mailroom 2026.12.25-7 is available.” with Install, What’s New and Later. Later is until the next day |
-| There is one for a newer Olo, and this Olo was built from source | “Mailroom 2026.12.30-1 is available for Olo 2026.12.30.” with What’s New and OK, once for each version |
+| There is one | “Mailroom 2026.12.25-7 is available.” with Later, What’s New and Install. Later is until the next day |
+| There is one for a newer Olo, and this Olo was built from source | “Mailroom 2026.12.30-1 is available for Olo 2026.12.30.” with OK and What’s New, once for each version |
 | It looks, because someone asked | “Asking GitHub…” with Stop |
 | It comes | “Getting Mailroom 2026.12.25-7… 40%” with Stop, then “Installing Mailroom 2026.12.25-7…” |
 | It is there | The window goes on as the new one. Where it can't: “Mailroom 2026.12.25-7 is installed. Quit Mailroom and start it again.” |
-| It didn't work | “Mailroom 2026.12.25-7 couldn’t be installed: the disk is full. Nothing was changed.” with Try Again and Later |
+| It didn't work | “Mailroom 2026.12.25-7 couldn’t be installed: the disk is full. Nothing was changed.” with Later and Try Again |
 
 What is available isn't told in a window narrower than 560. The rest is, cut short.
 

@@ -228,7 +228,7 @@ def start(name, args):
         (to / f.name).write_text(f.read_text().replace("Exec=mailroom", f"Exec={BIN / 'mailroom'}"))
     config = Path(own["XDG_CONFIG_HOME"]) / "mailroom"
     config.mkdir(parents=True, exist_ok=True)
-    (config / "settings.json").write_text(json.dumps({"background": False, "welcomed": not fresh} | more))
+    (config / "settings.json").write_text(json.dumps({"background": False, "ask_links": False, "welcomed": not fresh} | more))
     stubs(d.dir / "apps", d.dir / "asked")
     log = open(d.dir / "standin.log", "w")
     google = d.dir / "google"

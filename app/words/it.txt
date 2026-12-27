@@ -2043,3 +2043,45 @@ Nascondi caratteri
 
 Always Show Fonts
 Mostra sempre i caratteri
+
+Email Links
+Link email
+
+Email links open in {}.
+I link email si aprono in {}.
+
+No app opens email links.
+Nessuna app apre i link email.
+
+Use Mailroom
+Usa Mailroom
+
+Don’t Ask Again
+Non chiedere più
+
+Check When Mailroom Opens
+Controlla all’apertura di Mailroom
+
+Mailroom couldn’t be chosen for email links: {}
+Impossibile scegliere Mailroom per i link email: {}
+
+Olo has no entry for Mailroom.
+Olo non ha una voce per Mailroom.
+
+Like Gmail
+Come Gmail
+
+Like Spark
+Come Spark
+
+These keys work while you aren’t typing. They follow Spark’s own.
+Questi tasti funzionano quando non stai scrivendo. Seguono quelli di Spark.
+
+Reply to the sender
+Rispondi al mittente
+
+The sidebar
+La barra laterale
+
+Mark as read or unread
+Segna come letto o non letto

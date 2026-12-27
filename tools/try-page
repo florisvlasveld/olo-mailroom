@@ -3,7 +3,7 @@
 #   tools/try-page [TAG]     (the engine must be in work/engine)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TREE=$PWD/work/olo-${1:-v2026.12.23}
+TREE=$PWD/work/olo-${1:-v2026.12.25}
 tools/engine page clippy --workspace --all-targets -- -D warnings
 tools/engine page
 rsync -a --delete page/wire/ "$TREE/crates/mailroom-wire/"

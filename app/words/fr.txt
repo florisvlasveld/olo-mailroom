@@ -2040,3 +2040,45 @@ Masquer les polices
 
 Always Show Fonts
 Toujours afficher les polices
+
+Email Links
+Liens de courriel
+
+Email links open in {}.
+Les liens de courriel s’ouvrent dans {}.
+
+No app opens email links.
+Aucune app n’ouvre les liens de courriel.
+
+Use Mailroom
+Utiliser Mailroom
+
+Don’t Ask Again
+Ne plus demander
+
+Check When Mailroom Opens
+Vérifier à l’ouverture de Mailroom
+
+Mailroom couldn’t be chosen for email links: {}
+Impossible de choisir Mailroom pour les liens de courriel : {}
+
+Olo has no entry for Mailroom.
+Olo n’a pas d’entrée pour Mailroom.
+
+Like Gmail
+Comme Gmail
+
+Like Spark
+Comme Spark
+
+These keys work while you aren’t typing. They follow Spark’s own.
+Ces touches fonctionnent quand vous n’écrivez pas. Elles suivent celles de Spark.
+
+Reply to the sender
+Répondre à l’expéditeur
+
+The sidebar
+La barre latérale
+
+Mark as read or unread
+Marquer comme lu ou non lu

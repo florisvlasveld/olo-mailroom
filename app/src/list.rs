@@ -274,7 +274,7 @@ fn right_of(under: Under) -> f32 {
 }
 
 /// A heading has a tick that marks all under it done.
-fn ticks(v: &Main) -> bool {
+pub fn ticks(v: &Main) -> bool {
     v.at.is_inbox() && v.at.may(&v.book)
 }
 
@@ -1278,7 +1278,7 @@ fn row_menu(v: &mut Main, id: &Id, at: Point<Pixels>, cx: &mut Cx<Main>) {
     if !v.marked.contains(id) && v.spot != Some(Spot::Mail(id.clone())) {
         v.choose(Some(Spot::Mail(id.clone())), cx);
     }
-    let menu = v.about(true, true, cx);
+    let menu = v.short_menu(cx);
     v.menu_at_point(menu, at, cx);
 }
 

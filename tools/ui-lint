@@ -45,6 +45,8 @@ ENTRIES = {
     "Blocked at Gmail": ("ordinary=", [COVER, "block-there", "go:trash", "sender"]),
     "Not Named": ("ordinary!", ["go:new-senders", "next", "accept", "go:inbox"]),
     "One Account Read-only": ("ordinary", ["read-only:yes:sam@harbour.example", COVER]),
+    # (Another app opens them, and Mailroom offers itself.)
+    "Email Links": ("ordinary", []),
     "Unread Cards": ("ordinary", ["list:cards"]),
     "Simple List": ("ordinary", ["list:simple"]),
     "Newsletter": ("ordinary", [WEEKLY]),
@@ -104,6 +106,7 @@ ENTRIES = {
     "Templates": ("ordinary", ["templates", "Templates>add", "close"]),
     "No Templates": ("ordinary", ["templates", "close"]),
     "Single Keys": ("ordinary", ["keys"]),
+    "Single Keys, Spark": ("ordinary", ["keys-like:spark", "keys"]),
     "About": ("ordinary", ["about-app"]),
 }
 # These open a window of their own.
@@ -128,7 +131,13 @@ def entry(name):
     (here / "google").mkdir(parents=True, mode=0o700)
     (here / "config/mailroom").mkdir(parents=True)
     # (No service: it would outlive the window that is looked at.)
-    (here / "config/mailroom/settings.json").write_text(json.dumps({"background": False, "welcomed": True} | SIZES))
+    (here / "config/mailroom/settings.json").write_text(json.dumps({"background": False, "ask_links": name == "Email Links", "welcomed": True} | SIZES))
+    if name == "Email Links":
+        apps = here / "data/applications"
+        apps.mkdir(parents=True)
+        for app, called in (("io.github.florisvlasveld.Mailroom", "Mailroom"), ("letterbox", "Google Chrome")):
+            (apps / f"{app}.desktop").write_text(f"[Desktop Entry]\nType=Application\nName={called}\nExec=true %u\nMimeType=x-scheme-handler/mailto;\n")
+        (here / "config/mimeapps.list").write_text("[Default Applications]\nx-scheme-handler/mailto=letterbox.desktop\n")
     log = open(here / "standin.log", "w")
     server = subprocess.Popen([desk.BIN / "examples/standin", accounts, str(desk.free_port()), here / "google", here / "data/datebook"], env=os.environ | {"MAILROOM_NOW": desk.NOW}, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
     STANDINS.append(server)

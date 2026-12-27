@@ -2040,3 +2040,45 @@ Ocultar Fontes
 
 Always Show Fonts
 Sempre Mostrar Fontes
+
+Email Links
+Links de e-mail
+
+Email links open in {}.
+Os links de e-mail abrem no app {}.
+
+No app opens email links.
+Nenhum app abre os links de e-mail.
+
+Use Mailroom
+Usar o Mailroom
+
+Don’t Ask Again
+Não perguntar de novo
+
+Check When Mailroom Opens
+Verificar ao abrir o Mailroom
+
+Mailroom couldn’t be chosen for email links: {}
+Não foi possível escolher o Mailroom para os links de e-mail: {}
+
+Olo has no entry for Mailroom.
+O Olo não tem uma entrada para o Mailroom.
+
+Like Gmail
+Como no Gmail
+
+Like Spark
+Como no Spark
+
+These keys work while you aren’t typing. They follow Spark’s own.
+Estas teclas funcionam quando você não está digitando. Elas seguem as do Spark.
+
+Reply to the sender
+Responder ao remetente
+
+The sidebar
+A barra lateral
+
+Mark as read or unread
+Marcar como lido ou não lido

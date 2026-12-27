@@ -2009,3 +2009,45 @@ Hide Fonts
 
 Always Show Fonts
 始终显示字体
+
+Email Links
+电子邮件链接
+
+Email links open in {}.
+电子邮件链接用“{}”打开。
+
+No app opens email links.
+没有应用打开电子邮件链接。
+
+Use Mailroom
+使用 Mailroom
+
+Don’t Ask Again
+不再询问
+
+Check When Mailroom Opens
+打开 Mailroom 时检查
+
+Mailroom couldn’t be chosen for email links: {}
+无法为电子邮件链接选择 Mailroom：{}
+
+Olo has no entry for Mailroom.
+Olo 中没有 Mailroom 的条目。
+
+Like Gmail
+与 Gmail 相同
+
+Like Spark
+与 Spark 相同
+
+These keys work while you aren’t typing. They follow Spark’s own.
+不在输入文字时可以使用这些按键。它们与 Spark 的按键一致。
+
+Reply to the sender
+回复发件人
+
+The sidebar
+侧边栏
+
+Mark as read or unread
+标为已读或未读

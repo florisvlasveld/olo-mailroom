@@ -21,6 +21,7 @@ use olo_kit::{
     Cx, Element, FocusHandle, KeyDownEvent, Menu, Messenger, Pixels, Point, ScrollHandle, SharedString, View, WindowCx, WindowHandle, WindowOptions,
     app_menu::{ABOUT, SHORTCUTS, on_about},
     keys::Shortcut,
+    menu::MenuItem,
     open_window, point, px,
     undo::Purpose,
     widgets::{SidePane, side_pane},
@@ -36,7 +37,7 @@ use crate::{
     hub::{Book, Ear, Told, away, hub},
     keys,
     lay::{self, Ask, Away, Id, Laid, Line, Looking, Under},
-    list,
+    list, mailto,
     more::{self, One as More},
     motion::{self, Here, Slide},
     outbox,
@@ -45,6 +46,7 @@ use crate::{
     room::Said,
     settings::{self, List, Pictures, Settings, Side},
     side,
+    single::{self, Keys},
     sizes::{self, Spacing, sized},
     view, welcome,
     words::{count, figure, w},
@@ -89,6 +91,8 @@ pub enum Msg {
     /// where its next page begins.
     Found(u64, Arc<str>, Result<(Vec<i64>, Option<String>), String>),
     Service(bool),
+    /// Where email links open, and why that couldn't be changed.
+    Links(mailto::Opens, Option<String>),
     /// The mail that a launch asked for, by the provider's ID.
     Show(At, Option<Id>),
     /// From the field for commands and search.
@@ -148,6 +152,10 @@ pub struct Main {
     pub now: Zoned,
     pub running: bool,
     pub service: Option<bool>,
+    /// Where email links open.
+    pub links: mailto::Opens,
+    /// The person doesn't want to choose that now.
+    pub not_now: bool,
     pub wide: f32,
     pub scale: f32,
     // The sidebar.
@@ -256,6 +264,8 @@ impl Main {
             now: clock::now(),
             running: hub().running(),
             service: None,
+            links: mailto::Opens::default(),
+            not_now: false,
             wide: SIZE.0,
             scale: cx.scale_factor(),
             side: side::State::default(),
@@ -311,6 +321,9 @@ impl Main {
             v.lay(cx);
         }
         v.look_for_service(cx);
+        if v.settings.ask_links {
+            v.look_for_links(false, cx);
+        }
         v.tick(cx);
         v
     }
@@ -843,6 +856,15 @@ impl Main {
         });
     }
 
+    /// Looks where email links open. `ours`: in Mailroom, from now on.
+    fn look_for_links(&mut self, ours: bool, cx: &mut Cx<Self>) {
+        let messenger = cx.messenger();
+        _ = std::thread::Builder::new().name("mailroom-links".into()).spawn(move || {
+            let trouble = if ours { mailto::choose().err() } else { None };
+            messenger.send(Msg::Links(mailto::look(), trouble));
+        });
+    }
+
     /// The day has changed: “Today” is another.
     fn tick(&mut self, cx: &mut Cx<Self>) {
         let was = std::mem::replace(&mut self.now, clock::now());
@@ -1100,6 +1122,17 @@ impl Main {
         self.go(At::Mailbox(Mailbox::Inbox, only), cx);
     }
 
+    /// An answer to a mail that is only in the list: it opens first.
+    fn open_to_answer(&mut self, cx: &mut Cx<Self>) {
+        let on = self.on();
+        let [one] = on.as_slice() else { return };
+        if self.reader.id.is_some() || !self.book.may(&one.id.account) {
+            return;
+        }
+        self.mail |= self.over_list();
+        self.choose(Some(Spot::Mail(one.id.clone())), cx);
+    }
+
     fn open_in_window(&mut self, cx: &mut Cx<Self>) -> bool {
         let Some(Spot::Mail(id)) = &self.spot else { return false };
         crate::alone::open(id.clone(), self.at.clone());
@@ -1143,6 +1176,9 @@ impl Main {
         if reader::finding(self, cx) || reader::writing(self, cx) || self.welcomes() || k.control || k.alt || k.platform {
             return false;
         }
+        // (In Spark's keys → and ← are the next and the previous mail, and
+        // nothing else.)
+        let steps = self.settings.single() == Some(Keys::Spark);
         // (The keys of a list, whatever the letters are set to.)
         let done = match (key, k.shift) {
             ("down", s) => {
@@ -1163,8 +1199,8 @@ impl Main {
             ("pageup", _) => list::leaf(self, false, cx),
             ("home", _) => list::to_end(self, false, cx),
             ("end", _) => list::to_end(self, true, cx),
-            ("right", false) if matches!(self.spot, Some(Spot::Kind(g)) if !self.open.contains(&g)) => self.does_it("open", cx),
-            ("left", false) => match self.spot.clone() {
+            ("right", false) if !steps && matches!(self.spot, Some(Spot::Kind(g)) if !self.open.contains(&g)) => self.does_it("open", cx),
+            ("left", false) if !steps => match self.spot.clone() {
                 Some(Spot::Kind(g)) if self.open.contains(&g) => {
                     self.turn_kind(g, cx);
                     true
@@ -1178,65 +1214,19 @@ impl Main {
             cx.invalidate();
             return true;
         }
-        if !self.settings.letters {
-            return false;
-        }
+        let Some(keys) = self.settings.single() else { return false };
         let typed = e.keystroke.key_char.as_deref().unwrap_or(key);
-        // After G: where to.
-        if self.go.take().is_some_and(|at| at.elapsed() < Duration::from_secs(3)) {
-            let to = match typed {
-                "i" => "go:inbox",
-                "s" => "go:starred",
-                "b" => "go:snoozed",
-                "t" => "go:sent",
-                "d" => "go:drafts",
-                "a" => "go:all",
-                "l" => "go-label",
-                _ => return false,
-            };
-            return self.does_it(to, cx);
-        }
-        let command = match typed {
-            "g" => {
+        // After Gmail's G: where to.
+        if keys == Keys::Gmail {
+            if self.go.take().is_some_and(|at| at.elapsed() < Duration::from_secs(3)) {
+                return single::after_g(typed).is_some_and(|to| self.does_it(to, cx));
+            }
+            if typed == "g" {
                 self.go = Some(Instant::now());
                 return true;
             }
-            "j" => "next",
-            "k" => "previous",
-            "n" => "next-message",
-            "p" => "previous-message",
-            "o" => "open",
-            "u" => "back",
-            "r" => "reply",
-            "a" => "reply:all",
-            "f" => "reply:forward",
-            "R" => "reply-window",
-            "A" => "reply-window:all",
-            "F" => "reply-window:forward",
-            "c" => "new-mail",
-            "x" => "select",
-            "e" => "done",
-            "[" => "done-previous",
-            "]" => "done-next",
-            "s" => "toggle-star",
-            "i" => "toggle-priority",
-            "w" => "set-aside",
-            "b" => "snooze",
-            "m" => "toggle-mute",
-            "S" => "sender",
-            "T" => "task",
-            "E" => "event",
-            "l" => "label",
-            "v" => "move",
-            "#" => "trash",
-            "!" => "spam",
-            "I" => "read",
-            "U" => "unread",
-            "z" => "undo",
-            "/" => "find",
-            "?" => "keys",
-            _ => return false,
-        };
+        }
+        let Some(command) = keys.command(typed) else { return false };
         self.does_it(command, cx)
     }
 
@@ -1289,6 +1279,9 @@ impl Main {
                 | "files"
                 | "name-account"
                 | "background"
+                | "mail-links"
+                | "mail-links-later"
+                | "ask-links"
                 | "notify"
                 | "undo"
                 | "redo"
@@ -1307,6 +1300,9 @@ impl Main {
         let leaves = name == "go" && !self.greets();
         if !anywhere && (self.welcomes() && !leaves || !self.book.loaded) {
             return false;
+        }
+        if matches!(name, "reply" | "reply-window") {
+            self.open_to_answer(cx);
         }
         if let Some(did) = reader::command(self, command, cx) {
             return did;
@@ -1622,12 +1618,30 @@ impl Main {
             "spacing" => Spacing::of(rest).is_some_and(|to| self.change(|s| s.spacing = to.word().into())),
             "animations" => self.change(|s| s.animations ^= true),
             "letters" => self.change(|s| s.letters ^= true),
+            "keys-like" => Keys::of(rest).is_some_and(|k| self.change(|s| s.keys = k)),
+            "group-done" => self.group_here().is_some_and(|g| self.command(&format!("kind-done:{}", acts::kind_word(g)), cx)),
             "background" => {
                 self.change(|s| s.background ^= true);
                 self.look_for_service(cx);
                 true
             }
             "notify" => self.change(|s| s.notify ^= true),
+            "mail-links" => {
+                self.look_for_links(true, cx);
+                true
+            }
+            "mail-links-later" => {
+                self.not_now = true;
+                true
+            }
+            "ask-links" => {
+                self.not_now = false;
+                self.change(|s| s.ask_links = rest != "no" && !s.ask_links);
+                if self.settings.ask_links {
+                    self.look_for_links(false, cx);
+                }
+                true
+            }
             "notify-group" => {
                 let word = rest.to_owned();
                 self.change(|s| match s.quiet_groups.iter().position(|f| *f == word) {
@@ -1765,6 +1779,14 @@ impl Main {
                 notes = notes.item(a.name.clone(), format!("notify-account:{}", a.address)).checked(!s.quiet_accounts.contains(&a.address)).enabled(s.notify);
             }
         }
+        let links = Menu::new(w("Email Links"))
+            .item(w("Use Mailroom"), "mail-links")
+            .english("Use Mailroom")
+            .enabled(self.links != mailto::Opens::Here)
+            .separator()
+            .item(w("Check When Mailroom Opens"), "ask-links")
+            .english("Check When Mailroom Opens")
+            .checked(s.ask_links);
         let file = write_items(first_items(Menu::new(w("Mail"))).item(w("Single Keys…"), "keys").english("Single Keys…").separator())
             .separator()
             .item(w("Check Now"), "sync")
@@ -1782,6 +1804,7 @@ impl Main {
             .item(w("Check with No Window Open"), "background")
             .english("Check with No Window Open")
             .checked(s.background)
+            .submenu(links)
             .item(w("Read-only"), "read-only")
             .english("Read-only")
             .checked(b.read_only)
@@ -1859,15 +1882,15 @@ impl Main {
             .separator()
             .item(w("Next"), "next")
             .english("Next")
-            .keys("J")
+            .keys(s.key_of("next"))
             .enabled(mail)
             .item(w("Previous"), "previous")
             .english("Previous")
-            .keys("K")
+            .keys(s.key_of("previous"))
             .enabled(mail)
             .item(w("Back to the List"), "back")
             .english("Back to the List")
-            .keys("U")
+            .keys(s.key_of("back"))
             .enabled(mail && (self.over_list() && self.mail || self.at.is_search() || self.at.is_new() || self.only.is_some()));
         let mut lists = Menu::new(w("List"));
         for (l, key) in List::ALL.into_iter().zip(["1", "2", "3"]) {
@@ -1905,7 +1928,12 @@ impl Main {
         for (side, word, name) in [(Side::Full, "full", "Full"), (Side::Strip, "strip", "Narrow"), (Side::Hidden, "hidden", "Hidden")] {
             sides = sides.item(w(name), format!("sidebar:{word}")).english(name).checked(s.side == side);
         }
-        let sides = sides.separator().item(w("Switch"), "sidebar").english("Switch").key("s");
+        let sides = sides.separator().item(w("Switch"), "sidebar").english("Switch").key("s").detail(s.key_of("sidebar"));
+        let mut single = Menu::new(w("Single Keys"));
+        for k in Keys::ALL {
+            single = single.item(w(k.name()), format!("keys-like:{}", k.word())).english(k.name()).checked(s.keys == k);
+        }
+        let single = single.separator().item(w("Single Keys Do Things"), "letters").english("Single Keys Do Things").checked(s.letters);
         let mut lines = Menu::new(w("Preview Lines"));
         for n in 1..=3 {
             lines = lines.item(n.to_string(), format!("lines:{n}")).checked(s.lines == n);
@@ -1967,7 +1995,8 @@ impl Main {
             .item(w("All Addresses"), "all-addresses")
             .english("All Addresses")
             .checked(self.reader.is_full())
-            .enabled(shows)
+            .enabled(shows);
+        let look = reader::fold_items(self, look)
             .item(w("Darken This Mail"), "night")
             .english("Darken This Mail")
             .checked(self.reader.night)
@@ -1978,10 +2007,16 @@ impl Main {
             .item(w("Animations"), "animations")
             .english("Animations")
             .checked(s.animations)
-            .item(w("Single Keys Do Things"), "letters")
-            .english("Single Keys Do Things")
-            .checked(s.letters);
-        vec![file, edit, self.about(may, mail, cx), to, undo_send(look.separator(), s)]
+            .submenu(single);
+        let mut message = self.about(may, mail, cx);
+        // (After Done. Not in the menu of a right click, where a group has it
+        // already.)
+        if let Some(at) = message.items.iter().position(|i| matches!(i, MenuItem::Action(a) if a.command == "done")) {
+            let all = Menu::new("").item(w("Mark All Done"), "group-done").english("Mark All Done").enabled(mail && list::ticks(self) && self.group_here().is_some());
+            let mut all = if s.keys == Keys::Spark { all.shift_key("e") } else { all };
+            message.items.insert(at + 1, all.items.remove(0));
+        }
+        vec![file, edit, message, to, undo_send(look.separator(), s)]
     }
 
     /// The menu Message: everything for what is chosen.
@@ -1994,12 +2029,26 @@ impl Main {
         let who = self.whose();
         let chosen = (who.len() == 1).then(|| self.book.choices.senders.get(&who[0]).cloned().unwrap_or_default());
         let shows = one && self.reader.id.as_ref() == on.first().map(|o| &o.id);
-        let menu = reader::answer_items(self, Menu::new(w("Message")), may && shows, self.settings.letters, cx);
+        let menu = reader::answer_items(self, Menu::new(w("Message")), may && one, cx);
         let muted = self.reader.conv.as_ref().is_some_and(|c| shows && c.muted);
-        menu_of(menu, &on, &self.at, About { one: self.one(), muted, priority, chosen: chosen.as_ref(), letters: self.settings.letters }, may && some, some, one, self.in_inbox())
+        menu_of(menu, &on, &self.at, About { one: self.one(), muted, priority, chosen: chosen.as_ref(), keys: self.settings.single() }, may && some, some, one, self.in_inbox())
+    }
+
+    /// What a right click and “…” have of it.
+    pub fn short_menu(&self, cx: &WindowCx) -> Menu {
+        short(self.about(true, true, cx))
     }
 
     /// Whether there is anything to be done with: mail in the inbox.
+    /// The group that the person is in: its page, its line, or a mail of it
+    /// where it is open in the list.
+    fn group_here(&self) -> Option<Group> {
+        self.only.or_else(|| match self.spot.as_ref()? {
+            Spot::Kind(g) => Some(*g),
+            Spot::Mail(id) => self.row(id).map(|r| r.group).filter(|g| self.list_kind() == List::Focused && self.open.contains(g)),
+        })
+    }
+
     pub fn in_inbox(&self) -> bool {
         let waits = matches!(self.at, At::Mailbox(Mailbox::Aside | Mailbox::Snoozed | Mailbox::Waiting | Mailbox::New, _));
         self.at.is_inbox() || waits || self.on().len() != 1 || self.reader.in_inbox(&self.book)
@@ -2176,47 +2225,47 @@ pub struct About<'a> {
     pub priority: bool,
     /// What the person chose for their one sender.
     pub chosen: Option<&'a Choice>,
-    /// The single keys do things.
-    pub letters: bool,
+    /// The single keys, when they do something.
+    pub keys: Option<Keys>,
 }
 
-/// What can be done to these conversations, as a menu. It is the same in
-/// the menu bar, on a right click and in ⌘K.
+/// What can be done to these conversations, as a menu: all of it, for the
+/// menu bar and ⌘K. (`short` is what a right click has.)
 #[allow(clippy::too_many_arguments)]
 pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bool, one: bool, inbox: bool) -> Menu {
-    let About { one: which, muted, priority, chosen, letters } = about;
-    let key = |k: &'static str| if letters { k } else { "" };
+    let About { one: which, muted, priority, chosen, keys } = about;
+    let key = |command: &str| keys.map(|k| k.shown(command)).unwrap_or_default();
     let starred = acts::all(on, flag::STARRED);
     let unread = acts::any_unread(on);
     let gone = matches!(at, At::Mailbox(Mailbox::Trash | Mailbox::Spam, _));
     let mut menu = menu.item(w("Open in Its Own Window"), "open-window").english("Open in Its Own Window").key("o").enabled(one).separator();
     menu = if gone {
-        menu.item(w("Move to Inbox"), "to-inbox").english("Move to Inbox").keys(key("E")).enabled(may)
+        menu.item(w("Move to Inbox"), "to-inbox").english("Move to Inbox").keys(key("done")).enabled(may)
     } else {
-        menu.item(w("Done"), "done").english("Done").keys(key("E")).enabled(may && inbox)
+        menu.item(w("Done"), "done").english("Done").keys(key("done")).enabled(may && inbox)
     };
     menu = menu
         .item(if starred { w("Remove Star") } else { w("Star") }, "toggle-star")
         .english("Star")
-        .keys(key("S"))
+        .keys(key("toggle-star"))
         .enabled(may)
         .item(w("Set Aside"), "set-aside")
         .english("Set Aside")
-        .keys(key("W"))
+        .keys(key("set-aside"))
         .enabled(may && !gone && !matches!(at, At::Mailbox(Mailbox::Aside, _)))
         .submenu(more::snooze_menu(which.as_ref()))
         .enabled(may && !gone)
         .item(if unread { w("Mark as Read") } else { w("Mark as Unread") }, "toggle-read")
         .english("Mark as Read")
-        .keys(key(if unread { "⇧I" } else { "⇧U" }))
+        .keys(Some(key("toggle-read")).filter(|k| !k.is_empty()).unwrap_or_else(|| key(if unread { "read" } else { "unread" })))
         .enabled(may)
         .item(w("Label…"), "label")
         .english("Label…")
-        .keys(key("L"))
+        .keys(key("label"))
         .enabled(may)
         .item(w("Move…"), "move")
         .english("Move…")
-        .keys(key("V"))
+        .keys(key("move"))
         .enabled(may);
     if !gone && !at.is_inbox() {
         menu = menu.item(w("Move to Inbox"), "to-inbox").english("Move to Inbox").enabled(may && !(one && inbox));
@@ -2224,12 +2273,12 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
     menu = menu
         .item(if muted { w("Unmute") } else { w("Mute") }, "toggle-mute")
         .english("Mute")
-        .keys(key("M"))
+        .keys(key("toggle-mute"))
         .enabled(may && !gone)
         .separator()
         .item(w("Spam"), "spam")
         .english("Spam")
-        .keys(key("!"))
+        .keys(key("spam"))
         .enabled(may && !matches!(at, At::Mailbox(Mailbox::Spam, _)))
         .item(w("Delete"), "trash")
         .english("Delete")
@@ -2238,16 +2287,16 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
         .separator()
         .item(w("Make a Task…"), "task")
         .english("Make a Task…")
-        .keys(key("⇧T"))
+        .keys(key("task"))
         .enabled(one && apps::has("tickbox"))
         .item(w("New Event…"), "event")
         .english("New Event…")
-        .keys(key("⇧E"))
+        .keys(key("event"))
         .enabled(one && apps::has("datebook"))
         .separator()
         .item(w("Sender…"), "sender")
         .english("Sender…")
-        .keys(key("⇧S"))
+        .keys(key("sender"))
         .enabled(one && which.as_ref().is_some_and(|o| o.who.is_some()));
     if on.iter().all(|o| o.is(flag::NEW)) && some {
         menu = menu.item(w("Accept This Sender"), "accept").english("Accept This Sender");
@@ -2283,7 +2332,7 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
     let notes = three("Notify of This Sender", "notify-sender", |c| c.notify, ["Always", "Never", "As for Its Group"]);
     menu.item(if priority { w("Remove Priority from This Mail") } else { w("Give This Mail Priority") }, if priority { "priority-mail:no" } else { "priority-mail" })
         .english("Give This Mail Priority")
-        .keys(key("I"))
+        .keys(key("toggle-priority"))
         .enabled(some)
         .submenu(group)
         .enabled(some)
@@ -2307,7 +2356,50 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
         .item(w("Print…"), "print")
         .english("Print…")
         .key("p")
+        .detail(key("print"))
         .enabled(one)
+}
+
+/// The menu Message for a right click and for “…”: what is done often, and
+/// the rest in two menus. What is decided about a sender for good (where
+/// their mail goes, pictures, notifications) is in the sender's card.
+pub fn short(mut menu: Menu) -> Menu {
+    fn is(i: &MenuItem, command: &str) -> bool {
+        match i {
+            MenuItem::Action(a) => a.command == command,
+            MenuItem::Submenu(m) => m.find_action(command).is_some(),
+            MenuItem::Separator => false,
+        }
+    }
+    let mut all = std::mem::take(&mut menu.items);
+    // (What a letter that is being written can do stays at the top.)
+    let letter = all.iter().position(|i| is(i, "reply")).unwrap_or(0);
+    menu.items = all.drain(..letter).collect();
+    // (In Trash and Spam, Move to Inbox has the place of Done.)
+    let first = if all.iter().any(|i| is(i, "done")) { "done" } else { "to-inbox" };
+    let mut put = |mut to: Menu, commands: &[&str]| {
+        for c in commands {
+            if let Some(n) = all.iter().position(|i| is(i, c)) {
+                to.items.push(all.remove(n));
+            }
+        }
+        to
+    };
+    menu = put(menu, &["reply", "reply:all", "reply:forward"]).separator();
+    menu = put(menu, &[first, "toggle-star", "set-aside", "snooze", "toggle-read"]).separator();
+    menu = put(menu, &["label", "move", "to-inbox", "task", "event"]).separator();
+    let sender = put(Menu::new(w("Sender")), &["sender"]).separator();
+    let sender = put(sender, &["unsubscribe", "filter"]).separator();
+    let sender = put(sender, &["block", "unblock", "block-there"]);
+    let more = put(Menu::new(w("More")), &["priority-mail", "priority-mail:no", "toggle-mute"]).separator();
+    let more = put(more, &["open-window", "gmail", "copy-link"]).separator();
+    let more = put(more, &["source", "save-mail", "print"]);
+    menu = put(menu, &["accept"]);
+    for m in [sender, more] {
+        let some = m.items.iter().any(|i| matches!(i, MenuItem::Action(a) if a.enabled));
+        menu = menu.submenu(m).enabled(some);
+    }
+    put(menu.separator(), &["spam", "trash"])
 }
 
 /// What the person decides about senders and conversations, for every window
@@ -2430,7 +2522,7 @@ impl Shows for Main {
     }
 
     fn menu(&self, cx: &WindowCx) -> Menu {
-        self.about(true, true, cx)
+        self.short_menu(cx)
     }
 
     fn list_at(&self) -> At {
@@ -2524,6 +2616,14 @@ impl View for Main {
                 }
             }
             Msg::Service(on) => self.service = Some(on),
+            Msg::Links(opens, trouble) => {
+                self.links = opens;
+                if let Some(why) = trouble {
+                    let said = say!("Mailroom couldn’t be chosen for email links: {}", why);
+                    olo_kit::widgets::open_alert(cx, &w("Email Links"), "stop", &said, &[&w("OK")], |_, _| {});
+                }
+                cx.invalidate();
+            }
             Msg::Show(at, id) => {
                 self.go(at, cx);
                 if let Some(id) = id {
@@ -2575,6 +2675,10 @@ impl View for Main {
             if self.at.is_inbox() {
                 crate::service::seen_all();
             }
+            // (Back from Preferences, maybe, where it can be chosen too.)
+            if matches!(self.links, mailto::Opens::Elsewhere(_)) && self.settings.ask_links && !self.not_now {
+                self.look_for_links(false, cx);
+            }
             // (Back from the page where the API is turned on.)
             if self.book.accounts.iter().any(|a| a.state.why == sync::Why::Off) {
                 hub().sync_now();
@@ -2595,5 +2699,40 @@ impl View for Main {
     fn save_state(&mut self, cx: &mut Cx<Self>) -> Option<String> {
         reader::lay_aside(self, cx);
         serde_json::to_string(&self.saved()).ok()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every command of a menu, with those of the menus in it.
+    fn commands(m: &Menu) -> Vec<String> {
+        m.items
+            .iter()
+            .flat_map(|i| match i {
+                MenuItem::Action(a) => vec![a.command.to_string()],
+                MenuItem::Submenu(m) => commands(m),
+                MenuItem::Separator => Vec::new(),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_right_click_leaves_out_only_what_the_senders_card_has() {
+        let blocked = Choice { pass: Some(false), ..Choice::default() };
+        for at in [At::default(), At::Mailbox(Mailbox::Starred, None), At::Mailbox(Mailbox::Trash, None), At::Mailbox(Mailbox::Spam, None)] {
+            for (priority, chosen) in [(false, None), (true, Some(&blocked))] {
+                let about = About { one: None, muted: false, priority, chosen, keys: Some(Keys::Gmail) };
+                let answers = Menu::new("Message").item("Send", "send").separator().item("Reply", "reply").item("Reply to All", "reply:all").item("Forward", "reply:forward").separator();
+                let whole = menu_of(answers, &[], &at, about, true, true, true, true);
+                let (mut all, mut short) = (commands(&whole), commands(&short(whole)));
+                assert_eq!(short[..2], ["send", "reply"], "{at:?}");
+                all.retain(|c| !["group:", "pictures-sender:", "notify-sender:"].iter().any(|w| c.starts_with(w)));
+                all.sort();
+                short.sort();
+                assert_eq!(short, all, "{at:?}");
+            }
+        }
     }
 }

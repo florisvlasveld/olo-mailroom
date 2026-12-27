@@ -20,6 +20,7 @@ use crate::{
     hub::Acc,
     lay::Looking,
     list,
+    mailto::Opens,
     marks::{self, Mark},
     more, outbox, reader,
     settings::{List, Side},
@@ -355,7 +356,7 @@ fn mail_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
         }
         row = row.child(tool("trash", w("Delete"), Mark::Trash, does(cx, "trash")).enabled(may && !matches!(v.at, At::Mailbox(Mailbox::Trash, _))));
         let more = cx.listener(|v: &mut Main, e: &ClickEvent, cx| {
-            let menu = v.about(true, true, cx);
+            let menu = v.short_menu(cx);
             v.menu_at_point(menu, e.position(), cx);
         });
         row = row.child(tool("more", w("More"), Mark::More, more));
@@ -471,6 +472,9 @@ pub fn wrong(a: &Acc) -> Option<(String, Option<(SharedString, String)>)> {
 
 type Foot = (String, Vec<(SharedString, String)>);
 
+/// The least width of a window that offers to open email links.
+const OFFER: f32 = 560.0;
+
 /// The one thing that is worth a line now.
 fn state_line(v: &Main) -> Option<Foot> {
     let b = &v.book;
@@ -519,8 +523,16 @@ fn state_line(v: &Main) -> Option<Foot> {
     }
     // One account that is, when this is about its mail.
     let here = v.on().first().map(|o| o.id.account.to_string()).or_else(|| v.at.account().map(str::to_owned));
-    let a = here.and_then(|a| b.account(&a)).filter(|a| a.read_only)?;
-    Some((of(a, w("read-only. Changes are off.").into()), vec![(w("Turn Off…"), format!("read-only:ask:{}", a.address))]))
+    if let Some(a) = here.and_then(|a| b.account(&a)).filter(|a| a.read_only) {
+        return Some((of(a, w("read-only. Changes are off.").into()), vec![(w("Turn Off…"), format!("read-only:ask:{}", a.address))]));
+    }
+    // An offer comes last, and only where its buttons leave room for it.
+    let Opens::Elsewhere(app) = &v.links else { return None };
+    if !v.settings.ask_links || v.not_now || v.wide < OFFER {
+        return None;
+    }
+    let said = app.as_ref().map_or_else(|| w("No app opens email links.").into(), |a| say!("Email links open in {}.", a));
+    Some((said, vec![(w("Use Mailroom"), "mail-links".into()), (w("Not Now"), "mail-links-later".into()), (w("Don’t Ask Again"), "ask-links:no".into())]))
 }
 
 fn foot_line(f: Foot, cx: &mut Cx<Main>) -> Element {

@@ -1647,10 +1647,14 @@ impl Write {
     pub fn send_items(&self, menu: Menu) -> Menu {
         let may = self.letter.is_some() && !self.sending;
         let done = self.about.is_some();
-        let menu = if done {
-            menu.item(w("Send and Done"), "send-done").english("Send and Done").key("enter").enabled(may).item(w("Send"), "send").english("Send").shift_key("enter").enabled(may)
+        let send = |m: Menu| m.item(w("Send"), "send").english("Send");
+        let and_done = |m: Menu| m.item(w("Send and Done"), "send-done").english("Send and Done");
+        let menu = if !done {
+            send(menu).key("enter").enabled(may)
+        } else if Settings::shared().keys.sends_and_done() {
+            send(and_done(menu).key("enter").enabled(may)).shift_key("enter").enabled(may)
         } else {
-            menu.item(w("Send"), "send").english("Send").key("enter").enabled(may)
+            and_done(send(menu).key("enter").enabled(may)).shift_key("enter").enabled(may)
         };
         let menu = menu.submenu(self.later_menu()).enabled(may).submenu(self.answer_menu()).enabled(may).separator().item(w("Attach Files…"), "attach").english("Attach Files…").enabled(may);
         // (In the window with the list these keys select all mail.)

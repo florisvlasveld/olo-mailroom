@@ -2015,3 +2015,45 @@ Hide Fonts
 
 Always Show Fonts
 フォントを常に表示
+
+Email Links
+メールリンク
+
+Email links open in {}.
+メールリンクは{}で開きます。
+
+No app opens email links.
+メールリンクを開くアプリがありません。
+
+Use Mailroom
+Mailroomを使う
+
+Don’t Ask Again
+今後は確認しない
+
+Check When Mailroom Opens
+Mailroomを開くときに確認
+
+Mailroom couldn’t be chosen for email links: {}
+メールリンクにMailroomを選べませんでした: {}
+
+Olo has no entry for Mailroom.
+OloにMailroomの項目がありません。
+
+Like Gmail
+Gmailと同じ
+
+Like Spark
+Sparkと同じ
+
+These keys work while you aren’t typing. They follow Spark’s own.
+文字を入力していないときに使えるキーです。Sparkのキーに合わせています。
+
+Reply to the sender
+差出人に返信
+
+The sidebar
+サイドバー
+
+Mark as read or unread
+既読または未読にする

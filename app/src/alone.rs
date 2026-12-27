@@ -163,12 +163,12 @@ impl Alone {
         let chosen = conv.and_then(|c| reader::sender(c)).map(|a| self.book.choices.senders.get(&a.email).cloned().unwrap_or_default());
         let mut menu = {
             let muted = conv.is_some_and(|c| c.muted);
-            let about = About { one: self.one(), muted, priority, chosen: chosen.as_ref(), letters: self.settings.letters };
+            let about = About { one: self.one(), muted, priority, chosen: chosen.as_ref(), keys: self.settings.single() };
             menu_of(Menu::new(w("Message")), &on, &self.at, about, may, some, one, self.reader.in_inbox(&self.book))
         };
         // (It has its window already, and its labels in a menu.)
         menu.items.drain(..2);
-        let mut all = reader::answer_items(self, Menu::new(w("Message")), may && one, self.settings.letters, cx);
+        let mut all = reader::answer_items(self, Menu::new(w("Message")), may && one, cx);
         all.items.append(&mut menu.items);
         all
     }
@@ -218,11 +218,8 @@ impl Alone {
             .item(w("All Addresses"), "all-addresses")
             .english("All Addresses")
             .checked(self.reader.is_full())
-            .enabled(shows)
-            .item(w("Darken This Mail"), "night")
-            .english("Darken This Mail")
-            .checked(self.reader.night)
             .enabled(shows);
+        let look = reader::fold_items(self, look).item(w("Darken This Mail"), "night").english("Darken This Mail").checked(self.reader.night).enabled(shows);
         let mut all = vec![file, edit, self.message_menu(cx), look];
         reader::answer_menus(self, &mut all, cx);
         all
@@ -246,36 +243,12 @@ impl Alone {
             self.reader.pane.leaf(!k.shift);
             return true;
         }
-        if !self.settings.letters {
-            return false;
-        }
-        let command = match e.keystroke.key_char.as_deref().unwrap_or(key) {
-            "n" => "next-message",
-            "p" => "previous-message",
-            "u" => "close",
-            "r" => "reply",
-            "a" => "reply:all",
-            "f" => "reply:forward",
-            "R" => "reply-window",
-            "A" => "reply-window:all",
-            "F" => "reply-window:forward",
-            "c" => "new-mail",
-            "e" => "done",
-            "s" => "toggle-star",
-            "i" => "toggle-priority",
-            "w" => "set-aside",
-            "b" => "snooze",
-            "m" => "toggle-mute",
-            "S" => "sender",
-            "T" => "task",
-            "E" => "event",
-            "#" => "trash",
-            "!" => "spam",
-            "I" => "read",
-            "U" => "unread",
-            "z" => "undo",
-            "?" => "keys",
-            _ => return false,
+        let Some(command) = self.settings.single().and_then(|k| k.command(e.keystroke.key_char.as_deref().unwrap_or(key))) else { return false };
+        let command = match command {
+            "back" => "close",
+            // (What the list has, and this window doesn't.)
+            "next" | "previous" | "open" | "select" | "done-next" | "done-previous" | "label" | "move" | "find" | "sidebar" => return false,
+            c => c,
         };
         self.command(command, cx)
     }
@@ -304,7 +277,7 @@ impl Alone {
         };
         let snooze = cx.listener(|v: &mut Alone, e: &ClickEvent, cx| _ = crate::more::snooze(v, Some(e.position()), cx));
         let more = cx.listener(|v: &mut Alone, e: &ClickEvent, cx| {
-            let menu = v.message_menu(cx);
+            let menu = v.menu(cx);
             v.menu_at(menu, e.position(), cx);
         });
         let star = if starred { (w("Remove Star"), Mark::Starred) } else { (w("Star"), Mark::Star) };
@@ -383,7 +356,7 @@ impl Shows for Alone {
     }
 
     fn menu(&self, cx: &olo_kit::WindowCx) -> Menu {
-        self.message_menu(cx)
+        win::short(self.message_menu(cx))
     }
 
     fn list_at(&self) -> At {

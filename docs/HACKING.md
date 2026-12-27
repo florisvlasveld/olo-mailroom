@@ -17,7 +17,7 @@ tools/engine page        # builds mailroom-page on it, also after a change in pa
 The app, inside a checkout of an Olo release:
 
 ```sh
-OLO_SRC=~/Projects/olo tools/build v2026.12.23 --test --clippy
+OLO_SRC=~/Projects/olo tools/build v2026.12.25 --test --clippy
 ```
 
 `tools/engine page` takes a cargo command too: `tools/engine page clippy --workspace -- -D warnings`.
@@ -86,7 +86,7 @@ The app never meets a real account while it is a debug build: it refuses to star
 keyring of its own:
 
 ```sh
-cd work/olo-v2026.12.23
+cd work/olo-v2026.12.25
 cargo build -p app_server -p olo-bus -p olo-session -p olo-notifications   # once for each checkout
 cargo build -p mailroom -p mailroom-gmail --example standin
 cd ../..
@@ -130,7 +130,9 @@ did things to the list.
 A release build is tested too, as GitHub does it: with `TSESSION_PROFILE=release`, and `OLO_TREE` for a
 checkout whose `target/release` has Mailroom, `examples/standin`, `olo-app-server`, `olo-bus`,
 `olo-session` and `olo-notifications`. With a stand-in for Google every build finds only the browser,
-the Tickbox and the Datebook of the test (`account::standin`), never the real ones.
+the Tickbox and the Datebook of the test (`account::standin`), never the real ones. The four programs of
+Olo can be links to the installed ones in `~/.local/bin`: that shows whether Mailroom works with an Olo that
+is newer than its last release. Don't ask `olo-session` for its `--version`: it begins a session.
 
 `tools/ui-lint` is Olo's layout lint with 62 states of our windows. Its beginning says which runs
 to do before a release. What we do on purpose stands in `meant()`, with the reason. Two notes stay:
@@ -230,7 +232,7 @@ their English words in the other languages. A test types each example as it stan
 
 ## Packing
 
-`tools/build v2026.12.23 --release`, then `tools/package BIN ENGINE TREE RELEASE ARCH OUT` makes the
+`tools/build v2026.12.25 --release`, then `tools/package BIN ENGINE TREE RELEASE ARCH OUT` makes the
 archive of a release. `ci/install-test` installs one in an empty Fedora and lets the engine draw a
 mail there. `.github/workflows/build.yml` does the same for each Olo release, on both kinds of
 computer, after every test of the windows passed on Olo's own published programs.

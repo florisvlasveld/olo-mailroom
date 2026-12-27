@@ -457,7 +457,9 @@ One more thing would be better with a change in the other program, after its own
 A build for development looks for these programs in `MAILROOM_APPS` alone, never on the `PATH`.
 
 A link to a mail is its address at Gmail, so it works on every device. Mailroom also opens
-`mailto:` when you choose it in Preferences ▸ Default Applications.
+`mailto:` when you choose it in Preferences ▸ Default Applications, or with Use Mailroom
+(`app/src/mailto.rs`), which writes the same choice with Olo's own function. Mailroom looks for it off
+the window's thread. When Olo has no entry for Mailroom with `mailto:` in it, nothing is offered.
 
 ## 15. For agents and scripts
 

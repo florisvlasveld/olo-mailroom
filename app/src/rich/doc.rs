@@ -19,7 +19,7 @@ use olo_kit::{
 use serde::{Deserialize, Serialize};
 
 /// The sizes the Size menu offers. (Any size can come in with other text.)
-pub const SIZES: [f32; 9] = [9.0, 11.0, 13.0, 15.0, 18.0, 24.0, 32.0, 48.0, 72.0];
+pub const SIZES: [f32; 13] = [9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 18.0, 24.0, 32.0, 48.0, 72.0];
 /// The size of text that says nothing about its size: whoever gets the mail
 /// sees it as they see all their mail.
 pub const DEFAULT_SIZE: f32 = 13.0;

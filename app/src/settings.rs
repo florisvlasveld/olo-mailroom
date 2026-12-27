@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     hub::hub,
+    single::Keys,
     sizes::{self, Sizes, Spacing},
 };
 
@@ -138,12 +139,17 @@ pub struct Settings {
     pub animations: bool,
     /// Single letters do things.
     pub letters: bool,
+    /// Whose keys they are, and ⌘Return.
+    pub keys: Keys,
     /// Reading and notifying go on with no window open.
     pub background: bool,
     pub notify: bool,
     /// Priority and People, unless one of them is here.
     pub quiet_groups: Vec<String>,
     pub quiet_accounts: Vec<String>,
+    /// Mailroom looks, when it opens, whether email links open in it, and
+    /// offers that when they don't.
+    pub ask_links: bool,
     /// The person has seen the page with the accounts.
     pub welcomed: bool,
     /// The parts of the sidebar that are folded.
@@ -180,10 +186,12 @@ impl Default for Settings {
             spacing: Spacing::Standard.word().into(),
             animations: true,
             letters: true,
+            keys: Keys::Gmail,
             background: true,
             notify: true,
             quiet_groups: Vec::new(),
             quiet_accounts: Vec::new(),
+            ask_links: true,
             welcomed: false,
             folded: vec!["more".into()],
             undo_send: 10,
@@ -229,6 +237,16 @@ impl Settings {
     /// Whether this label stands in the rows of the list.
     pub fn lists(&self, account: &str, p: &Place) -> bool {
         self.labels && self.label.get(&label_word(account, &p.id)).copied().unwrap_or(!p.unlisted)
+    }
+
+    /// The single keys, when they do something.
+    pub fn single(&self) -> Option<Keys> {
+        self.letters.then_some(self.keys)
+    }
+
+    /// The single key of a command, for a menu. Empty: it has none now.
+    pub fn key_of(&self, command: &str) -> String {
+        self.single().map(|k| k.shown(command)).unwrap_or_default()
     }
 
     pub fn sizes(&self) -> Sizes {

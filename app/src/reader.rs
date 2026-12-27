@@ -79,7 +79,7 @@ pub trait Shows: Holds {
     fn now(&self) -> Zoned;
     /// A command of the window's.
     fn does(&mut self, command: &str, cx: &mut Cx<Self>);
-    /// Everything that can be done with what shows.
+    /// What a right click offers for what shows.
     fn menu(&self, cx: &WindowCx) -> Menu;
     fn menu_at(&mut self, menu: Menu, at: Point<Pixels>, cx: &mut Cx<Self>);
     /// The list that it was opened from.
@@ -621,7 +621,12 @@ pub fn message<V: Shows>(v: &mut V, message: Msg, cx: &mut Cx<V>) {
                 renew(v, false);
             }
             if first && let Some((how, window)) = v.reader().asking.take() {
-                answer(v, how, window, String::new(), cx);
+                // (Only now is it known whether the others know of the person.)
+                if how == How::All && asks_first(v, window, cx) {
+                    v.reader().heard();
+                } else {
+                    answer(v, how, window, String::new(), cx);
+                }
             }
         }
         // (What is the same stays as it is.)
@@ -913,8 +918,8 @@ pub fn answer_menus<V: Shows>(v: &V, menus: &mut Vec<Menu>, cx: &Cx<V>) {
 }
 
 /// What a letter can do, for the top of the menu Message.
-pub fn answer_items<V: Shows>(v: &V, menu: Menu, may: bool, letters: bool, cx: &WindowCx) -> Menu {
-    let key = |k: &'static str| if letters { k } else { "" };
+pub fn answer_items<V: Shows>(v: &V, menu: Menu, may: bool, cx: &WindowCx) -> Menu {
+    let s = Settings::shared();
     let r = v.reader_ref();
     let menu = match &r.write {
         Some(c) => c.read(cx).send_items(menu).separator(),
@@ -923,18 +928,32 @@ pub fn answer_items<V: Shows>(v: &V, menu: Menu, may: bool, letters: bool, cx: &
     menu.item(w("Reply"), "reply")
         .english("Reply")
         .key("r")
-        .detail(key("R"))
+        .detail(s.key_of("reply"))
         .enabled(may)
         .item(w("Reply to All"), "reply:all")
         .english("Reply to All")
         .shift_key("r")
-        .detail(key("A"))
+        .detail(s.key_of("reply:all"))
         .enabled(may)
         .item(w("Forward"), "reply:forward")
         .english("Forward")
-        .keys(key("F"))
+        .keys(s.key_of("reply:forward"))
         .enabled(may)
         .separator()
+}
+
+/// Opening and folding all messages, for the menu View.
+pub fn fold_items<V: Shows>(v: &V, menu: Menu) -> Menu {
+    let s = Settings::shared();
+    let messages = v.reader_ref().conv.as_ref().map(|c| &c.messages[..]).filter(|m| m.len() > 1).unwrap_or_default();
+    menu.item(w("Expand All"), "expand-all")
+        .english("Expand All")
+        .keys(s.key_of("expand-all"))
+        .enabled(messages.iter().any(|m| !m.open))
+        .item(w("Collapse All"), "collapse-all")
+        .english("Collapse All")
+        .keys(s.key_of("collapse-all"))
+        .enabled(messages.iter().any(|m| m.open))
 }
 
 /// Why something at the provider didn't come.
@@ -985,6 +1004,24 @@ fn turn<V: Shows>(v: &mut V, n: usize, cx: &mut Cx<V>) {
         fetch(v, cx);
     }
     read(v, cx);
+}
+
+/// Opens or folds all messages of a conversation. One that is alone stays
+/// open.
+fn turn_all<V: Shows>(v: &mut V, open: bool, cx: &mut Cx<V>) -> bool {
+    let r = v.reader();
+    let Some(c) = r.conv.clone().filter(|c| c.messages.len() > 1) else { return false };
+    r.stands.open = if open { c.messages.iter().map(|m| m.line.n).collect() } else { HashSet::new() };
+    // (What was folded for a letter isn't opened again behind the person's
+    // back.)
+    if !open && r.folded.is_some() {
+        r.folded = Some(HashSet::new());
+    }
+    if open && matches!(r.fetch, Fetch::Failed(_)) && c.messages.iter().any(|m| m.line.kept == Kept::Head) {
+        fetch(v, cx);
+    }
+    read(v, cx);
+    true
 }
 
 type Job = Box<dyn FnOnce(&Outside) + Send>;
@@ -1305,6 +1342,7 @@ pub fn command<V: Shows>(v: &mut V, command: &str, cx: &mut Cx<V>) -> Option<boo
             step(v, name == "next-message", cx);
             true
         }
+        "expand-all" | "collapse-all" if shows => turn_all(v, name == "expand-all", cx),
         "all-addresses" if shows => {
             let r = v.reader();
             let open: HashSet<i64> = r.conv.iter().flat_map(|c| &c.messages).filter(|m| m.open).map(|m| m.line.n).collect();

@@ -7,11 +7,13 @@ use mailroom_engine::own;
 use olo_kit::{
     Child, ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, ParentElement as _, ScrollHandle, SharedString, Styled as _, View, WindowCx, WindowOptions, div,
     metrics as m, open_window, px, style, theme,
-    widgets::{Button, CheckBox, ScrollView, StringView, TextControl, TextField, TextFieldEvent, button_width, open_alert, text_field},
+    widgets::{Button, CheckBox, RadioButton, ScrollView, StringView, TextControl, TextField, TextFieldEvent, button_width, open_alert, text_field},
 };
 
 use crate::{
     hub::{Book, Ear, Told, hub},
+    settings::Settings,
+    single::Keys,
     words::w,
 };
 
@@ -416,46 +418,10 @@ pub fn refused(book: Arc<Book>) {
     });
 }
 
-/// The keys and what they do, as Gmail has them where it has them.
-const KEYS: [(&str, &str); 33] = [
-    ("J", "The next mail"),
-    ("K", "The previous one"),
-    ("O, ↩", "Open"),
-    ("U", "Back to the list"),
-    ("N", "The next message in it"),
-    ("P", "The previous message"),
-    ("X", "Select"),
-    ("⇧↓", "Select more"),
-    ("/", "Search"),
-    ("⌘K", "Every command"),
-    ("G, I", "The inbox"),
-    ("G, S", "Starred. B for Snoozed, T for Sent, D for Drafts, A for All Mail, L for a label"),
-    ("C", "New mail"),
-    ("R", "Reply to the sender. ⇧R in a window"),
-    ("A", "Reply to everyone. ⇧A in a window"),
-    ("F", "Forward. ⇧F in a window"),
-    ("E", "Done"),
-    ("[ ]", "Done, and to the previous or the next"),
-    ("S", "Star"),
-    ("I", "Priority"),
-    ("W", "Set aside"),
-    ("B", "Snooze…"),
-    ("M", "Mute"),
-    ("L", "Label…"),
-    ("V", "Move…"),
-    ("⇧I", "Mark as read"),
-    ("⇧U", "Mark as unread"),
-    ("#", "Delete"),
-    ("!", "Spam"),
-    ("⇧S", "The sender’s card"),
-    ("⇧T", "Make a task"),
-    ("⇧E", "New event"),
-    ("Z", "Undo"),
-];
+/// The keys and what they do.
+struct SingleKeys;
 
-struct Keys;
-
-impl View for Keys {
+impl View for SingleKeys {
     type Message = ();
 
     fn command(&mut self, command: &str, cx: &mut Cx<Self>) -> bool {
@@ -478,17 +444,35 @@ impl View for Keys {
                     .child(div().flex_1().min_w_0().child(StringView::new(w(what)).wrap(true)))
             }))
         };
-        let (a, b) = KEYS.split_at(17);
+        let now = Settings::shared().keys;
+        let lines = now.lines();
+        let (a, b) = lines.split_at(lines.len().div_ceil(2));
+        let said = match now {
+            Keys::Gmail => w("These keys work while you aren’t typing. They follow Gmail’s own."),
+            Keys::Spark => w("These keys work while you aren’t typing. They follow Spark’s own."),
+        };
+        let choice = Keys::ALL.into_iter().map(|k| {
+            RadioButton::new(w(k.name()), k == now).id(format!("keys-{}", k.word())).on_select(cx.listener(move |_: &mut SingleKeys, _: &(), cx| {
+                let mut s = Settings::shared();
+                s.keys = k;
+                s.save();
+                cx.invalidate();
+            }))
+        });
+        let choice: Vec<_> = choice.collect();
         form(cx)
-            .child(StringView::new(w("These keys work while you aren’t typing. They follow Gmail’s own.")).wrap(true))
+            .child(div().flex().flex_row().gap(px(m::WINDOW_INSET)).children(choice))
+            .child(StringView::new(said).wrap(true))
             .child(div().mt(px(m::TIGHT)).flex().flex_row().gap(px(m::WINDOW_INSET * 2.0)).child(half(a, 48.0)).child(half(b, 62.0)))
-            .child(div().mt(px(m::SPACING)).flex().justify_end().child(Button::new(w("Done")).id("done").default(true).on_click(cx.listener(|_: &mut Keys, _: &ClickEvent, cx| cx.close_window()))))
+            .child(
+                div().mt(px(m::SPACING)).flex().justify_end().child(Button::new(w("Done")).id("done").default(true).on_click(cx.listener(|_: &mut SingleKeys, _: &ClickEvent, cx| cx.close_window()))),
+            )
             .into_element()
     }
 }
 
 pub fn keys() {
-    open(w("Single Keys"), 520.0, |_| Keys);
+    open(w("Single Keys"), 520.0, |_| SingleKeys);
 }
 
 pub fn about(cx: &mut WindowCx) {

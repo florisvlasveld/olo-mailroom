@@ -23,6 +23,7 @@ EQUALS, ZERO = 13, 11
 ENTER, ESC, DOWN, UP, LEFT, RIGHT, CTRL, SHIFT, ALT, META = 28, 1, 108, 103, 105, 106, 29, 42, 56, 125
 Z, X, J, K, S, E, F, SLASH = 44, 45, 36, 37, 31, 18, 33, 53
 R, A, C, TAB, I, P = 19, 30, 46, 15, 23, 25
+D, G, U, N, O = 32, 34, 22, 49, 24
 # (The service is off in the other tests.)
 SERVED = ("--set", '{"background": true}')
 # The step of the filling after the inbox (engine/src/fill.rs).
@@ -201,14 +202,14 @@ class T:
         self.wait("the window's place", placed)
         self.wait(f"the picture of “{w['title']}”", lambda: self.d.ask(w["pid"], {"window_picture": w["surface"]}).get("ready"))
 
-    def click(self, n, title=""):
+    def click(self, n, title="", *button):
         w = self.d.window(title)
         self.drawn(w)
         self.ts("ipc", json.dumps({"type": "activate", "id": w["id"]}))
         self.wait("the window in front", lambda: self.d.window(title)["focused"])
         f = json.loads(self.ts("ipc", json.dumps({"type": "list_windows"})))
         c = next(v for v in f["windows"] if v["id"] == w["id"])["content"]
-        self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2)
+        self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2, *button)
 
     def drag(self, a, b, title=""):
         """From the middle of the node `a` to the place `b` in the window."""
@@ -1376,6 +1377,140 @@ def an_answer_asked_for_too_soon():
 
 
 @test
+def an_answer_from_the_list():
+    """Mail opens over the list, and only the list shows. A right click has
+    what is done often, and an answer from there opens its mail. One to
+    everyone still asks first when the others don't know of the person."""
+    t = yield T("from-list")
+    t.whole()
+    t.do("open-mail:over")
+    t.deliver("Joost Bakker", "Plans for the quay", "Dear all, here are the plans.", account=STUDIO, to="Dirk Post <dirk@ferry.example>, Lotte Smit <lotte@rowing.example>", **{"from": "joost@fair.example"})
+    t.sync()
+    offers = lambda: [n["name"] for n in t.over() if n["role"] == "MenuItem"]
+    row = lambda: t.row("Mona Visser", "Cover, second round")
+    t.click(t.still("the mail", row), "Mailroom", "right")
+    said = t.wait("the menu", offers)
+    assert said == ["Reply", "Reply to All", "Forward", "Done", "Star", "Set Aside", "Snooze", "Mark as Read", "Label…", "Move…", "Make a Task…", "New Event…", "Sender", "More", "Spam", "Delete"], said
+    assert not [n["name"] for n in t.over() if n["role"] == "MenuItem" and n.get("enabled") is False], t.over()
+    t.key(DOWN)
+    t.key(ENTER)
+    t.wait("the letter", lambda: t.written() is not None)
+    t.reads("Cover, second round")
+    t.key(ESC)
+    t.wait("no letter", lambda: t.written() is None)
+    t.key(ESC)
+    # The question comes with the mail.
+    t.click(t.still("the other mail", lambda: t.row("Plans for the quay")), "Mailroom", "right")
+    t.wait("the menu", offers)
+    for key in (DOWN, DOWN, ENTER):
+        t.key(key)
+    t.answer_alert("Cancel")
+    t.reads("Plans for the quay")
+    assert t.written() is None
+    # With a key from the list it is the same.
+    t.key(ESC)
+    t.wait("the list", lambda: t.row("Plans for the quay"))
+    t.key(A)
+    t.answer_alert("Reply to All")
+    t.wait("the letter to everyone", lambda: t.written() is not None)
+
+
+@test
+def keys_like_sparks():
+    """The person chooses them in the window that lists them. Each does what
+    it does in Spark, the menus show it, and it is so the next time too."""
+    t = yield T("spark", *SOON)
+    t.whole()
+    cover, fair = ("Mona Visser", "Cover, second round"), ("Joost Bakker", "Plan the spring fair")
+    def item(command):
+        w = t.d.window("Mailroom")
+        return next(e for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"] if e["command"] == command)
+    shown = lambda: [item(c)["keys"] for c in ("toggle-star", "set-aside", "next", "reply:all")]
+    t.pick(*cover)
+    t.reads(cover[1])
+    assert shown() == ["S", "W", "J", "⇧⌘R"], shown()
+    t.do("keys")
+    t.press("RadioButton", "Like Spark", "Single Keys")
+    t.wait("the keys in the menus", lambda: shown() == ["D", "G", "→", "⇧⌘R"] and item("toggle-read")["keys"] == "U")
+    t.sees("Reply to the sender", title="Single Keys")
+    t.do("close", "Single Keys")
+    assert t.settings()["keys"] == "spark"
+    t.pick(*cover)
+    # What is done to a mail.
+    there = lambda: t.at_gmail(cover[1], STUDIO)
+    t.key(D)
+    t.wait("a star", lambda: there()["starred"])
+    t.wait("it to be read", lambda: not there()["unread"])
+    t.key(U)
+    t.wait("it to be unread", lambda: there()["unread"])
+    t.key(U)
+    t.wait("it to be read again", lambda: not there()["unread"])
+    t.key(S)
+    t.wait("the times", lambda: any("This Weekend" in l for l in t.pop()))
+    t.key(ESC)
+    t.wait("no times", lambda: not t.over())
+    said = lambda: t.node("Document", "Conversation")["value"]
+    whole = said()
+    t.key(O)
+    t.wait("only the lines of the messages", lambda: said().strip() == cover[1])
+    t.key(SHIFT, O)
+    t.wait("all of them", lambda: len(said()) > len(whole) and "Two directions" in said())
+    t.key(P)
+    t.wait("the window that prints", lambda: t.d.window("Print"))
+    t.press("Button", "Cancel", "Print")
+    t.wait("its end", lambda: not t.d.window("Print"))
+    # The same in the mail's own window, where Gmail's U closes it.
+    t.do("open-window")
+    t.wait("its window", lambda: t.d.window(cover[1]))
+    t.wait("the mail in it", lambda: t.node("Document", "Conversation", cover[1]))
+    t.key(U)
+    t.wait("it to be unread", lambda: there()["unread"])
+    t.do("close", cover[1])
+    t.wait("its end", lambda: not t.d.window(cover[1]))
+    side = t.settings()["side"]
+    t.key(SLASH)
+    t.wait("the other sidebar", lambda: t.settings()["side"] != side)
+    # The arrows go past a group and don't open it.
+    t.key(RIGHT)
+    t.key(RIGHT)
+    t.reads(fair[1])
+    t.key(LEFT)
+    t.key(LEFT)
+    t.reads(cover[1])
+    # R is to everyone, and with Shift to the sender. ⌘Return only sends.
+    whom = lambda: (there()["to"], there()["cc"])
+    t.key(R)
+    t.writes("B it is.")
+    t.key(CTRL, ENTER)
+    t.wait("it to be to both", lambda: whom() == (["mona@harbour.example"], ["eva@harbour.example"]) and t.went() == 1, 30)
+    t.misses("Sending")
+    assert t.row(*cover)
+    # And with Shift the mail is done.
+    t.pick(*cover)
+    t.key(SHIFT, R)
+    t.writes("Or A.")
+    t.key(CTRL, SHIFT, ENTER)
+    t.wait("the row to go", lambda: not t.row(*cover))
+    t.wait("it to be to one", lambda: whom() == (["mona@harbour.example"], []) and t.went() == 2, 30)
+    # A whole group.
+    t.pick(*fair)
+    t.reads(fair[1])
+    assert not item("group-done")["enabled"]
+    t.key(LEFT)
+    t.wait("the group", lambda: item("group-done")["enabled"])
+    group = t.row("Notifications")
+    t.key(CTRL, SHIFT, E)
+    t.wait("the group to go", lambda: group and not t.row("Notifications"))
+    t.pick(*fair)
+    t.key(G)
+    t.wait("it to be set aside", lambda: not t.row(*fair))
+    t.do("close")
+    t.wait("no window", lambda: not t.d.windows())
+    t.app()
+    t.wait("the same keys", lambda: shown() == ["D", "G", "→", "⇧⌘R"])
+
+
+@test
 def undo_brings_the_letter_back():
     t = yield T("undo", *SOON)
     t.whole()
@@ -2142,6 +2277,49 @@ def the_row_of_fonts_can_be_hidden():
     t.wait("the row", lambda: has("Hide Fonts") and has("Font", "ComboBox"))
     assert t.settings()["fonts"] is True
     t.wait("the letter kept", t.saved)
+
+
+@test
+def email_links_are_offered():
+    """They open in another app. Mailroom offers itself, until the person
+    says yes or doesn't want to be asked."""
+    t = yield T("links", "--set", '{"ask_links": true}')
+    own = t.d.own()
+    config, apps = Path(own["XDG_CONFIG_HOME"]), Path(own["XDG_DATA_HOME"]) / "applications"
+    (apps / "letterbox.desktop").write_text("[Desktop Entry]\nType=Application\nName=Letterbox\nExec=true %u\nMimeType=x-scheme-handler/mailto;\n")
+    (config / "mimeapps.list").write_text("[Default Applications]\nx-scheme-handler/mailto=letterbox.desktop\n")
+    chosen = config / "olo/default-apps.list"
+    offer = "Email links open in Letterbox."
+    def again():
+        t.do("close")
+        t.wait("no window", lambda: not t.d.windows())
+        t.app()
+    def use():
+        w = t.d.window("Mailroom")
+        return next(e for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"] if e.get("command") == "mail-links")
+    t.app()
+    t.sees(offer)
+    t.press("Button", "Not Now")
+    t.misses(offer)
+    # Not now is until the next time.
+    again()
+    t.sees(offer)
+    t.press("Button", "Don’t Ask Again")
+    t.misses(offer)
+    assert t.settings()["ask_links"] is False and not chosen.exists()
+    again()
+    time.sleep(1.5)
+    assert offer not in t.text()
+    # From the menu it is asked again, and then it is yes.
+    t.do("ask-links")
+    t.sees(offer)
+    t.press("Button", "Use Mailroom")
+    t.misses(offer)
+    t.wait("the choice", lambda: "x-scheme-handler/mailto=io.github.florisvlasveld.Mailroom.desktop" in chosen.read_text())
+    t.wait("that it is known", lambda: not use()["enabled"])
+    again()
+    t.wait("that it is known at once", lambda: not use()["enabled"])
+    assert offer not in t.text() and t.settings()["ask_links"] is True
 
 
 @test

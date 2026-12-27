@@ -2043,3 +2043,45 @@ Lettertypen verbergen
 
 Always Show Fonts
 Lettertypen altijd tonen
+
+Email Links
+E-maillinks
+
+Email links open in {}.
+E-maillinks openen in {}.
+
+No app opens email links.
+Geen enkele app opent e-maillinks.
+
+Use Mailroom
+Mailroom gebruiken
+
+Don’t Ask Again
+Niet meer vragen
+
+Check When Mailroom Opens
+Controleren bij openen van Mailroom
+
+Mailroom couldn’t be chosen for email links: {}
+Mailroom kon niet worden gekozen voor e-maillinks: {}
+
+Olo has no entry for Mailroom.
+Olo heeft geen vermelding voor Mailroom.
+
+Like Gmail
+Zoals Gmail
+
+Like Spark
+Zoals Spark
+
+These keys work while you aren’t typing. They follow Spark’s own.
+Deze toetsen werken zolang u niet typt. Het zijn dezelfde als in Spark.
+
+Reply to the sender
+Antwoorden aan de afzender
+
+The sidebar
+De zijbalk
+
+Mark as read or unread
+Als gelezen of ongelezen markeren

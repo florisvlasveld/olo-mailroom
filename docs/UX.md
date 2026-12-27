@@ -16,7 +16,8 @@ Until something works, no sign, key or menu command for it shows.
 4. **Rich mail looks as its sender made it**, drawn by a real browser engine. Pictures from
    the internet wait for one click per sender, or as you choose.
 5. **You answer under the mail**, in the same place. A new mail has a window of its own.
-6. **⌘K does everything**, and shows the key that does it faster. The single keys are Gmail's.
+6. **⌘K does everything**, and shows the key that does it faster. The single keys are Gmail's,
+   or Spark's.
 7. **Mailroom says what stays on this computer.** Gmail has no way in for snoozing or
    sending later, so those need this computer to be on.
 8. **No mail leaves by accident.** Sending waits 10 seconds, and the window names everyone
@@ -61,7 +62,7 @@ colour of the account, and is left out with one account.
 | Point at a row | Done, Star, Set Aside, Snooze and More, over the time |
 | ⌘-click, ⇧-click, or X | Selects several. The mail makes room for “4 selected” and what you can do. J and K go on and keep what is selected |
 | Drag | To a label or a mailbox, or into Tickbox as a task |
-| Right click | Everything of ⌘K for this conversation |
+| Right click | What is done often with this conversation, and the rest in Sender ▸ and More ▸ (section 13) |
 
 ### The mail
 
@@ -219,7 +220,7 @@ waiting goes into the list at once.
 
 View ▸ Open Mail ▸ Beside the List or Over the List, or ⌥⌘4. Over the list, a row is one line and the
 group names its senders: those with something unread first, each with a dot. A mail then takes the whole width, with ‹ to go back. Any
-list goes with either.
+list goes with either. R, A and F, or Reply in the menu of a right click, open the chosen mail and begin the answer.
 
 A group then opens as a page of its own, with headings for its days. At the top is ‹ to go back to the inbox,
 and a tick that marks the whole group done. A mail that you open there goes back to that page, and Previous
@@ -308,7 +309,7 @@ the keyboard into it.
   or turns it into text that you can cut. Pictures that only say that a mail was opened stay
   behind.
 - **Send and Done**, ⌘Return, also finishes the conversation. ⇧⌘Return only sends. In a new
-  mail ⌘Return is Send.
+  mail ⌘Return is Send. With Spark's keys the two are the other way round.
 - The arrows beside the signature go through your signatures.
 - **The row of fonts** can be hidden with the arrow at its end. It then comes back beside text that you
   select, once you let go of the button, and goes when nothing is selected. Format ▸ Always Show Fonts, or
@@ -426,6 +427,13 @@ Gmail: no read mark, no label, no mail. It starts off, except in a build that as
 account has the same switch for itself, in its menu on that page. The buttons for its mail are then off,
 the foot of the window says why, and a new mail goes from another account.
 
+**Email links.** When it opens, Mailroom looks where email links open on this computer. If that is
+another app, the foot of the window says “Email links open in Google Chrome.” with Use Mailroom, Not
+Now and Don’t Ask Again. Not Now is until Mailroom opens again. The line comes after everything
+else the foot can say, and not in a window narrower than 560. Mail ▸ Email Links ▸ has Use Mailroom, and
+Check When Mailroom Opens to turn the check off or on. The choice is the one in Olo's Preferences ▸
+Default Applications, and it can be changed back there.
+
 **Settings are in the menus**, as in Tickbox and Datebook. Only Accounts…, Signatures…,
 Templates…, Groups… and Notifications… open a window.
 
@@ -478,10 +486,10 @@ for 30 days. Only Trash itself has Delete Forever, which asks first.
 
 - **Mail**: About Mailroom, Keyboard Shortcuts…, Single Keys…, New Mail ⌘N, Check Now ⇧⌘N, Accounts…,
   Signatures…, Templates…, Notifications…, Filters…, New Senders ▸, New Mail from Anywhere
-  ▸, Read-only, Close ⌘W, Quit ⌘Q
+  ▸, Email Links ▸, Read-only, Close ⌘W, Quit ⌘Q
 - **Edit**: Undo ⌘Z, Redo ⇧⌘Z, Cut, Copy, Copy as Markdown ⌥⌘C, Paste, Paste Without Look ⇧⌘V, Select All
   ⌘A, Find… ⌘F, Find in This Mail… ⇧⌘F
-- **Message**: Reply ⌘R, Reply to All ⇧⌘R, Forward, Done, Star, Set Aside, Snooze…, Label…,
+- **Message**: Reply ⌘R, Reply to All ⇧⌘R, Forward, Done, Mark All Done, Star, Set Aside, Snooze…, Label…,
   Move…, Mark as Unread, Mute, Spam, Delete ⌘⌫, Make a Task, New Event…, Sender…, Show Source,
   Save as File…, Print… ⌘P. While writing also Send and Done ⌘Return, Send ⇧⌘Return, Send Later ▸,
   Attach Files…, Templates ▸, Discard Draft. In the window of a letter they are in **Mail**
@@ -491,7 +499,20 @@ for 30 days. Only Trash itself has Delete Forever, which asks first.
   Always Show Fonts, Bulleted List ⇧⌘8, Numbered List ⇧⌘7, Quotation ⇧⌘9, Indent More ⌘], Indent Less ⌘[, Link… ⇧⌘K,
   Picture…
 - **View**: List ▸, Open Mail ▸, Groups…, Sidebar ▸, Preview Lines ▸, Pictures ▸, Own Colours in
-  the Dark, Text Size ▸, Spacing ▸, Undo Send ▸, Animations, Show Done
+  the Dark, Expand All, Collapse All, Text Size ▸, Spacing ▸, Undo Send ▸, Animations, Single Keys ▸, Show Done
+
+**A right click on a mail**, and “…” above it, have what is done often:
+
+- Reply, Reply to All, Forward
+- Done, Star, Set Aside, Snooze ▸, Mark as Unread
+- Label…, Move…, Make a Task…, New Event…
+- **Sender ▸**: Sender…, Unsubscribe…, Filter Mail Like This…, Block This Sender, Block in Gmail Too
+- **More ▸**: Give This Mail Priority, Mute, Open in Its Own Window, Open in Gmail, Copy Link to This Mail,
+  Show Source, Save as File…, Print…
+- Spam, Delete
+
+Move to Inbox and Accept This Sender are there when they can be used. Where a sender's mail goes, their
+pictures and their notifications are in the sender's card. The menu Message and ⌘K have everything.
 
 **Single keys are Gmail's**, as its own list gives them:
 
@@ -511,7 +532,28 @@ for 30 days. Only Trash itself has Delete Forever, which asks first.
 | G, then I S B T D A L | Inbox, Starred, Snoozed, Sent, Drafts, All Mail, a label | / and ? | Search, all keys |
 
 Four keys are Mailroom's own: **W** Set Aside, **I** Priority, **⇧E** New Event and **⇧S** the
-sender's card. Gmail doesn't use them. Single Keys… changes any of them, and turns them all off.
+sender's card. Gmail doesn't use them.
+
+**Or Spark's.** View ▸ Single Keys ▸ Like Spark takes the set “Spark Desktop” of the current Spark, as
+[its help page](https://sparkmailapp.com/help/tips-tricks/use-keyboard-shortcuts) gave it on 2026-12-27.
+These differ from Gmail's, and the rest stays as above:
+
+| Key | Does | Key | Does |
+| --- | --- | --- | --- |
+| R | Answer everyone | ⇧R | Answer the sender |
+| D | Star, where Spark pins | G | Set Aside |
+| S | Snooze | U | Read or unread |
+| → and ← | Next, previous conversation | P | Print |
+| O, ⇧O | Collapse, expand all messages | / | The sidebar. Search is ⌘F |
+| ⌘Return | Send | ⇧⌘Return | Send and Done |
+| ⇧⌘E | Mark All Done: the group whose page, line or mail is chosen | ⇧N | Previous message in it. This one is ours |
+
+G and another key go nowhere there; ⌘1 to ⌘7 do. → and ← don't open or fold a group, as they do with
+Gmail's keys: Return does. What Spark has on ⌘ keys and Mailroom has on others stays Mailroom's.
+
+Mail ▸ Single Keys… lists the keys of the set, and has the choice too. View ▸ Single Keys ▸ Single Keys Do
+Things turns the letters off. What ⌘Return does goes with the set, also then. One table in
+`app/src/single.rs` says what a key does and what the menus show.
 
 ## 14. Text size and spacing
 

@@ -81,7 +81,8 @@ there.
 - **Pictures from the internet** wait for a click, because they tell a sender that you
   opened the mail. View ▸ Pictures from the Internet has the other choices.
 - **⌘K** finds every command, mailbox, label and person, and shows the key that does it
-  faster. The single keys are Gmail's. Mail ▸ Single Keys… lists them.
+  faster. The single keys are Gmail's, or Spark's if you like those better. Mail ▸ Single Keys… lists
+  them and has the choice.
 - **Search** (/) looks on your computer first and then at Gmail. It reads what Gmail reads,
   such as `from:mona has:attachment`.
 - **Labels** that you use a lot can stand together under the mailboxes: right-click one and add

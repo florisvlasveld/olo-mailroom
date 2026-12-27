@@ -2080,3 +2080,45 @@ Hide Fonts
 
 Always Show Fonts
 Всегда показывать шрифты
+
+Email Links
+Почтовые ссылки
+
+Email links open in {}.
+Почтовые ссылки открываются в приложении {}.
+
+No app opens email links.
+Почтовые ссылки не открываются ни в одном приложении.
+
+Use Mailroom
+Использовать Mailroom
+
+Don’t Ask Again
+Больше не спрашивать
+
+Check When Mailroom Opens
+Проверять при открытии Mailroom
+
+Mailroom couldn’t be chosen for email links: {}
+Не удалось выбрать Mailroom для почтовых ссылок: {}
+
+Olo has no entry for Mailroom.
+В Olo нет записи о Mailroom.
+
+Like Gmail
+Как в Gmail
+
+Like Spark
+Как в Spark
+
+These keys work while you aren’t typing. They follow Spark’s own.
+Эти клавиши работают, пока вы не вводите текст. Они такие же, как в Spark.
+
+Reply to the sender
+Ответить отправителю
+
+The sidebar
+Боковая панель
+
+Mark as read or unread
+Отметить как прочитанное или непрочитанное

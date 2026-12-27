@@ -2040,3 +2040,45 @@ Hide Fonts
 
 Always Show Fonts
 हमेशा फ़ॉन्ट दिखाएँ
+
+Email Links
+ईमेल लिंक
+
+Email links open in {}.
+ईमेल लिंक {} में खुलते हैं।
+
+No app opens email links.
+कोई ऐप ईमेल लिंक नहीं खोलता।
+
+Use Mailroom
+Mailroom इस्तेमाल करें
+
+Don’t Ask Again
+दोबारा न पूछें
+
+Check When Mailroom Opens
+Mailroom खुलने पर जाँचें
+
+Mailroom couldn’t be chosen for email links: {}
+ईमेल लिंक के लिए Mailroom नहीं चुना जा सका: {}
+
+Olo has no entry for Mailroom.
+Olo में Mailroom की कोई एंट्री नहीं है।
+
+Like Gmail
+Gmail जैसी
+
+Like Spark
+Spark जैसी
+
+These keys work while you aren’t typing. They follow Spark’s own.
+जब आप टाइप नहीं कर रहे हों तब ये कुंजियाँ काम करती हैं। ये Spark जैसी ही हैं।
+
+Reply to the sender
+प्रेषक को जवाब दें
+
+The sidebar
+साइडबार
+
+Mark as read or unread
+पढ़ा हुआ या अपठित चिह्नित करें

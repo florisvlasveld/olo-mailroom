@@ -2043,3 +2043,45 @@ Schriften ausblenden
 
 Always Show Fonts
 Schriften immer zeigen
+
+Email Links
+E-Mail-Links
+
+Email links open in {}.
+E-Mail-Links öffnen sich in {}.
+
+No app opens email links.
+Keine App öffnet E-Mail-Links.
+
+Use Mailroom
+Mailroom verwenden
+
+Don’t Ask Again
+Nicht mehr fragen
+
+Check When Mailroom Opens
+Beim Öffnen von Mailroom prüfen
+
+Mailroom couldn’t be chosen for email links: {}
+Mailroom konnte nicht für E-Mail-Links gewählt werden: {}
+
+Olo has no entry for Mailroom.
+Olo hat keinen Eintrag für Mailroom.
+
+Like Gmail
+Wie Gmail
+
+Like Spark
+Wie Spark
+
+These keys work while you aren’t typing. They follow Spark’s own.
+Diese Tasten gelten, solange Sie nicht schreiben. Sie entsprechen denen von Spark.
+
+Reply to the sender
+Dem Absender antworten
+
+The sidebar
+Die Seitenleiste
+
+Mark as read or unread
+Als gelesen oder ungelesen markieren

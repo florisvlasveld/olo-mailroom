@@ -22,7 +22,7 @@ use mailroom_engine::{
     post::{Along, Draft, From, Piece, State},
 };
 use olo_kit::{
-    Child, ClipboardItem, Cx, FocusHandle, KeyDownEvent, Menu, Pixels, Point, ScrollHandle, SharedString, TimerId, WindowCx, clipboard,
+    Child, ClipboardItem, Cx, FocusHandle, KeyDownEvent, Menu, Pixels, Point, ScrollHandle, SharedString, TimerId, WindowCx, agent, clipboard,
     editor::{self, Editor, EditorHost},
     file_panel::{self, FilePanel, PanelResult},
     spell,
@@ -170,10 +170,21 @@ pub struct Write {
     spans: Vec<(f32, f32)>,
 }
 
+/// The kit's editor has no name for agents, so its window gives it one.
+fn name_text(cx: &mut WindowCx, name: SharedString) {
+    agent::tree_from(cx, move |cx, mut tree| {
+        for n in tree.nodes().iter_mut().filter(|n| n.role == "TextInput" && n.name.is_none()) {
+            n.name = Some(name.to_string());
+        }
+        tree.finish(cx);
+    });
+}
+
 impl Write {
     /// `focus`: the person asked for it, and goes on typing here.
     pub fn new(cx: &mut Cx<Write>, why: Why, card: bool, focus: bool, claim: Option<open::Claim>) -> Write {
         let mut v = Write::empty(cx, card);
+        name_text(cx, w("Message"));
         v.claim = claim;
         // (What is typed before it is there isn't lost, and is in the field
         // that the keyboard would be in.)
@@ -196,6 +207,7 @@ impl Write {
 
     /// Only a text, for what isn't a letter.
     pub fn bare(cx: &mut Cx<Write>) -> Write {
+        name_text(cx, w("Text"));
         Write { bare: true, ..Write::empty(cx, false) }
     }
 

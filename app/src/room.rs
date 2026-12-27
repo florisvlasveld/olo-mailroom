@@ -562,6 +562,40 @@ mod tests {
         }
     }
 
+    /// What an agent reads of the links, and that a click in the middle of
+    /// each one is a click on it.
+    #[test]
+    fn every_link_is_listed_where_a_click_lands_on_it() {
+        let mut p = Page::new();
+        let mails = [
+            // Over two lines, around a picture and around a block.
+            "<!doctype html><body style='margin:0;font:20px/24px sans-serif'><p style='margin:0;width:200px'>Do you see <a href='https://example.com/two'>the long road\n to it</a> there?</p>\
+             <a href='https://example.com/picture'><img alt='The harbour' width=120 height=60 src='data:,'></a>\
+             <p><a href='https://example.com/block'><div style='padding:12px;width:200px'>Read more</div></a></p>",
+            // Made for a wider window, so it is drawn smaller.
+            "<!doctype html><body style='margin:0'><table width=1000 cellspacing=0 cellpadding=0><tr><td height=60>x<td align=right><a href='https://example.com/right'>right</a></table>",
+            // Links that nobody sees or that lead nowhere, and one to a place in the mail.
+            "<!doctype html><body><a href='https://example.com/none' style='display:none'>none</a><a href='https://example.com/hidden' style='visibility:hidden'>hidden</a>\
+             <a href='javascript:0'>script</a><a href='offers/today'>offers</a><a href='#end'>To the end</a><i id=end></i><a href='https://example.com/bare'><img width=20 height=20 src='data:,'></a>",
+        ];
+        for (n, mail) in mails.iter().enumerate() {
+            p.show(n as u64 + 1, &[mail]);
+            p.whole(n as u64 + 1);
+            let links = p.heard.iter().rev().find_map(|t| if let Told::Laid { links, .. } = t { Some(links.clone()) } else { None }).unwrap();
+            let said: Vec<_> = links.iter().map(|l| (l.name.as_str(), l.to.strip_prefix("https://example.com").unwrap_or(&l.to))).collect();
+            match n {
+                0 => assert_eq!(said, [("the long road to it", "/two"), ("The harbour", "/picture"), ("Read more", "/block")]),
+                1 => assert_eq!(said, [("right", "/right")]),
+                _ => assert_eq!(said, [("To the end", "#end"), ("", "/bare")]),
+            }
+            for l in links.iter().filter(|l| !l.to.starts_with('#')) {
+                p.ask(Ask::Pointer { what: Pointer::Move, x: 599., y: 399., button: 0, count: 1, held: 0, shift: false, ctrl: false, alt: false });
+                p.ask(Ask::Pointer { what: Pointer::Move, x: l.at[0] + l.at[2] / 2., y: l.at[1] + l.at[3] / 2., button: 0, count: 1, held: 0, shift: false, ctrl: false, alt: false });
+                assert_eq!(p.until(|t| if let Told::Over { link: Some(to), .. } = t { Some(to.clone()) } else { None }), l.to, "{l:?}");
+            }
+        }
+    }
+
     #[test]
     fn a_link_within_a_mail_says_where_to_go() {
         let mut p = Page::new();

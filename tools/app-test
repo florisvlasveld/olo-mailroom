@@ -23,7 +23,7 @@ EQUALS, ZERO = 13, 11
 ENTER, ESC, DOWN, UP, LEFT, RIGHT, CTRL, SHIFT, ALT, META = 28, 1, 108, 103, 105, 106, 29, 42, 56, 125
 Z, X, J, K, S, E, F, SLASH = 44, 45, 36, 37, 31, 18, 33, 53
 R, A, C, TAB, I, P = 19, 30, 46, 15, 23, 25
-D, G, U, N, O = 32, 34, 22, 49, 24
+D, G, U, N, O, SPACE = 32, 34, 22, 49, 24, 57
 # (The service is off in the other tests.)
 SERVED = ("--set", '{"background": true}')
 # The step of the filling after the inbox (engine/src/fill.rs).
@@ -31,6 +31,8 @@ AFTER_INBOX, WHOLE = 3, 9
 # (A letter goes after five seconds, the shortest that Undo Send can be.)
 SOON = ("--set", '{"undo_send": 5}')
 PRIVATE, STUDIO = "sam@example.org", "sam@harbour.example"
+# The field of a letter, and that of a signature or a template.
+TEXT = ("Message", "Text")
 
 
 def all_clean(asked):
@@ -275,11 +277,11 @@ class T:
 
     def written(self, title=""):
         """What stands in the letter's text."""
-        return next((n.get("value") or "" for n in self.nodes(title) if n["role"] == "TextInput" and not n.get("name")), None)
+        return next((n.get("value") or "" for n in self.nodes(title) if n["role"] == "TextInput" and n.get("name") in TEXT), None)
 
     def writes(self, text, title=""):
         """Types in the letter, once it has the keyboard."""
-        self.wait("the keyboard in the letter", lambda: any(n.get("focused") for n in self.nodes(title) if n["role"] == "TextInput" and not n.get("name")))
+        self.wait("the keyboard in the letter", lambda: any(n.get("focused") for n in self.nodes(title) if n["role"] == "TextInput" and n.get("name") in TEXT))
         self.type(text)
         self.wait(f"“{text}” in the letter", lambda: text in (self.written(title) or ""))
 
@@ -1268,7 +1270,7 @@ def a_letter_comes_back():
     t = yield T("letter-back")
     p = t.whole()
     t.do("new-mail")
-    t.wait("the keyboard in To", lambda: any(n.get("focused") for n in t.nodes("New Mail") if n["role"] == "TextInput" and n.get("name")))
+    t.wait("the keyboard in To", lambda: any(n.get("focused") for n in t.nodes("New Mail") if n["role"] == "TextInput" and n.get("name") == "To"))
     t.type("mona@harbour.example,")
     t.sees("Mona Visser", title="New Mail")
     t.key(TAB)
@@ -1413,6 +1415,55 @@ def an_answer_from_the_list():
     t.key(A)
     t.answer_alert("Reply to All")
     t.wait("the letter to everyone", lambda: t.written() is not None)
+
+
+@test
+def a_link_can_be_found_without_looking():
+    """Whoever can't see the mail, such as an agent, hears of each link what
+    it says and where it leads, and a click there is a click on it. The
+    field of a letter says what it is."""
+    t = yield T("found-links")
+    link = '<p><a href="https://harbour.example/%s">%s</a></p>'
+    t.deliver("Noor Haddad", "Two quays", "Two quays", html="<body>" + link % ("east", "The east quay") + "<p style='height:1500px'>x</p>" + link % ("west?from=mail", "The west quay"))
+    t.app()
+    t.pick("Noor Haddad", "Two quays")
+    t.reads("Two quays")
+    # What it says isn't always where it leads.
+    at = lambda name: t.node("Link", name)
+    t.wait("the links", lambda: [(at(n) or {}).get("value") for n in ("The east quay", "The west quay")] == ["https://harbour.example/east", "https://harbour.example/west?from=mail"])
+    # The second one is further down.
+    assert not at("The east quay").get("offscreen") and at("The west quay")["offscreen"]
+    for _ in range(4):
+        t.key(SPACE)
+    t.wait("the second one", lambda: not at("The west quay").get("offscreen"))
+    t.click(t.still("the link", lambda: at("The west quay")), "Mailroom", "right")
+    t.wait("what can be done with it", lambda: "Copy Link" in t.menu())
+    t.key(ESC)
+    t.do("reply")
+    t.wait("the field of the letter", lambda: t.node("TextInput", "Message"))
+
+
+@test
+def a_long_mail_stays_where_it_was_read():
+    """A star, or that it was read, changes the line above a mail, and the
+    message is drawn again. Whoever was further down is still there."""
+    t = yield T("stays-there")
+    t.deliver("Noor Haddad", "Two quays", "Two quays", html="<body><p>The east quay</p><p style='height:1500px'>x</p><p><a href='https://harbour.example/west'>The west quay</a></p>")
+    t.app()
+    t.pick("Noor Haddad", "Two quays")
+    t.reads("Two quays")
+    end = lambda: t.node("Link", "The west quay")
+    t.wait("its end, further down", lambda: end() and end().get("offscreen"))
+    t.wait("it to be read", lambda: not t.at_gmail("Two quays")["unread"])
+    t.key(SPACE)
+    t.key(SPACE)
+    t.wait("its end", lambda: not end().get("offscreen"))
+    was = t.still("the end", end)
+    for star in (True, False):
+        t.do("toggle-star")
+        t.wait("the star", lambda: t.at_gmail("Two quays")["starred"] is star)
+        now = t.still("the end", end)
+        assert (now["y"], now.get("offscreen")) == (was["y"], None), (was, now)
 
 
 @test
@@ -1635,7 +1686,7 @@ def a_new_mail_is_written_on_in_the_main_window():
         # (Whatever the window makes of that, it makes of it now.)
         t.sees("Saved")
         assert t.written().strip() == text, t.written()
-        assert any(n["role"] == "TextInput" and not n.get("name") and n.get("focused") for n in t.nodes()), "the keyboard went"
+        assert any(n["role"] == "TextInput" and n.get("name") in TEXT and n.get("focused") for n in t.nodes()), "the keyboard went"
     assert sum("Oars" in (n.get("value") or "") for n in t.nodes("Mailroom") if n["role"] == "ListItem") == 1
 
 
@@ -2209,8 +2260,8 @@ def a_mail_copied_as_markdown():
         """What was copied, in a new letter that goes away again."""
         t.do("new-mail")
         t.wait("the letter", lambda: t.d.window("New Mail") and t.written("New Mail") is not None)
-        t.click(t.still("its text", lambda: next((n for n in t.nodes("New Mail") if n["role"] == "TextInput" and not n.get("name")), None)), "New Mail")
-        t.wait("the keyboard there", lambda: any(n.get("focused") for n in t.nodes("New Mail") if n["role"] == "TextInput" and not n.get("name")))
+        t.click(t.still("its text", lambda: next((n for n in t.nodes("New Mail") if n["role"] == "TextInput" and n.get("name") in TEXT), None)), "New Mail")
+        t.wait("the keyboard there", lambda: any(n.get("focused") for n in t.nodes("New Mail") if n["role"] == "TextInput" and n.get("name") in TEXT))
         t.do("paste-plain", "New Mail")
         said = t.wait("what was copied", lambda: t.written("New Mail"))
         t.do("discard", "New Mail")
@@ -2244,7 +2295,7 @@ def an_answer_shows_while_the_foot_says_something():
     t.writes("Good idea.", "Mailroom")
     # The letter has its room, and no buttons to answer once more.
     t.wait("its buttons", lambda: (n := t.node("Button", "Discard Draft")) and n["width"] > 0)
-    text = next(n for n in t.nodes("Mailroom") if n["role"] == "TextInput" and not n.get("name"))
+    text = next(n for n in t.nodes("Mailroom") if n["role"] == "TextInput" and n.get("name") in TEXT)
     assert text["height"] > 40, text
     assert not [n for n in t.nodes("Mailroom") if n["role"] == "Button" and (n.get("name") or "").startswith("Reply to Mona")]
 
@@ -2263,14 +2314,14 @@ def the_row_of_fonts_can_be_hidden():
     # It comes back beside the words that are chosen, and goes with them.
     t.key(42, 102)  # Shift+Home
     bar = t.wait("the bar", lambda: has("Always Show Fonts"))
-    text = next(n for n in t.nodes() if n["role"] == "TextInput" and not n.get("name"))
+    text = next(n for n in t.nodes() if n["role"] == "TextInput" and n.get("name") in TEXT)
     assert abs(bar["y"] - high) < 60 and bar["y"] < text["y"] + 12, (bar, high, text)
     t.press("Button", "Bold")
     t.wait("bold", lambda: (n := has("Bold")) and n.get("checked"))
     t.key(106)  # Right
     t.wait("nothing chosen, and no bar", lambda: not has("Bold"))
     # With the pointer it comes at the end, when the button is let go.
-    text = next(n for n in t.nodes() if n["role"] == "TextInput" and not n.get("name"))
+    text = next(n for n in t.nodes() if n["role"] == "TextInput" and n.get("name") in TEXT)
     t.drag({"x": text["x"] + 18, "y": text["y"] + 12, "width": 2, "height": 16}, (text["x"] + 160, text["y"] + 20))
     t.wait("the bar again", lambda: has("Always Show Fonts"))
     t.press("Button", "Always Show Fonts")

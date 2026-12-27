@@ -470,7 +470,13 @@ the window's thread. When Olo has no entry for Mailroom with `mailto:` in it, no
 | `mailroom --new [ADDRESS] [TEXT]` | Opens a new mail. It never sends. A `mailto:` link does the same, and what it says to attach is left out |
 | `mailroom --sync` | One round, and what happened |
 
-None of these sends mail. Each menu command also works over the window's socket, as in every Olo
+An agent reads the window as Olo's tree of what it shows (`olo-screen tree`), and clicks there. A mail is a
+picture to the window, so Mailroom adds what is in it: its text, our own buttons, and each link of the
+mail with its words and, as its value, the address where it really leads. They can differ, and the words
+are the sender's. The page says where the links are (`links` in `page/src/page.js`), up to 500 of them. One that is
+further down is there too, marked as not showing. The text of a letter is the field “Message”.
+
+None of the commands above sends mail. Each menu command also works over the window's socket, as in every Olo
 program, and Send is one of them. A program that can reach that socket can press the button too, so
 a check there would keep nobody out. Undo Send counts for it as well. `attach:PATH` and
 `picture:PATH` put a file in the letter there.

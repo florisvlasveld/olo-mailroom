@@ -1,6 +1,6 @@
 //! Where a conversation shows: the engine's frames, our scroll bar beside
 //! them, and the pointer and keys on their way back.
-use mailroom_wire::{Ask, Look, Part, Place, Pointer, Thing, Title, Told, Words, is_link};
+use mailroom_wire::{Ask, Link, Look, Part, Place, Pointer, QUOTED, Thing, Title, Told, Words, is_link};
 use olo_kit::{
     Bounds, ClipboardItem, Cx, Element, InteractiveElement as _, IntoElement as _, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point, ScrollWheelEvent,
     SharedString, Styled as _, View, agent, clipboard, div, metrics as m, point, px, style, theme,
@@ -71,6 +71,8 @@ pub struct Pane {
     /// Where the messages are on the page, and what of ours can be clicked.
     pub places: Vec<Place>,
     pub things: Vec<Thing>,
+    /// The links of the mails, for agents.
+    links: Vec<Link>,
     /// What it is and the words on it, for agents.
     pub name: SharedString,
     pub said: SharedString,
@@ -149,6 +151,7 @@ impl Pane {
             parts: Vec::new(),
             places: Vec::new(),
             things: Vec::new(),
+            links: Vec::new(),
             name: w("Conversation"),
             said: SharedString::default(),
             height: 0.,
@@ -175,7 +178,7 @@ impl Pane {
     /// Shows a conversation from its top.
     pub fn show(&mut self, title: Title, parts: Vec<Part>) {
         self.top = 0.;
-        (self.over, self.places, self.things) = (None, Vec::new(), Vec::new());
+        (self.over, self.places, self.things, self.links) = (None, Vec::new(), Vec::new(), Vec::new());
         self.back_to = None;
         self.set(title, parts);
     }
@@ -407,8 +410,8 @@ pub fn heard<V: Holds>(v: &mut V, said: Said, cx: &mut Cx<V>) {
         }
         Said::Told(told) => match told {
             Told::Ready { engine } => p.engine_name = Some(engine),
-            Told::Laid { page, height, parts, things } if page == p.page => {
-                (p.height, p.places, p.things) = (height, parts, things);
+            Told::Laid { page, height, parts, things, links } if page == p.page => {
+                (p.height, p.places, p.things, p.links) = (height, parts, things, links);
                 if let Some(n) = p.going.take() {
                     p.show_part(n);
                 }
@@ -512,14 +515,23 @@ pub fn body<V: Holds>(v: &mut V, cx: &mut Cx<V>) -> Element {
         agent::record(g, agent::Node { role: "Document", name: Some(p.name.clone()), value: Some(p.said.clone()), bounds: whole, enabled: true, ..Default::default() });
         // What of ours can be clicked there. (It is in the picture, so
         // nothing else tells an agent.)
+        let there =
+            |[left, top, wide, high]: [f64; 4]| Bounds { origin: point(whole.left() + px(left as f32), whole.top() + px((top - p.top) as f32)), size: olo_kit::size(px(wide as f32), px(high as f32)) };
         for t in &p.things {
-            let at = Bounds { origin: point(whole.left() + px(t.at[0] as f32), whole.top() + px((t.at[1] - p.top) as f32)), size: olo_kit::size(px(t.at[2] as f32), px(t.at[3] as f32)) };
+            let at = there(t.at);
             let seen = at.intersect(&whole);
             if seen.size.width > px(1.) && seen.size.height > px(1.) {
                 // (Who a mail is from and to are words in a line.)
                 let role = if t.act.starts_with("who:") || t.act.starts_with("people:") { "Link" } else { "Button" };
                 agent::record(g, agent::Node { role, name: Some(t.name.clone().into()), bounds: seen, enabled: true, clickable: true, ..Default::default() });
             }
+        }
+        // And the links of the mail, each with where it really leads. Those
+        // further down are there too, as what doesn't show.
+        for l in &p.links {
+            let (role, to) = if l.to == QUOTED { ("Button", None) } else { ("Link", Some(l.to.clone().into())) };
+            let said = if l.name.is_empty() { &l.to } else { &l.name };
+            agent::record(g, agent::Node { role, name: Some(said.clone().into()), value: to, bounds: there(l.at), enabled: true, clickable: true, clip: Some(whole), ..Default::default() });
         }
     });
     let bar = SlimScrollBar::new("page-scroll", top, shown, height).on_scroll(cx.listener(|v: &mut V, to: &f32, cx| {

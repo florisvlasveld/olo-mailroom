@@ -7,6 +7,27 @@ if (window === top) {
   const articles = () => [...document.querySelectorAll("article")];
   let last = "", at = 0;
 
+  // The links of the mail itself: what they say, where they lead and where a
+  // click lands on them. (A link over two lines isn't in the middle of both,
+  // and one around a picture is as high as a line.)
+  const links = () => {
+    const all = [];
+    for (const frame of document.querySelectorAll("iframe")) {
+      const { left, top } = frame.getBoundingClientRect();
+      if (!frame.clientHeight || !frame.contentDocument) continue;
+      for (const a of frame.contentDocument.querySelectorAll("a[href]")) {
+        if (all.length === 500) return all;
+        if (!a.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const size = (r) => r.width * r.height;
+        const r = [a, ...a.querySelectorAll("*")].flatMap((e) => [...e.getClientRects()]).reduce((r, s) => (r && size(r) >= size(s) ? r : s), null);
+        if (!r || r.width < 2 || r.height < 2) continue;
+        const said = [a.innerText, a.querySelector("img[alt]")?.alt, a.title].map((s) => s?.replace(/\s+/g, " ").trim()).find(Boolean) ?? "";
+        all.push({ name: a.hash === "#mailroom-quoted" ? a.title : said.slice(0, 200), to: a.href, at: [left + r.left, top + scrollY + r.top, r.width, r.height] });
+      }
+    }
+    return all;
+  };
+
   // Where everything is, when that has changed.
   window.lay = () => {
     const box = (e) => {
@@ -19,7 +40,7 @@ if (window === top) {
       return { top, height, over: mail ? Math.max(0, mail.scrollWidth - mail.clientWidth) : 0 };
     });
     const things = [...document.querySelectorAll("[data-act]")].filter((e) => e.offsetParent).map((e) => ({ act: e.dataset.act, name: e.dataset.name ?? e.textContent, at: box(e) }));
-    const said = JSON.stringify({ height: document.documentElement.scrollHeight, parts, things });
+    const said = JSON.stringify({ height: document.documentElement.scrollHeight, parts, things, links: links() });
     if (said !== last) tell({ laid: JSON.parse((last = said)) });
   };
 
@@ -33,7 +54,12 @@ if (window === top) {
   window.put = (id, html) => {
     const old = document.getElementById(id);
     if (!old) return;
+    const high = old.querySelector("iframe")?.style.height;
     old.outerHTML = html;
+    // (Until its mail has come, a message is as high as before. Else the page
+    // is short for a moment, and whoever was further down is at its top.)
+    const frame = document.getElementById(id)?.querySelector("iframe");
+    if (high && frame) frame.style.height = high;
     lay();
   };
 
@@ -68,7 +94,9 @@ if (window === top) {
 
   window.pan = (part, to) => {
     const mail = articles()[part]?.querySelector(".mail");
-    if (mail) mail.scrollLeft = to;
+    if (!mail) return;
+    mail.scrollLeft = to;
+    lay();
   };
 
   // A link to a place in the same message: how far down that is. Or our own

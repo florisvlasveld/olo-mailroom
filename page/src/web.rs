@@ -8,7 +8,7 @@ use crate::{platform, room, stop, tell};
 use gio_sys::{GAsyncResult, GInputStream, g_memory_input_stream_new_from_bytes};
 use glib_sys::{GError, gboolean, gpointer};
 use gobject_sys::{GCallback, g_object_new, g_object_ref, g_object_unref, g_signal_connect_data};
-use mailroom_wire::{Ask, Heading, Look, Paper, Part, People, Place, Pointer, Sheet, Thing, Title, Told, is_link};
+use mailroom_wire::{Ask, Heading, Link, Look, Paper, Part, People, Place, Pointer, Sheet, Thing, Title, Told, is_link};
 use std::{
     cell::{Cell, RefCell},
     collections::{BTreeSet, HashMap, VecDeque},
@@ -600,6 +600,7 @@ struct Laid {
     height: f64,
     parts: Vec<Place>,
     things: Vec<Thing>,
+    links: Vec<Link>,
 }
 
 unsafe extern "C" fn said(_: *mut WebKitUserContentManager, value: *mut JSCValue, _: gpointer) {
@@ -617,7 +618,8 @@ unsafe extern "C" fn said(_: *mut WebKitUserContentManager, value: *mut JSCValue
         arrived();
     }
     if let Some(laid) = said.laid {
-        tell(&Told::Laid { page, height: laid.height, parts: laid.parts, things: laid.things }, &[]);
+        let links = laid.links.into_iter().filter_map(|l| leads(&l.to).map(|to| Link { to, ..l })).collect();
+        tell(&Told::Laid { page, height: laid.height, parts: laid.parts, things: laid.things, links }, &[]);
     }
     if let Some(to) = said.at {
         tell(&Told::At { page, to }, &[]);
@@ -727,6 +729,14 @@ fn plain(escaped: &str) -> String {
 fn place(address: &str) -> Option<(usize, String)> {
     let (part, name) = address.strip_prefix(&format!("olo-mail://page/{}/", PAGE.with_borrow(|p| p.number)))?.split_once('#')?;
     Some((part.split('/').next()?.parse().ok()?, plain(name)))
+}
+
+/// Where a link of a mail leads, when a click on it does something.
+fn leads(address: &str) -> Option<String> {
+    match place(address) {
+        Some((_, name)) => Some(format!("#{name}")),
+        None => is_link(address).then(|| address.to_owned()),
+    }
 }
 
 fn ours(address: &str) -> bool {

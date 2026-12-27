@@ -170,7 +170,8 @@ def begin(lint, pid):
     env = dict(e.split("=", 1) for e in Path(f"/proc/{pid}/environ").read_text().split("\0") if "=" in e)
     todo = TO_DO.pop(env.get("OLO_GOOGLE_API"), [])
     trees = lambda: lint.ask_app(pid, {"tree": True}) or []
-    text = lambda: any(n["role"] == "TextInput" and not n.get("name") for w in trees() for n in w["nodes"])
+    names = [desk.said(n, env.get("OLO_LANGUAGE")) for n in ("Message", "Text")]
+    text = lambda: any(n["role"] == "TextInput" and n.get("name") in names for w in trees() for n in w["nodes"])
     for c in todo:
         # ("Title>command" is for another window than the first.)
         title, c = c.rsplit(">", 1) if ">" in c else ("Mailroom", c)

@@ -372,10 +372,11 @@ mod tests {
 
     /// Roles in a window's tree, names that are the same in every language,
     /// and what only the log says.
-    const NO_WORDS: [&str; 21] = [
+    const NO_WORDS: [&str; 22] = [
         "ListItem",
         "MenuItem",
         "SearchInput",
+        "TextInput",
         "Sidebar",
         "Button",
         "Row",

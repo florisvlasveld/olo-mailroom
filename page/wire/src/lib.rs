@@ -305,6 +305,21 @@ pub struct Thing {
     pub at: [f64; 4],
 }
 
+/// A link of a mail.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Link {
+    /// What it says, or what its picture does.
+    pub name: String,
+    /// A page or someone to write to, or `#` and the name of a place in the
+    /// same mail.
+    pub to: String,
+    /// Left, top, width and height on the page: of the part to click.
+    pub at: [f64; 4],
+}
+
+/// The place that our own sign for quoted text leads to.
+pub const QUOTED: &str = "#mailroom-quoted";
+
 /// What the page process tells.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "told", rename_all = "snake_case")]
@@ -325,6 +340,7 @@ pub enum Told {
         height: f64,
         parts: Vec<Place>,
         things: Vec<Thing>,
+        links: Vec<Link>,
     },
     /// The page moved by itself, while someone selects or looks for words.
     At {

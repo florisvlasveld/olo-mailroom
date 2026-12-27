@@ -527,6 +527,8 @@ def read_only_changes_nothing():
     t.sees("Read-only. Changes are off.")
     w = t.d.window("Mailroom")
     left = {"close", "quit", "about-app", "keyboard-shortcuts", "keys", "read-only", "integrations", "gmail", "save-mail", "print", "source", "background", "new-key", "signatures", "templates"}
+    # (Only a release has it, and what it says stands before the window.)
+    left.add("update")
     for name in ["go:inbox", "go:starred", "go:drafts", "go:all"]:
         t.do(name)
         t.wait("a mail", lambda: t.row(""))

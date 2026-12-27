@@ -245,6 +245,9 @@ archive of a release. `ci/install-test` installs one in an empty Fedora and lets
 mail there. `.github/workflows/build.yml` does the same for each Olo release, on both kinds of
 computer, after every test of the windows passed on Olo's own published programs.
 
+While a release is being built, don't push a commit that changes `.github/workflows`. The run then has everything
+built and tested, and GitHub refuses to publish it: “Resource not accessible by integration”. (2026-12-27, twice.)
+
 The top part of `NEWS.md` stands at the top of each release, where What’s New in Mailroom leads. Write it
 before you publish one.
 

@@ -2082,3 +2082,75 @@ The sidebar
 
 Mark as read or unread
 पढ़ा हुआ या अपठित चिह्नित करें
+
+Installing Mailroom {}…
+Mailroom {} इंस्टॉल हो रहा है…
+
+Mailroom {} is available.
+Mailroom {} उपलब्ध है।
+
+What’s New
+नया क्या है
+
+Check for Updates…
+अपडेट जाँचें…
+
+Check for Updates Automatically
+अपडेट अपने आप जाँचें
+
+Getting Mailroom {}… {}%
+Mailroom {} डाउनलोड हो रहा है… {}%
+
+Mailroom {} couldn’t be installed: {}. Nothing was changed.
+Mailroom {} इंस्टॉल नहीं हो सका: {}। कुछ भी नहीं बदला गया।
+
+You have the newest Mailroom for your Olo ({}).
+आपके पास अपने Olo के लिए सबसे नया Mailroom है ({})।
+
+There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
+Olo {} के लिए अभी कोई Mailroom नहीं है। आपका Mailroom Olo {} के लिए बना है।
+
+Mailroom {} is for Olo {}. Your Olo was built from source.
+Mailroom {} Olo {} के लिए है। आपका Olo सोर्स कोड से बनाया गया है।
+
+Asking GitHub…
+GitHub से पूछा जा रहा है…
+
+Mailroom {} is available for Olo {}.
+Mailroom {} Olo {} के लिए उपलब्ध है।
+
+Mailroom {} is ready to install.
+Mailroom {} इंस्टॉल होने के लिए तैयार है।
+
+Install Anyway
+फिर भी इंस्टॉल करें
+
+Mailroom {} is installed. Quit Mailroom and start it again.
+Mailroom {} इंस्टॉल हो गया है। Mailroom बंद करें और फिर से शुरू करें।
+
+Mailroom couldn’t look for a new version: {}.
+Mailroom नया संस्करण नहीं खोज सका: {}।
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}
+मेल को उसके मूल रूप में दिखाने के लिए नए Mailroom को कुछ ऐसा चाहिए जो इस कंप्यूटर पर नहीं है। पहले उसे Terminal में इससे इंस्टॉल करें: {}
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}
+मेल को उसके मूल रूप में दिखाने के लिए नए Mailroom को कुछ ऐसा चाहिए जो इस कंप्यूटर पर नहीं है: {}
+
+GitHub couldn’t be reached
+GitHub तक नहीं पहुँचा जा सका
+
+the download was damaged
+डाउनलोड ख़राब था
+
+the archive doesn’t hold what it should
+आर्काइव में वह नहीं है जो होना चाहिए
+
+the new version didn’t start on this computer
+नया संस्करण इस कंप्यूटर पर शुरू नहीं हुआ
+
+the disk is full
+डिस्क भर गई है
+
+it couldn’t write to {}
+{} में लिखा नहीं जा सका

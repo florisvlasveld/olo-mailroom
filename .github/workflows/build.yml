@@ -297,7 +297,14 @@ jobs:
         run: |
           set -euo pipefail
           commit=$(gh api "repos/benmyles/olo/commits/$TAG" -q .sha)
-          cat > notes.md <<EOF
+          # (What changed last comes first, from the top part of NEWS.md.)
+          gh api "repos/$GITHUB_REPOSITORY/contents/NEWS.md?ref=$GITHUB_SHA" -H "Accept: application/vnd.github.raw+json" > news.md
+          awk '/^## / { n++; if (n == 1) print; next } n == 1' news.md > notes.md
+          grep -q '^## ' notes.md
+          cat >> notes.md <<EOF
+
+          ## Installing it
+
           Mailroom for Olo ${TAG#v}, built against Olo [$TAG](https://github.com/benmyles/olo/releases/tag/$TAG) (commit \`${commit:0:9}\`), for x86_64 and aarch64.
 
           Use the archive for your computer with Olo $TAG. A Mailroom built for another Olo release may not work with this one.

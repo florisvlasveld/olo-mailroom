@@ -16,6 +16,7 @@ mod forms;
 mod hub;
 mod invite;
 mod keys;
+mod lacks;
 mod later;
 mod lay;
 mod letter;
@@ -40,6 +41,7 @@ mod side;
 mod single;
 mod sizes;
 mod texts;
+mod update;
 mod view;
 mod welcome;
 mod win;
@@ -109,12 +111,19 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         Some("--engine") => return cli::engine(),
+        Some("--lacks") => return lacks::command(),
         _ => {}
     }
     if let Err(e) = mailroom_engine::account::check() {
         eprintln!("mailroom: {e}");
         return ExitCode::FAILURE;
     }
+    // (It needs nothing of the mail: it helps where the window can't open.)
+    if let Some(done) = update::command(&args) {
+        return done;
+    }
+    // (Now, while the program that runs still has its name.)
+    _ = update::updates();
     match first {
         Some("--print") => return cli::print(args.get(1).map(String::as_str)),
         Some("--sync") => return cli::sync(),

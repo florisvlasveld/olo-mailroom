@@ -461,6 +461,22 @@ A link to a mail is its address at Gmail, so it works on every device. Mailroom 
 (`app/src/mailto.rs`), which writes the same choice with Olo's own function. Mailroom looks for it off
 the window's thread. When Olo has no entry for Mailroom with `mailto:` in it, nothing is offered.
 
+### New versions of Mailroom itself
+
+The crate [`olo-app-update`](https://github.com/florisvlasveld/olo-app-update), which Datebook has too,
+looks for them, fetches one, tries it and puts it in place. Its `SPEC.md` says how, and what a person sees.
+`tools/build` takes it at one commit. `app/src/update.rs` has what is Mailroom's own.
+
+- It asks GitHub once a day, on a round of the service or when the window opens or comes to the front. What was found is in
+  `~/.local/state/mailroom`, so the service and the window ask once between them.
+- An archive has to fit the SHA-256 that is published beside it, hold what it should and no links, and its program has
+  to say its version on this computer. Only then does anything change. The program is renamed last.
+- The checksum finds a damaged download. It doesn't protect from someone who can publish as us: that person
+  can change both. Releases aren't signed.
+- `app/src/lacks.rs` asks the system's loader what the engine lacks here. An update asks it of the new
+  engine before it takes the place of the old one, and the installer asks `mailroom --lacks`.
+- The window goes on as the new program through the kit's own way for an upgrade, with its letters.
+
 ## 15. For agents and scripts
 
 | Command | Result |
@@ -469,6 +485,8 @@ the window's thread. When Olo has no entry for Mailroom with `mailto:` in it, no
 | `mailroom --show ID` or `SEARCH` | Opens the window there |
 | `mailroom --new [ADDRESS] [TEXT]` | Opens a new mail. It never sends. A `mailto:` link does the same, and what it says to attach is left out |
 | `mailroom --sync` | One round, and what happened |
+| `mailroom --check-update` | What there is, as JSON |
+| `mailroom --update` | Installs it, and an open window goes on as it |
 
 An agent reads the window as Olo's tree of what it shows (`olo-screen tree`), and clicks there. A mail is a
 picture to the window, so Mailroom adds what is in it: its text, our own buttons, and each link of the

@@ -15,11 +15,16 @@
 # it: no objects copied), else from GitHub (benmyles/olo, that tag
 # alone). Git LFS's files are left out: Mailroom needs none of them.
 #
+# olo-app-update, which finds and installs new versions for this app and
+# four others, is built at the commit below, from $OLO_APP_UPDATE_SRC when
+# set (a local clone), else from GitHub (florisvlasveld/olo-app-update).
+#
 # What it does:
 #   1. Checks the tree out at TAG. Nothing of Olo's is patched.
 #   2. Copies engine/, gmail/ and page/wire/ in as crates/mailroom-engine,
 #      -gmail and -wire, and app/ as apps/mailroom, with their files'
-#      times, so that cargo rebuilds only what changed.
+#      times, so that cargo rebuilds only what changed. And olo-app-update
+#      as apps/olo-app-update.
 #      (The page process itself is built by tools/engine.)
 #   3. Runs `cargo build`, then the tests with --test and clippy with
 #      --clippy, for these alone. With --no-app only the engine and Gmail.
@@ -30,6 +35,8 @@
 # CARGO_BUILD_JOBS says how many compilers run at once (8 unless set).
 # Its last line names the program it built.
 set -euo pipefail
+
+UPDATE=08baceddfb82fa99e394038ab69d0843a60f2d4f
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 TAG="" TREE="" PROFILE=() TEST=0 CLIPPY=0 PACKAGES=(-p mailroom-wire -p mailroom-engine -p mailroom-gmail -p mailroom)
@@ -74,6 +81,23 @@ cp -a "$REPO/engine" "$TREE/crates/mailroom-engine"
 cp -a "$REPO/gmail" "$TREE/crates/mailroom-gmail"
 cp -a "$REPO/page/wire" "$TREE/crates/mailroom-wire"
 cp -a "$REPO/app" "$TREE/apps/mailroom"
+
+# (Copied only when it is another, and then with new times.)
+CRATE="$TREE/.git/olo-app-update" NEW="$TREE/.git/olo-app-update.new"
+if ! git -C "$CRATE" cat-file -e "$UPDATE^{commit}" 2> /dev/null; then
+    say "fetching olo-app-update ${UPDATE:0:9}"
+    rm -rf "$CRATE"
+    git init -q --bare "$CRATE"
+    git -C "$CRATE" fetch -q --depth 1 "${OLO_APP_UPDATE_SRC:-https://github.com/florisvlasveld/olo-app-update}" "$UPDATE"
+fi
+rm -rf "$NEW"
+mkdir "$NEW"
+git -C "$CRATE" archive "$UPDATE" Cargo.toml LICENSE src examples | tar -xm -C "$NEW"
+if ! diff -rq "$NEW" "$TREE/apps/olo-app-update" > /dev/null 2>&1; then
+    rm -rf "$TREE/apps/olo-app-update"
+    mv "$NEW" "$TREE/apps/olo-app-update"
+fi
+rm -rf "$NEW"
 
 export MAILROOM_OLO_TAG=$TAG CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-8}
 # (Smaller and faster to build while working on it; a release has Olo's

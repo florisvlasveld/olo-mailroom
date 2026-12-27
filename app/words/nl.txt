@@ -2085,3 +2085,75 @@ De zijbalk
 
 Mark as read or unread
 Als gelezen of ongelezen markeren
+
+Installing Mailroom {}…
+Mailroom {} installeren…
+
+Mailroom {} is available.
+Mailroom {} is beschikbaar.
+
+What’s New
+Wat is er nieuw
+
+Check for Updates…
+Controleren op updates…
+
+Check for Updates Automatically
+Automatisch controleren op updates
+
+Getting Mailroom {}… {}%
+Mailroom {} ophalen… {}%
+
+Mailroom {} couldn’t be installed: {}. Nothing was changed.
+Mailroom {} kon niet worden geïnstalleerd: {}. Er is niets gewijzigd.
+
+You have the newest Mailroom for your Olo ({}).
+U hebt de nieuwste Mailroom voor uw Olo ({}).
+
+There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
+Er is nog geen Mailroom voor Olo {}. Die van u is gemaakt voor Olo {}.
+
+Mailroom {} is for Olo {}. Your Olo was built from source.
+Mailroom {} is voor Olo {}. Uw Olo is uit de broncode gebouwd.
+
+Asking GitHub…
+GitHub wordt gevraagd…
+
+Mailroom {} is available for Olo {}.
+Mailroom {} is beschikbaar voor Olo {}.
+
+Mailroom {} is ready to install.
+Mailroom {} staat klaar om te installeren.
+
+Install Anyway
+Toch installeren
+
+Mailroom {} is installed. Quit Mailroom and start it again.
+Mailroom {} is geïnstalleerd. Stop Mailroom en start het opnieuw.
+
+Mailroom couldn’t look for a new version: {}.
+Mailroom kon niet naar een nieuwe versie zoeken: {}.
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}
+Om mail te tonen zoals die gemaakt is, heeft de nieuwe Mailroom iets nodig dat niet op deze computer staat. Installeer het eerst in Terminal met: {}
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}
+Om mail te tonen zoals die gemaakt is, heeft de nieuwe Mailroom iets nodig dat niet op deze computer staat: {}
+
+GitHub couldn’t be reached
+GitHub was niet bereikbaar
+
+the download was damaged
+de download was beschadigd
+
+the archive doesn’t hold what it should
+het archief bevat niet wat erin hoort
+
+the new version didn’t start on this computer
+de nieuwe versie startte niet op deze computer
+
+the disk is full
+de schijf is vol
+
+it couldn’t write to {}
+er kon niet in {} worden geschreven

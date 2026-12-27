@@ -2082,3 +2082,75 @@ A barra lateral
 
 Mark as read or unread
 Marcar como lido ou não lido
+
+Installing Mailroom {}…
+Instalando o Mailroom {}…
+
+Mailroom {} is available.
+O Mailroom {} está disponível.
+
+What’s New
+Novidades
+
+Check for Updates…
+Verificar atualizações…
+
+Check for Updates Automatically
+Verificar atualizações automaticamente
+
+Getting Mailroom {}… {}%
+Baixando o Mailroom {}… {}%
+
+Mailroom {} couldn’t be installed: {}. Nothing was changed.
+Não foi possível instalar o Mailroom {}: {}. Nada foi alterado.
+
+You have the newest Mailroom for your Olo ({}).
+Você tem o Mailroom mais recente para o seu Olo ({}).
+
+There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
+Ainda não há um Mailroom para o Olo {}. O seu foi feito para o Olo {}.
+
+Mailroom {} is for Olo {}. Your Olo was built from source.
+O Mailroom {} é para o Olo {}. O seu Olo foi compilado do código-fonte.
+
+Asking GitHub…
+Consultando o GitHub…
+
+Mailroom {} is available for Olo {}.
+O Mailroom {} está disponível para o Olo {}.
+
+Mailroom {} is ready to install.
+O Mailroom {} está pronto para ser instalado.
+
+Install Anyway
+Instalar mesmo assim
+
+Mailroom {} is installed. Quit Mailroom and start it again.
+O Mailroom {} está instalado. Encerre o Mailroom e abra-o de novo.
+
+Mailroom couldn’t look for a new version: {}.
+O Mailroom não conseguiu procurar uma nova versão: {}.
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}
+Para mostrar os e-mails como foram feitos, o novo Mailroom precisa de algo que não está neste computador. Instale antes no Terminal com: {}
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}
+Para mostrar os e-mails como foram feitos, o novo Mailroom precisa de algo que não está neste computador: {}
+
+GitHub couldn’t be reached
+não foi possível acessar o GitHub
+
+the download was damaged
+o download estava danificado
+
+the archive doesn’t hold what it should
+o arquivo não contém o que deveria
+
+the new version didn’t start on this computer
+a nova versão não iniciou neste computador
+
+the disk is full
+o disco está cheio
+
+it couldn’t write to {}
+não foi possível gravar em {}

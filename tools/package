@@ -36,6 +36,11 @@ install -Dm755 "$BIN" "$S/bin/mailroom"
 objcopy --strip-debug "$S/bin/mailroom"
 mkdir -p "$S/lib"
 cp -a "$ENGINE" "$S/lib/mailroom"
+# (An update of an app takes files and folders from an archive, and no links. So the
+# library is one file here, with the name that programs look for.)
+WPE="$S/lib/mailroom/lib/libWPEWebKit-2.0.so.1"
+if [ -L "$WPE" ]; then mv -f "$(readlink -f "$WPE")" "$WPE"; fi
+[ -z "$(find "$S" ! -type f ! -type d)" ] || no "the archive would have a link in it: $(find "$S" ! -type f ! -type d)"
 install -Dm644 "$REPO/data/$ID.desktop" "$S/share/applications/$ID.desktop"
 install -Dm644 "$REPO/data/$ID.svg" "$S/share/icons/hicolor/scalable/apps/$ID.svg"
 install -Dm755 "$REPO/tools/install.sh" "$S/install.sh"

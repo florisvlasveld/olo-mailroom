@@ -12,7 +12,7 @@ stand-in of its own (see tools/desk), so several run at once.
 A wait looks for what should have happened and gives up after its
 deadline. How long something took is never a result.
 """
-import concurrent.futures, contextlib, datetime, importlib.machinery, importlib.util, io, json, os, re, shutil, signal, socket, sqlite3, struct, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request
+import concurrent.futures, contextlib, datetime, hashlib, http.server, importlib.machinery, importlib.util, io, json, os, re, shutil, signal, socket, sqlite3, struct, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -49,7 +49,7 @@ class T:
         self.name, self.d, self.now, self.motion, self.rest = "t-" + name, desk.Desk("t-" + name), now, motion, rest
         r = subprocess.run([HERE / "tools/desk", "start", self.name, size, "--light", "--scale", "2", *start], env={**os.environ, **({"MAILROOM_NOW": now} if now else {})}, capture_output=True, text=True, timeout=90)
         assert r.returncode == 0, r.stdout + r.stderr
-        self.procs = []
+        self.procs, self.more = [], {}
         # (No held keys: on a busy computer a key is let go late, and "the"
         # was typed as "tthe".)
         kept = json.loads(self.ts("ipc", '{"type":"get_settings"}'))["settings"]
@@ -66,7 +66,7 @@ class T:
             e["MAILROOM_MOTION"] = str(self.motion)
         if self.rest:
             e["MAILROOM_REST"] = self.rest
-        return e
+        return e | self.more
 
     def start(self, *args, now=None, exe=None, cut_off=False):
         """`cut_off`: in a network of its own, which leads nowhere."""
@@ -719,6 +719,12 @@ def the_buttons_of_a_mail_do_what_they_say():
     t.wait("it gone from here", lambda: not t.row("Joost Bakker"))
     t.do("go:inbox")
     t.wait("it back", lambda: t.row("Joost Bakker"))
+    # The tick of a group is only drawn under the pointer. Who looks for it by its name finds it.
+    t.ts("move", where()["x"] + 5, where()["y"] + 5)
+    before = len(t.changes())
+    t.press("Button", "Mark All Done: Newsletters")
+    t.wait("the group at Gmail", lambda: any("INBOX" in (body or {}).get("removeLabelIds", []) for _, _, body in t.changes()[before:]))
+    t.wait("the group gone", lambda: not t.row("Newsletters"))
 
 
 @test
@@ -2372,6 +2378,221 @@ def the_row_of_fonts_can_be_hidden():
     t.wait("the row", lambda: has("Hide Fonts") and has("Font", "ComboBox"))
     assert t.settings()["fonts"] is True
     t.wait("the letter kept", t.saved)
+
+
+class Releases:
+    """A stand-in for the place where Mailroom's releases are, and a Mailroom
+    2026.12.25-5 that was installed from there. It has a release 6. A 7 is a
+    prerelease, and an 8 has no checksum."""
+
+    def __init__(self, t, starts=True, more=()):
+        if desk.BIN.name != "debug":
+            raise NotHere("a release can't say that it is another one")
+        self.t, self.asked, top = t, [], t.d.dir / "releases"
+        self.prefix, new = top / "prefix", top / "stage/mailroom"
+        app = "io.github.florisvlasveld.Mailroom"
+        for p in (self.prefix, new):
+            for f in ("bin", "lib/mailroom", "share/applications", "share/icons/hicolor/scalable/apps"):
+                (p / f).mkdir(parents=True)
+            shutil.copy(HERE / f"data/{app}.desktop", p / "share/applications")
+            shutil.copy(HERE / f"data/{app}.svg", p / "share/icons/hicolor/scalable/apps")
+        subprocess.run(["cp", "--reflink=auto", desk.BIN / "mailroom", self.prefix / "bin/mailroom"], check=True)
+        entry = self.prefix / f"share/applications/{app}.desktop"
+        entry.write_text(entry.read_text().replace("Exec=mailroom", f"Exec={self.prefix}/bin/mailroom"))
+        (new / "BUILT-FOR").write_text("Olo v2026.12.25 0\n")
+        (new / "lib/mailroom/new").write_text("the new engine")
+        # (The program again, that says it is the new one.)
+        (new / "bin/mailroom").write_text(f'#!/bin/sh\n[ "$1" != --version ] || {{ echo mailroom 2026.12.25-6; exit {0 if starts else 127}; }}\nMAILROOM_VERSION=2026.12.25-6 exec {desk.BIN / "mailroom"} "$@"\n')
+        os.chmod(new / "bin/mailroom", 0o755)
+        self.files = top / "files"
+        self.files.mkdir()
+        self.archive = self.files / f"mailroom-2026.12.25-6-{os.uname().machine}.tar.zst"
+        subprocess.run(["tar", "--zstd", "-C", top / "stage", "-cf", self.archive, "mailroom"], check=True)
+        all = ["2026.12.25-8", "2026.12.25-7", "2026.12.25-6", *more]
+        for v in all:
+            f = self.files / self.archive.name.replace("2026.12.25-6", v)
+            if f != self.archive:
+                shutil.copy(self.archive, f)
+            if v != "2026.12.25-8":
+                Path(f"{f}.sha256").write_text(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n")
+        repo, asked, files = "florisvlasveld/olo-mailroom", self.asked, self.files
+        class Answers(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                asked.append((self.path, self.headers.get("user-agent"), self.headers.get("authorization")))
+                where, _, name = self.path.rpartition("/")
+                body = None
+                if self.path.startswith(f"/repos/{repo}/releases"):
+                    body = json.dumps([{"tag_name": f"v{v}", "draft": False, "prerelease": v == "2026.12.25-7", "assets": [{"name": f.name} for f in files.iterdir() if f"-{v}-" in f.name]} for v in all]).encode()
+                elif where.startswith(f"/{repo}/releases/download/v") and (files / name).is_file():
+                    body = (files / name).read_bytes()
+                self.send_response(200 if body else 404)
+                self.send_header("Content-Length", str(len(body or b"")))
+                self.end_headers()
+                self.wfile.write(body or b"")
+            def log_message(self, *_):
+                pass
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Answers)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        t.more = {"MAILROOM_UPDATES_FROM": f"http://127.0.0.1:{self.server.server_port}", "MAILROOM_VERSION": "2026.12.25-5"}
+
+    def app(self):
+        self.p = self.t.app(exe=self.prefix / "bin/mailroom")
+        return self.p
+
+    def cli(self, *args):
+        return subprocess.run([self.prefix / "bin/mailroom", *args], env=self.t.env(), capture_output=True, text=True, timeout=30)
+
+    def looks(self):
+        return [who for path, who, _ in self.asked if path.startswith("/repos/")]
+
+    def installed(self):
+        return (self.prefix / "lib/mailroom/new").exists() and (self.prefix / "bin/mailroom").read_bytes()[:2] == b"#!"
+
+    def whole(self):
+        """Nothing of a new one lies there, hidden or not."""
+        return not self.installed() and [f.name for f in (self.prefix / "bin").iterdir()] == ["mailroom"] and [f.name for f in (self.prefix / "lib").iterdir()] == ["mailroom"]
+
+    def runs(self):
+        """The same window's program is the new one."""
+        return b"MAILROOM_VERSION=2026.12.25-6" in Path(f"/proc/{self.p.pid}/environ").read_bytes()
+
+
+OFFER = "Mailroom 2026.12.25-6 is available."
+ASKS = "Check for Updates"
+
+
+@test
+def a_new_mailroom_takes_the_place_of_the_old_one():
+    """It is offered in a line and in the answer to Check for Updates…, and
+    after Install the window goes on as the new one, with the letter that was
+    being written."""
+    t = yield T("updates")
+    r = Releases(t)
+    r.app()
+    main, letter = "Mailroom", "New Mail"
+    t.sees(OFFER)
+    assert r.looks() == ["Mailroom"] and not any(token for _, _, token in r.asked), r.asked
+    t.press("Button", "Later")
+    t.misses(OFFER)
+    t.do("new-mail")
+    t.wait("the letter", lambda: t.d.window(letter) and t.written(letter) is not None)
+    t.click(t.still("its text", lambda: next((n for n in t.nodes(letter) if n["role"] == "TextInput" and n.get("name") in TEXT), None)), letter)
+    t.writes("The oars are in the boathouse.", letter)
+    assert r.whole()
+    t.do("update:look", main)
+    t.sees(OFFER, title=ASKS)
+    t.press("Button", "Install", ASKS)
+    t.wait("the new one", r.runs)
+    assert r.installed()
+    t.wait("the letter in it", lambda: t.d.window(letter) and "The oars are in the boathouse." in (t.written(letter) or ""))
+    t.wait("the window", lambda: t.d.window(main) and t.node("Button", "Focused List", main))
+    t.do("update:look", main)
+    t.sees("You have the newest Mailroom for your Olo (2026.12.25-6).", title=ASKS)
+    assert "2026.12.25-6" not in t.text(main)
+
+
+@test
+def nobody_looks_for_a_new_mailroom_when_it_is_off():
+    t = yield T("updates-off", "--set", '{"updates": false}')
+    r = Releases(t)
+    r.app()
+    time.sleep(1.5)
+    assert not r.asked and OFFER not in t.text()
+    # Asked for by hand it looks. One that came damaged isn't installed.
+    t.do("update:look")
+    t.sees(OFFER, title=ASKS)
+    whole = r.archive.read_bytes()
+    r.archive.write_bytes(whole[:-1] + bytes([whole[-1] ^ 1]))
+    t.press("Button", "Install", ASKS)
+    t.sees("Mailroom 2026.12.25-6 couldn’t be installed: the download was damaged. Nothing was changed.")
+    assert r.whole()
+    r.archive.write_bytes(whole)
+    t.press("Button", "Try Again")
+    t.wait("the new one", r.runs)
+
+
+@test
+def a_new_mailroom_that_does_not_start_replaces_nothing():
+    t = yield T("updates-broken")
+    r = Releases(t, starts=False)
+    r.app()
+    t.press("Button", "Install")
+    t.sees("Mailroom 2026.12.25-6 couldn’t be installed: the new version didn’t start on this computer. Nothing was changed.")
+    assert r.whole()
+    t.press("Button", "Later")
+    t.misses("2026.12.25-6")
+
+
+@test
+def a_new_mailroom_says_what_the_computer_lacks():
+    """Before anything has changed, and Later leaves it so."""
+    t = yield T("updates-lacks")
+    r = Releases(t)
+    t.more["MAILROOM_LACKS"] = "libavif.so.16"
+    r.app()
+    t.press("Button", "Install")
+    t.sees("libavif", title=ASKS)
+    t.sees("Mailroom 2026.12.25-6 is ready to install.", title="Mailroom")
+    assert not r.installed()
+    t.press("Button", "Later", ASKS)
+    t.misses("2026.12.25-6", title="Mailroom")
+    t.wait("nothing left of it", r.whole)
+    t.do("update:look")
+    t.press("Button", "Install", ASKS)
+    t.sees("libavif", title=ASKS)
+    t.press("Button", "Install Anyway", ASKS)
+    t.wait("the new one", r.runs)
+    assert r.installed()
+
+
+@test
+def the_window_tells_of_what_the_service_found():
+    """GitHub is asked once for both, and there is no notification of it."""
+    t = yield T("updates-told", "--set", '{"background": true}')
+    r = Releases(t)
+    t.notifications()
+    t.start("--service", exe=r.prefix / "bin/mailroom")
+    t.wait("a look", r.looks)
+    time.sleep(1)
+    r.app()
+    t.sees(OFFER)
+    assert len(r.looks()) == 1 and "2026.12.25-6" not in json.dumps(t.noted()), r.asked
+
+
+@test
+def an_agent_installs_a_new_mailroom():
+    """`--update` does it from outside, and the open window goes on as it."""
+    t = yield T("updates-cli")
+    r = Releases(t)
+    r.app()
+    there = json.loads(r.cli("--check-update").stdout)
+    assert there["version"] == "2026.12.25-5" and there["offered"]["version"] == "2026.12.25-6" and r.whole(), there
+    done = r.cli("--update")
+    assert done.returncode == 0 and json.loads(done.stdout)["installed"] and r.installed(), done
+    t.wait("the new one", r.runs)
+    t.wait("the window", lambda: t.d.window() and t.node("Button", "Focused List"))
+
+
+@test
+def a_mailroom_for_a_newer_olo_is_told_of_once():
+    """Beside an Olo that was built from source: nobody but the person knows
+    whether it goes with that one."""
+    t = yield T("updates-newer")
+    r = Releases(t, more=["2026.12.30-1"])
+    t.more["MAILROOM_VERSION"] = "2026.12.25-6"
+    if json.loads(r.cli("--check-update").stdout)["olo"]:
+        raise NotHere("the Olo here is a release")
+    p = r.app()
+    newer = "Mailroom 2026.12.30-1 is available for Olo 2026.12.30."
+    t.sees(newer)
+    assert not t.node("Button", "Install")
+    t.press("Button", "OK")
+    t.misses(newer)
+    t.do("quit")
+    t.wait("its end", lambda: p.poll() is not None)
+    r.app()
+    time.sleep(1.5)
+    assert newer not in t.text()
 
 
 @test

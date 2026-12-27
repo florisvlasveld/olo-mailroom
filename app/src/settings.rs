@@ -150,6 +150,8 @@ pub struct Settings {
     /// Mailroom looks, when it opens, whether email links open in it, and
     /// offers that when they don't.
     pub ask_links: bool,
+    /// Mailroom looks for new versions of itself once a day.
+    pub updates: bool,
     /// The person has seen the page with the accounts.
     pub welcomed: bool,
     /// The parts of the sidebar that are folded.
@@ -192,6 +194,7 @@ impl Default for Settings {
             quiet_groups: Vec::new(),
             quiet_accounts: Vec::new(),
             ask_links: true,
+            updates: true,
             welcomed: false,
             folded: vec!["more".into()],
             undo_send: 10,

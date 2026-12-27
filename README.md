@@ -40,11 +40,24 @@ Each Mailroom release is built for one Olo release. Install the one for the Olo 
 3. Start Mailroom from Deskbar's Olo menu, under Other Applications, or run `mailroom` in
    Terminal.
 
-When you upgrade Olo, install the Mailroom built for the new release. A Mailroom built for
-an older Olo may not work with a newer one.
+### New versions
 
-**Install new releases of Mailroom soon.** It brings its own browser engine, WPE WebKit.
-Your system's updates don't reach that one, so a fault in it is mended by a new Mailroom.
+Once a day Mailroom looks whether there is a newer one for your Olo, and says so at the foot
+of its window. Install puts it in place, and the window goes on where it was, with the mail
+you were writing. Nothing is installed without that click. Mail ▸ Check for Updates… looks at
+once, and Check for Updates Automatically turns the daily look off. [What’s new](NEWS.md)
+lists the changes.
+
+**Install new versions soon.** Mailroom brings its own browser engine, WPE WebKit. Your
+system's updates don't reach that one, so a fault in it is mended by a new Mailroom.
+
+When you upgrade Olo, you need the Mailroom built for the new release: one built for an older
+Olo may not work with a newer one. Mailroom sees that Olo was upgraded and offers the right
+one once it is there, usually within a day. If it doesn't open any more, run
+`mailroom --update`, or install it as above. An Olo that you built from source doesn't say
+which release it is. Mailroom then offers what is newer for the Olo it was built for itself,
+and tells you once of each version for a newer Olo. A Mailroom that you built from source
+never looks.
 
 ### Your accounts
 
@@ -123,6 +136,8 @@ mailroom --print "from:mona has:attachment"   a search, as Gmail reads it
 mailroom --show starred             opens a mail or a place
 mailroom --new mona@example.com "Hi Mona,"   begins a mail; you send it yourself
 mailroom --sync                     talks with Gmail once
+mailroom --check-update             asks GitHub for a newer Mailroom, as JSON
+mailroom --update                   the same, and installs it
 ```
 
 `mailroom --help` has the rest.
@@ -153,6 +168,11 @@ mailroom --sync                     talks with Gmail once
   in a mail runs. Mailroom itself fetches the pictures you ask for, without cookies and without
   saying who you are. The server that has them sees your internet address.
 - Unsubscribe sends one request to the list, or prepares a mail that you send yourself.
+- To look for a new version, Mailroom asks GitHub for its public list of releases. GitHub
+  sees that a computer with your internet address has Mailroom, and nothing about you or your
+  mail. Mail ▸ Check for Updates Automatically turns that off. When you click Install, the new
+  version comes from GitHub too. Mailroom checks that it arrived whole, and that it starts here,
+  before it replaces anything.
 - Nothing else goes to anyone but Google. Mailroom counts nothing and reports nothing.
 
 ## Uninstall

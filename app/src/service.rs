@@ -41,6 +41,7 @@ use crate::{
     lay::Id,
     marks,
     settings::{self, Settings},
+    update,
     words::{self, count, w},
 };
 
@@ -423,6 +424,11 @@ pub fn run() -> ExitCode {
             }
             let waits = hub().wait(|desk| desk.stores.iter().flat_map(|(_, s)| waiting(s)).map(|h| h.1).min()).flatten();
             next = gathers.into_iter().chain(waits).min();
+        }
+        // A new Mailroom, which a window tells of. (On a round that is made
+        // anyway.)
+        if let Some(u) = update::updates().filter(|u| set.updates && u.wait().is_zero()) {
+            _ = std::thread::Builder::new().name("mailroom-update".into()).spawn(|| u.wake(true));
         }
         // (The clock may be a test's: the alarm goes by the real one.)
         let real = jiff::Timestamp::now().as_second() - seconds();

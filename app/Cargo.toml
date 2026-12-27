@@ -17,6 +17,7 @@ mailroom-gmail = { path = "../../crates/mailroom-gmail" }
 mailroom-wire = { path = "../../crates/mailroom-wire" }
 olo-crash.workspace = true
 olo-kit.workspace = true
+olo-app-update = { path = "../olo-app-update" }
 olo-net.workspace = true
 olo-print = { workspace = true, features = ["kit"] }
 olo-sync.workspace = true

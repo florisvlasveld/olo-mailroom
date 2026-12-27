@@ -24,7 +24,9 @@ use crate::{
     marks::{self, Mark},
     more, outbox, reader,
     settings::{List, Side},
-    side, welcome,
+    side,
+    update::{Doing, Offer},
+    welcome,
     win::{BESIDE, FULL, MAIL, Main, Msg, STRIP, Spot},
     words::{self, count, figure, w},
 };
@@ -514,6 +516,11 @@ fn state_line(v: &Main) -> Option<Foot> {
     if let Some((a, (said, act))) = b.accounts.iter().filter(|a| a.allowed).find_map(|a| wrong(a).map(|f| (a, f))) {
         return Some((of(a, said), act.into_iter().collect()));
     }
+    // (What follows can stay for good. Who leaves it standing hears of a new
+    // version all the same.)
+    if let Some(l) = update_line(v) {
+        return Some(l);
+    }
     // (A build that stays so has nothing to turn off.)
     if mailroom_gmail::stays_read_only() {
         return Some((w("This version only reads. Nothing changes at Gmail.").into(), Vec::new()));
@@ -535,6 +542,29 @@ fn state_line(v: &Main) -> Option<Foot> {
     Some((said, vec![(w("Use Mailroom"), "mail-links".into()), (w("Not Now"), "mail-links-later".into()), (w("Don’t Ask Again"), "ask-links:no".into())]))
 }
 
+/// A new version of Mailroom, and how far it is. What there is needs room for
+/// its buttons; what happens is told in any window.
+fn update_line(v: &Main) -> Option<Foot> {
+    let of = |word: &'static str, command: &str| (w(word), command.to_owned());
+    Some(match &v.doing {
+        Doing::Asks => (w("Asking GitHub…").into(), vec![of("Stop", "update:stop")]),
+        Doing::Gets(r, part) => (say!("Getting Mailroom {}… {}%", r, part), vec![of("Stop", "update:stop")]),
+        Doing::Installs(r) => (say!("Installing Mailroom {}…", r), Vec::new()),
+        Doing::Waits(r) => (say!("Mailroom {} is ready to install.", r), Vec::new()),
+        Doing::Installed(r) => (say!("Mailroom {} is installed. Quit Mailroom and start it again.", r), Vec::new()),
+        Doing::Failed(r, why) => (say!("Mailroom {} couldn’t be installed: {}. Nothing was changed.", r, why), vec![of("Try Again", "update:install"), of("Later", "update:later")]),
+        Doing::Nothing if v.wide < OFFER => return None,
+        Doing::Nothing => match v.update? {
+            // (Where its installer didn't put it, the person knows how it came there.)
+            Offer::New(r) => {
+                let get = v.can_update.then(|| of("Install", "update:install"));
+                (say!("Mailroom {} is available.", r), get.into_iter().chain([of("What’s New", "update:news"), of("Later", "update:later")]).collect())
+            }
+            Offer::NewerOlo(r) => (say!("Mailroom {} is available for Olo {}.", r, r.olo), vec![of("What’s New", "update:news"), of("OK", "update:seen")]),
+        },
+    })
+}
+
 fn foot_line(f: Foot, cx: &mut Cx<Main>) -> Element {
     let line = canvas(|g, b| {
         let p = theme::palette();
@@ -547,7 +577,7 @@ fn foot_line(f: Foot, cx: &mut Cx<Main>) -> Element {
     let mut row = div().relative().w_full().h(px(FOOT)).flex_shrink_0().px(px(m::WINDOW_INSET)).flex().flex_row().items_center().gap(px(m::SPACING)).child(line);
     row = row.child(div().flex_1().min_w_0().child(quiet(f.0).cut(true)));
     for (word, command) in f.1 {
-        let id = format!("state-{}", command.split(':').next().unwrap_or_default());
+        let id = format!("state-{command}");
         row = row.child(Button::new(word).id(id).small().beside(style::PLAIN_SIZE).on_click(does_that(cx, command)));
     }
     row.into_element()

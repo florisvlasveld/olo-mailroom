@@ -2085,3 +2085,75 @@ Die Seitenleiste
 
 Mark as read or unread
 Als gelesen oder ungelesen markieren
+
+Installing Mailroom {}…
+Mailroom {} wird installiert …
+
+Mailroom {} is available.
+Mailroom {} ist verfügbar.
+
+What’s New
+Neuigkeiten
+
+Check for Updates…
+Nach Updates suchen …
+
+Check for Updates Automatically
+Automatisch nach Updates suchen
+
+Getting Mailroom {}… {}%
+Mailroom {} wird geladen … {} %
+
+Mailroom {} couldn’t be installed: {}. Nothing was changed.
+Mailroom {} konnte nicht installiert werden: {}. Es wurde nichts geändert.
+
+You have the newest Mailroom for your Olo ({}).
+Sie haben das neueste Mailroom für Ihr Olo ({}).
+
+There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
+Für Olo {} gibt es noch kein Mailroom. Ihres wurde für Olo {} gemacht.
+
+Mailroom {} is for Olo {}. Your Olo was built from source.
+Mailroom {} ist für Olo {}. Ihr Olo wurde aus dem Quelltext gebaut.
+
+Asking GitHub…
+GitHub wird gefragt …
+
+Mailroom {} is available for Olo {}.
+Mailroom {} ist für Olo {} verfügbar.
+
+Mailroom {} is ready to install.
+Mailroom {} ist zur Installation bereit.
+
+Install Anyway
+Trotzdem installieren
+
+Mailroom {} is installed. Quit Mailroom and start it again.
+Mailroom {} ist installiert. Beenden Sie Mailroom und starten Sie es neu.
+
+Mailroom couldn’t look for a new version: {}.
+Mailroom konnte nicht nach einer neuen Version suchen: {}.
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}
+Um E-Mails so zu zeigen, wie sie gestaltet wurden, braucht das neue Mailroom etwas, das auf diesem Computer fehlt. Installieren Sie es zuerst im Terminal mit: {}
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}
+Um E-Mails so zu zeigen, wie sie gestaltet wurden, braucht das neue Mailroom etwas, das auf diesem Computer fehlt: {}
+
+GitHub couldn’t be reached
+GitHub war nicht erreichbar
+
+the download was damaged
+der Download war beschädigt
+
+the archive doesn’t hold what it should
+das Archiv enthält nicht, was es soll
+
+the new version didn’t start on this computer
+die neue Version ist auf diesem Computer nicht gestartet
+
+the disk is full
+die Festplatte ist voll
+
+it couldn’t write to {}
+in {} konnte nicht geschrieben werden

@@ -41,6 +41,11 @@ pub const HELP: &str = "Mailroom, a mail client for Gmail
                               rest follows while Mailroom runs
   mailroom --service          checks for mail and tells of it without a window
   mailroom --engine           draws a mail that nobody sees, and says with what
+  mailroom --lacks            says what the engine needs and this computer
+                              doesn’t have, and nothing when it has all of it
+  mailroom --check-update     asks GitHub for a newer Mailroom, and prints as
+                              JSON what there is
+  mailroom --update           installs it, and an open window goes on as it
 
 Neither Google nor the makers of Olo made this app.
 ";

@@ -95,7 +95,7 @@ impl Engine {
 }
 
 /// Where the engine is: beside the program, or where `MAILROOM_ENGINE` says.
-fn engine() -> io::Result<PathBuf> {
+pub fn engine() -> io::Result<PathBuf> {
     let here = match std::env::var_os("MAILROOM_ENGINE") {
         Some(p) => PathBuf::from(p),
         None => std::env::current_exe()?.parent().and_then(Path::parent).map(|p| p.join("lib/mailroom")).unwrap_or_default(),

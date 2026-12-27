@@ -48,7 +48,7 @@ use crate::{
     side,
     single::{self, Keys},
     sizes::{self, Spacing, sized},
-    view, welcome,
+    update, view, welcome,
     words::{count, figure, w},
 };
 
@@ -93,6 +93,7 @@ pub enum Msg {
     Service(bool),
     /// Where email links open, and why that couldn't be changed.
     Links(mailto::Opens, Option<String>),
+    Update(update::Told),
     /// The mail that a launch asked for, by the provider's ID.
     Show(At, Option<Id>),
     /// From the field for commands and search.
@@ -154,6 +155,16 @@ pub struct Main {
     pub service: Option<bool>,
     /// Where email links open.
     pub links: mailto::Opens,
+    /// What there is of new versions of Mailroom, and what it does with it.
+    pub update: Option<update::Offer>,
+    pub doing: update::Doing,
+    /// It is where its installer put it.
+    pub can_update: bool,
+    /// What Check for Updates… found.
+    asked_update: Option<update::Release>,
+    stops_update: update::Stop,
+    /// It waits for an answer. Dropped, it is gone.
+    ready: Option<update::Prepared>,
     /// The person doesn't want to choose that now.
     pub not_now: bool,
     pub wide: f32,
@@ -267,6 +278,12 @@ impl Main {
             running: hub().running(),
             service: None,
             links: mailto::Opens::default(),
+            update: None,
+            doing: update::Doing::default(),
+            can_update: false,
+            asked_update: None,
+            stops_update: update::Stop::default(),
+            ready: None,
             not_now: false,
             wide: SIZE.0,
             scale: cx.scale_factor(),
@@ -327,6 +344,7 @@ impl Main {
         if v.settings.ask_links {
             v.look_for_links(false, cx);
         }
+        v.look_for_update(cx);
         v.tick(cx);
         v
     }
@@ -859,6 +877,143 @@ impl Main {
         });
     }
 
+    /// Something about new versions, off the window's thread: it reads files
+    /// or waits for the network.
+    fn with_updates(&self, cx: &mut Cx<Self>, does: impl FnOnce(&'static update::Updates, &dyn Fn(update::Told)) + Send + 'static) {
+        let (Some(u), messenger) = (update::updates(), cx.messenger()) else { return };
+        _ = std::thread::Builder::new().name("mailroom-update".into()).spawn(move || does(u, &|t| _ = messenger.send(Msg::Update(t))));
+    }
+
+    /// What there is of new versions. It asks GitHub when it is time to; the
+    /// service does so too, and either reads what the other found.
+    fn look_for_update(&mut self, cx: &mut Cx<Self>) {
+        let automatic = self.settings.updates;
+        self.with_updates(cx, move |u, tell| {
+            u.wake(automatic);
+            update::offer(u, || (), tell);
+        });
+    }
+
+    fn updates(&mut self, what: &str, cx: &mut Cx<Self>) -> bool {
+        use update::{Doing, Offer, Told};
+        let Some(u) = update::updates() else { return false };
+        let free = matches!(self.doing, Doing::Nothing | Doing::Failed(..));
+        // (Which one the line is about, or else the alert.)
+        let there = match (&self.doing, &self.update) {
+            (Doing::Failed(r, _), _) | (_, Some(Offer::New(r) | Offer::NewerOlo(r))) => Some(*r),
+            _ => self.asked_update,
+        };
+        let seen = |v: &mut Self, r, cx: &mut Cx<Self>| {
+            v.update = None;
+            v.with_updates(cx, move |u, tell| update::offer(u, || u.tell(r), tell));
+        };
+        match (what, there) {
+            ("look", _) if free => {
+                (self.doing, self.stops_update) = (Doing::Asks, update::Stop::default());
+                let stop = self.stops_update.clone();
+                self.with_updates(cx, move |u, tell| {
+                    let answer = u.ask(&stop);
+                    update::offer(u, || (), tell);
+                    tell(Told::Answer(answer));
+                });
+            }
+            ("automatic", _) => {
+                self.change(|s| s.updates ^= true);
+                self.look_for_update(cx);
+            }
+            ("later", _) => {
+                (self.update, self.doing) = (None, Doing::Nothing);
+                self.with_updates(cx, |u, tell| update::offer(u, || u.later(), tell));
+            }
+            ("seen", Some(r)) => seen(self, r, cx),
+            ("stop", _) => self.stops_update.stop(),
+            ("news", Some(r)) => {
+                crate::apps::open_page(&u.page(r));
+                if matches!(self.update, Some(Offer::NewerOlo(_))) {
+                    seen(self, r, cx);
+                }
+            }
+            ("install", Some(r)) if free && self.can_update => {
+                (self.doing, self.stops_update) = (Doing::Gets(r, 0), update::Stop::default());
+                let stop = self.stops_update.clone();
+                self.with_updates(cx, move |u, tell| update::install(u, r, &stop, tell));
+            }
+            // It waited for the answer about what the computer lacks.
+            ("place", _) => {
+                let Some(ready) = self.ready.take() else { return false };
+                self.doing = Doing::Installs(ready.release());
+                self.with_updates(cx, move |_, tell| tell(update::place(ready)));
+            }
+            _ => return false,
+        }
+        cx.invalidate();
+        true
+    }
+
+    fn update_told(&mut self, told: update::Told, cx: &mut Cx<Self>) {
+        use update::{Answer, Doing, Told};
+        match told {
+            // (Turned off, only the answer to the person's own question tells of it.)
+            Told::Offer(offer, can) => (self.update, self.can_update) = (offer.filter(|_| self.settings.updates), can),
+            Told::Doing(doing) => self.doing = doing,
+            Told::Placed(r) => {
+                // The window goes on as the new one, with all that is open.
+                self.doing = Doing::Installed(r);
+                if update::restarts() {
+                    update::restart();
+                }
+            }
+            Told::Ready(ready, lacks) => {
+                self.doing = Doing::Waits(ready.release());
+                self.ready = Some(ready);
+                let said = match &lacks.command {
+                    Some(c) => say!("To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}", c),
+                    None => say!("To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}", lacks.what.join(", ")),
+                };
+                self.update_alert(&said, &[("Install Anyway", "place"), ("Later", "later")], cx);
+            }
+            Told::Answer(answer) => {
+                if self.doing == Doing::Asks {
+                    self.doing = Doing::Nothing;
+                }
+                let own = update::updates().map(update::Updates::own);
+                let news = |r: &update::Release| say!("Mailroom {} is available.", r);
+                self.asked_update = if let Ok(Answer::New(r) | Answer::Beyond(r)) = &answer { Some(*r) } else { None };
+                match (&answer, own) {
+                    (Ok(Answer::New(r)), _) if self.can_update => self.update_alert(&news(r), &[("Later", "later"), ("What’s New", "news"), ("Install", "install")], cx),
+                    (Ok(Answer::New(r)), _) => self.update_alert(&news(r), &[("Later", "later"), ("What’s New", "news")], cx),
+                    (Ok(Answer::Newest), Some(own)) => self.update_alert(&say!("You have the newest Mailroom for your Olo ({}).", own), &[("OK", "")], cx),
+                    (Ok(Answer::NotYet(olo)), Some(own)) => self.update_alert(&say!("There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.", olo, own.olo), &[("OK", "")], cx),
+                    (Ok(Answer::Beyond(r)), _) => self.update_alert(&say!("Mailroom {} is for Olo {}. Your Olo was built from source.", r, r.olo), &[("What’s New", "news"), ("OK", "seen")], cx),
+                    (Err(e), _) => {
+                        // (Nothing is said to who stopped it.)
+                        if let Some(why) = update::why(e) {
+                            self.update_alert(&say!("Mailroom couldn’t look for a new version: {}.", why), &[("OK", "")], cx);
+                        }
+                    }
+                    (_, None) => {}
+                }
+            }
+        }
+        cx.invalidate();
+    }
+
+    /// The buttons with what each does; the last is the one that Return
+    /// presses. Closed without one of them, it is Later where there is one.
+    fn update_alert(&self, said: &str, does: &'static [(&'static str, &'static str)], cx: &mut Cx<Self>) {
+        let (doer, words) = (cx.doer(), does.iter().map(|d| w(d.0)).collect::<Vec<_>>());
+        olo_kit::widgets::open_alert(cx, &w("Check for Updates"), "info", said, &words.iter().map(|x| x.as_ref()).collect::<Vec<&str>>(), move |n, _| {
+            let what = n.and_then(|n| does.get(n)).map_or(if does.iter().any(|d| d.1 == "later") { "later" } else { "" }, |d| d.1);
+            _ = doer.run(move |v: &mut Main, cx| {
+                // (An answer of Later gives up what lies ready.)
+                if what == "later" {
+                    v.ready = None;
+                }
+                v.updates(what, cx);
+            });
+        });
+    }
+
     /// Looks where email links open. `ours`: in Mailroom, from now on.
     fn look_for_links(&mut self, ours: bool, cx: &mut Cx<Self>) {
         let messenger = cx.messenger();
@@ -1283,6 +1438,7 @@ impl Main {
                 | "name-account"
                 | "background"
                 | "mail-links"
+                | "update"
                 | "mail-links-later"
                 | "ask-links"
                 | "notify"
@@ -1622,6 +1778,7 @@ impl Main {
                 true
             }
             "notify" => self.change(|s| s.notify ^= true),
+            "update" => self.updates(rest, cx),
             "mail-links" => {
                 self.look_for_links(true, cx);
                 true
@@ -1783,7 +1940,17 @@ impl Main {
             .item(w("Check When Mailroom Opens"), "ask-links")
             .english("Check When Mailroom Opens")
             .checked(s.ask_links);
-        let file = write_items(first_items(Menu::new(w("Mail"))).item(w("Single Keys…"), "keys").english("Single Keys…").separator())
+        let mut first = about_item(Menu::new(w("Mail")));
+        // (One that was built from source never looks.)
+        if update::updates().is_some() {
+            first = first
+                .item(w("Check for Updates…"), "update:look")
+                .english("Check for Updates…")
+                .item(w("Check for Updates Automatically"), "update:automatic")
+                .english("Check for Updates Automatically")
+                .checked(s.updates);
+        }
+        let file = write_items(shortcuts_item(first).item(w("Single Keys…"), "keys").english("Single Keys…").separator())
             .separator()
             .item(w("Check Now"), "sync")
             .english("Check Now")
@@ -2101,7 +2268,15 @@ pub fn alt(key: &str) -> Shortcut {
 /// What every window's first menu begins with. (`Menu::app_items` names an
 /// app that isn't one of Olo's by its ID.)
 pub fn first_items(menu: Menu) -> Menu {
-    menu.item(say!("About {}", "Mailroom"), ABOUT).english("About Mailroom").separator().item(w("Keyboard Shortcuts…"), SHORTCUTS).english("Keyboard Shortcuts…")
+    shortcuts_item(about_item(menu))
+}
+
+fn about_item(menu: Menu) -> Menu {
+    menu.item(say!("About {}", "Mailroom"), ABOUT).english("About Mailroom")
+}
+
+fn shortcuts_item(menu: Menu) -> Menu {
+    menu.separator().item(w("Keyboard Shortcuts…"), SHORTCUTS).english("Keyboard Shortcuts…")
 }
 
 /// What begins a letter, and what goes into one. In every window.
@@ -2612,6 +2787,7 @@ impl View for Main {
                 }
             }
             Msg::Service(on) => self.service = Some(on),
+            Msg::Update(told) => self.update_told(told, cx),
             Msg::Links(opens, trouble) => {
                 self.links = opens;
                 if let Some(why) = trouble {
@@ -2671,6 +2847,7 @@ impl View for Main {
             if self.at.is_inbox() {
                 crate::service::seen_all();
             }
+            self.look_for_update(cx);
             // (Back from Preferences, maybe, where it can be chosen too.)
             if matches!(self.links, mailto::Opens::Elsewhere(_)) && self.settings.ask_links && !self.not_now {
                 self.look_for_links(false, cx);

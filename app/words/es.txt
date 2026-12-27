@@ -2088,3 +2088,75 @@ La barra lateral
 
 Mark as read or unread
 Marcar como leído o no leído
+
+Installing Mailroom {}…
+Instalando Mailroom {}…
+
+Mailroom {} is available.
+Mailroom {} está disponible.
+
+What’s New
+Novedades
+
+Check for Updates…
+Buscar actualizaciones…
+
+Check for Updates Automatically
+Buscar actualizaciones automáticamente
+
+Getting Mailroom {}… {}%
+Descargando Mailroom {}… {} %
+
+Mailroom {} couldn’t be installed: {}. Nothing was changed.
+No se pudo instalar Mailroom {}: {}. No se ha cambiado nada.
+
+You have the newest Mailroom for your Olo ({}).
+Tienes el Mailroom más reciente para tu Olo ({}).
+
+There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
+Todavía no hay un Mailroom para Olo {}. El que tienes se hizo para Olo {}.
+
+Mailroom {} is for Olo {}. Your Olo was built from source.
+Mailroom {} es para Olo {}. Tu Olo se compiló desde el código fuente.
+
+Asking GitHub…
+Preguntando a GitHub…
+
+Mailroom {} is available for Olo {}.
+Mailroom {} está disponible para Olo {}.
+
+Mailroom {} is ready to install.
+Mailroom {} está listo para instalarse.
+
+Install Anyway
+Instalar de todos modos
+
+Mailroom {} is installed. Quit Mailroom and start it again.
+Mailroom {} está instalado. Cierra Mailroom y ábrelo de nuevo.
+
+Mailroom couldn’t look for a new version: {}.
+Mailroom no pudo buscar una versión nueva: {}.
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}
+Para mostrar los correos tal como se hicieron, el nuevo Mailroom necesita algo que no está en este ordenador. Instálalo antes en Terminal con: {}
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}
+Para mostrar los correos tal como se hicieron, el nuevo Mailroom necesita algo que no está en este ordenador: {}
+
+GitHub couldn’t be reached
+no se pudo contactar con GitHub
+
+the download was damaged
+la descarga estaba dañada
+
+the archive doesn’t hold what it should
+el archivo no contiene lo que debería
+
+the new version didn’t start on this computer
+la nueva versión no se inició en este ordenador
+
+the disk is full
+el disco está lleno
+
+it couldn’t write to {}
+no se pudo escribir en {}

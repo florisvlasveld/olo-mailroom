@@ -20,6 +20,9 @@ The app, inside a checkout of an Olo release:
 OLO_SRC=~/Projects/olo tools/build v2026.12.25 --test --clippy
 ```
 
+`tools/build` fetches `olo-app-update`, which finds and installs new versions, at the commit that it names
+(`UPDATE`). With `OLO_APP_UPDATE_SRC` it takes a clone on this computer.
+
 `tools/engine page` takes a cargo command too: `tools/engine page clippy --workspace -- -D warnings`.
 
 `mailroom-page` is a Cargo project of its own (`page/`). It is built in the container, where the
@@ -111,6 +114,11 @@ everything move twenty times slower, `MAILROOM_ONLY_LABEL=ID` lets changes throu
 label only (with `MAILROOM_ONLY_LATER=yes` only snoozing, setting aside and Done of it), and
 `MAILROOM_READ_ONLY=1` while building makes a program that begins read-only. With
 `MAILROOM_READ_ONLY=always` it can't be turned off either.
+
+A debug build says that it is a release with `MAILROOM_VERSION=2026.12.25-5`, and then looks for new ones at
+`MAILROOM_UPDATES_FROM`, never at GitHub. `MAILROOM_LACKS=libavif.so.16` makes the computer lack something.
+The class `Releases` in `tools/app-test` has such a place, and a Mailroom that was installed from it. A
+release build does none of this, so GitHub leaves those tests out.
 
 `tools/app-test` runs the whole program on such desktops, several at once. After each test it looks
 for a token in the log, the copy and the settings. A test that has to do with time or the keyboard
@@ -236,6 +244,9 @@ their English words in the other languages. A test types each example as it stan
 archive of a release. `ci/install-test` installs one in an empty Fedora and lets the engine draw a
 mail there. `.github/workflows/build.yml` does the same for each Olo release, on both kinds of
 computer, after every test of the windows passed on Olo's own published programs.
+
+The top part of `NEWS.md` stands at the top of each release, where What’s New in Mailroom leads. Write it
+before you publish one.
 
 Olo's kit changes between releases. Mailroom builds for v2026.12.23 and v2026.12.25, and `app/build.rs`
 looks in the kit's source for what only a newer one has.

@@ -59,7 +59,7 @@ colour of the account, and is left out with one account.
 | --- | --- |
 | Click | Shows the mail beside it |
 | Double-click, or ⌘O | Opens it in a window of its own |
-| Point at a row | Done, Priority, Mark as Read, Star, Set Aside and Snooze, over the time. Each says what it does and its single key. The key itself goes to the mail that is chosen |
+| Point at a row | Done, Priority, Mark as Read, Star, Set Aside and Snooze, over the time. Each says what it does and its single key. The key itself goes to the mail that is chosen. The one under the pointer has a ground of its own, and a star or a bolt is an outline until it is on |
 | ⌘-click, ⇧-click, or X | Selects several. The mail makes room for “4 selected” and what you can do. J and K go on and keep what is selected |
 | Drag | To a label or a mailbox, or into Tickbox as a task |
 | Right click | What is done often with this conversation, and the rest in Sender ▸ and More ▸ (section 13) |
@@ -137,8 +137,8 @@ all, a “+2” says how many more there are. The label whose list you look at i
 label in the sidebar has Show in the List, and View ▸ Labels in the List has all that occur in the list you
 see. A label that you hid in Gmail's own message list isn't there at the start.
 
-Each mailbox and account remembers its own list. The tick beside a day or a group marks all
-of it done, and ⌘Z brings it all back.
+Each mailbox and account remembers its own list. The tick beside a day or a group, there while
+you point at it, marks all of it done, and ⌘Z brings it all back.
 
 **Groups.** Mail is sorted by rules that you can read, without AI. The first that applies
 wins:
@@ -472,9 +472,34 @@ One line at the foot of the window, 30 high, only while it applies.
 | Gmail refuses a change | What it was and why, with Try Again and Discard Change |
 | Mail refused | “Not sent: Quote for the signs.” with Show |
 | It isn't sure whether a mail went | “Did this go? Quote for the signs.” with Check, never a second mail by itself |
+| A new version | See below |
 | Read-only | “Read-only. Changes are off.” with Turn Off…, which asks first. For one account its name stands before it |
 
 A mail that can't be drawn shows its plain text, with Try Again.
+
+### New versions
+
+Once a day Mailroom looks for a newer one, and there is no notification of it: the line waits until the
+window is open. It comes before Read-only and the offer for email links, because those can stay for good.
+
+| State | Line |
+| --- | --- |
+| There is one | “Mailroom 2026.12.25-7 is available.” with Install, What’s New and Later. Later is until the next day |
+| There is one for a newer Olo, and this Olo was built from source | “Mailroom 2026.12.30-1 is available for Olo 2026.12.30.” with What’s New and OK, once for each version |
+| It looks, because someone asked | “Asking GitHub…” with Stop |
+| It comes | “Getting Mailroom 2026.12.25-7… 40%” with Stop, then “Installing Mailroom 2026.12.25-7…” |
+| It is there | The window goes on as the new one. Where it can't: “Mailroom 2026.12.25-7 is installed. Quit Mailroom and start it again.” |
+| It didn't work | “Mailroom 2026.12.25-7 couldn’t be installed: the disk is full. Nothing was changed.” with Try Again and Later |
+
+What is available isn't told in a window narrower than 560. The rest is, cut short.
+
+Mail ▸ Check for Updates… looks at once and answers in a note, also when there is nothing new or GitHub
+can't be reached. Check for Updates Automatically, below it, is the switch. A Mailroom that was built from source has
+neither. One that its installer didn't put there has no Install.
+
+When the new version's engine needs something that this computer lacks, a note says what, with the command
+that installs it, before anything has changed. Install Anyway goes on without it: mail then shows as plain text.
+Later leaves everything as it was, and is what Return does.
 
 ## 12. Undo
 
@@ -484,7 +509,7 @@ for 30 days. Only Trash itself has Delete Forever, which asks first.
 
 ## 13. Menus and keys
 
-- **Mail**: About Mailroom, Keyboard Shortcuts…, Single Keys…, New Mail ⌘N, Check Now ⇧⌘N, Accounts…,
+- **Mail**: About Mailroom, Check for Updates…, Check for Updates Automatically, Keyboard Shortcuts…, Single Keys…, New Mail ⌘N, Check Now ⇧⌘N, Accounts…,
   Signatures…, Templates…, Notifications…, Filters…, New Senders ▸, New Mail from Anywhere
   ▸, Email Links ▸, Read-only, Close ⌘W, Quit ⌘Q
 - **Edit**: Undo ⌘Z, Redo ⇧⌘Z, Cut, Copy, Copy as Markdown ⌥⌘C, Paste, Paste Without Look ⇧⌘V, Select All

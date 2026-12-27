@@ -2122,3 +2122,75 @@ The sidebar
 
 Mark as read or unread
 Отметить как прочитанное или непрочитанное
+
+Installing Mailroom {}…
+Установка Mailroom {}…
+
+Mailroom {} is available.
+Доступен Mailroom {}.
+
+What’s New
+Что нового
+
+Check for Updates…
+Проверить обновления…
+
+Check for Updates Automatically
+Проверять обновления автоматически
+
+Getting Mailroom {}… {}%
+Загрузка Mailroom {}… {} %
+
+Mailroom {} couldn’t be installed: {}. Nothing was changed.
+Не удалось установить Mailroom {}: {}. Ничего не изменено.
+
+You have the newest Mailroom for your Olo ({}).
+У вас самый новый Mailroom для вашего Olo ({}).
+
+There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
+Для Olo {} ещё нет Mailroom. Ваш сделан для Olo {}.
+
+Mailroom {} is for Olo {}. Your Olo was built from source.
+Mailroom {} предназначен для Olo {}. Ваш Olo собран из исходного кода.
+
+Asking GitHub…
+Запрос к GitHub…
+
+Mailroom {} is available for Olo {}.
+Доступен Mailroom {} для Olo {}.
+
+Mailroom {} is ready to install.
+Mailroom {} готов к установке.
+
+Install Anyway
+Всё равно установить
+
+Mailroom {} is installed. Quit Mailroom and start it again.
+Mailroom {} установлен. Завершите Mailroom и запустите его снова.
+
+Mailroom couldn’t look for a new version: {}.
+Не удалось проверить, есть ли новая версия Mailroom: {}.
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}
+Чтобы показывать письма в исходном виде, новому Mailroom нужно то, чего нет на этом компьютере. Сначала установите это в Терминале: {}
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}
+Чтобы показывать письма в исходном виде, новому Mailroom нужно то, чего нет на этом компьютере: {}
+
+GitHub couldn’t be reached
+GitHub недоступен
+
+the download was damaged
+загруженный файл повреждён
+
+the archive doesn’t hold what it should
+в архиве не то, что должно быть
+
+the new version didn’t start on this computer
+новая версия не запустилась на этом компьютере
+
+the disk is full
+диск заполнен
+
+it couldn’t write to {}
+не удалось записать в {}

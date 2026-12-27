@@ -242,7 +242,7 @@ fn tools(v: &Main, id: &Id) -> Vec<Tool> {
         match t.2 {
             "star" if on(flag::STARRED) => *t = (Mark::Starred, "Remove Star", "unstar"),
             "read" if !on(flag::UNREAD) => *t = (Mark::Unread, "Mark as Unread", "unread"),
-            "priority" if row.is_some_and(|r| r.group == Group::Priority) => t.1 = "Remove Priority from This Mail",
+            "priority" if row.is_some_and(|r| r.group == Group::Priority) => *t = (Mark::Bolt, "Remove Priority from This Mail", "priority"),
             _ => {}
         }
     }
@@ -262,11 +262,11 @@ fn all_tools(v: &Main, id: &Id) -> &'static [Tool] {
         (Mark::Aside, "Set Aside", "set-aside"),
         (Mark::Star, "Star", "star"),
         (Mark::Read, "Mark as Read", "read"),
-        (Mark::Bolt, "Priority", "priority"),
+        (Mark::BoltOff, "Priority", "priority"),
         (Mark::Tick, "Done", "done"),
     ];
     // (That is only between the person and this computer.)
-    const KEPT: &[(Mark, &str, &str)] = &[(Mark::More, "More", "menu"), (Mark::Bolt, "Priority", "priority")];
+    const KEPT: &[(Mark, &str, &str)] = &[(Mark::More, "More", "menu"), (Mark::BoltOff, "Priority", "priority")];
     const ASIDE: &[(Mark, &str, &str)] =
         &[(Mark::Clock, "Snooze…", "snooze"), (Mark::Inbox, "Back to the Inbox", "to-inbox"), (Mark::Star, "Star", "star"), (Mark::Read, "Mark as Read", "read"), (Mark::Tick, "Done", "done")];
     const GONE: &[(Mark, &str, &str)] = &[(Mark::More, "More", "menu")];
@@ -483,19 +483,33 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
         clickable: true,
         ..Default::default()
     };
-    let tick = |g: &mut Painter, cy: Pixels, round: bool, name: String| {
+    // (Only drawn under the pointer, but for the round one. It is told of all
+    // the same, at the edge, where no name of a group runs and where a press is
+    // one on the tick: who presses it by its name brings the pointer there.)
+    let tick = |g: &mut Painter, cy: Pixels, round: bool, name: String, ground: Rgba| {
         if !ticks(v) {
             return;
         }
         let c = point(right - px(marks::SIGN / 2.0), cy);
+        let drawn = hover || round;
+        let mut place = style::snap_centred(g, c, TOOL, TOOL).intersect(&b);
+        if !drawn {
+            (place.origin.x, place.size.width) = (right, b.right() - right);
+        }
+        tell(g, agent::Node { role: "Button", name: Some(name.into()), bounds: place, enabled: true, clickable: true, ..Default::default() });
+        if !drawn {
+            return;
+        }
         let lit = hover && v.on_tool == Some(0);
         if round {
             let r = style::snap_centred(g, c, 22.0, 22.0);
             let line = px(marks::whole(g, 1.0));
             g.paint_sector(r.center(), r.size.width / 2.0 - line, r.size.width / 2.0, 0.0, std::f32::consts::TAU, if lit { ink } else { marks::line(&p) });
         }
+        if lit && !round {
+            pointed(g, c, ground, &p);
+        }
         marks::mark(g, Mark::Tick, c, if lit { ink } else { quiet });
-        tell(g, agent::Node { role: "Button", name: Some(name.into()), bounds: style::snap_centred(g, c, TOOL, TOOL).intersect(&b), enabled: true, clickable: true, ..Default::default() });
     };
     match line {
         Line::Day(said) => {
@@ -504,7 +518,7 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
             let mut node = press("Heading", said.clone(), None);
             node.clickable = false;
             tell(g, node);
-            tick(g, base, false, fill_all(said));
+            tick(g, base, false, fill_all(said), p.document_background);
         }
         Line::Priority(_) => {
             let c = marks::priority(&p);
@@ -561,8 +575,8 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
             g.paint_quad(olo_kit::fill(r, style::c(mix(ground, p.hue(hue), 0.18))).corner_radii(px(5.0)));
             marks::mark(g, k, r.center(), style::c(tint));
             let mut end = right;
-            if ticks(v) {
-                tick(g, cy, false, fill_all(&acts::kind(*kind)));
+            tick(g, cy, false, fill_all(&acts::kind(*kind)), ground);
+            if hover && ticks(v) {
                 end -= px(TOOL);
             }
             if hover || *open {
@@ -594,7 +608,7 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
             let mut node = press("Heading", acts::kind(*kind).into(), Some(unread.to_string()));
             node.clickable = false;
             tell(g, node);
-            tick(g, cy, true, fill_all(&acts::kind(*kind)));
+            tick(g, cy, true, fill_all(&acts::kind(*kind)), p.document_background);
         }
         Line::More(of, n) => {
             let said = count(*n, "Show 1", "Show All {n}");
@@ -808,6 +822,13 @@ fn wrapped(said: &str, points: f32, room: f32, lines: usize) -> Vec<String> {
     out
 }
 
+/// The ground of the button under the pointer. (Lower than the button is: the
+/// labels of a mail begin right below it.)
+fn pointed(g: &mut Painter, c: Point<Pixels>, ground: Rgba, p: &Palette) {
+    let r = style::snap_centred(g, c, TOOL - 2.0, 17.0);
+    g.paint_quad(olo_kit::fill(r, style::c(mix(ground, p.document_text, 0.12))).corner_radii(px(4.0)));
+}
+
 /// Someone who wrote for the first time. The buttons of the card stand over
 /// the drawing.
 #[allow(clippy::too_many_arguments)]
@@ -962,13 +983,16 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
         for (n, (of, name, _)) in tools(v, &id).iter().enumerate() {
             let c = point(right - px(TOOL * n as f32 + TOOL / 2.0), y);
             let lit = v.on_tool == Some(n);
+            if lit {
+                pointed(g, c, ground, p);
+            }
             marks::mark(
                 g,
                 *of,
                 c,
                 if *of == Mark::Starred {
                     marks::star(ground)
-                } else if *of == Mark::Bolt && e.group == Group::Priority {
+                } else if *of == Mark::Bolt {
                     sel.unwrap_or(style::c(marks::priority(p).ink))
                 } else if lit {
                     ink

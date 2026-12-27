@@ -2082,3 +2082,75 @@ La barre latérale
 
 Mark as read or unread
 Marquer comme lu ou non lu
+
+Installing Mailroom {}…
+Installation de Mailroom {}…
+
+Mailroom {} is available.
+Mailroom {} est disponible.
+
+What’s New
+Nouveautés
+
+Check for Updates…
+Rechercher des mises à jour…
+
+Check for Updates Automatically
+Rechercher des mises à jour automatiquement
+
+Getting Mailroom {}… {}%
+Téléchargement de Mailroom {}… {} %
+
+Mailroom {} couldn’t be installed: {}. Nothing was changed.
+Mailroom {} n’a pas pu être installé : {}. Rien n’a été modifié.
+
+You have the newest Mailroom for your Olo ({}).
+Vous avez le Mailroom le plus récent pour votre Olo ({}).
+
+There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
+Il n’y a pas encore de Mailroom pour Olo {}. Le vôtre a été conçu pour Olo {}.
+
+Mailroom {} is for Olo {}. Your Olo was built from source.
+Mailroom {} est pour Olo {}. Votre Olo a été compilé à partir du code source.
+
+Asking GitHub…
+Interrogation de GitHub…
+
+Mailroom {} is available for Olo {}.
+Mailroom {} est disponible pour Olo {}.
+
+Mailroom {} is ready to install.
+Mailroom {} est prêt à être installé.
+
+Install Anyway
+Installer quand même
+
+Mailroom {} is installed. Quit Mailroom and start it again.
+Mailroom {} est installé. Quittez Mailroom et relancez-le.
+
+Mailroom couldn’t look for a new version: {}.
+Mailroom n’a pas pu chercher de nouvelle version : {}.
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}
+Pour afficher les messages tels qu’ils ont été conçus, le nouveau Mailroom a besoin d’un élément absent de cet ordinateur. Installez-le d’abord dans Terminal avec : {}
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}
+Pour afficher les messages tels qu’ils ont été conçus, le nouveau Mailroom a besoin d’un élément absent de cet ordinateur : {}
+
+GitHub couldn’t be reached
+GitHub est injoignable
+
+the download was damaged
+le téléchargement était endommagé
+
+the archive doesn’t hold what it should
+l’archive ne contient pas ce qu’elle devrait
+
+the new version didn’t start on this computer
+la nouvelle version n’a pas démarré sur cet ordinateur
+
+the disk is full
+le disque est plein
+
+it couldn’t write to {}
+impossible d’écrire dans {}

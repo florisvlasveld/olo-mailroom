@@ -2063,3 +2063,75 @@ The sidebar
 
 Mark as read or unread
 標為已讀或未讀
+
+Installing Mailroom {}…
+正在安裝 Mailroom {}…
+
+Mailroom {} is available.
+Mailroom {} 現已推出。
+
+What’s New
+新功能
+
+Check for Updates…
+檢查更新…
+
+Check for Updates Automatically
+自動檢查更新
+
+Getting Mailroom {}… {}%
+正在下載 Mailroom {}… {}%
+
+Mailroom {} couldn’t be installed: {}. Nothing was changed.
+無法安裝 Mailroom {}：{}。未作任何變更。
+
+You have the newest Mailroom for your Olo ({}).
+你的 Mailroom 已是適用於你的 Olo 的最新版本（{}）。
+
+There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
+目前還沒有適用於 Olo {} 的 Mailroom。你現有的版本適用於 Olo {}。
+
+Mailroom {} is for Olo {}. Your Olo was built from source.
+Mailroom {} 適用於 Olo {}。你的 Olo 由原始碼建置。
+
+Asking GitHub…
+正在詢問 GitHub…
+
+Mailroom {} is available for Olo {}.
+適用於 Olo {1} 的 Mailroom {0} 現已推出。
+
+Mailroom {} is ready to install.
+Mailroom {} 已可以安裝。
+
+Install Anyway
+仍要安裝
+
+Mailroom {} is installed. Quit Mailroom and start it again.
+Mailroom {} 已安裝。請結束 Mailroom 並重新啟動。
+
+Mailroom couldn’t look for a new version: {}.
+Mailroom 無法檢查新版本：{}。
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}
+若要依原樣顯示郵件，新的 Mailroom 需要這部電腦上沒有的元件。請先在終端機中安裝：{}
+
+To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}
+若要依原樣顯示郵件，新的 Mailroom 需要這部電腦上沒有的元件：{}
+
+GitHub couldn’t be reached
+無法連線到 GitHub
+
+the download was damaged
+下載的檔案已損毀
+
+the archive doesn’t hold what it should
+封存檔的內容不正確
+
+the new version didn’t start on this computer
+新版本無法在這部電腦上啟動
+
+the disk is full
+磁碟已滿
+
+it couldn’t write to {}
+無法寫入 {}

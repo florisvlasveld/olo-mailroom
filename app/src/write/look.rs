@@ -17,6 +17,7 @@ use olo_kit::{
 use super::{Event, FONTS, Write, sign, text};
 use crate::{
     begin::Drawn,
+    filled,
     marks::{self, Mark},
     outbox, people,
     rich::{self, Doc, doc},
@@ -207,23 +208,32 @@ fn stroke() -> Element {
     canvas(|g, b| style::vline(g, b.center().x, b.top(), b.bottom(), marks::line(&theme::palette()))).paint_key(23).w(px(3.0)).h(px(18.0)).flex_shrink_0()
 }
 
-/// The button that ⌘Return stands for. (A default button of the kit's would
-/// take a Return that is typed in the text.)
-fn main_button(id: &'static str, said: SharedString, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Control {
-    let ring = olo_kit::widgets::DEFAULT_RING;
-    let across = (style::text_width_app(&said, style::PLAIN_SIZE, &style::ui_font(FontWeight::SEMIBOLD)).ceil() + 2.0 * m::CONTROL_PAD).max(64.0);
+/// Words that open a menu, as wide as the button that they become under the
+/// pointer.
+fn menu_words(id: &'static str, said: SharedString, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Control {
+    let across = Button::new(said.clone()).menu().natural_width();
     let name = said.clone();
     control(id, across, m::CONTROL_HEIGHT, move |g, b, s: ControlState| {
         let p = theme::palette();
-        let face = style::snap(g, b);
-        let outer = style::snap(g, Bounds::from_corners(point(b.left() - px(ring), b.top() - px(ring)), point(b.right() + px(ring), b.bottom() + px(ring))));
-        olo_kit::review::frame(g, outer);
-        style::fill_rect(g, outer, style::shade(&p, p.panel_background, 1.06));
-        let near = if p.mode == olo_theme::ThemeMode::Dark { style::well_rim(&p, 1.3) } else { style::shade(&p, p.panel_background, 1.3) };
-        style::bevel(g, outer, near, style::c(p.shine));
-        button_face(g, face, s);
-        let ink = if s.enabled { style::c(p.control_text) } else { style::disabled_text(&p) };
-        style::label(g, face.center().x, b.center().y, style::Align::Center, name.clone(), style::PLAIN_SIZE, style::ui_font(FontWeight::SEMIBOLD), ink);
+        if s.enabled && (s.hovered || s.pressed) {
+            button_face(g, style::snap(g, b), s);
+        }
+        let ink = if s.enabled { style::c(p.panel_text) } else { style::disabled_text(&p) };
+        let text = style::text_width_app(&name, style::PLAIN_SIZE, &marks::plain());
+        let x = b.center().x - px((text + 15.0) / 2.0);
+        let at = style::label(g, x, b.center().y, style::Align::Left, name.clone(), style::PLAIN_SIZE, marks::plain(), ink);
+        let (ax, ay) = (style::snap_coord(g, x + px(text + 11.0)), px(f32::from(b.center().y).round()));
+        let mut path = olo_kit::PathBuilder::fill();
+        path.move_to(point(ax - px(4.0), ay - px(2.0)));
+        path.line_to(point(ax + px(4.0), ay - px(2.0)));
+        path.line_to(point(ax, ay + px(2.5)));
+        path.close();
+        if let Ok(path) = path.build() {
+            g.paint_path(path, ink);
+        }
+        if s.focused {
+            style::hline(g, at.left(), at.right(), style::baseline_at(g, b.center().y, style::PLAIN_SIZE) + px(2.0), ink);
+        }
     })
     .look(said.clone())
     .focusable()
@@ -952,10 +962,16 @@ impl Write {
         let days = self.letter.as_ref().map_or(0, |l| l.draft.remind);
         let reminds: SharedString = count(days as usize, "Tell me in 1 day", "Tell me in {n} days").into();
         let button = |word: SharedString, menu: bool| if menu { Button::new(word).menu() } else { Button::new(word) }.natural_width();
-        let main = button(if self.about.is_some() { w("Send and Done") } else { w("Send") }, false);
-        let mut left = Room(room - 24.0 - 3.0 * (SIGN_BUTTON + m::TIGHT) - main - 2.0 * olo_kit::widgets::DEFAULT_RING - m::SPACING);
+        // (The filled one is what ⌘Return does, which the set of keys says.)
+        let (send, and_done) = (("send", w("Send")), ("send-done", w("Send and Done")));
+        let (main, other) = match self.about.is_some() {
+            true if Settings::shared().keys.sends_and_done() => (and_done, Some(send)),
+            true => (send, Some(and_done)),
+            false => (send, None),
+        };
+        let mut left = Room(room - 24.0 - 3.0 * (SIGN_BUTTON + m::TIGHT) - filled::width(&main.1, filled::Size::Usual, 0.0) - m::SPACING);
         let mut fits = |usual: f32, more: f32| room > usual && left.fits(more);
-        let sends = self.about.is_some() && fits(300.0, button(w("Send"), false));
+        let other = other.filter(|o| fits(300.0, button(o.1.clone(), false)));
         let later = fits(460.0, button(w("Send Later"), true));
         let told = days > 0 && fits(520.0, button(reminds.clone(), true) - SIGN_BUTTON - m::TIGHT);
         // (When it was saved comes before a menu that the bar has too.)
@@ -963,12 +979,12 @@ impl Write {
         let attach = !self.card && fits(620.0, signed_width(&w("Attach")) - SIGN_BUTTON - m::TIGHT);
         let mut row = div().relative().w_full().h(px(FOOT)).flex_shrink_0().px(px(12.0)).flex().flex_row().items_center().gap(px(m::TIGHT)).child(panel(true, false));
         row = if attach {
-            row.child(signed("attach", w("Attach"), Mark::Clip, does(cx, "attach")).enabled(may))
+            row.child(signed("attach", w("Attach"), Mark::Clip, true, does(cx, "attach")).enabled(may))
         } else {
             row.child(tool("attach", w("Attach Files…"), Mark::Clip, does(cx, "attach")).enabled(may))
         };
         if templates {
-            row = row.child(Button::new(w("Templates")).id("templates").menu().enabled(may).on_click(drops(cx, Write::template_menu)));
+            row = row.child(menu_words("templates", w("Templates"), drops(cx, Write::template_menu)).enabled(may));
         }
         row = row.child(tool("discard", w("Discard Draft"), Mark::Trash, does(cx, "discard")).enabled(may));
         let said = match self.letter.as_ref().and_then(|l| l.saved) {
@@ -993,17 +1009,12 @@ impl Write {
             )
         };
         if later {
-            row = row.child(Button::new(w("Send Later")).id("send-later").menu().enabled(may).on_click(drops(cx, Write::later_menu)));
+            row = row.child(menu_words("send-later", w("Send Later"), drops(cx, Write::later_menu)).enabled(may));
         }
-        let main = if self.about.is_some() {
-            if sends {
-                row = row.child(Button::new(w("Send")).id("send").min_width(56.0).enabled(may).on_click(does(cx, "send")));
-            }
-            main_button("send-done", w("Send and Done"), does(cx, "send-done"))
-        } else {
-            main_button("send", w("Send"), does(cx, "send"))
-        };
-        row.child(div().mx(px(olo_kit::widgets::DEFAULT_RING)).child(main.enabled(may))).into_element()
+        if let Some((id, said)) = other {
+            row = row.child(Button::new(said).id(id).min_width(56.0).enabled(may).on_click(does(cx, id)));
+        }
+        row.child(filled::filled(main.0, main.1, filled::Size::Usual, 0.0, does(cx, main.0)).enabled(may)).into_element()
     }
 
     /// An answer in a window with no room for its rows.

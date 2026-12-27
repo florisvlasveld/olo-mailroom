@@ -509,7 +509,7 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
         if lit && !round {
             pointed(g, c, ground, &p);
         }
-        marks::mark(g, Mark::Tick, c, if lit { ink } else { quiet });
+        marks::mark(g, Mark::Tick, c, if hover { marks::done(&p, ground) } else { quiet });
     };
     match line {
         Line::Day(said) => {
@@ -992,6 +992,8 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
                 c,
                 if *of == Mark::Starred {
                     marks::star(ground)
+                } else if *of == Mark::Tick {
+                    marks::done(p, ground)
                 } else if *of == Mark::Bolt {
                     sel.unwrap_or(style::c(marks::priority(p).ink))
                 } else if lit {

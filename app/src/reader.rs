@@ -1909,7 +1909,7 @@ fn foot<V: Shows>(v: &mut V, cx: &mut Cx<V>) -> Element {
             // the sign.
             let wide = |at: usize| answers.iter().map(|a| style::text_width_app(&a.1[at], style::PLAIN_SIZE, &marks::plain()) + marks::SIGN + 8.0 + 28.0 + m::TIGHT).sum::<f32>();
             row = match (0..2).find(|at| wide(*at) <= room) {
-                Some(at) => row.child(signed(id, words[at].clone(), *k, does(cx, id))),
+                Some(at) => row.child(signed(id, words[at].clone(), *k, false, does(cx, id))),
                 None if room >= answers.len() as f32 * (TOOL + m::TIGHT) => row.child(tool(*id, words[1].clone(), *k, does(cx, id))),
                 // (The Message menu has them.)
                 None => row,

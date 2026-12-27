@@ -1517,6 +1517,33 @@ def a_long_mail_stays_where_it_was_read():
 
 
 @test
+def the_filled_button_is_what_command_return_does():
+    """Also right after the person chose the other set of keys, with the
+    answer open."""
+    t = yield T("filled", *SOON)
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="B it is.")
+    def filled():
+        said = []
+        for n in t.nodes("Mailroom"):
+            if n["role"] == "Button" and n.get("name") in ("Send", "Send and Done"):
+                r, _, b = t.colour(round(n["x"]) + 6, round(n["y"] + n["height"] / 2))
+                said += [n["name"]] if b > r + 60 else []
+        return said
+    t.wait("the one for Gmail's keys", lambda: filled() == ["Send and Done"])
+    t.do("keys")
+    t.press("RadioButton", "Like Spark", "Single Keys")
+    t.do("close", "Single Keys")
+    t.wait("the one for Spark's", lambda: filled() == ["Send"])
+    t.click(t.still("its text", lambda: next((n for n in t.nodes("Mailroom") if n["role"] == "TextInput" and n.get("name") in TEXT), None)), "Mailroom")
+    t.key(CTRL, ENTER)
+    # (Only sent: with the other one its row goes.)
+    t.wait("it to be sent", lambda: t.went() == 1, 30)
+    t.misses("Sending")
+    assert t.row("Mona Visser", "Cover, second round")
+
+
+@test
 def keys_like_sparks():
     """The person chooses them in the window that lists them. Each does what
     it does in Spark, the menus show it, and it is so the next time too."""
@@ -2064,6 +2091,19 @@ def a_signature_in_html():
     t.wait("the HTML of the text", lambda: "<div>" in source() and "<table" not in source())
     t.do("html", w)
     t.wait("the same words", lambda: "By the water" in (t.written(w) or ""))
+    # Also right when the change before it is written down, half a second
+    # later: what is read back then isn't put over what is newer.
+    s = t.d.window(w)
+    turn = lambda: t.d.ask(s["pid"], {"invoke_in": {"surface": s["surface"], "command": "html"}})
+    for ms in range(498, 508):
+        time.sleep(0.65)
+        at = time.monotonic() + ms / 1000
+        turn()
+        while time.monotonic() < at:
+            pass
+        turn()
+        time.sleep(0.15)
+        assert "By the water" in (t.written(w) or ""), f"lost after {ms} ms"
 
 
 @test

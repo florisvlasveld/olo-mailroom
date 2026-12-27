@@ -61,6 +61,7 @@ pub fn tool(id: impl Into<SharedString>, name: impl Into<SharedString>, k: Mark,
         }
         let ink = match k {
             Mark::Starred => marks::star(p.panel_background),
+            Mark::Tick => marks::done(&p, p.panel_background),
             _ => style::c(p.panel_text),
         };
         marks::mark(g, k, b.center(), ink);
@@ -95,21 +96,24 @@ impl Room {
 /// How wide a button with only a sign is.
 pub const SIGN_BUTTON: f32 = 26.0;
 
-pub fn signed(id: &'static str, word: SharedString, k: Mark, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Control {
+pub fn signed(id: &'static str, word: SharedString, k: Mark, quiet: bool, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Control {
     let wide = signed_width(&word);
     let said = word.clone();
     control(id, wide, m::CONTROL_HEIGHT, move |g, b, s: ControlState| {
         let p = theme::palette();
         let b = style::snap(g, b);
-        olo_kit::widgets::button_face(g, b, s);
+        if !quiet || (s.enabled && (s.hovered || s.pressed)) {
+            olo_kit::widgets::button_face(g, b, s);
+        }
         let ink = style::c(p.control_text);
         let text = style::text_width_app(&said, style::PLAIN_SIZE, &marks::plain());
         let all = marks::SIGN + 8.0 + text;
         let x = b.center().x - px(all / 2.0);
-        marks::mark(g, k, point(x + px(marks::SIGN / 2.0), b.center().y), ink);
+        let sign = if id == "done" && k == Mark::Tick { marks::done(&p, p.button_face(s.pressed, s.hovered).gradient.1) } else { ink };
+        marks::mark(g, k, point(x + px(marks::SIGN / 2.0), b.center().y), sign);
         style::label(g, x + px(marks::SIGN + 8.0), b.center().y, style::Align::Left, said.clone(), style::PLAIN_SIZE, marks::plain(), ink);
     })
-    .look((k, word.clone()))
+    .look((k, word.clone(), quiet))
     .focusable()
     .agent("Button", word, None)
     .on_click(on_click)
@@ -336,7 +340,7 @@ fn mail_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
     if some {
         let (word, k, command) = if gone { (w("Move to Inbox"), Mark::Inbox, "to-inbox") } else { (w("Done"), Mark::Tick, "done") };
         row = if wide > 340.0 && left.fits(signed_width(&word) - SIGN_BUTTON - m::TIGHT) {
-            row.child(signed("done", word, k, does(cx, command)).enabled(done))
+            row.child(signed("done", word, k, false, does(cx, command)).enabled(done))
         } else {
             row.child(tool("done", word, k, does(cx, command)).enabled(done))
         };

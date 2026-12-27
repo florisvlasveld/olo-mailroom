@@ -292,7 +292,7 @@ impl Alone {
             .items_center()
             .gap(px(m::TIGHT))
             .child(ground)
-            .child(crate::view::signed("done", w("Done"), Mark::Tick, Self::does(cx, "done")).enabled(may && self.reader.in_inbox(&self.book)))
+            .child(crate::view::signed("done", w("Done"), Mark::Tick, false, Self::does(cx, "done")).enabled(may && self.reader.in_inbox(&self.book)))
             .child(tool("star", star.0, star.1, Self::does(cx, "toggle-star")).enabled(may))
             .child(tool("set-aside", w("Set Aside"), Mark::Aside, Self::does(cx, "set-aside")).enabled(may))
             .child(tool("snooze", w("Snooze"), Mark::Clock, snooze).enabled(may))

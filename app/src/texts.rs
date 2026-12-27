@@ -176,10 +176,15 @@ impl Texts {
             let (mine, usual, signatures, templates) = begin::lists(desk, &hub().book());
             doer.run(move |v: &mut Texts, cx| {
                 (v.mine, v.usual) = (mine, usual);
+                // (What is open may have been changed since this was read.)
+                let open = v.chosen().cloned();
                 v.all = match v.kind {
                     Kind::Signatures => signatures.into_iter().map(|s| Entry { n: s.n, name: s.name, subject: String::new(), html: begin::source(&s.doc).is_some(), doc: s.doc }).collect(),
                     Kind::Templates => templates.into_iter().map(|t| Entry { n: t.n, name: t.name, subject: t.subject, doc: t.doc, html: false }).collect(),
                 };
+                if let Some((e, open)) = open.and_then(|o| v.all.iter_mut().find(|e| e.n == o.n).map(|e| (e, o))) {
+                    *e = open;
+                }
                 if v.on.is_none_or(|n| !v.all.iter().any(|e| e.n == n)) {
                     v.choose(v.all.first().map(|e| e.n), cx);
                 }

@@ -319,7 +319,7 @@ pub fn card<V: Shows>(v: &V, wide: f32, cx: &Cx<V>) -> Option<Element> {
     if i.asks {
         for (a, id) in [(Answer::Yes, "invite:yes"), (Answer::Maybe, "invite:maybe"), (Answer::No, "invite:no")] {
             answers = if i.said == a {
-                answers.child(signed(id, w(word_short(a)), Mark::Tick, does(id)).enabled(may))
+                answers.child(signed(id, w(word_short(a)), Mark::Tick, false, does(id)).enabled(may))
             } else {
                 answers.child(Button::new(w(word_short(a))).id(id).enabled(may).beside(style::PLAIN_SIZE).on_click(does(id)))
             };

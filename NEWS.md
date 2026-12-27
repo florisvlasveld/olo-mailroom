@@ -3,6 +3,15 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## Send stands out
+
+- The button that ⌘Return presses is filled: Send, or Send and Done in an answer. With Spark's
+  keys that is Send, where the ring stood around Send and Done before.
+- Attach, Templates and Send Later have no frame until you point at them.
+- The tick of Done is green, on the button and on a mail in the list.
+- A signature that you turned from HTML to text, or back, right when the change before it was
+  saved, could lose its words. It keeps them.
+
 ## Mailroom looks for its own new version
 
 - Once a day Mailroom looks whether there is a newer one for the Olo you run, and says so at

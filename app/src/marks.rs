@@ -367,6 +367,12 @@ pub fn star(ground: Rgba) -> Hsla {
     style::c(readable([0xe0, 0x9b, 0x12, 0xff], ground, 2.2))
 }
 
+/// The tick of Done, wherever it finishes a mail. (A tick that says how
+/// something is, such as Seen, has the colour of the words beside it.)
+pub fn done(p: &Palette, ground: Rgba) -> Hsla {
+    style::c(readable(p.hue_text(Hue::Green), ground, 3.5))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

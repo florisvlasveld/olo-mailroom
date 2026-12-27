@@ -310,6 +310,13 @@ the keyboard into it.
   behind.
 - **Send and Done**, ⌘Return, also finishes the conversation. ⇧⌘Return only sends. In a new
   mail ⌘Return is Send. With Spark's keys the two are the other way round.
+- **The filled button** is the one that ⌘Return presses, at the right of the foot, in the colour that Olo's look has for
+  what is chosen. A ring around a button, as in dialogs, says that Return presses it. In a letter Return is a new
+  line. There is one filled button at a time, and none that deletes. Attach, Templates and Send Later have no
+  frame until you point at them. The button is `app/src/filled.rs`, which another app for Olo can take as it is.
+- **The tick of Done** is green, on the button, on a mail in the list and beside a heading: it finishes something. The
+  button itself isn't filled, because Done stands above every mail. A tick that says how something is, such as Seen,
+  has the colour of its words.
 - The arrows beside the signature go through your signatures.
 - **The row of fonts** can be hidden with the arrow at its end. It then comes back beside text that you
   select, once you let go of the button, and goes when nothing is selected. Format ▸ Always Show Fonts, or

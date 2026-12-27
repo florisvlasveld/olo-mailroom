@@ -193,6 +193,8 @@ pub struct Main {
     pub hover: Option<usize>,
     /// Which of the signs of that line the pointer is on.
     pub on_tool: Option<usize>,
+    /// The sign whose label shows, or is about to.
+    pub said: Option<SharedString>,
     pub slide: Option<Slide<Line>>,
     /// The list as it was, for the rows that go.
     pub gone: Laid,
@@ -291,6 +293,7 @@ impl Main {
             scroll: ScrollHandle::new(),
             hover: None,
             on_tool: None,
+            said: None,
             slide: None,
             gone: Laid::default(),
             finds: Finds::default(),
@@ -1414,14 +1417,7 @@ impl Main {
                     let word = if row.group == Group::Priority { "no" } else { "" };
                     return choose(&self.book, "priority-mail", word, Vec::new(), vec![(id.account.to_string(), row.id.clone())]);
                 }
-                let act = match what {
-                    "done" => Act::Done,
-                    "star" => Act::Star(!on.is(flag::STARRED)),
-                    "trash" => Act::Trash,
-                    "set-aside" => Act::Aside,
-                    "to-inbox" => Act::ToInbox,
-                    _ => return false,
-                };
+                let Some(act) = Act::read(what) else { return false };
                 self.act_on(act, vec![on], None, cx)
             }
             "day-done" => rest.parse().is_ok_and(|l: usize| {

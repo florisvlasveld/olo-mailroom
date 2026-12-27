@@ -12,7 +12,7 @@ use mailroom_engine::{
 };
 use olo_kit::{
     Bounds, ClickEvent, Cx, Element, Hsla, InteractiveElement as _, IntoElement as _, Messenger, MouseButton, MouseDownEvent, MouseMoveEvent, Painter, ParentElement as _, Pixels, Point, SharedString,
-    Styled as _, WindowCx, agent, canvas, div, metrics as m, point, px, size, style, theme,
+    Styled as _, WindowCx, agent, canvas, div, metrics as m, point, px, size, style, theme, tip,
     widgets::{Button, EmptyState, ScrollView},
 };
 use olo_theme::{Hue, Palette, Rgba, ThemeMode, mix};
@@ -110,6 +110,13 @@ const MOVES: usize = 2000;
 
 /// The list has other lines than `was`.
 pub fn settled(v: &mut Main, was: &Laid, same: bool, cx: &mut Cx<Main>) {
+    settle(v, was, same, cx);
+    if v.hover.is_none() {
+        unexplain(v, cx);
+    }
+}
+
+fn settle(v: &mut Main, was: &Laid, same: bool, cx: &mut Cx<Main>) {
     let old = was.lines.len() + 1;
     let tops = olo_kit::row_tops(heights(v));
     let before = std::mem::replace(&mut v.tops, tops);
@@ -222,18 +229,28 @@ fn line_at(v: &Main, at: Point<Pixels>) -> Option<(usize, f32)> {
 
 // ---- What a row offers ----
 
+/// Its sign, what it says, and the command it stands for (`Act::read`).
 type Tool = (Mark, &'static str, &'static str);
 
 /// What can be done to a mail under the pointer, from right to left. The
 /// left half of a row always opens the mail: in a narrow list some signs
 /// stay away.
 fn tools(v: &Main, id: &Id) -> Vec<Tool> {
-    let mut all = all_tools(v, id).to_vec();
+    let (mut all, row) = (all_tools(v, id).to_vec(), v.row(id));
+    for t in &mut all {
+        let on = |f| row.is_some_and(|r| r.flags & f != 0);
+        match t.2 {
+            "star" if on(flag::STARRED) => *t = (Mark::Starred, "Remove Star", "unstar"),
+            "read" if !on(flag::UNREAD) => *t = (Mark::Unread, "Mark as Unread", "unread"),
+            "priority" if row.is_some_and(|r| r.group == Group::Priority) => t.1 = "Remove Priority from This Mail",
+            _ => {}
+        }
+    }
     let wide = f32::from(v.scroll.bounds().size.width);
     let fit = if wide < 1.0 { all.len() } else { (((wide / 2.0 - RIGHT - BOX) / TOOL).floor() as usize).max(1) };
-    for least in ["priority", "aside", "inbox", "snooze", "star", "done"] {
+    for least in [&["priority"][..], &["read", "unread"], &["set-aside", "to-inbox"], &["snooze"], &["star", "unstar"]] {
         if all.len() > fit {
-            all.retain(|t| t.2 != least);
+            all.retain(|t| !least.contains(&t.2));
         }
     }
     all
@@ -241,17 +258,17 @@ fn tools(v: &Main, id: &Id) -> Vec<Tool> {
 
 fn all_tools(v: &Main, id: &Id) -> &'static [Tool] {
     const USUAL: &[(Mark, &str, &str)] = &[
-        (Mark::More, "More", "menu"),
-        (Mark::Bolt, "Priority", "priority"),
         (Mark::Clock, "Snooze…", "snooze"),
-        (Mark::Aside, "Set Aside", "aside"),
+        (Mark::Aside, "Set Aside", "set-aside"),
         (Mark::Star, "Star", "star"),
+        (Mark::Read, "Mark as Read", "read"),
+        (Mark::Bolt, "Priority", "priority"),
         (Mark::Tick, "Done", "done"),
     ];
     // (That is only between the person and this computer.)
     const KEPT: &[(Mark, &str, &str)] = &[(Mark::More, "More", "menu"), (Mark::Bolt, "Priority", "priority")];
     const ASIDE: &[(Mark, &str, &str)] =
-        &[(Mark::More, "More", "menu"), (Mark::Clock, "Snooze…", "snooze"), (Mark::Inbox, "Back to the Inbox", "inbox"), (Mark::Star, "Star", "star"), (Mark::Tick, "Done", "done")];
+        &[(Mark::Clock, "Snooze…", "snooze"), (Mark::Inbox, "Back to the Inbox", "to-inbox"), (Mark::Star, "Star", "star"), (Mark::Read, "Mark as Read", "read"), (Mark::Tick, "Done", "done")];
     const GONE: &[(Mark, &str, &str)] = &[(Mark::More, "More", "menu")];
     match v.at {
         At::Mailbox(Mailbox::Spam | Mailbox::Trash, _) => GONE,
@@ -945,13 +962,11 @@ fn mail(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, (item, under)
         for (n, (of, name, _)) in tools(v, &id).iter().enumerate() {
             let c = point(right - px(TOOL * n as f32 + TOOL / 2.0), y);
             let lit = v.on_tool == Some(n);
-            let starred = *of == Mark::Star && e.is(flag::STARRED);
-            let k = if starred { Mark::Starred } else { *of };
             marks::mark(
                 g,
-                k,
+                *of,
                 c,
-                if starred {
+                if *of == Mark::Starred {
                     marks::star(ground)
                 } else if *of == Mark::Bolt && e.group == Group::Priority {
                     sel.unwrap_or(style::c(marks::priority(p).ink))
@@ -1180,12 +1195,17 @@ pub fn view(v: &mut Main, cx: &mut Cx<Main>) -> Element {
         }))
         .on_hover(cx.listener(|v: &mut Main, on: &bool, cx| {
             if !on && v.hover.take().is_some() {
+                explain(v, cx);
                 cx.invalidate();
             }
         }));
     let scroll = v.scroll.clone();
     let list = ScrollView::new(&v.scroll).border(false).auto_hide(true).child(inner);
-    div().relative().size_full().on_scroll_of(&scroll, cx.listener(|v: &mut Main, _: &Point<Pixels>, cx| v.want(cx))).child(list).into_element()
+    let turned = cx.listener(|v: &mut Main, _: &Point<Pixels>, cx| {
+        unexplain(v, cx);
+        v.want(cx)
+    });
+    div().relative().size_full().on_scroll_of(&scroll, turned).child(list).into_element()
 }
 
 /// Which of a line's signs `x` is on: those of a mail from the right, or
@@ -1207,10 +1227,63 @@ fn hover(v: &mut Main, at: Point<Pixels>, cx: &mut Cx<Main>) {
         (v.hover, v.on_tool) = (over, sign);
         cx.invalidate();
     }
+    explain(v, cx);
+}
+
+/// What the sign under the pointer does, and the single key that does it to
+/// the mail that is chosen. With what tells it from the others, and where it is.
+fn sign_said(v: &Main) -> Option<(SharedString, String, Bounds<Pixels>)> {
+    let (i, n) = (v.hover?, v.on_tool?);
+    let b = v.scroll.bounds();
+    let (what, said, right) = match v.laid.lines.get(i)? {
+        Line::Mail(m, under) => {
+            let id = v.laid.id(*m as usize);
+            let (_, name, does) = *tools(v, &id).get(n)?;
+            let key = match does {
+                "star" | "unstar" => v.settings.key_of("toggle-star"),
+                "priority" => v.settings.key_of("toggle-priority"),
+                // (One key for both, or one for each.)
+                "read" | "unread" => Some(v.settings.key_of("toggle-read")).filter(|k| !k.is_empty()).unwrap_or_else(|| v.settings.key_of(does)),
+                _ => v.settings.key_of(does),
+            };
+            let name = w(name);
+            let name = name.trim_end_matches('…').trim_end();
+            (format!("{id:?}"), if key.is_empty() { name.to_owned() } else { format!("{name} ({key})") }, b.right() - px(right_of(*under)))
+        }
+        Line::Day(said) => (said.clone(), fill_all(said), b.right() - px(RIGHT)),
+        Line::Kind(g, _) | Line::Card(g, _) => (acts::kind_word(*g).to_owned(), fill_all(&acts::kind(*g)), b.right() - px(RIGHT)),
+        _ => return None,
+    };
+    // (Under the whole row: its words stay in sight.)
+    let (top, foot) = span(v, i);
+    let at = Bounds { origin: point(right - px(TOOL * (n + 1) as f32), b.top() + v.scroll.offset().y + px(top)), size: size(px(TOOL), px(foot - top)) };
+    Some((format!("sign {n} of {what}").into(), said, at))
+}
+
+/// Says it once the pointer rests there, and no longer when it has left.
+fn explain(v: &mut Main, cx: &mut Cx<Main>) {
+    let now = sign_said(v);
+    if now.as_ref().map(|n| &n.0) == v.said.as_ref() {
+        return;
+    }
+    unexplain(v, cx);
+    if let Some((key, said, at)) = now {
+        tip::hover(cx, key.clone(), said, at, true);
+        v.said = Some(key);
+    }
+}
+
+fn unexplain(v: &mut Main, cx: &mut Cx<Main>) {
+    if let Some(was) = v.said.take() {
+        tip::hover(cx, was, "", Bounds::default(), false);
+    }
 }
 
 fn press(v: &mut Main, e: &MouseDownEvent, cx: &mut Cx<Main>) {
     v.focus.focus(cx);
+    if let Some(key) = v.said.clone() {
+        tip::pressed(cx, key);
+    }
     let Some((i, x)) = line_at(v, e.position) else {
         return cx.invalidate();
     };
@@ -1284,6 +1357,7 @@ fn row_menu(v: &mut Main, id: &Id, at: Point<Pixels>, cx: &mut Cx<Main>) {
 
 fn menu(v: &mut Main, e: &MouseDownEvent, cx: &mut Cx<Main>) {
     v.focus.focus(cx);
+    unexplain(v, cx);
     let Some((i, _)) = line_at(v, e.position) else { return };
     match v.laid.lines[i].clone() {
         Line::Mail(n, _) => {

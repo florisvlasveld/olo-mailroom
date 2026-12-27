@@ -59,7 +59,7 @@ colour of the account, and is left out with one account.
 | --- | --- |
 | Click | Shows the mail beside it |
 | Double-click, or ⌘O | Opens it in a window of its own |
-| Point at a row | Done, Star, Set Aside, Snooze and More, over the time |
+| Point at a row | Done, Priority, Mark as Read, Star, Set Aside and Snooze, over the time. Each says what it does and its single key. The key itself goes to the mail that is chosen |
 | ⌘-click, ⇧-click, or X | Selects several. The mail makes room for “4 selected” and what you can do. J and K go on and keep what is selected |
 | Drag | To a label or a mailbox, or into Tickbox as a task |
 | Right click | What is done often with this conversation, and the rest in Sender ▸ and More ▸ (section 13) |

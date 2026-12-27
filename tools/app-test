@@ -678,6 +678,50 @@ def a_resting_pointer_keeps_its_buttons():
 
 
 @test
+def the_buttons_of_a_mail_do_what_they_say():
+    """Each button under the pointer says what it does and with which key, and
+    does it to the mail that the pointer is on, not to the one that is read."""
+    t = yield T("row-buttons", "--set", '{"keys": "spark"}')
+    t.whole()
+    t.pick("Eva de Wit", "Saturday")
+    t.reads("Saturday: who drives?")
+    where = lambda: next(v for v in json.loads(t.ts("ipc", json.dumps({"type": "list_windows"})))["windows"] if v["id"] == t.d.window("Mailroom")["id"])["content"]
+    def buttons(who):
+        """Those of the mail, from left to right."""
+        row, c = t.still(who, lambda: t.row(who)), where()
+        t.drawn(t.d.window("Mailroom"))
+        t.ts("move", c["x"] + row["x"] + 100, c["y"] + row["y"] + 25)
+        here = lambda: sorted((n for n in t.nodes("Mailroom") if n["role"] == "Button" and row["x"] < n["x"] and n["x"] + n["width"] <= row["x"] + row["width"] and row["y"] - 4 <= n["y"] < row["y"] + 30), key=lambda n: n["x"])
+        return t.wait("its buttons", here)
+    def use(who, name, said, how, label):
+        """The click asks Gmail for that."""
+        b, c = next(n for n in buttons(who) if n["name"] == name), where()
+        at = c["x"] + b["x"] + b["width"] / 2, c["y"] + b["y"] + b["height"] / 2
+        t.ts("move", *at)
+        t.wait(f"the label {said}", lambda: any(n.get("name") == said for n in t.over()))
+        before = len(t.changes())
+        t.ts("click", *at)
+        t.wait("no label", lambda: not t.over())
+        t.wait(f"{name} at Gmail", lambda: any(label in (body or {}).get(how, []) for _, _, body in t.changes()[before:]))
+    names = [n["name"] for n in buttons("Joost Bakker")]
+    assert names == ["Done", "Priority", "Mark as Read", "Star", "Set Aside", "Snooze…"], names
+    use("Joost Bakker", "Mark as Read", "Mark as Read (U)", "removeLabelIds", "UNREAD")
+    use("Joost Bakker", "Mark as Unread", "Mark as Unread (U)", "addLabelIds", "UNREAD")
+    use("Joost Bakker", "Star", "Star (D)", "addLabelIds", "STARRED")
+    use("Joost Bakker", "Remove Star", "Remove Star (D)", "removeLabelIds", "STARRED")
+    use("Joost Bakker", "Set Aside", "Set Aside (G)", "removeLabelIds", "INBOX")
+    t.wait("it gone", lambda: not t.row("Joost Bakker"))
+    use("Mona Visser", "Done", "Done (E)", "removeLabelIds", "INBOX")
+    t.wait("it gone too", lambda: not t.row("Mona Visser", "Cover"))
+    assert t.row("Eva de Wit", "Saturday")
+    t.do("go:aside")
+    use("Joost Bakker", "Back to the Inbox", "Back to the Inbox", "addLabelIds", "INBOX")
+    t.wait("it gone from here", lambda: not t.row("Joost Bakker"))
+    t.do("go:inbox")
+    t.wait("it back", lambda: t.row("Joost Bakker"))
+
+
+@test
 def a_name_with_another_address():
     """A mail with the name of someone who has another address says so, and its pictures wait."""
     t = yield T("other", "--set", '{"pictures": "always"}')
@@ -1309,7 +1353,7 @@ def an_answer_goes_and_its_mail_is_done():
 def a_mail_that_is_refused():
     """The service doesn't take it. It comes back as a letter, with the
     reason, and goes after it was changed."""
-    t = yield T("refused", *SOON)
+    t = yield T("refused-too", *SOON)
     t.whole()
     t.answers("Cover, second round", text="No.")
     t.tell(fault={"kind": "status", "status": 400, "reason": "invalidArgument", "path": "drafts/send", "always": True})
@@ -2608,7 +2652,7 @@ def an_answer_is_for_one_day():
 def an_answer_given_in_datebook():
     """The mail with the invitation is open, and the person answers in
     Datebook. The card says so there and then."""
-    t = yield T("elsewhere")
+    t = yield T("elsewhere-too")
     t.whole()
     t.pick("Joost Bakker", "Plan the spring fair")
     t.sees("You’re free")
@@ -2889,6 +2933,10 @@ def main():
         del args[i : i + 2]
     if wrong := [a for a in args if a not in TESTS]:
         sys.exit(f"app-test: no test is called {', '.join(wrong)}")
+    # (Two on one desktop end each other when they run at once.)
+    desks = re.findall(r'yield T\("([^"]+)"', Path(__file__).read_text())
+    if twice := {d for d in desks if desks.count(d) > 1}:
+        sys.exit(f"app-test: two tests have the desktop {', '.join(sorted(twice))}")
     failed = skipped = 0
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for r in concurrent.futures.as_completed([pool.submit(run, n) for n in args or TESTS]):

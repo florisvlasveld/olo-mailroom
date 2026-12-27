@@ -2427,10 +2427,12 @@ class Releases:
     2026.12.25-5 that was installed from there. It has a release 6. A 7 is a
     prerelease, and an 8 has no checksum."""
 
-    def __init__(self, t, starts=True, more=()):
+    def __init__(self, t, starts=True, more=(), automatic=True):
         if desk.BIN.name != "debug":
             raise NotHere("a release can't say that it is another one")
         self.t, self.asked, top = t, [], t.d.dir / "releases"
+        settings = Path(t.env()["XDG_CONFIG_HOME"]) / "mailroom/settings.json"
+        settings.write_text(json.dumps(json.loads(settings.read_text()) | {"updates": automatic}))
         self.prefix, new = top / "prefix", top / "stage/mailroom"
         app = "io.github.florisvlasveld.Mailroom"
         for p in (self.prefix, new):
@@ -2535,8 +2537,8 @@ def a_new_mailroom_takes_the_place_of_the_old_one():
 
 @test
 def nobody_looks_for_a_new_mailroom_when_it_is_off():
-    t = yield T("updates-off", "--set", '{"updates": false}')
-    r = Releases(t)
+    t = yield T("updates-off")
+    r = Releases(t, automatic=False)
     r.app()
     time.sleep(1.5)
     assert not r.asked and OFFER not in t.text()

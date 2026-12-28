@@ -6,5 +6,6 @@
   "grant_types": ["authorization_code", "refresh_token"],
   "response_types": ["code"],
   "token_endpoint_auth_method": "none",
+  "scope": "urn:ietf:params:oauth:scope:mail offline_access",
   "application_type": "native"
 }

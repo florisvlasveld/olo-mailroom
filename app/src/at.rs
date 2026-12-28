@@ -2,6 +2,7 @@
 //! what a search finds. Each has a word, for commands and settings.
 
 use mailroom_engine::{
+    account,
     model::{Place, Role},
     own::Wait,
     store,
@@ -130,7 +131,10 @@ impl At {
         let (name, rest) = word.split_once(':').map_or((word, None), |(n, r)| (n, Some(r)));
         match (name, rest) {
             ("search", q) => Some(At::Search(q.unwrap_or_default().to_owned())),
-            ("label", Some(r)) => r.split_once(':').map(|(a, id)| At::Label(a.into(), id.into())),
+            ("label", Some(r)) => match account::split(r) {
+                (a, Some(id)) => Some(At::Label(a.into(), id.into())),
+                _ => None,
+            },
             (name, a) => Mailbox::ALL.into_iter().find(|b| b.word() == name).map(|b| At::Mailbox(b, a.map(str::to_owned))),
         }
     }
@@ -152,8 +156,8 @@ impl At {
     pub fn places(&self, book: &Book) -> Vec<(usize, i64)> {
         let of = |f: &dyn Fn(&Acc) -> Option<i64>| book.accounts.iter().enumerate().filter_map(|(i, a)| f(a).map(|n| (i, n))).collect();
         match self {
-            At::Mailbox(b, only) => of(&|a| if only.as_ref().is_none_or(|o| *o == a.address) { b.number(a) } else { None }),
-            At::Label(address, id) => of(&|a| if a.address == *address { a.places.number(id) } else { None }),
+            At::Mailbox(b, only) => of(&|a| if only.as_ref().is_none_or(|o| *o == a.key) { b.number(a) } else { None }),
+            At::Label(address, id) => of(&|a| if a.key == *address { a.places.number(id) } else { None }),
             At::Search(_) => of(&|_| Some(store::ALL)),
         }
     }
@@ -180,7 +184,7 @@ impl At {
             let mut n = 0;
             for (i, place) in self.places(book) {
                 let a = &book.accounts[i];
-                let holds = self.is_inbox() && book.choices.hold(&a.address).holds();
+                let holds = self.is_inbox() && book.choices.hold(&a.key).holds();
                 let known = |c: &mailroom_engine::list::Count| if holds { c.known() } else { *c };
                 n += a.counts.iter().filter(|((p, g), _)| *p == place && f(*g)).map(|(_, c)| if all { known(c).all } else { known(c).unread }).sum::<i64>();
             }

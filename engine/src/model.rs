@@ -175,6 +175,9 @@ pub mod flag {
     pub const NEW: i64 = 256;
     /// A program answered, such as one that says that somebody is away.
     pub const AUTO: i64 = 512;
+    /// Of a conversation: there is nothing in it but what the person hasn't
+    /// sent yet.
+    pub const UNSENT: i64 = 1024;
     /// The two that a provider tells apart from what a message says.
     pub const SAID: i64 = UNREAD | STARRED;
 }

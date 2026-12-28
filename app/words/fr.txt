@@ -130,8 +130,8 @@ Message transféré
 On {}, {} wrote:
 Le {}, {} a écrit :
 
-“{}” isn’t on this computer yet, and Gmail can’t be reached.
-« {} » n’est pas encore sur cet ordinateur, et Gmail est injoignable.
+“{}” isn’t on this computer yet, and {} can’t be reached.
+« {} » n’est pas encore sur cet ordinateur, et {} est injoignable.
 
 What the other program wrote is gone there by now.
 Ce que l’autre programme avait écrit n’y est plus.
@@ -156,6 +156,9 @@ Mailroom est maintenant en lecture seule.
 
 Gmail’s answer: {}
 Réponse de Gmail : {}
+
+The answer of {}: {}
+Réponse de {} : {}
 
 Gmail refused it and didn’t say why.
 Gmail a refusé sans dire pourquoi.
@@ -534,14 +537,14 @@ Tâche
 (no subject)
 (sans objet)
 
-Gmail didn’t say why.
-Gmail n’a pas dit pourquoi.
+{} didn’t say why.
+{} n’a pas dit pourquoi.
 
-Gmail refused this change. Until you choose, your mail shows it as done.
-Gmail a refusé cette modification. En attendant votre choix, vos e-mails la montrent comme faite.
+{} refused this change. Until you choose, your mail shows it as done.
+{} a refusé cette modification. En attendant votre choix, vos e-mails la montrent comme faite.
 
-Gmail refused these changes. Until you choose, your mail shows them as done.
-Gmail a refusé ces modifications. En attendant votre choix, vos e-mails les montrent comme faites.
+{} refused these changes. Until you choose, your mail shows them as done.
+{} a refusé ces modifications. En attendant votre choix, vos e-mails les montrent comme faites.
 
 Discard Change
 Abandonner la modification
@@ -549,8 +552,8 @@ Abandonner la modification
 Discard Changes
 Abandonner les modifications
 
-Your mail shows again as Gmail has it
-Vos e-mails s’affichent de nouveau comme chez Gmail
+Your mail shows again as {} has it
+Vos e-mails s’affichent de nouveau comme chez {}
 
 Refused Changes
 Modifications refusées
@@ -618,8 +621,8 @@ Ces touches fonctionnent quand vous n’écrivez pas. Elles suivent celles de Gm
 Single Keys
 Touches seules
 
-A mail client, Gmail first. Neither Google nor the makers of Olo made it.
-Un client de messagerie, d’abord pour Gmail. Il ne vient ni de Google ni des créateurs d’Olo.
+A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo.
+Un client de messagerie pour Gmail, Fastmail et IMAP. Il ne vient ni de Google, ni de Fastmail, ni des créateurs d’Olo.
 
 (no title)
 (sans titre)
@@ -719,8 +722,8 @@ Rien sur cet ordinateur.
 Older mail can’t be searched while you’re offline.
 Impossible de rechercher dans les anciens e-mails hors ligne.
 
-Nothing more at Gmail.
-Rien de plus chez Gmail.
+Nothing more at {}.
+Rien de plus chez {}.
 
 Sending “{}”…
 Envoi de « {} »…
@@ -754,11 +757,11 @@ Lus
 complete since {}
 complet depuis {}
 
-Older, Found at Gmail
-Plus anciens, trouvés chez Gmail
+Older, Found at {}
+Plus anciens, trouvés chez {}
 
-Show More from Gmail
-Afficher plus depuis Gmail
+Show More from {}
+Afficher plus depuis {}
 
 Mark All Done: {}
 Tout marquer comme terminé : {}
@@ -795,8 +798,8 @@ other: Sans réponse depuis {n} jours
 Type a word, a name or a label
 Saisissez un mot, un nom ou un libellé
 
-Getting your mail from Gmail…
-Récupération de vos e-mails chez Gmail…
+Getting your mail from {}…
+Récupération de vos e-mails chez {}…
 
 The inbox is empty
 La boîte de réception est vide
@@ -904,11 +907,11 @@ Supprimer le brouillon
 a mail without a subject
 un e-mail sans objet
 
-The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
-Le brouillon chez Gmail s’adresse à d’autres personnes que celles affichées ici. Vérifiez les destinataires et renvoyez-le.
+The draft at {} goes to other people than this window showed. Look at who gets it and send it again.
+Le brouillon chez {} s’adresse à d’autres personnes que celles affichées ici. Vérifiez les destinataires et renvoyez-le.
 
-It is larger than the 35 MB that Gmail takes.
-Il dépasse les 35 Mo que Gmail accepte.
+It is larger than the {} that {} takes.
+Il dépasse les {} que {} accepte.
 
 Nobody is named to send it to.
 Aucun destinataire n’est indiqué.
@@ -919,8 +922,8 @@ Une des pièces jointes n’est plus sur cet ordinateur.
 Changes are off, so nothing is sent.
 Les modifications sont désactivées, rien n’est donc envoyé.
 
-Gmail refused it: {}
-Gmail a refusé : {}
+{} refused it: {}
+{} a refusé : {}
 
 Did this go? {}
 Est-ce parti ? {}
@@ -999,8 +1002,8 @@ copie à {}
 one: {n} message précédent
 other: {n} messages précédents
 
-Getting this message from Gmail…
-Récupération de ce message chez Gmail…
+Getting this message from {}…
+Récupération de ce message chez {}…
 
 The draft was sent or thrown away in another program.
 Le brouillon a été envoyé ou supprimé dans un autre programme.
@@ -1011,17 +1014,17 @@ Répondre à tous
 Forward
 Transférer
 
-This isn’t on this computer yet, and Gmail can’t be reached.
-Ceci n’est pas encore sur cet ordinateur, et Gmail est injoignable.
+This isn’t on this computer yet, and {} can’t be reached.
+Ceci n’est pas encore sur cet ordinateur, et {} est injoignable.
 
-Gmail doesn’t have this any more.
-Gmail ne l’a plus.
+{} doesn’t have this any more.
+{} ne l’a plus.
 
-Gmail doesn’t accept the sign-in. Sign in again in Integrations.
-Gmail n’accepte pas la connexion. Reconnectez-vous dans Intégrations.
+{} doesn’t accept the sign-in. Sign in again in Integrations.
+{} n’accepte pas la connexion. Reconnectez-vous dans Intégrations.
 
-Gmail didn’t send this: {}
-Gmail n’a pas envoyé ceci : {}
+{} didn’t send this: {}
+{} n’a pas envoyé ceci : {}
 
 Print
 Imprimer
@@ -1382,8 +1385,8 @@ Enregistrer la recherche…
 Open Mail Over the List
 Ouvrir les e-mails par-dessus la liste
 
-Looking at Gmail too…
-Recherche aussi chez Gmail…
+Looking at {} too…
+Recherche aussi chez {}…
 
 {n} found
 one: {n} trouvé
@@ -1427,29 +1430,29 @@ Trying again in {n} minutes.
 one: Nouvel essai dans {n} minute.
 other: Nouvel essai dans {n} minutes.
 
-Gmail can’t be reached. {}
-Gmail est injoignable. {}
+{} can’t be reached. {}
+{} est injoignable. {}
 
-Gmail refused the last check.
-Gmail a refusé la dernière vérification.
+{} refused the last check.
+{} a refusé la dernière vérification.
 
-Gmail refused the last check: {}
-Gmail a refusé la dernière vérification : {}
+{} refused the last check: {}
+{} a refusé la dernière vérification : {}
 
-Gmail refused {n} changes.
-one: Gmail a refusé {n} modification.
-other: Gmail a refusé {n} modifications.
+{} refused {n} changes.
+one: {} a refusé {n} modification.
+other: {} a refusé {n} modifications.
 
-Offline. {n} changes go to Gmail when you’re back.
-one: Hors ligne. {n} modification partira vers Gmail à votre retour en ligne.
-other: Hors ligne. {n} modifications partiront vers Gmail à votre retour en ligne.
+Offline. {n} changes go to {} when you’re back.
+one: Hors ligne. {n} modification partira vers {} à votre retour en ligne.
+other: Hors ligne. {n} modifications partiront vers {} à votre retour en ligne.
 
 Offline. {n} mails go out when you’re back.
 one: Hors ligne. {n} e-mail partira à votre retour en ligne.
 other: Hors ligne. {n} e-mails partiront à votre retour en ligne.
 
-Offline. {} and {} go to Gmail when you’re back.
-Hors ligne. {} et {} partiront vers Gmail à votre retour en ligne.
+Offline. {} and {} go out when you’re back.
+Hors ligne. {} et {} partiront à votre retour en ligne.
 
 {n} changes
 one: {n} modification
@@ -1465,8 +1468,8 @@ Hors ligne.
 Offline. Last checked at {}.
 Hors ligne. Dernière vérification : {}.
 
-This version only reads. Nothing changes at Gmail.
-Cette version ne fait que lire. Rien ne change chez Gmail.
+This version only reads. Nothing changes in your accounts.
+Cette version ne fait que lire. Rien ne change dans vos comptes.
 
 Read-only. Changes are off.
 Lecture seule. Les modifications sont désactivées.
@@ -1533,8 +1536,8 @@ Garder les e-mails complets, période :
 Keep Complete Mail Of
 Garder les e-mails complets
 
-Older mail stays at Gmail
-Les anciens e-mails restent chez Gmail
+Older mail stays at {}
+Les anciens e-mails restent chez {}
 
 Keep Files Too
 Garder aussi les pièces jointes
@@ -1542,20 +1545,17 @@ Garder aussi les pièces jointes
 Name…
 Nom…
 
-Olo has no Google accounts yet
-Olo n’a pas encore de compte Google
+Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here.
+Mailroom affiche les e-mails des comptes Google et IMAP que vous avez sous Intégrations. Ajoutez-en un là-bas. Pour Google, autorisez Gmail. Un compte Fastmail s’ajoute ici.
 
-Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
-Mailroom affiche les e-mails des comptes Google auxquels vous vous connectez sous Intégrations. Connectez-vous et autorisez Gmail.
+Your mail accounts
+Vos comptes de messagerie
 
-Your mail, from the accounts Olo already has
-Vos e-mails, depuis les comptes qu’Olo a déjà
+Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here.
+Les comptes Gmail et IMAP sont ceux de Préférences ▸ Intégrations. Mailroom ne modifie jamais cette liste. Ceux de Fastmail s’ajoutent ici.
 
-You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
-Inutile de vous reconnecter. Mailroom lit la liste dans Préférences ▸ Intégrations et ne la modifie jamais.
-
-Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
-Les anciens e-mails restent chez Gmail. La recherche les y trouve, et vous pouvez les lire tant que vous êtes en ligne.
+Older mail stays with your provider. Search finds it there, and you can read it while you’re online.
+Les anciens e-mails restent chez votre fournisseur. La recherche les y trouve, et vous pouvez les lire tant que vous êtes en ligne.
 
 Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
 « Activer… » ouvre la page de Google pour ce compte dans votre navigateur. Cliquez ensuite sur « Activer ». Si Google demande un projet, choisissez celui qu’Olo utilise. Mailroom vérifie de nouveau à votre retour.
@@ -1575,14 +1575,14 @@ Si vous utilisez aussi le Mail d’Olo
 Open the Inbox
 Ouvrir la boîte de réception
 
-Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
-Rien ne change chez Gmail : ni marques de lecture, ni libellés, ni e-mails. Ce mode s’active et se désactive dans le menu {}.
+Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+Rien ne change dans vos comptes : ni marques de lecture, ni libellés, ni e-mails. Ce mode s’active et se désactive dans le menu {}.
 
-Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
-Mailroom pourra alors modifier les e-mails de {} chez Gmail : marques de lecture, libellés et ce que vous envoyez.
+Mailroom may then change the mail of {}: read marks, labels, and what you send.
+Mailroom pourra alors modifier les e-mails de {} : marques de lecture, libellés et ce que vous envoyez.
 
-Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
-Mailroom pourra alors modifier vos e-mails chez Gmail : marques de lecture, libellés et ce que vous envoyez.
+Mailroom may then change the mail in your accounts: read marks, labels, and what you send.
+Mailroom pourra alors modifier les e-mails de vos comptes : marques de lecture, libellés et ce que vous envoyez.
 
 Turn Off Read-only
 Désactiver la lecture seule
@@ -1840,8 +1840,8 @@ Prendre l’autre
 Its moment has passed while this computer was off. Send it now, or choose another moment.
 Le moment prévu est passé pendant que cet ordinateur était éteint. Envoyez l’e-mail maintenant ou choisissez un autre moment.
 
-Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
-Gmail n’a pas répondu : il n’est pas certain que ceci soit parti. Regardez dans Envoyé avant de renvoyer.
+{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+{} n’a pas répondu : il n’est pas certain que ceci soit parti. Regardez dans Envoyé avant de renvoyer.
 
 Saved {}
 Enregistré : {}
@@ -1954,8 +1954,8 @@ Modifier le lien…
 Paste Without Look
 Coller sans mise en forme
 
-With its files this mail is {}, and Gmail takes 35 MB.
-Avec ses pièces jointes, cet e-mail fait {}, et Gmail accepte 35 Mo au plus.
+With its files this mail is {}, and {} takes {}.
+Avec ses pièces jointes, cet e-mail fait {}, et {} accepte {} au plus.
 
 Full
 Complète
@@ -2154,3 +2154,109 @@ le disque est plein
 
 it couldn’t write to {}
 impossible d’écrire dans {}
+
+Goes to {} because a program sent it.
+Va dans {} car un programme l’a envoyé.
+
+API token
+Jeton d’API
+
+API Token for Fastmail
+Jeton d’API pour Fastmail
+
+Add Fastmail Account
+Ajouter un compte Fastmail
+
+Add Fastmail Account…
+Ajouter un compte Fastmail…
+
+This token is for {}. Mailroom needs one for {}.
+Ce jeton est celui de {}. Mailroom en a besoin d’un pour {}.
+
+Fastmail doesn’t know this token. Copy it whole, or make a new one.
+Fastmail ne connaît pas ce jeton. Copiez-le en entier, ou créez-en un nouveau.
+
+This token opens no mail. Make a new one, and tick “Email”.
+Ce jeton ne donne pas accès aux e-mails. Créez-en un nouveau et cochez « Email ».
+
+Fastmail can’t be reached now.
+Fastmail est injoignable pour le moment.
+
+For the mail of {}, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+Pour les e-mails de {}, Mailroom a besoin d’un jeton d’API. Vous le créez une seule fois, dans les réglages de Fastmail.
+
+For your mail, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+Pour vos e-mails, Mailroom a besoin d’un jeton d’API. Vous le créez une seule fois, dans les réglages de Fastmail.
+
+Open Fastmail’s Settings
+Ouvrir les réglages de Fastmail
+
+Mailroom asks Fastmail whose token this is…
+Mailroom demande à Fastmail à qui est ce jeton…
+
+Mailroom keeps it in your keyring, and sends it to nobody but Fastmail.
+Mailroom le garde dans votre trousseau et ne l’envoie qu’à Fastmail.
+
+Click “New API token” there. Choose “JMAP” as its type. Tick “Email”, and “Email submission” to send mail too. Then copy the token, and paste it here.
+Cliquez-y sur « New API token ». Choisissez le type « JMAP ». Cochez « Email », et aussi « Email submission » pour envoyer des e-mails. Copiez ensuite le jeton et collez-le ici.
+
+The copy of its mail goes from this computer, and so does its token. At Fastmail nothing changes: your mail stays there, and the token works until you remove it in Fastmail’s settings.
+La copie de ses e-mails et son jeton disparaissent de cet ordinateur. Rien ne change chez Fastmail : vos e-mails y restent, et le jeton reste valable jusqu’à ce que vous le supprimiez dans les réglages de Fastmail.
+
+New Token…
+Nouveau jeton…
+
+Add Token…
+Ajouter un jeton…
+
+New API Token…
+Nouveau jeton d’API…
+
+Fastmail doesn’t accept the API token any more.
+Fastmail n’accepte plus le jeton d’API.
+
+the API token opens no mail.
+le jeton d’API ne donne pas accès aux e-mails.
+
+Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.
+Fastmail n’accepte plus le jeton d’API. Sous Mail ▸ Comptes…, vous pouvez en donner un autre.
+
+With an API token of Fastmail, its mail comes here too.
+Avec un jeton d’API de Fastmail, ses e-mails arrivent ici aussi.
+
+There are no mail accounts yet
+Il n’y a pas encore de compte de messagerie
+
+{n} changes haven’t gone to Fastmail yet. They will be lost.
+one: {n} modification n’est pas encore arrivée chez Fastmail. Elle sera perdue.
+other: {n} modifications ne sont pas encore arrivées chez Fastmail. Elles seront perdues.
+
+Addresses to Write From
+Adresses d’expéditeur
+
+Addresses to Write From…
+Adresses d’expéditeur…
+
+One address on each line, with the name that people see before it.
+Une adresse par ligne, précédée du nom que les autres voient.
+
+The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.
+Le jeton de {} ne permet pas d’envoyer des e-mails. Dans les réglages de Fastmail, créez-en un qui a aussi « Email submission », puis ajoutez-le sous Comptes… dans le menu E-mail.
+
+You can’t send with it. For that, make a token that has “Email submission” too, and add it under Accounts… in the menu Mail.
+Il ne permet pas d’envoyer. Pour cela, créez un jeton qui a aussi « Email submission », puis ajoutez-le sous Comptes… dans le menu E-mail.
+
+Your Name <you@example.org>
+Votre nom <vous@example.org>
+
+The account is here now. With this token you can read and sort its mail.
+Le compte est ajouté. Avec ce jeton, vous pouvez lire et trier ses e-mails.
+
+Your mail server decides which of these it sends for you.
+Votre serveur de messagerie décide depuis lesquelles de ces adresses il envoie pour vous.
+
+Mail Can’t Be Sent
+Envoi impossible
+
+The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
+Le jeton de {} sert à lire et à trier. Dans les réglages de Fastmail, créez-en un qui a aussi « Email submission ».

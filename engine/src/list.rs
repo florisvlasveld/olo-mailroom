@@ -125,6 +125,11 @@ pub fn bare(subject: &str) -> &str {
     }
 }
 
+/// [`flag::UNSENT`], when that is so.
+pub fn unsent(all: &[Line]) -> i64 {
+    if !all.is_empty() && all.iter().all(|l| l.is(flag::DRAFT)) { flag::UNSENT } else { 0 }
+}
+
 impl Store {
     /// Everything in a place, the newest first.
     pub fn entries(&self, place: i64) -> Result<Vec<Entry>> {
@@ -232,7 +237,7 @@ impl Store {
                 count: all.len(),
                 at: at.unwrap_or(last.at),
                 sent: last.at,
-                flags: flags.unwrap_or_else(|| all.iter().fold(0, |f, l| f | l.flags)) | new(kind.unwrap_or(0)),
+                flags: flags.unwrap_or_else(|| all.iter().fold(0, |f, l| f | l.flags)) | new(kind.unwrap_or(0)) | unsent(&all),
                 group: Group::from_code(kind.unwrap_or(last.group.code())),
                 refused,
                 invite: invite.map(|l| l.n),
@@ -328,7 +333,7 @@ impl Store {
         let since: Option<i64> = db.prepare_cached("SELECT at FROM messages WHERE at<?2 ORDER BY at DESC LIMIT 1 OFFSET ?1")?.query_row(params![newest as i64, q.until()], |r| r.get(0)).optional()?;
         if let Some(since) = since {
             let mut params: Vec<Sql> = Vec::new();
-            let condition = q.sql(&named, &self.address, Look::Each, &mut params);
+            let condition = q.sql(&named, &self.me, Look::Each, &mut params);
             params.push(Sql::Integer(since));
             let mut s = db.prepare(&format!("SELECT m.thread, m.at, m.kind, {FLAGS} FROM messages m INDEXED BY messages_at WHERE {condition} AND m.at>? ORDER BY m.at DESC, m.thread DESC"))?;
             let (mut out, mut seen) = (Vec::new(), std::collections::HashSet::new());
@@ -343,7 +348,7 @@ impl Store {
             }
         }
         let mut params: Vec<Sql> = Vec::new();
-        let condition = q.sql(&named, &self.address, Look::All, &mut params);
+        let condition = q.sql(&named, &self.me, Look::All, &mut params);
         params.push(Sql::Integer(most as i64));
         let sql = format!("SELECT m.thread, max(m.at), m.kind, {FLAGS} FROM messages m WHERE {condition} GROUP BY m.thread ORDER BY 2 DESC, 1 DESC LIMIT ?");
         let mut s = db.prepare(&sql)?;
@@ -358,7 +363,7 @@ impl Store {
         let mut s = db.prepare_cached(
             "SELECT name, email FROM people WHERE email<>?4 AND (email LIKE ?1 OR name LIKE ?1 OR name LIKE ?2 OR email LIKE ?5) ORDER BY wrote>0 DESC, min(wrote, 20) + min(got, 5) DESC, last DESC LIMIT ?3",
         )?;
-        Ok(s.query_map(params![format!("{b}%"), format!("% {b}%"), most as i64, self.address, format!("%@{b}%")], |r| Ok(Address { name: r.get(0)?, email: r.get(1)? }))?
+        Ok(s.query_map(params![format!("{b}%"), format!("% {b}%"), most as i64, self.me, format!("%@{b}%")], |r| Ok(Address { name: r.get(0)?, email: r.get(1)? }))?
             .collect::<rusqlite::Result<_>>()?)
     }
 
@@ -380,7 +385,7 @@ impl Store {
     pub fn answered_most(&self, most: usize) -> Result<Vec<(Address, i64)>> {
         let db = self.db.lock().unwrap();
         let mut s = db.prepare_cached("SELECT name, email, wrote FROM people WHERE wrote>1 AND got>0 AND email<>?2 ORDER BY wrote DESC, last DESC LIMIT ?1")?;
-        Ok(s.query_map(params![most as i64, self.address], |r| Ok((Address { name: r.get(0)?, email: r.get(1)? }, r.get(2)?)))?.collect::<rusqlite::Result<_>>()?)
+        Ok(s.query_map(params![most as i64, self.me], |r| Ok((Address { name: r.get(0)?, email: r.get(1)? }, r.get(2)?)))?.collect::<rusqlite::Result<_>>()?)
     }
 
     /// Where mail of this sender was put before: the label that most of it

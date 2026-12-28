@@ -4,6 +4,7 @@
 use std::{cell::RefCell, sync::Arc};
 
 use mailroom_engine::{
+    account::Kind,
     clock,
     model::{Address, Group},
     own::Choice,
@@ -97,7 +98,7 @@ pub fn open<V: Shows>(v: &mut V, who: Address, under: Option<Bounds<Pixels>>, cx
     let wrote = v.one().and_then(|o| o.who).is_some_and(|w| w.email == who.email);
     let spec = WindowSpec { kind: WindowKind::Popup { parent: cx.window_id(), anchor, corner: Corner::TopLeft, offset: point(px(0.0), px(0.0)) }, ..WindowSpec::new(w("Sender"), card, 300.0) };
     let (book, doer): (_, Doer<V>) = (v.book(), cx.doer());
-    let mine = book.accounts.iter().any(|a| a.address.eq_ignore_ascii_case(&who.email));
+    let mine = book.accounts.iter().any(|a| a.email.eq_ignore_ascii_case(&who.email));
     let window = cx.open_window_here(spec, move |cx| {
         let messenger = cx.messenger();
         let (to, email, of) = (messenger.clone(), who.email.clone(), account.clone());
@@ -308,7 +309,7 @@ impl View for Card {
             // (Nothing to decide about oneself.)
         } else if c.is_blocked() {
             all = all.child(div().mb(px(8.0)).child(StringView::new(w("Blocked. What this sender writes goes to Trash.")).wrap(true)));
-            if self.book.may(&self.account) {
+            if self.book.may(&self.account) && Kind::of(&self.account) == Kind::Google {
                 let on = self.there == Some(true);
                 let too = CheckBox::new(w("Block in Gmail too"), on)
                     .id("block-there")

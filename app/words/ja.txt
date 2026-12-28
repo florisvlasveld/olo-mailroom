@@ -129,8 +129,8 @@ Forwarded message
 On {}, {} wrote:
 {}、{}のメール：
 
-“{}” isn’t on this computer yet, and Gmail can’t be reached.
-「{}」はまだこのコンピューターになく、Gmailにも接続できません。
+“{}” isn’t on this computer yet, and {} can’t be reached.
+「{}」はまだこのコンピューターになく、{}にも接続できません。
 
 What the other program wrote is gone there by now.
 ほかのアプリで書かれた内容は、すでにGmailに残っていません。
@@ -155,6 +155,9 @@ Mailroomは現在、読み取り専用です。
 
 Gmail’s answer: {}
 Gmailの応答：{}
+
+The answer of {}: {}
+{}の応答：{}
 
 Gmail refused it and didn’t say why.
 Gmailに拒否されました。理由は示されていません。
@@ -531,14 +534,14 @@ Task
 (no subject)
 （件名なし）
 
-Gmail didn’t say why.
-Gmailから理由は示されていません。
+{} didn’t say why.
+{}から理由は示されていません。
 
-Gmail refused this change. Until you choose, your mail shows it as done.
-Gmailがこの変更を拒否しました。どうするか選ぶまで、メールは変更済みとして表示されます。
+{} refused this change. Until you choose, your mail shows it as done.
+{}がこの変更を拒否しました。どうするか選ぶまで、メールは変更済みとして表示されます。
 
-Gmail refused these changes. Until you choose, your mail shows them as done.
-Gmailがこれらの変更を拒否しました。どうするか選ぶまで、メールは変更済みとして表示されます。
+{} refused these changes. Until you choose, your mail shows them as done.
+{}がこれらの変更を拒否しました。どうするか選ぶまで、メールは変更済みとして表示されます。
 
 Discard Change
 変更を破棄
@@ -546,8 +549,8 @@ Discard Change
 Discard Changes
 変更を破棄
 
-Your mail shows again as Gmail has it
-メールの表示はGmailと同じ状態に戻ります
+Your mail shows again as {} has it
+メールの表示は{}と同じ状態に戻ります
 
 Refused Changes
 拒否された変更
@@ -615,8 +618,8 @@ These keys work while you aren’t typing. They follow Gmail’s own.
 Single Keys
 1文字のキー
 
-A mail client, Gmail first. Neither Google nor the makers of Olo made it.
-まずGmailに対応したメールアプリです。GoogleやOloの開発元が作ったものではありません。
+A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo.
+Gmail、Fastmail、IMAPに対応したメールアプリです。Google、Fastmail、Oloの開発元が作ったものではありません。
 
 (no title)
 （タイトルなし）
@@ -714,8 +717,8 @@ Nothing on this computer.
 Older mail can’t be searched while you’re offline.
 オフライン中は、古いメールを検索できません。
 
-Nothing more at Gmail.
-Gmailにはこれ以上ありません。
+Nothing more at {}.
+{}にはこれ以上ありません。
 
 Sending “{}”…
 「{}」を送信中…
@@ -747,11 +750,11 @@ Seen
 complete since {}
 {}以降をすべて保存済み
 
-Older, Found at Gmail
-Gmailで見つかった古いメール
+Older, Found at {}
+{}で見つかった古いメール
 
-Show More from Gmail
-Gmailからさらに表示
+Show More from {}
+{}からさらに表示
 
 Mark All Done: {}
 すべて完了にする：{}
@@ -786,8 +789,8 @@ other: {n}日間返信なし
 Type a word, a name or a label
 言葉、名前、ラベルを入力
 
-Getting your mail from Gmail…
-Gmailからメールを取得中…
+Getting your mail from {}…
+{}からメールを取得中…
 
 The inbox is empty
 受信箱は空です
@@ -894,11 +897,11 @@ Discard Draft
 a mail without a subject
 件名のないメール
 
-The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
-Gmailにある下書きの宛先が、このウィンドウに表示されていたものと異なります。宛先を確認して、もう一度送信してください。
+The draft at {} goes to other people than this window showed. Look at who gets it and send it again.
+{}にある下書きの宛先が、このウィンドウに表示されていたものと異なります。宛先を確認して、もう一度送信してください。
 
-It is larger than the 35 MB that Gmail takes.
-Gmailの上限の35 MBを超えています。
+It is larger than the {} that {} takes.
+上限の{}を超えています（{}）。
 
 Nobody is named to send it to.
 宛先が指定されていません。
@@ -909,8 +912,8 @@ One of its files is no longer on this computer.
 Changes are off, so nothing is sent.
 変更できない設定のため、何も送信されません。
 
-Gmail refused it: {}
-Gmailに拒否されました：{}
+{} refused it: {}
+{}に拒否されました：{}
 
 Did this go? {}
 送信されましたか？ {}
@@ -987,8 +990,8 @@ Cc：{}
 {n} earlier messages
 other: 以前のメール{n}件
 
-Getting this message from Gmail…
-Gmailからこのメールを取得中…
+Getting this message from {}…
+{}からこのメールを取得中…
 
 The draft was sent or thrown away in another program.
 下書きは、ほかのアプリで送信または破棄されました。
@@ -999,17 +1002,17 @@ Reply to All
 Forward
 転送
 
-This isn’t on this computer yet, and Gmail can’t be reached.
-まだこのコンピューターになく、Gmailにも接続できません。
+This isn’t on this computer yet, and {} can’t be reached.
+まだこのコンピューターになく、{}にも接続できません。
 
-Gmail doesn’t have this any more.
-Gmailにはもうありません。
+{} doesn’t have this any more.
+{}にはもうありません。
 
-Gmail doesn’t accept the sign-in. Sign in again in Integrations.
-Gmailがサインインを受け付けません。「連携」でもう一度サインインしてください。
+{} doesn’t accept the sign-in. Sign in again in Integrations.
+{}がサインインを受け付けません。「連携」でもう一度サインインしてください。
 
-Gmail didn’t send this: {}
-Gmailから取得できませんでした：{}
+{} didn’t send this: {}
+{}から取得できませんでした：{}
 
 Print
 印刷
@@ -1359,8 +1362,8 @@ Save Search…
 Open Mail Over the List
 リストの上に重ねてメールを開く
 
-Looking at Gmail too…
-Gmailも検索中…
+Looking at {} too…
+{}も検索中…
 
 {n} found
 other: {n}件見つかりました
@@ -1401,26 +1404,26 @@ Trying again in a moment.
 Trying again in {n} minutes.
 other: {n}分後に再試行します。
 
-Gmail can’t be reached. {}
-Gmailに接続できません。{}
+{} can’t be reached. {}
+{}に接続できません。{}
 
-Gmail refused the last check.
-前回の確認はGmailに拒否されました。
+{} refused the last check.
+前回の確認は{}に拒否されました。
 
-Gmail refused the last check: {}
-前回の確認はGmailに拒否されました：{}
+{} refused the last check: {}
+前回の確認は{}に拒否されました：{}
 
-Gmail refused {n} changes.
-other: Gmailが{n}件の変更を拒否しました。
+{} refused {n} changes.
+other: {}が{n}件の変更を拒否しました。
 
-Offline. {n} changes go to Gmail when you’re back.
-other: オフラインです。接続が戻ると、{n}件の変更をGmailに送信します。
+Offline. {n} changes go to {} when you’re back.
+other: オフラインです。接続が戻ると、{n}件の変更を{}に送信します。
 
 Offline. {n} mails go out when you’re back.
 other: オフラインです。接続が戻ると、{n}件のメールを送信します。
 
-Offline. {} and {} go to Gmail when you’re back.
-オフラインです。接続が戻ると、{}と{}をGmailに送信します。
+Offline. {} and {} go out when you’re back.
+オフラインです。接続が戻ると、{}と{}を送信します。
 
 {n} changes
 other: {n}件の変更
@@ -1434,8 +1437,8 @@ Offline.
 Offline. Last checked at {}.
 オフラインです。最終確認：{}。
 
-This version only reads. Nothing changes at Gmail.
-このバージョンは読み取り専用です。Gmailでは何も変更されません。
+This version only reads. Nothing changes in your accounts.
+このバージョンは読み取り専用です。アカウントでは何も変更されません。
 
 Read-only. Changes are off.
 読み取り専用です。変更はできません。
@@ -1500,8 +1503,8 @@ Keep complete mail of the last
 Keep Complete Mail Of
 メール全体の保存期間
 
-Older mail stays at Gmail
-古いメールはGmailに残ります
+Older mail stays at {}
+古いメールは{}に残ります
 
 Keep Files Too
 添付ファイルも保存
@@ -1509,20 +1512,17 @@ Keep Files Too
 Name…
 名前…
 
-Olo has no Google accounts yet
-OloにまだGoogleアカウントがありません
+Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here.
+Mailroomは、「連携」にあるGoogleとIMAPのアカウントのメールを表示します。「連携」でアカウントを追加してください。Googleの場合は、Gmailへのアクセスを許可してください。Fastmailのアカウントはここで追加します。
 
-Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
-Mailroomは、「連携」でサインインしたGoogleアカウントのメールを表示します。「連携」でサインインし、Gmailへのアクセスを許可してください。
+Your mail accounts
+メールアカウント
 
-Your mail, from the accounts Olo already has
-Oloに登録済みのアカウントのメールを表示
+Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here.
+GmailとIMAPのアカウントは、「環境設定」▸「連携」にあるものです。Mailroomがその一覧を変更することはありません。Fastmailのアカウントはここで追加します。
 
-You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
-もう一度サインインする必要はありません。Mailroomは「環境設定」▸「連携」の一覧を読み取るだけで、変更することはありません。
-
-Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
-古いメールはGmailに残ります。検索すれば見つかり、オンラインのときに読めます。
+Older mail stays with your provider. Search finds it there, and you can read it while you’re online.
+古いメールはプロバイダに残ります。検索すれば見つかり、オンラインのときに読めます。
 
 Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
 「オンにする…」を選ぶと、そのアカウントのGoogleのページがブラウザで開きます。そこで「有効にする」をクリックしてください。プロジェクトを尋ねられたら、Oloが使っているものを選びます。戻ってくると、Mailroomがもう一度確認します。
@@ -1542,14 +1542,14 @@ OloのMailも使っている場合
 Open the Inbox
 受信箱を開く
 
-Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
-Gmailでは何も変更されません。既読にもせず、ラベルも付けず、メールも送信しません。この設定は「{}」メニューでオンとオフを切り替えられます。
+Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+アカウントでは何も変更されません。既読にもせず、ラベルも付けず、メールも送信しません。この設定は「{}」メニューでオンとオフを切り替えられます。
 
-Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
-オフにすると、Mailroomは{}のGmailのメールを変更できるようになります。既読の状態、ラベル、送信するメールが対象です。
+Mailroom may then change the mail of {}: read marks, labels, and what you send.
+オフにすると、Mailroomは{}のメールを変更できるようになります。既読の状態、ラベル、送信するメールが対象です。
 
-Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
-オフにすると、MailroomはGmailのメールを変更できるようになります。既読の状態、ラベル、送信するメールが対象です。
+Mailroom may then change the mail in your accounts: read marks, labels, and what you send.
+オフにすると、Mailroomはアカウントのメールを変更できるようになります。既読の状態、ラベル、送信するメールが対象です。
 
 Turn Off Read-only
 読み取り専用をオフにする
@@ -1806,8 +1806,8 @@ Take Theirs
 Its moment has passed while this computer was off. Send it now, or choose another moment.
 このコンピューターの電源が切れている間に、送信予定の時刻を過ぎました。今すぐ送信するか、別の日時を選んでください。
 
-Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
-Gmailから応答がなかったため、送信できたかどうかわかりません。もう一度送信する前に、「送信」を確認してください。
+{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+{}から応答がなかったため、送信できたかどうかわかりません。もう一度送信する前に、「送信」を確認してください。
 
 Saved {}
 {}に保存
@@ -1917,8 +1917,8 @@ Change Link…
 Paste Without Look
 書式なしで貼り付け
 
-With its files this mail is {}, and Gmail takes 35 MB.
-添付ファイルを含めると、このメールは{}になります。Gmailの上限は35 MBです。
+With its files this mail is {}, and {} takes {}.
+添付ファイルを含めると、このメールは{}になります。{}の上限は{}です。
 
 Full
 広い
@@ -2129,3 +2129,108 @@ the disk is full
 
 it couldn’t write to {}
 {}に書き込めませんでした
+
+Goes to {} because a program sent it.
+プログラムが送信したメールのため、「{}」に入ります。
+
+API token
+APIトークン
+
+API Token for Fastmail
+FastmailのAPIトークン
+
+Add Fastmail Account
+Fastmailアカウントを追加
+
+Add Fastmail Account…
+Fastmailアカウントを追加…
+
+This token is for {}. Mailroom needs one for {}.
+このトークンは{}のものです。Mailroomに必要なのは{}のトークンです。
+
+Fastmail doesn’t know this token. Copy it whole, or make a new one.
+Fastmailはこのトークンを認識できません。全体をコピーするか、新しいトークンを作成してください。
+
+This token opens no mail. Make a new one, and tick “Email”.
+このトークンではメールを開けません。「Email」にチェックを入れて、新しいトークンを作成してください。
+
+Fastmail can’t be reached now.
+現在、Fastmailに接続できません。
+
+For the mail of {}, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+{}のメールを表示するには、APIトークンが必要です。Fastmailの設定で一度だけ作成します。
+
+For your mail, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+メールを表示するには、APIトークンが必要です。Fastmailの設定で一度だけ作成します。
+
+Open Fastmail’s Settings
+Fastmailの設定を開く
+
+Mailroom asks Fastmail whose token this is…
+このトークンの持ち主をFastmailに確認しています…
+
+Mailroom keeps it in your keyring, and sends it to nobody but Fastmail.
+Mailroomはトークンをキーリングに保存し、Fastmail以外には送信しません。
+
+Click “New API token” there. Choose “JMAP” as its type. Tick “Email”, and “Email submission” to send mail too. Then copy the token, and paste it here.
+Fastmailで「New API token」をクリックします。種類に「JMAP」を選びます。「Email」にチェックを入れ、メールを送信する場合は「Email submission」にもチェックを入れます。その後、トークンをコピーしてここに貼り付けてください。
+
+The copy of its mail goes from this computer, and so does its token. At Fastmail nothing changes: your mail stays there, and the token works until you remove it in Fastmail’s settings.
+このコンピューターから、メールのコピーとトークンが削除されます。Fastmailでは何も変わりません。メールはそのまま残り、トークンはFastmailの設定で削除するまで有効です。
+
+New Token…
+新しいトークン…
+
+Add Token…
+トークンを追加…
+
+New API Token…
+新しいAPIトークン…
+
+Fastmail doesn’t accept the API token any more.
+FastmailがAPIトークンを受け付けなくなりました。
+
+the API token opens no mail.
+このAPIトークンではメールを開けません。
+
+Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.
+FastmailがAPIトークンを受け付けなくなりました。「メール」▸「アカウント…」で別のトークンを指定できます。
+
+With an API token of Fastmail, its mail comes here too.
+FastmailのAPIトークンがあれば、このアカウントのメールもここに届きます。
+
+There are no mail accounts yet
+メールアカウントがまだありません
+
+{n} changes haven’t gone to Fastmail yet. They will be lost.
+other: {n}件の変更がまだFastmailに送信されていません。これらは失われます。
+
+Addresses to Write From
+差出人アドレス
+
+Addresses to Write From…
+差出人アドレス…
+
+One address on each line, with the name that people see before it.
+1行に1つのアドレスを入力し、その前に相手に表示される名前を付けます。
+
+The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.
+{}のトークンではメールを送信できません。Fastmailの設定で「Email submission」も含むトークンを作成し、「メール」メニューの「アカウント…」で追加してください。
+
+You can’t send with it. For that, make a token that has “Email submission” too, and add it under Accounts… in the menu Mail.
+このトークンでは送信できません。送信するには、「Email submission」も含むトークンを作成し、「メール」メニューの「アカウント…」で追加してください。
+
+Your Name <you@example.org>
+お名前 <you@example.org>
+
+The account is here now. With this token you can read and sort its mail.
+アカウントが追加されました。このトークンでは、メールの閲覧と整理ができます。
+
+Your mail server decides which of these it sends for you.
+どのアドレスから送信できるかは、メールサーバーが決めます。
+
+Mail Can’t Be Sent
+メールを送信できません
+
+The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
+{}のトークンは閲覧と整理専用です。Fastmailの設定で「Email submission」も含むトークンを作成してください。

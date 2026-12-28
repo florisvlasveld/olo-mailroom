@@ -189,19 +189,20 @@ fn steps(store: &Store, api: &dyn Provider, now: i64, thorough: bool, stop: &dyn
     }
     let mut new: Vec<String> = Vec::new();
     let mut seen = HashSet::new();
-    let mut coming = Vec::new();
+    let (mut coming, mut here) = (Vec::new(), Vec::new());
     let inbox = store.places()?.role(Role::Inbox).map(|p| p.1.id.clone());
     for e in &changes.events {
         match e {
             Event::New { id, .. } if seen.insert(id.clone()) => new.push(id.clone()),
             Event::Changed { id, change, .. } => coming.push((id.clone(), change)),
+            Event::Here { id, at, .. } if store.complete_since()?.is_none_or(|c| at / 1000 >= c) => here.push(id.clone()),
             _ => {}
         }
     }
     // Old mail that isn't here and gets a star, or goes to the inbox again,
     // belongs in the copy from then on.
     let shows = |m: &Mark| m.starred == Some(true) || m.add.iter().any(|a| Some(a) == inbox.as_ref());
-    let ids: Vec<String> = coming.iter().filter(|c| shows(c.1)).map(|c| c.0.clone()).filter(|id| !seen.contains(id)).collect::<HashSet<_>>().into_iter().collect();
+    let ids: Vec<String> = coming.iter().filter(|c| shows(c.1)).map(|c| c.0.clone()).chain(here).filter(|id| !seen.contains(id)).collect::<HashSet<_>>().into_iter().collect();
     let old = store.missing(&ids, Kept::Head)?;
     let came = new.clone();
     let new = store.missing(&new, Kept::Slim)?;
@@ -223,16 +224,21 @@ fn steps(store: &Store, api: &dyn Provider, now: i64, thorough: bool, stop: &dyn
     let (first, rest) = new.split_at(new.len().saturating_sub(40));
     want(store, first)?;
     whole(store, api, rest, stop)?;
-    whole(store, api, &old, stop)?;
+    // (Of many that were put there at once the text follows too.)
+    let (soon, rest) = old.split_at(old.len().min(100));
+    whole(store, api, soon, stop)?;
+    want(store, rest)?;
     let strangers = crate::strangers::among(store, api, &came)?;
     let may = api.can().change;
     store.write(|w| {
         for e in &changes.events {
             match e {
-                Event::Changed { id, change, .. } => {
+                Event::Changed { id, thread, change } => {
+                    w.joins(id, thread)?;
                     w.said(id, change)?;
                 }
                 Event::Gone { id } => w.gone(id)?,
+                Event::Here { .. } => {}
                 // (Whoever fetched it: the filling or a search may have been
                 // first.)
                 Event::New { id, .. } => _ = w.t.execute("INSERT OR IGNORE INTO arrivals(message, at) SELECT n, ?2 FROM messages WHERE id=?1", params![id, now])?,
@@ -460,14 +466,14 @@ fn recover(store: &Store, api: &dyn Provider, now: i64, stop: &dyn Fn() -> bool)
     let places = store.places()?;
     let oldest: i64 = store.db.lock().unwrap().query_row("SELECT coalesce(min(at), 0) FROM messages", [], |r| r.get(0))?;
     let since = (oldest > 0).then(|| oldest / 1000 - 86400);
-    let list = |which: Which| -> Result<Vec<String>, Failure> {
+    let list = |which: Which| -> Result<Vec<(String, String)>, Failure> {
         let (mut out, mut page) = (Vec::new(), None);
         loop {
             if stop() {
                 return Err(Fault::Stopped.into());
             }
             let p = api.list(&which, page.as_deref())?;
-            out.extend(p.ids.into_iter().map(|i| i.0));
+            out.extend(p.ids);
             page = p.next;
             if page.is_none() {
                 return Ok(out);
@@ -475,12 +481,12 @@ fn recover(store: &Store, api: &dyn Provider, now: i64, stop: &dyn Fn() -> bool)
         }
     };
     let everywhere = Which { since, everywhere: true, ..Which::default() };
-    let all: HashSet<String> = list(everywhere.clone())?.into_iter().collect();
-    let unread: HashSet<String> = list(Which { unread: true, ..everywhere.clone() })?.into_iter().collect();
-    let starred: HashSet<String> = list(Which { starred: true, ..everywhere.clone() })?.into_iter().collect();
+    let all: HashMap<String, String> = list(everywhere.clone())?.into_iter().collect();
+    let unread: HashSet<String> = list(Which { unread: true, ..everywhere.clone() })?.into_iter().map(|i| i.0).collect();
+    let starred: HashSet<String> = list(Which { starred: true, ..everywhere.clone() })?.into_iter().map(|i| i.0).collect();
     let mut at: HashMap<String, Vec<String>> = HashMap::new();
     for (_, p) in places.all.iter().filter(|p| !p.1.id.starts_with(TO_MAKE)) {
-        for id in list(Which { place: Some(p.id.clone()), ..everywhere.clone() })? {
+        for (id, _) in list(Which { place: Some(p.id.clone()), ..everywhere.clone() })? {
             at.entry(id).or_default().push(p.id.clone());
         }
     }
@@ -490,10 +496,10 @@ fn recover(store: &Store, api: &dyn Provider, now: i64, stop: &dyn Fn() -> bool)
         s.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<rusqlite::Result<_>>().map_err(Trouble::from)?
     };
     let known: HashSet<&String> = here.iter().map(|h| &h.0).collect();
-    let missing: Vec<String> = here.iter().filter(|h| !all.contains(&h.0)).map(|h| h.0.clone()).collect();
+    let missing: Vec<String> = here.iter().filter(|h| !all.contains_key(&h.0)).map(|h| h.0.clone()).collect();
     // What is new since the last round, and nothing older than the copy.
     let complete = store.complete_since()?;
-    let new: Vec<String> = if complete.is_some() { all.iter().filter(|id| !known.contains(id)).cloned().collect() } else { Vec::new() };
+    let new: Vec<String> = if complete.is_some() { all.keys().filter(|id| !known.contains(id)).cloned().collect() } else { Vec::new() };
     for some in missing.chunks(50) {
         if stop() {
             return Err(Fault::Stopped.into());
@@ -511,7 +517,9 @@ fn recover(store: &Store, api: &dyn Provider, now: i64, stop: &dyn Fn() -> bool)
     let (strangers, may) = (crate::strangers::among(store, api, &new)?, api.can().change);
     let empty = Vec::new();
     store.write(|w| {
-        for (id, said, flags) in here.iter().filter(|h| all.contains(&h.0)) {
+        for (id, said, flags) in &here {
+            let Some(thread) = all.get(id) else { continue };
+            w.joins(id, thread)?;
             let had: Vec<String> = crate::store::numbers(said).into_iter().filter_map(|n| places.get(n)).map(|p| p.id.clone()).collect();
             let has = at.get(id).unwrap_or(&empty);
             let marks = |bit: i64, now: bool| (now != (flags & bit != 0)).then_some(now);

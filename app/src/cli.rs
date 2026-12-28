@@ -12,7 +12,6 @@ use mailroom_engine::{
     store::Store,
     sync::{self, Failure},
 };
-use mailroom_gmail::page;
 use serde_json::{Value, json};
 
 use crate::{
@@ -24,7 +23,7 @@ use crate::{
     settings::List,
 };
 
-pub const HELP: &str = "Mailroom, a mail client for Gmail
+pub const HELP: &str = "Mailroom, a mail client for Gmail, Fastmail and IMAP
 
   mailroom                    opens the window
   mailroom --show WHAT        opens a mail, by the ID that --print gives, or a
@@ -33,10 +32,9 @@ pub const HELP: &str = "Mailroom, a mail client for Gmail
                               begins a mail; so does a mailto: link
   mailroom --print [WHAT]     prints the conversations of a place as JSON:
                               inbox (without a word), starred, sent, drafts,
-                              all, spam, trash, a label’s name, or a search as
-                              Gmail reads it: “from:mona has:attachment”.
-                              50 at most
-  mailroom --sync             sends your changes, gets Gmail’s once and says
+                              all, spam, trash, a label’s name, or a search:
+                              “from:mona has:attachment”. 50 at most
+  mailroom --sync             sends your changes, gets what is new and says
                               what happened. A new copy gets the inbox; the
                               rest follows while Mailroom runs
   mailroom --service          checks for mail and tells of it without a window
@@ -47,7 +45,7 @@ pub const HELP: &str = "Mailroom, a mail client for Gmail
                               JSON what there is
   mailroom --update           installs it, and an open window goes on as it
 
-Neither Google nor the makers of Olo made this app.
+It wasn’t made by Google, Fastmail or the makers of Olo.
 ";
 
 /// `--sync` waits so many seconds at a time for a mail that is on its way.
@@ -81,7 +79,7 @@ fn book() -> Option<std::sync::Arc<Book>> {
         return None;
     }
     if book.accounts.is_empty() {
-        _ = fail("there is no Google account: sign in under Integrations in Olo’s Preferences");
+        _ = fail("there is no mail account: add one under Integrations in Olo’s Preferences, or one at Fastmail in Mailroom’s window");
         return None;
     }
     Some(book)
@@ -93,7 +91,7 @@ fn place(b: &Book, what: Option<&str>) -> At {
     if let Some(at @ (At::Mailbox(..) | At::Label(..))) = At::read(what) {
         return at;
     }
-    let label = b.ready().find_map(|a| acts::labels(b, &a.address).into_iter().find(|l| l.1.name.eq_ignore_ascii_case(what)).map(|l| At::Label(a.address.clone(), l.1.id.clone())));
+    let label = b.ready().find_map(|a| acts::labels(b, &a.key).into_iter().find(|l| l.1.name.eq_ignore_ascii_case(what)).map(|l| At::Label(a.key.clone(), l.1.id.clone())));
     label.unwrap_or_else(|| At::Search(what.strip_prefix("search:").unwrap_or(what).to_owned()))
 }
 
@@ -150,7 +148,7 @@ fn told(b: &Book, id: &Id, r: &mailroom_engine::list::Row) -> Value {
         "unread": r.flags & flag::UNREAD != 0,
         "starred": r.flags & flag::STARRED != 0,
         "files": r.flags & flag::FILE != 0,
-        "page": page(&id.account, &r.id),
+        "page": reader::page_of(&id.account, &r.id),
     });
     if let Some(a) = r.said {
         v["answered"] = json!(match a {
@@ -159,7 +157,7 @@ fn told(b: &Book, id: &Id, r: &mailroom_engine::list::Row) -> Value {
             _ => "maybe",
         });
     }
-    if b.accounts.len() > 1 {
+    if b.accounts.iter().filter(|a| a.is_here()).count() > 1 {
         v["account_name"] = json!(b.account(&id.account).map(|a| a.name.clone()));
     }
     v
@@ -183,19 +181,19 @@ fn inbox(s: &Store, api: &dyn Provider, set: &mailroom_engine::own::Settings) ->
 pub fn sync() -> ExitCode {
     let Some(b) = book() else { return ExitCode::FAILURE };
     let mut well = true;
-    for a in &b.accounts {
+    for a in b.accounts.iter().filter(|a| a.is_here()) {
         if !a.allowed {
             println!("{}: Olo may not read this account’s mail", a.name);
             continue;
         }
-        let api = hub().api(&a.address);
-        let address = a.address.clone();
+        let api = hub().api(&a.key);
+        let address = a.key.clone();
         let set = a.set.clone();
         let done = hub().wait(move |desk| {
             let (own, stores) = desk.both().ok()?;
             let s = &stores.iter().find(|s| s.0 == address)?.1;
             // (What was written goes first.)
-            crate::hub::aliases(s, &*api);
+            crate::hub::aliases(own, s, &*api);
             // (The program that started this one may just be ending.)
             let mut sent = post::round(own, s, &*api, clock::seconds(), true, &|| false);
             for _ in 0..10 {
@@ -215,6 +213,7 @@ pub fn sync() -> ExitCode {
                 sent = post::round(own, s, &*api, clock::seconds(), true, &|| false);
             }
             let round = sync::round(s, &*api, clock::seconds(), true, &|| false);
+            _ = crate::hub::able(s, &*api);
             Some(sent.and(round).and_then(|r| inbox(s, &*api, &set).map(|()| r)))
         });
         match done {
@@ -222,7 +221,7 @@ pub fn sync() -> ExitCode {
             Some(Some(Ok(_))) => println!("{}: checked", a.name),
             Some(Some(Err(e))) => {
                 well = false;
-                println!("{}: {}", a.name, reader::why_not(&e));
+                println!("{}: {}", a.name, reader::why_not(&e, &a.key));
             }
             _ => {
                 well = false;

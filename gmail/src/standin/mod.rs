@@ -108,7 +108,12 @@ struct State {
     pictures: Vec<String>,
     /// The lists that someone left, and what they were told.
     left: Vec<(String, String)>,
+    /// Stand-ins of other kinds, by the name they are told things under.
+    beside: Vec<(String, Told)>,
 }
+
+/// What is asked of another stand-in, and its answer.
+type Told = Box<dyn Fn(&Value) -> Value + Send>;
 
 /// The server: gone when dropped.
 pub struct Standin {
@@ -143,6 +148,7 @@ impl Standin {
             asked: Vec::new(),
             pictures: Vec::new(),
             left: Vec::new(),
+            beside: Vec::new(),
         };
         let state = Arc::new(Mutex::new(state));
         let stop = Arc::new(AtomicBool::new(false));
@@ -259,6 +265,12 @@ impl Standin {
 
     pub fn clear_faults(&self) {
         self.state.lock().unwrap().troubles.clear();
+    }
+
+    /// Another stand-in runs in the same program. It is told `{NAME: …}`
+    /// through this one.
+    pub fn beside(&self, name: &str, told: impl Fn(&Value) -> Value + Send + 'static) {
+        self.state.lock().unwrap().beside.push((name.into(), Box::new(told)));
     }
 
     pub fn page(&self, items: usize) {
@@ -398,7 +410,11 @@ fn one(read: &mut BufReader<TcpStream>, write: &mut TcpStream, state: &Mutex<Sta
     let mut send = |status: u16, kind: &str, body: &[u8], cut: bool| {
         let head = format!("HTTP/1.1 {status} X\r\nContent-Type: {kind}\r\nContent-Length: {}\r\n\r\n", body.len());
         // (In one piece: two would wait for each other.)
-        let all = [head.as_bytes(), if cut { &body[..body.len() / 2] } else { body }].concat();
+        let mut all = [head.as_bytes(), body].concat();
+        if cut {
+            // (Of an answer with nothing in it, the head stops halfway.)
+            all.truncate(if body.is_empty() { head.len() / 2 } else { head.len() + body.len() / 2 });
+        }
         write.write_all(&all).ok()?;
         (!cut).then_some(())
     };

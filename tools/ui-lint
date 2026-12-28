@@ -64,6 +64,18 @@ ENTRIES = {
     "Found": ("ordinary", ["go:search:cover from:mona"]),
     "Nothing Found": ("ordinary", ["go:search:zeppelin"]),
     "Accounts": ("ordinary", ["accounts"]),
+    # (After a "+" stand those on an IMAP server.)
+    "Accounts of Two Kinds": ("ordinary+twin", ["accounts"]),
+    # (After an "@" those at Fastmail. "?": only Olo has them so far.)
+    "Accounts of Three Kinds": ("ordinary+twin@boat", ["accounts"]),
+    "Fastmail in Olo": ("one@boat?", ["accounts"]),
+    "Add Fastmail Account": ("ordinary", ["accounts", "add-fastmail", "close"]),
+    "API Token for Fastmail": ("one@boat?", ["accounts", "fastmail-token:fastmail:sam@boat.example", "close"]),
+    "Remove Account": ("one@boat", ["accounts", "remove-account:fastmail:sam@boat.example"]),
+    # (Its token is for reading and sorting alone.)
+    "No Answer from Here": ("none@boat", ["reply"]),
+    "Answer from a Mail Server": ("none+boat", ["reply"]),
+    "Addresses to Write From": ("none+boat", ["accounts", "write-from:imap:sam@boat.example", "close"]),
     "Empty Inbox": ("empty", []),
     "Turned Off": ("off", []),
     "No Accounts": ("none", []),
@@ -110,7 +122,7 @@ ENTRIES = {
     "About": ("ordinary", ["about-app"]),
 }
 # These open a window of their own.
-WINDOWS = {"open-window", "keys", "about-app", "new-mail", "to-window", "signatures", "templates", "later-times", "task", "invite-note", "priority-people", "print", "show-both", "filters", "edit"}
+WINDOWS = {"open-window", "keys", "about-app", "new-mail", "to-window", "signatures", "templates", "later-times", "task", "invite-note", "priority-people", "print", "show-both", "filters", "edit", "add-fastmail"}
 WORK = Path(tempfile.mkdtemp(prefix="ui-lint-", dir=desk.DESKS))
 STANDINS = []
 SIZES = {}
@@ -147,6 +159,8 @@ def entry(name):
         "MAILROOM_NOW": desk.NOW, "MAILROOM_ENGINE": str(desk.HERE / "work/engine"), "MAILROOM_APPS": str(here / "apps"),
     }
     desk.stubs(here / "apps", here / "asked")
+    if name == "No Answer from Here":
+        desk.tell(env["OLO_GOOGLE_API"], {"fastmail": {"sends": False}})
     # (The inbox is there when the window opens, as on every day but the first.)
     if accounts not in ("off", "none"):
         if filters:
@@ -171,6 +185,8 @@ def begin(lint, pid):
     todo = TO_DO.pop(env.get("OLO_GOOGLE_API"), [])
     trees = lambda: lint.ask_app(pid, {"tree": True}) or []
     names = [desk.said(n, env.get("OLO_LANGUAGE")) for n in ("Message", "Text")]
+    # (Not with a token that is for reading and sorting alone.)
+    writes = "no-answer-from-here" not in env["XDG_DATA_HOME"]
     text = lambda: any(n["role"] == "TextInput" and n.get("name") in names for w in trees() for n in w["nodes"])
     for c in todo:
         # ("Title>command" is for another window than the first.)
@@ -190,12 +206,13 @@ def begin(lint, pid):
                 time.sleep(0.5)
         # (What it is about may still be on its way.)
         desk.until(f"a window that takes {c}", takes)
-        if c in WINDOWS:
+        # (Without a token that sends, an answer opens a question instead.)
+        if c in WINDOWS or c.startswith(("fastmail-token:", "write-from:")) or c == "reply" and not writes:
             desk.until(f"the window of {c}", lambda: len(trees()) > 1)
         # (An answer needs the mail it answers.)
         if c.startswith("show:"):
             desk.until("the mail", lambda: text() or any(n["role"] == "Document" and n.get("value") for w in trees() for n in w["nodes"]))
-        if c.startswith("reply") or c in ("new-mail", "to-window") or c == "add" and title != desk.said("Filters", env.get("OLO_LANGUAGE")):
+        if writes and c.startswith("reply") or c in ("new-mail", "to-window") or c == "add" and title != desk.said("Filters", env.get("OLO_LANGUAGE")):
             desk.until("a text to write in", text)
         if c.startswith("send-at"):
             desk.until("the letter to go", lambda: not text())

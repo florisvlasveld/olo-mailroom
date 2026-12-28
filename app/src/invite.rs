@@ -3,11 +3,13 @@
 
 use jiff::{ToSpan as _, Zoned};
 use mailroom_engine::{
+    account,
+    answer::me,
     clock,
     datebook::{self, About, Day},
     invite::{Answer, Invitation},
-    mail::Mail,
-    model::{Address, Group},
+    mail::{Head, Mail},
+    model::{Address, Group, flag},
     own::{Choices, Reply},
     post::Answers,
     store::{Line, Store, Trouble},
@@ -69,11 +71,12 @@ pub fn read(store: &Store, choices: &Choices, id: &Id, messages: &[Message]) -> 
         let Some((raw, slim)) = store.raw(m.line.n)? else { continue };
         let mail = Mail::read(&raw, slim);
         let Some(of) = mail.calendar.as_deref().and_then(Invitation::read) else { continue };
-        let (me, by_mail) = whose(store, &of, &m.line)?;
+        let (me, by_mail) = whose(store, &of, &mail.head, &m.line)?;
         let (from, to) = of.when(&now);
         let (dawn, night) = (from.start_of_day().unwrap_or_else(|_| from.clone()), to.end_of_day().unwrap_or_else(|_| to.clone()));
-        let who = me.as_ref().map_or(&*id.account, |m| m.email.as_str());
-        let day = datebook::day(&datebook::folder(), &dawn, &night, About { uid: &of.event.uid, from: &from, me: who, account: &id.account });
+        let account = account::email(&id.account);
+        let who = me.as_ref().map_or(account, |m| m.email.as_str());
+        let day = datebook::day(&datebook::folder(), &dawn, &night, About { uid: &of.event.uid, from: &from, me: who, account });
         let ours = choices.reply(who, &of.event.uid, of.begins());
         let there = day.as_ref().and_then(|d| d.answer);
         let (said, missed) = said(there, ours, by_mail);
@@ -86,8 +89,8 @@ pub fn read(store: &Store, choices: &Choices, id: &Id, messages: &[Message]) -> 
 
 /// The address of the person's that an invitation is for, and the answer that
 /// it has itself.
-fn whose(store: &Store, of: &Invitation, line: &Line) -> Result<(Option<Address>, Answer), Trouble> {
-    let aliases: Vec<Address> = store.aliases()?.into_iter().map(|a| a.who).collect();
+fn whose(store: &Store, of: &Invitation, head: &Head, line: &Line) -> Result<(Option<Address>, Answer), Trouble> {
+    let aliases: Vec<Address> = me(head, line.is(flag::MINE), &store.aliases()?).into_iter().map(|a| a.who).collect();
     Ok(match of.invited(&aliases) {
         Some((me, a)) => (Some(me), a),
         // (An invitation to a list names nobody of the person's. The one that
@@ -99,10 +102,12 @@ fn whose(store: &Store, of: &Invitation, line: &Line) -> Result<(Option<Address>
 /// What the person said to the invitation in this message, for its row in the
 /// list: the same as the card says.
 pub fn answered(store: &Store, choices: &Choices, account: &str, message: i64) -> Option<Answer> {
+    let account = account::email(account);
     let line = store.line(message).ok()??;
     let (raw, slim) = store.raw(message).ok()??;
-    let of = Mail::read(&raw, slim).calendar.as_deref().and_then(Invitation::read).filter(Invitation::can_answer)?;
-    let (me, by_mail) = whose(store, &of, &line).ok()?;
+    let mail = Mail::read(&raw, slim);
+    let of = mail.calendar.as_deref().and_then(Invitation::read).filter(Invitation::can_answer)?;
+    let (me, by_mail) = whose(store, &of, &mail.head, &line).ok()?;
     let who = me.as_ref().map_or(account, |m| m.email.as_str());
     let (from, to) = of.when(&clock::now());
     let there = datebook::answered(&datebook::folder(), &to, About { uid: &of.event.uid, from: &from, me: who, account });
@@ -133,15 +138,17 @@ pub enum Tells {
 pub fn tells(store: &Store, account: &str, line: &Line) -> Tells {
     // (Its text may still be on its way.)
     let Ok(Some((raw, slim))) = store.raw(line.n) else { return Tells::NotKnown };
+    let account = account::email(account);
     let now = clock::now();
-    let Some(of) = Mail::read(&raw, slim).calendar.as_deref().and_then(Invitation::read).filter(|i| i.asks(&now)) else { return Tells::Mailroom };
+    let mail = Mail::read(&raw, slim);
+    let Some(of) = mail.calendar.as_deref().and_then(Invitation::read).filter(|i| i.asks(&now)) else { return Tells::Mailroom };
     let folder = datebook::folder();
     match datebook::told(&folder, &of.event.uid, &of.event.start.moment(now.time_zone())) {
         Some(true) => return Tells::Datebook,
         Some(false) => return Tells::Mailroom,
         None => {}
     }
-    let aliases: Vec<Address> = store.aliases().unwrap_or_default().into_iter().map(|a| a.who).collect();
+    let aliases: Vec<Address> = me(&mail.head, line.is(flag::MINE), &store.aliases().unwrap_or_default()).into_iter().map(|a| a.who).collect();
     let me = of.invited(&aliases).map_or_else(|| account.to_owned(), |i| i.0.email);
     let (from, to) = of.when(&now);
     let there = datebook::answered(&folder, &to, About { uid: &of.event.uid, from: &from, me: &me, account });

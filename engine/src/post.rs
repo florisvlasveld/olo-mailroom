@@ -21,7 +21,7 @@ use crate::{
     mail::{Body, Mail},
     model::{Address, Role},
     own::{Own, Time, Wait},
-    provider::{Fault, Got, How, Message, Provider, Raw, There},
+    provider::{Fault, Got, How, Message, Provider, Raw, There, Went},
     store::{LOCAL, Result, Store, Trouble, private},
     sync::{Failure, LARGE},
 };
@@ -190,6 +190,11 @@ pub mod why {
     /// The provider's draft goes to other people than the window showed.
     pub const PEOPLE: &str = "people";
     pub const SIZE: &str = "size";
+    /// The key that the person gave can read and sort, and not send.
+    pub const TOKEN: &str = "token";
+    /// Of a mail that is [`State::Going`](super::State::Going): it went, and
+    /// only has to come into Sent. Nothing may send it again.
+    pub const HANDED: &str = "handed";
     pub const NOBODY: &str = "nobody";
     /// A file that goes along isn't on the disk any more.
     pub const FILE: &str = "file";
@@ -351,13 +356,14 @@ impl Own {
     }
 
     /// Mail that is on its way, that couldn't go, or that was just thrown
-    /// away.
+    /// away. (One that went and only has to come into Sent is none of these.)
     pub fn errands(&self) -> Result<Vec<Errand>> {
         let db = self.db.lock().unwrap();
         let mut s = db.prepare_cached(&format!("SELECT {ROW} FROM drafts WHERE state<>0 ORDER BY due, n"))?;
         let all = s.query_map([], row)?.collect::<rusqlite::Result<Vec<_>>>()?;
         Ok(all
             .into_iter()
+            .filter(|k| k.why != why::HANDED)
             .map(|k| Errand { message: k.message(), thread: k.thread(), n: k.n, account: k.account, subject: k.draft.subject, state: k.state, due: k.due, later: k.later, why: k.why })
             .collect())
     }
@@ -601,7 +607,7 @@ pub fn round(own: &Own, store: &Store, api: &dyn Provider, now: i64, thorough: b
     let Some(_turn) = store.lock("post")? else { return Ok(Report { skipped: true, ..report }) };
     let mut p = Post { own, store, api, now, report: &mut report };
     let mut first = None;
-    let mut all: Vec<Kept> = own.drafts()?.into_iter().filter(|k| k.account == store.address).collect();
+    let mut all: Vec<Kept> = own.drafts()?.into_iter().filter(|k| k.account == store.key).collect();
     // What is to be sent goes before what is only kept.
     all.sort_by_key(|k| (!matches!(k.state, State::Going | State::Waiting), k.n));
     for k in all {
@@ -638,14 +644,21 @@ pub fn round(own: &Own, store: &Store, api: &dyn Provider, now: i64, thorough: b
     let remains: Vec<String> = {
         let db = own.db.lock().unwrap();
         let mut s = db.prepare_cached("SELECT draft FROM remains WHERE account=?1")?;
-        s.query_map([&store.address], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?
+        s.query_map([&store.key], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?
     };
     if first.is_none() {
         for d in remains {
+            // (One that came and went between two looks at the changes isn't
+            // among them, and would stay in the copy.)
+            let there = api.draft(&d)?;
             match api.drop_draft(&d) {
-                Ok(()) | Err(Fault::Unknown) => _ = own.set_rows("DELETE FROM remains WHERE account=?1 AND draft=?2", [&store.address, &d])?,
+                Ok(()) | Err(Fault::Unknown) => {}
                 Err(e) => return Err(e.into()),
             }
+            if let Some(t) = there {
+                store.take_out(&t.message)?;
+            }
+            own.set_rows("DELETE FROM remains WHERE account=?1 AND draft=?2", [&store.key, &d])?;
         }
     }
     match first {
@@ -834,7 +847,13 @@ impl Post<'_> {
             return Ok(());
         }
         match self.api.send_draft(&k.there.draft) {
-            Ok((message, thread)) => self.went(&k, &message, &thread),
+            Ok(Went::Yes(message, thread)) => self.went(&k, &message, &thread),
+            Ok(Went::Handed) => self.handed(&k),
+            Ok(Went::No) => Ok(self.own.set_state(k.n, State::Waiting, "", self.now)?),
+            Ok(Went::Unsure) => {
+                self.report.changed = true;
+                Ok(())
+            }
             // It didn't, for certain.
             Err(Fault::Guarded(_)) => self.say(k.n, State::Refused, why::OFF),
             Err(Fault::Refused(_, words)) => self.say(k.n, State::Refused, &words),
@@ -852,18 +871,46 @@ impl Post<'_> {
 
     /// The answer was lost, or this program ended before it came.
     fn going(&mut self, k: Kept) -> Step {
+        if k.why == why::HANDED {
+            return self.file(&k);
+        }
         if k.there.draft.is_empty() {
             return self.look(k);
         }
-        match self.api.draft(&k.there.draft)? {
-            Some(t) if t.message == k.there.message => {
-                // Still there: it didn't go.
+        match self.api.went(&k.there)? {
+            Went::Handed => self.handed(&k),
+            // (Whether the draft is still the one that was to go is seen
+            // before it is sent, as always.)
+            Went::No => {
                 self.own.set_state(k.n, State::Waiting, "", 0)?;
                 let k = self.own.draft(k.n)?;
                 k.map_or(Ok(()), |k| self.waiting(k))
             }
-            Some(t) => self.say(k.n, State::Elsewhere, &t.message),
-            None => self.look(k),
+            Went::Yes(message, thread) => self.went(&k, &message, &thread),
+            Went::Unsure => self.look(k),
+        }
+    }
+
+    /// They took it. That is written down before anything else, because from
+    /// here on a second try would be a second mail.
+    fn handed(&mut self, k: &Kept) -> Step {
+        self.own.set_rows("UPDATE drafts SET state=2, why=?2, tries=0, next=0 WHERE n=?1", params![k.n, why::HANDED])?;
+        self.report.changed = true;
+        self.file(k)
+    }
+
+    fn file(&mut self, k: &Kept) -> Step {
+        match self.api.file_sent(&k.there) {
+            Ok((message, thread)) => self.went(k, &message, &thread),
+            // It went, and somebody took it away there since.
+            Err(Fault::Unknown) => {
+                self.store.take_out(&k.message())?;
+                self.own.forget_draft(k.n)?;
+                self.report.sent.push(Sent { n: k.n, thread: k.thread(), message: k.message(), subject: k.draft.subject.clone() });
+                self.report.changed = true;
+                Ok(())
+            }
+            Err(e) => Err(e.into()),
         }
     }
 
@@ -904,9 +951,13 @@ impl Post<'_> {
             self.own.set_rows("UPDATE drafts SET state=2, tries=tries+1, next=?2 WHERE n=?1", [k.n, self.now + (LOOK << k.tries)])?;
             return Ok(());
         }
-        // They have it no more, so here it is ours alone again.
-        self.store.take_out(&k.message())?;
-        self.own.set_rows("UPDATE drafts SET draft='', message='' WHERE n=?1", [k.n])?;
+        // They have it no more, so here it is ours alone again. (Who is given
+        // a mail apart from its draft still has that.)
+        let there = if k.there.draft.is_empty() { None } else { self.api.draft(&k.there.draft)? };
+        if there.is_none_or(|t| t.message != k.there.message) {
+            self.store.take_out(&k.message())?;
+            self.own.set_rows("UPDATE drafts SET draft='', message='' WHERE n=?1", [k.n])?;
+        }
         self.say(k.n, State::Unsure, "")?;
         Ok(self.own.draft(k.n)?.map_or(Ok(()), |k| show(self.own, self.store, &k))?)
     }

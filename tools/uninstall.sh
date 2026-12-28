@@ -4,9 +4,9 @@
 #
 #   ./uninstall.sh [PREFIX]
 #
-# Your mail stays at Gmail, and your accounts in Olo's Integrations. The copy
+# Your mail stays with your provider, and your accounts in Olo's Integrations. The copy
 # on this computer stays too, in ~/.local/share/mailroom, because it may hold
-# drafts and changes that Gmail never got.
+# drafts and changes that never got there.
 set -eu
 PREFIX=${1:-$HOME/.local}
 case $PREFIX in /*) ;; *) PREFIX=$(pwd)/$PREFIX ;; esac

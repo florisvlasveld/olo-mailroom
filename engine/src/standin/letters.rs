@@ -31,6 +31,9 @@ pub struct Letter {
     calendar: Option<String>,
     files: Vec<With>,
     headers: Vec<(String, String)>,
+    /// The number it gets there, which its `Message-ID` has too: so an answer
+    /// names what it answers.
+    number: u64,
     pub at: i64,
     pub thread: u64,
     pub places: Vec<String>,
@@ -107,6 +110,10 @@ impl Letter {
         self.header("In-Reply-To", &format!("<{}@first.example>", hex(t)))
     }
 
+    pub(super) fn numbered(self, number: u64) -> Letter {
+        Letter { number, ..self }
+    }
+
     /// Where it is, and `UNREAD` or `STARRED`, as Gmail has them.
     pub fn labels(mut self, l: &[&str]) -> Letter {
         self.unread = l.contains(&"UNREAD");
@@ -128,7 +135,7 @@ impl Letter {
         line("Subject", &word(&self.subject));
         let at = jiff::Timestamp::from_millisecond(self.at).unwrap_or_default();
         line("Date", &jiff::fmt::rfc2822::to_string(&at.to_zoned(jiff::tz::TimeZone::UTC)).unwrap_or_default());
-        line("Message-ID", &format!("<{}.{}@first.example>", self.at, self.subject.len()));
+        line("Message-ID", &if self.number == 0 { format!("<{}.{}@first.example>", self.at, self.subject.len()) } else { format!("<{}@first.example>", hex(self.number)) });
         for (k, v) in &self.headers {
             line(k, v);
         }
@@ -544,6 +551,68 @@ pub fn private(now: &Zoned) -> Mailbox {
             .labels(&["INBOX", "UNREAD", "CATEGORY_PROMOTIONS"]),
     );
     b.deliver(&Letter::from("Neighbours of number 9", "nine@example.net").subject("The gate").text("It sticks again. Shall we oil it on Saturday?\n").on(now, 20, "12:30").labels(&["Label_1"]));
+    b
+}
+
+/// An account that is no Gmail: nobody sorts its mail, and what programs
+/// send says so itself or not at all.
+pub fn boat(now: &Zoned, me: &str) -> Mailbox {
+    let mut b = Mailbox::new(me, labels(&[("Boat", "#2da2bb"), ("Boat/Papers", "#2da2bb"), ("Winter work", "#ffad47")]));
+    b.aliases = vec![Alias { who: Address::new(SAM.0, me), usual: true, ..Alias::default() }];
+    let mut talk = |subject: &str, label: &[&str], lines: &[(&str, &str, i64, &str, &str, bool)]| {
+        let mut t = 0;
+        for (name, address, days, time, words, unread) in lines {
+            let mine = address.is_empty();
+            let mut labels = label.to_vec();
+            if mine {
+                labels.push("SENT");
+            } else if label.is_empty() {
+                labels.push("INBOX");
+            }
+            if *unread {
+                labels.push("UNREAD");
+            }
+            let l = if mine { Letter::from(SAM.0, me).to(&format!("{} <{}>", lines[0].0, lines[0].1)) } else { Letter::from(name, address) };
+            let l = l.subject(&if t == 0 { subject.to_owned() } else { format!("Re: {subject}") }).text(words).on(now, *days, time).labels(&labels);
+            let n = b.deliver(&if t == 0 { l } else { l.thread(t) });
+            t = if t == 0 { n } else { t };
+        }
+    };
+    const NOOR: (&str, &str) = ("Noor Bakker", "noor@sailmaker.example");
+    const RUBEN: (&str, &str) = ("Ruben Mol", "ruben@haven.example");
+    talk(
+        "The new mainsail",
+        &[],
+        &[
+            (NOOR.0, NOOR.1, 3, "10:12", "Hello Sam,\n\nThe cloth is here. Do you want two rows of reefs or three?\n\nNoor\n", false),
+            ("", "", 3, "12:40", "Two is enough, we never go out in more than that.\n", false),
+            (NOOR.0, NOOR.1, 0, "11:05", "Two it is. It is ready on 12 February, and you can pick it up in the loft.\n\nNoor\n", true),
+        ],
+    );
+    talk(
+        "Your place this winter",
+        &[],
+        &[(RUBEN.0, RUBEN.1, 1, "16:20", "Hi Sam,\n\nThe jetty is repaired in week 4. Can the boat lie on the other side until then? The water is on again from March.\n\nRuben\n", true)],
+    );
+    talk(
+        "Who takes the varnish?",
+        &["Label_3"],
+        &[("Joris Kok", "joris@example.net", 16, "19:30", "I have half a tin left, and two brushes that still bend.\n", false), ("", "", 15, "08:15", "Bring both. I have the sandpaper.\n", false)],
+    );
+    talk("Survey of the hull", &["Label_2"], &[("Marit Dijk", "marit@surveyor.example", 40, "09:00", "The report goes with this. In short: she is dry, and the rudder needs a new bush.\n", false)]);
+    // (From before the time that is kept on the computer.)
+    talk("The old mainsail", &["Label_1"], &[(NOOR.0, NOOR.1, 500, "14:00", "I can mend the tear, but the cloth is tired. Think of a new one in a year or two.\n", false)]);
+    let auto = |name: &str, address: &str, s: &str, t: &str| Letter::from(name, address).subject(s).text(&format!("{t}.\n"));
+    b.deliver(&auto("Harbour Office", "no-reply@haven.example", "Your invoice for January", "Berth 14, one month. It is paid on the 20th").on(now, 0, "08:30").labels(&["INBOX", "UNREAD"]));
+    b.deliver(&auto("Tide Alarm", "alarm@tides.example", "High water at 04:12", "2.31 m at the lock").header("Auto-Submitted", "auto-generated").on(now, 0, "06:00").labels(&["INBOX", "UNREAD"]));
+    b.deliver(
+        &list(Letter::from("Classic Boats", "letter@classicboats.example"))
+            .subject("Six yawls for the spring")
+            .text("One of them needs a new deck, and says so.\n\nhttps://classicboats.example/spring\n")
+            .on(now, 2, "17:00")
+            .labels(&["INBOX", "UNREAD"]),
+    );
+    b.deliver(&Letter::from("Winning Mail", "you@prizes.example").subject("You won a boat").text("Only today.\n").on(now, 4, "03:00").labels(&["SPAM", "UNREAD"]));
     b
 }
 

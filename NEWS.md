@@ -3,6 +3,26 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## Fastmail, and any mail server
+
+- Mailroom isn't for Gmail alone any more. Accounts at Fastmail and on any server with IMAP and SMTP stand
+  beside the ones at Google, with the same lists, keys and commands: reading, search, sorting, Snooze, Set Aside, writing and
+  Send Later.
+- An IMAP account that is in Olo's Integrations shows by itself. For Fastmail you make an API token once: Mail ▸
+  Accounts…, Add Fastmail Account… leads you there. It needs “Email”, and “Email submission” to send mail too.
+- A mail goes once. When nobody can tell whether it went, Mailroom asks you.
+- Addresses to Write From…, under the three dots of an account on a mail server, takes your other addresses there. With an
+  address for a whole domain, such as `*@example.com`, an answer goes from the address that the mail came to.
+- This is new. Fastmail was tried in one real account, and IMAP with two real servers but not yet at a provider. Begin
+  with Read-only, on the page with your accounts.
+- Each account keeps the font and the size that you chose last. New mail and answers from it begin with them, and so
+  do templates without a font of their own.
+- In a low window your signature shows as one line. It was left out of the window without a word, and it was
+  sent all the same.
+- A draft that stands by itself has no Done, Star, Set Aside, Snooze or Label… any more. They did nothing there.
+- With Gmail's single keys, Y is Done and H is Snooze…, beside E and B, as in Olo's own Mail. H asks until
+  when, where Olo's Mail takes tomorrow.
+
 ## A button for a whole group
 
 - The page of a group, such as Newsletters, has a Mark All Done button at the right. It was only a tick, in the

@@ -11,6 +11,7 @@ use std::sync::{
 
 use mailroom_engine::{
     Fault, Provider as _, Role,
+    account::Kind,
     filter::{Filter, When},
     provider::Mark,
     store::Places,
@@ -30,7 +31,7 @@ use olo_sync::Mutex;
 use crate::{
     acts::{self, About},
     apps, at, forms,
-    hub::{Book, Ear, Told, hub},
+    hub::{Acc, Book, Ear, Told, hub},
     more,
     reader::Shows,
     win::{LEAST, first_items},
@@ -40,11 +41,16 @@ use crate::{
 
 /// Asks Gmail something on a thread of its own.
 fn away<T: Send + 'static>(address: &str, f: impl FnOnce(&Gmail) -> T + Send + 'static, then: impl FnOnce(T) + Send + 'static) {
-    let address = address.to_owned();
-    let started = std::thread::Builder::new().name("mailroom-filters".into()).spawn(move || then(f(&hub().api(&address))));
+    let Some(api) = hub().gmail(address) else { return };
+    let started = std::thread::Builder::new().name("mailroom-filters".into()).spawn(move || then(f(&api)));
     if let Err(e) = started {
         tracing::warn!("no thread for the filters: {e}");
     }
+}
+
+/// The accounts that have filters.
+pub fn has(book: &Book) -> impl Iterator<Item = &Arc<Acc>> {
+    book.ready().filter(|a| a.is_google())
 }
 
 /// The ID of an account's place of one kind.
@@ -288,7 +294,7 @@ pub fn open() -> bool {
         return true;
     }
     let book = hub().book();
-    let Some(account) = book.ready().next().map(|a| a.address.clone()) else { return false };
+    let Some(account) = has(&book).next().map(|a| a.key.clone()) else { return false };
     open_window(WindowOptions::new(w("Filters"), 620.0, 400.0).min_size(LEAST.0, LEAST.1).keep_size("filters"), move |cx| {
         let raise = cx.messenger();
         *OPEN.lock().unwrap() = Some(Box::new(move || raise.send(Msg::Raise)));
@@ -458,7 +464,7 @@ impl View for Filters {
             Msg::Told(Told::Filters) => self.look(cx),
             Msg::Told(Told::Book(b)) => {
                 self.book = b;
-                let first = self.book.ready().next().map(|a| a.address.clone());
+                let first = has(&self.book).next().map(|a| a.key.clone());
                 match first {
                     None => cx.close_window(),
                     Some(first) if self.book.account(&self.account).is_none() => self.turn_to(first, cx),
@@ -492,10 +498,10 @@ impl View for Filters {
         let p = theme::palette();
         let wide = f32::from(cx.viewport_size().width);
         let across = wide - 2.0 * m::WINDOW_INSET - 4.0;
-        let ready: Vec<_> = self.book.ready().cloned().collect();
+        let ready: Vec<_> = has(&self.book).cloned().collect();
         let which_account = (ready.len() > 1).then(|| {
-            let at = ready.iter().position(|a| a.address == self.account).unwrap_or(0);
-            let all: Vec<String> = ready.iter().map(|a| a.address.clone()).collect();
+            let at = ready.iter().position(|a| a.key == self.account).unwrap_or(0);
+            let all: Vec<String> = ready.iter().map(|a| a.key.clone()).collect();
             MenuField::new("account", ready.iter().map(|a| a.name.clone().into()).collect(), at).label(w("Account:")).on_change(cx.listener(move |v: &mut Filters, n: &usize, cx| {
                 if let Some(a) = all.get(*n) {
                     v.turn_to(a.clone(), cx);
@@ -875,7 +881,7 @@ impl View for Edit {
 
 /// One for mail such as this, from the menu of a mail.
 pub fn like_this<V: Shows>(v: &mut V, cx: &mut Cx<V>) -> bool {
-    let Some(one) = v.one().filter(|_| v.may()) else { return false };
+    let Some(one) = v.one().filter(|o| v.may() && Kind::of(&o.id.account) == Kind::Google) else { return false };
     let Some(who) = one.who.clone() else { return false };
     let account = one.id.account.to_string();
     allowed(&account.clone(), cx, move |_, _| edit(account, Filter { when: When { from: who.email, ..When::default() }, ..Filter::default() }));
@@ -887,7 +893,7 @@ pub fn like_this<V: Shows>(v: &mut V, cx: &mut Cx<V>) -> bool {
 /// Whether Gmail itself throws away what an address writes. None: it isn't
 /// known.
 pub fn blocked_there(account: &str, email: String, then: impl FnOnce(Option<bool>) + Send + 'static) {
-    let Some(trash) = hub().book().account(account).and_then(|a| place(&a.places, Role::Trash)) else { return then(None) };
+    let Some(trash) = hub().book().account(account).filter(|a| a.is_google()).and_then(|a| place(&a.places, Role::Trash)) else { return then(None) };
     away(account, move |api| api.filters().ok().map(|all| all.iter().any(|f| f.blocks(&email, &trash))), then);
 }
 
@@ -895,7 +901,7 @@ pub fn blocked_there(account: &str, email: String, then: impl FnOnce(Option<bool
 pub fn block_there<V: Shows>(v: &mut V, email: &str, on: bool, cx: &mut Cx<V>) -> bool {
     let (book, email) = (v.book(), email.to_lowercase());
     let Some(account) = v.one().map(|o| o.id.account.to_string()).filter(|a| book.may(a)) else { return false };
-    let Some(trash) = book.account(&account).and_then(|a| place(&a.places, Role::Trash)) else { return false };
+    let Some(trash) = book.account(&account).filter(|a| a.is_google()).and_then(|a| place(&a.places, Role::Trash)) else { return false };
     if email.is_empty() {
         return false;
     }
@@ -934,11 +940,12 @@ fn drop_block(api: &Gmail, email: &str, trash: &str) -> Result<(), Fault> {
 /// wherever Mailroom may change filters.
 pub fn let_back(emails: Vec<String>) {
     let book = hub().book();
-    let places: Vec<(String, String)> = book.accounts.iter().filter(|a| book.may(&a.address)).filter_map(|a| Some((a.address.clone(), place(&a.places, Role::Trash)?))).collect();
+    let places: Vec<(String, String)> = book.accounts.iter().filter(|a| a.is_google() && book.may(&a.key)).filter_map(|a| Some((a.key.clone(), place(&a.places, Role::Trash)?))).collect();
     let started = std::thread::Builder::new().name("mailroom-filters".into()).spawn(move || {
         for (address, trash) in places.into_iter().filter(|p| consent::given(&p.0)) {
+            let Some(api) = hub().gmail(&address) else { continue };
             for email in &emails {
-                if let Err(e) = drop_block(&hub().api(&address), email, &trash) {
+                if let Err(e) = drop_block(&api, email, &trash) {
                     let said = say!("In Mailroom {} isn’t blocked any more, but Gmail still throws away that mail, for {}. {}", email, address, why(&address, &e));
                     let again = email.clone();
                     open_app_alert(&w("Still Blocked at Gmail"), "warning", &said, &[&w("Cancel"), &w("Try Again")], move |n| {

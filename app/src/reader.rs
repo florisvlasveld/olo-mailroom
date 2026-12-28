@@ -12,6 +12,7 @@ use std::{
 
 use jiff::Zoned;
 use mailroom_engine::{
+    account::Kind,
     answer::{self, How},
     clean::REMOTE,
     datebook,
@@ -98,7 +99,7 @@ pub trait Shows: Holds {
     }
     /// The same about what commands are about.
     fn may_some(&self) -> bool {
-        self.may()
+        self.may() && !self.reader_ref().on().is_some_and(|o| o.is(flag::UNSENT))
     }
     /// Commands are about something.
     fn some(&self) -> bool {
@@ -313,7 +314,7 @@ fn to(m: &Message, me: &str) -> String {
 
 fn heading(m: &Message, a: Option<&Acc>, ring: bool, now: &Zoned, p: &Palette) -> Heading {
     let (fill, ink) = people::colours(&m.line.from, p);
-    let me = a.map_or("", |a| a.address.as_str());
+    let me = a.map_or("", |a| a.email.as_str());
     let from = &m.line.from;
     Heading {
         initials: people::letter(from),
@@ -481,7 +482,7 @@ impl Reader {
                 _ if m.open => {
                     part.note = Some(match &self.fetch {
                         Fetch::Failed(why) => why.clone(),
-                        _ => w("Getting this message from Gmail…").into(),
+                        _ => say!("Getting this message from {}…", book.at(self.id.as_ref().map(|i| &*i.account))),
                     });
                 }
                 _ => {}
@@ -637,7 +638,7 @@ pub fn message<V: Shows>(v: &mut V, message: Msg, cx: &mut Cx<V>) {
             }
             v.reader().fetch = match done {
                 Ok(()) => Fetch::No,
-                Err(e) => Fetch::Failed(why_not(&e)),
+                Err(e) => Fetch::Failed(why_not(&e, &id.account)),
             };
             read(v, cx);
             renew(v, false);
@@ -956,13 +957,17 @@ pub fn fold_items<V: Shows>(v: &V, menu: Menu) -> Menu {
         .enabled(messages.iter().any(|m| m.open))
 }
 
-/// Why something at the provider didn't come.
-pub fn why_not(e: &Failure) -> String {
+/// Why something at the provider of an account didn't come.
+pub fn why_not(e: &Failure, account: &str) -> String {
+    let at = hub().book().at(Some(account));
     match e {
-        Failure::There(Fault::Unreachable(_)) => w("This isn’t on this computer yet, and Gmail can’t be reached.").into(),
-        Failure::There(Fault::Unknown) => w("Gmail doesn’t have this any more.").into(),
-        Failure::There(Fault::SignIn | Fault::NotAllowed) => w("Gmail doesn’t accept the sign-in. Sign in again in Integrations.").into(),
-        Failure::There(f) => say!("Gmail didn’t send this: {}", f),
+        Failure::There(Fault::Unreachable(_)) => say!("This isn’t on this computer yet, and {} can’t be reached.", at),
+        Failure::There(Fault::Unknown) => say!("{} doesn’t have this any more.", at),
+        Failure::There(Fault::SignIn | Fault::NotAllowed) if Kind::of(account) == Kind::Fastmail => {
+            w("Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.").into()
+        }
+        Failure::There(Fault::SignIn | Fault::NotAllowed) => say!("{} doesn’t accept the sign-in. Sign in again in Integrations.", at),
+        Failure::There(f) => say!("{} didn’t send this: {}", at, f),
         Failure::Here(t) => say!("The copy on this computer can’t be used: {}", t),
     }
 }
@@ -1188,9 +1193,9 @@ fn open_file<V: Shows>(v: &mut V, rest: &str, cx: &mut Cx<V>) {
         v.reader().note = Some(say!("“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.", f.name));
         return cx.invalidate();
     }
-    let name = mail::safe_name(&f.name);
+    let (name, account) = (mail::safe_name(&f.name), id.account.clone());
     contents(&id, n, message, f.at, move |bytes| {
-        let opened = bytes.map_err(|e| why_not(&e)).and_then(|b| {
+        let opened = bytes.map_err(|e| why_not(&e, &account)).and_then(|b| {
             let dir = looked_at().join(format!("{n}"));
             std::fs::create_dir_all(&dir).and_then(|()| olo_xdg::replace_file(&dir.join(&name), &b)).and_then(|()| olo_kit::tracker::open(&dir.join(&name))).map_err(|e| e.to_string())
         });
@@ -1222,8 +1227,9 @@ fn save_as<V: Shows>(v: &mut V, rest: &str, cx: &mut Cx<V>) {
     let messenger = cx.messenger();
     file_panel::show(w("Save File"), FilePanel::save(downloads(), mail::safe_name(&f.name)).app(crate::APP_ID), move |a| {
         let PanelResult::Chosen(to) = a.result else { return };
+        let account = id.account.clone();
         contents(&id, n, message, f.at, move |bytes| {
-            let done = bytes.map_err(|e| why_not(&e)).and_then(|b| olo_xdg::replace_file(&to, &b).map_err(|e| e.to_string()));
+            let done = bytes.map_err(|e| why_not(&e, &account)).and_then(|b| olo_xdg::replace_file(&to, &b).map_err(|e| e.to_string()));
             let name = to.file_name().unwrap_or_default().to_string_lossy().into_owned();
             messenger.send(V::heard(Msg::Note(match done {
                 Ok(()) => say!("Saved “{}”.", name),
@@ -1245,8 +1251,8 @@ fn save_all<V: Shows>(v: &mut V, part: &str, cx: &mut Cx<V>) {
     let (to, from) = mpsc::channel();
     let all = files.len();
     for f in files {
-        let (to, name) = (to.clone(), mail::safe_name(&f.name));
-        contents(&id, n, message.clone(), f.at, move |b| _ = to.send((name, b.map_err(|e| why_not(&e)))));
+        let (to, name, account) = (to.clone(), mail::safe_name(&f.name), id.account.clone());
+        contents(&id, n, message.clone(), f.at, move |b| _ = to.send((name, b.map_err(|e| why_not(&e, &account)))));
     }
     drop(to);
     let waits = std::thread::Builder::new().name("mailroom-save".into()).spawn(move || {
@@ -1299,6 +1305,10 @@ pub fn command<V: Shows>(v: &mut V, command: &str, cx: &mut Cx<V>) -> Option<boo
     let done = match name {
         "show-both" => show_both(v, cx),
         "reply" | "reply-window" if v.may() => {
+            let of = v.reader_ref().id.as_ref().map(|i| i.account.clone());
+            if of.is_some_and(|key| crate::fastmail::sends_none(&key, cx)) {
+                return Some(true);
+            }
             if rest == "all" && asks_first(v, name == "reply-window", cx) {
                 return Some(true);
             }
@@ -1413,10 +1423,14 @@ pub fn command<V: Shows>(v: &mut V, command: &str, cx: &mut Cx<V>) -> Option<boo
     Some(done)
 }
 
-/// Where the conversation is at Gmail.
+/// The page that a provider has for a conversation. Only Gmail has one.
+pub fn page_of(account: &str, thread: &str) -> Option<String> {
+    (Kind::of(account) == Kind::Google).then(|| mailroom_gmail::page(account, thread))
+}
+
 fn address_of<V: Shows>(v: &V) -> Option<String> {
     let c = v.reader_ref().conv.as_ref()?;
-    Some(mailroom_gmail::page(&c.id.account, &c.thread))
+    page_of(&c.id.account, &c.thread)
 }
 
 /// The message as it came: to look at, or saved as a file.

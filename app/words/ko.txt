@@ -129,8 +129,8 @@ Forwarded message
 On {}, {} wrote:
 {}, {}님이 작성:
 
-“{}” isn’t on this computer yet, and Gmail can’t be reached.
-‘{}’이(가) 아직 이 컴퓨터에 없고 Gmail에 연결할 수 없습니다.
+“{}” isn’t on this computer yet, and {} can’t be reached.
+‘{}’이(가) 아직 이 컴퓨터에 없고 {}에 연결할 수 없습니다.
 
 What the other program wrote is gone there by now.
 다른 프로그램에서 쓴 내용은 이제 그곳에 없습니다.
@@ -155,6 +155,9 @@ Mailroom is read-only now.
 
 Gmail’s answer: {}
 Gmail의 응답: {}
+
+The answer of {}: {}
+{}의 응답: {}
 
 Gmail refused it and didn’t say why.
 Gmail이 거부했지만 이유는 알려 주지 않았습니다.
@@ -531,14 +534,14 @@ Task
 (no subject)
 (제목 없음)
 
-Gmail didn’t say why.
-Gmail이 이유를 알려 주지 않았습니다.
+{} didn’t say why.
+{}이(가) 이유를 알려 주지 않았습니다.
 
-Gmail refused this change. Until you choose, your mail shows it as done.
-Gmail이 이 변경 사항을 거부했습니다. 선택하기 전까지 메일에는 적용된 것으로 표시됩니다.
+{} refused this change. Until you choose, your mail shows it as done.
+{}이(가) 이 변경 사항을 거부했습니다. 선택하기 전까지 메일에는 적용된 것으로 표시됩니다.
 
-Gmail refused these changes. Until you choose, your mail shows them as done.
-Gmail이 이 변경 사항들을 거부했습니다. 선택하기 전까지 메일에는 적용된 것으로 표시됩니다.
+{} refused these changes. Until you choose, your mail shows them as done.
+{}이(가) 이 변경 사항들을 거부했습니다. 선택하기 전까지 메일에는 적용된 것으로 표시됩니다.
 
 Discard Change
 변경 사항 버리기
@@ -546,8 +549,8 @@ Discard Change
 Discard Changes
 변경 사항 버리기
 
-Your mail shows again as Gmail has it
-메일이 다시 Gmail과 같게 표시됩니다
+Your mail shows again as {} has it
+메일이 다시 {}와(과) 같게 표시됩니다
 
 Refused Changes
 거부된 변경 사항
@@ -615,8 +618,8 @@ These keys work while you aren’t typing. They follow Gmail’s own.
 Single Keys
 단일 키
 
-A mail client, Gmail first. Neither Google nor the makers of Olo made it.
-Gmail을 우선으로 하는 메일 앱입니다. Google이나 Olo 개발자가 만든 앱이 아닙니다.
+A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo.
+Gmail, Fastmail, IMAP을 지원하는 메일 앱입니다. Google이나 Fastmail, Olo 개발자가 만든 앱이 아닙니다.
 
 (no title)
 (제목 없음)
@@ -714,8 +717,8 @@ Nothing on this computer.
 Older mail can’t be searched while you’re offline.
 오프라인에서는 이전 메일을 검색할 수 없습니다.
 
-Nothing more at Gmail.
-Gmail에 더 이상 없습니다.
+Nothing more at {}.
+{}에 더 이상 없습니다.
 
 Sending “{}”…
 ‘{}’ 보내는 중…
@@ -747,11 +750,11 @@ Seen
 complete since {}
 {}부터 모든 메일
 
-Older, Found at Gmail
-Gmail에서 찾은 이전 메일
+Older, Found at {}
+{}에서 찾은 이전 메일
 
-Show More from Gmail
-Gmail에서 더 보기
+Show More from {}
+{}에서 더 보기
 
 Mark All Done: {}
 모두 완료: {}
@@ -786,8 +789,8 @@ other: {n}일째 답장 없음
 Type a word, a name or a label
 단어, 이름 또는 라벨 입력
 
-Getting your mail from Gmail…
-Gmail에서 메일을 가져오는 중…
+Getting your mail from {}…
+{}에서 메일을 가져오는 중…
 
 The inbox is empty
 받은편지함이 비어 있습니다
@@ -894,11 +897,11 @@ Discard Draft
 a mail without a subject
 제목 없는 메일
 
-The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
-Gmail에 있는 임시보관 메일의 받는 사람이 이 창에 표시된 것과 다릅니다. 받는 사람을 확인하고 다시 보내세요.
+The draft at {} goes to other people than this window showed. Look at who gets it and send it again.
+{}에 있는 임시보관 메일의 받는 사람이 이 창에 표시된 것과 다릅니다. 받는 사람을 확인하고 다시 보내세요.
 
-It is larger than the 35 MB that Gmail takes.
-Gmail에서 허용하는 35MB보다 큽니다.
+It is larger than the {} that {} takes.
+허용 크기 {}보다 큽니다({}).
 
 Nobody is named to send it to.
 받는 사람이 없습니다.
@@ -909,8 +912,8 @@ One of its files is no longer on this computer.
 Changes are off, so nothing is sent.
 변경할 수 없는 상태이므로 아무것도 보내지 않습니다.
 
-Gmail refused it: {}
-Gmail이 거부했습니다: {}
+{} refused it: {}
+{}이(가) 거부했습니다: {}
 
 Did this go? {}
 보내졌나요? {}
@@ -987,8 +990,8 @@ copy to {}
 {n} earlier messages
 other: 이전 메일 {n}개
 
-Getting this message from Gmail…
-Gmail에서 이 메일을 가져오는 중…
+Getting this message from {}…
+{}에서 이 메일을 가져오는 중…
 
 The draft was sent or thrown away in another program.
 다른 프로그램에서 임시보관 메일을 보내거나 버렸습니다.
@@ -999,17 +1002,17 @@ Reply to All
 Forward
 전달
 
-This isn’t on this computer yet, and Gmail can’t be reached.
-아직 이 컴퓨터에 없고 Gmail에 연결할 수 없습니다.
+This isn’t on this computer yet, and {} can’t be reached.
+아직 이 컴퓨터에 없고 {}에 연결할 수 없습니다.
 
-Gmail doesn’t have this any more.
-Gmail에 더 이상 없습니다.
+{} doesn’t have this any more.
+{}에 더 이상 없습니다.
 
-Gmail doesn’t accept the sign-in. Sign in again in Integrations.
-Gmail이 로그인을 받아들이지 않습니다. ‘연동’에서 다시 로그인하세요.
+{} doesn’t accept the sign-in. Sign in again in Integrations.
+{}이(가) 로그인을 받아들이지 않습니다. ‘연동’에서 다시 로그인하세요.
 
-Gmail didn’t send this: {}
-Gmail에서 가져오지 못했습니다: {}
+{} didn’t send this: {}
+{}에서 가져오지 못했습니다: {}
 
 Print
 인쇄
@@ -1359,8 +1362,8 @@ Save Search…
 Open Mail Over the List
 목록 위에 메일 열기
 
-Looking at Gmail too…
-Gmail에서도 찾는 중…
+Looking at {} too…
+{}에서도 찾는 중…
 
 {n} found
 other: {n}개 찾음
@@ -1401,26 +1404,26 @@ Trying again in a moment.
 Trying again in {n} minutes.
 other: {n}분 후 다시 시도합니다.
 
-Gmail can’t be reached. {}
-Gmail에 연결할 수 없습니다. {}
+{} can’t be reached. {}
+{}에 연결할 수 없습니다. {}
 
-Gmail refused the last check.
-Gmail이 마지막 확인을 거부했습니다.
+{} refused the last check.
+{}이(가) 마지막 확인을 거부했습니다.
 
-Gmail refused the last check: {}
-Gmail이 마지막 확인을 거부했습니다: {}
+{} refused the last check: {}
+{}이(가) 마지막 확인을 거부했습니다: {}
 
-Gmail refused {n} changes.
-other: Gmail이 변경 사항 {n}개를 거부했습니다.
+{} refused {n} changes.
+other: {}이(가) 변경 사항 {n}개를 거부했습니다.
 
-Offline. {n} changes go to Gmail when you’re back.
-other: 오프라인입니다. 다시 연결되면 변경 사항 {n}개를 Gmail로 보냅니다.
+Offline. {n} changes go to {} when you’re back.
+other: 오프라인입니다. 다시 연결되면 변경 사항 {n}개를 {}(으)로 보냅니다.
 
 Offline. {n} mails go out when you’re back.
 other: 오프라인입니다. 다시 연결되면 메일 {n}개를 보냅니다.
 
-Offline. {} and {} go to Gmail when you’re back.
-오프라인입니다. 다시 연결되면 {}, {}를 Gmail로 보냅니다.
+Offline. {} and {} go out when you’re back.
+오프라인입니다. 다시 연결되면 {}, {}를 보냅니다.
 
 {n} changes
 other: 변경 사항 {n}개
@@ -1434,8 +1437,8 @@ Offline.
 Offline. Last checked at {}.
 오프라인입니다. 마지막 확인: {}.
 
-This version only reads. Nothing changes at Gmail.
-이 버전은 읽기만 합니다. Gmail에서는 아무것도 변경되지 않습니다.
+This version only reads. Nothing changes in your accounts.
+이 버전은 읽기만 합니다. 계정에서는 아무것도 변경되지 않습니다.
 
 Read-only. Changes are off.
 읽기 전용입니다. 변경할 수 없습니다.
@@ -1500,8 +1503,8 @@ Keep complete mail of the last
 Keep Complete Mail Of
 메일 전체를 저장할 기간
 
-Older mail stays at Gmail
-이전 메일은 Gmail에 남아 있습니다
+Older mail stays at {}
+이전 메일은 {}에 남아 있습니다
 
 Keep Files Too
 파일도 저장
@@ -1509,20 +1512,17 @@ Keep Files Too
 Name…
 이름…
 
-Olo has no Google accounts yet
-Olo에 아직 Google 계정이 없습니다
+Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here.
+Mailroom은 ‘연동’에 있는 Google 및 IMAP 계정의 메일을 표시합니다. ‘연동’에서 계정을 추가하세요. Google의 경우 Gmail 접근을 허용하세요. Fastmail 계정은 여기에서 추가하세요.
 
-Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
-Mailroom은 ‘연동’에서 로그인한 Google 계정의 메일을 표시합니다. ‘연동’에서 로그인하고 Gmail 접근을 허용하세요.
+Your mail accounts
+내 메일 계정
 
-Your mail, from the accounts Olo already has
-Olo에 이미 있는 계정의 내 메일
+Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here.
+Gmail 및 IMAP 계정은 ‘환경설정’ ▸ ‘연동’에 있는 계정입니다. Mailroom은 그 목록을 변경하지 않습니다. Fastmail 계정은 여기에서 추가합니다.
 
-You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
-다시 로그인하지 않아도 됩니다. Mailroom은 ‘환경설정’ ▸ ‘연동’의 목록을 읽기만 하고 변경하지 않습니다.
-
-Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
-이전 메일은 Gmail에 남아 있습니다. 검색하면 Gmail에서 찾으며, 온라인일 때 읽을 수 있습니다.
+Older mail stays with your provider. Search finds it there, and you can read it while you’re online.
+이전 메일은 메일 제공업체에 남아 있습니다. 검색하면 그곳에서 찾으며, 온라인일 때 읽을 수 있습니다.
 
 Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
 ‘켜기…’를 선택하면 브라우저에서 해당 계정의 Google 페이지가 열립니다. 거기서 ‘사용’을 클릭하세요. Google이 프로젝트를 물으면 Olo에서 사용하는 프로젝트를 선택하세요. 돌아오면 Mailroom이 다시 확인합니다.
@@ -1542,14 +1542,14 @@ Olo의 Mail도 사용한다면
 Open the Inbox
 받은편지함 열기
 
-Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
-Gmail에서는 읽음 표시, 라벨, 메일 등 아무것도 변경되지 않습니다. ‘{}’ 메뉴에서 켜고 끌 수 있습니다.
+Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+계정에서는 읽음 표시, 라벨, 메일 등 아무것도 변경되지 않습니다. ‘{}’ 메뉴에서 켜고 끌 수 있습니다.
 
-Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
-그러면 Mailroom이 Gmail에 있는 {}의 메일을 변경할 수 있습니다: 읽음 표시, 라벨, 보내는 메일.
+Mailroom may then change the mail of {}: read marks, labels, and what you send.
+그러면 Mailroom이 {}의 메일을 변경할 수 있습니다: 읽음 표시, 라벨, 보내는 메일.
 
-Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
-그러면 Mailroom이 Gmail에 있는 내 메일을 변경할 수 있습니다: 읽음 표시, 라벨, 보내는 메일.
+Mailroom may then change the mail in your accounts: read marks, labels, and what you send.
+그러면 Mailroom이 내 계정의 메일을 변경할 수 있습니다: 읽음 표시, 라벨, 보내는 메일.
 
 Turn Off Read-only
 읽기 전용 끄기
@@ -1806,8 +1806,8 @@ Take Theirs
 Its moment has passed while this computer was off. Send it now, or choose another moment.
 이 컴퓨터가 꺼져 있는 동안 보낼 시간이 지났습니다. 지금 보내거나 다른 시간을 선택하세요.
 
-Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
-Gmail이 응답하지 않아 메일이 보내졌는지 확실하지 않습니다. 다시 보내기 전에 ‘보냄’에서 확인하세요.
+{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+{}이(가) 응답하지 않아 메일이 보내졌는지 확실하지 않습니다. 다시 보내기 전에 ‘보냄’에서 확인하세요.
 
 Saved {}
 저장됨: {}
@@ -1917,8 +1917,8 @@ Change Link…
 Paste Without Look
 서식 없이 붙여넣기
 
-With its files this mail is {}, and Gmail takes 35 MB.
-파일을 포함한 이 메일의 크기는 {}이며, Gmail에서는 35MB까지 허용합니다.
+With its files this mail is {}, and {} takes {}.
+파일을 포함한 이 메일의 크기는 {}이며, {}에서는 {}까지 허용합니다.
 
 Full
 넓게
@@ -2120,3 +2120,108 @@ the disk is full
 
 it couldn’t write to {}
 {}에 쓸 수 없습니다
+
+Goes to {} because a program sent it.
+프로그램이 보낸 메일이므로 ‘{}’(으)로 분류됩니다.
+
+API token
+API 토큰
+
+API Token for Fastmail
+Fastmail API 토큰
+
+Add Fastmail Account
+Fastmail 계정 추가
+
+Add Fastmail Account…
+Fastmail 계정 추가…
+
+This token is for {}. Mailroom needs one for {}.
+이 토큰은 {} 계정의 것입니다. Mailroom에는 {} 계정의 토큰이 필요합니다.
+
+Fastmail doesn’t know this token. Copy it whole, or make a new one.
+Fastmail에서 이 토큰을 인식하지 못합니다. 전체를 복사하거나 새 토큰을 만드세요.
+
+This token opens no mail. Make a new one, and tick “Email”.
+이 토큰으로는 메일을 열 수 없습니다. ‘Email’을 선택하여 새 토큰을 만드세요.
+
+Fastmail can’t be reached now.
+지금은 Fastmail에 연결할 수 없습니다.
+
+For the mail of {}, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+{} 계정의 메일을 보려면 API 토큰이 필요합니다. Fastmail 설정에서 한 번만 만들면 됩니다.
+
+For your mail, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+메일을 보려면 API 토큰이 필요합니다. Fastmail 설정에서 한 번만 만들면 됩니다.
+
+Open Fastmail’s Settings
+Fastmail 설정 열기
+
+Mailroom asks Fastmail whose token this is…
+Fastmail에 누구의 토큰인지 확인하는 중…
+
+Mailroom keeps it in your keyring, and sends it to nobody but Fastmail.
+Mailroom은 토큰을 키 모음에 보관하고 Fastmail에만 보냅니다.
+
+Click “New API token” there. Choose “JMAP” as its type. Tick “Email”, and “Email submission” to send mail too. Then copy the token, and paste it here.
+Fastmail에서 ‘New API token’을 클릭하세요. 유형으로 ‘JMAP’을 고르세요. ‘Email’을 선택하고, 메일도 보내려면 ‘Email submission’도 선택하세요. 그런 다음 토큰을 복사하여 여기에 붙여 넣으세요.
+
+The copy of its mail goes from this computer, and so does its token. At Fastmail nothing changes: your mail stays there, and the token works until you remove it in Fastmail’s settings.
+메일 사본과 토큰이 이 컴퓨터에서 제거됩니다. Fastmail에서는 아무것도 바뀌지 않습니다. 메일은 그대로 있고, 토큰은 Fastmail 설정에서 제거할 때까지 작동합니다.
+
+New Token…
+새 토큰…
+
+Add Token…
+토큰 추가…
+
+New API Token…
+새 API 토큰…
+
+Fastmail doesn’t accept the API token any more.
+Fastmail에서 API 토큰을 더 이상 받아들이지 않습니다.
+
+the API token opens no mail.
+이 API 토큰으로는 메일을 열 수 없습니다.
+
+Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.
+Fastmail에서 API 토큰을 더 이상 받아들이지 않습니다. ‘메일’ ▸ ‘계정…’에서 다른 토큰을 지정할 수 있습니다.
+
+With an API token of Fastmail, its mail comes here too.
+Fastmail API 토큰이 있으면 이 계정의 메일도 여기로 들어옵니다.
+
+There are no mail accounts yet
+아직 메일 계정이 없습니다
+
+{n} changes haven’t gone to Fastmail yet. They will be lost.
+other: 변경 사항 {n}개가 아직 Fastmail에 전송되지 않았습니다. 이 변경 사항은 사라집니다.
+
+Addresses to Write From
+보내는 사람 주소
+
+Addresses to Write From…
+보내는 사람 주소…
+
+One address on each line, with the name that people see before it.
+한 줄에 주소 하나씩, 그 앞에 상대에게 보이는 이름을 적으세요.
+
+The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.
+{}의 토큰으로는 메일을 보낼 수 없습니다. Fastmail 설정에서 ‘Email submission’도 선택한 토큰을 만들고, ‘메일’ 메뉴의 ‘계정…’에서 추가하세요.
+
+You can’t send with it. For that, make a token that has “Email submission” too, and add it under Accounts… in the menu Mail.
+이 토큰으로는 보낼 수 없습니다. 보내려면 ‘Email submission’도 선택한 토큰을 만들고, ‘메일’ 메뉴의 ‘계정…’에서 추가하세요.
+
+Your Name <you@example.org>
+이름 <you@example.org>
+
+The account is here now. With this token you can read and sort its mail.
+계정이 추가되었습니다. 이 토큰으로 메일을 읽고 정리할 수 있습니다.
+
+Your mail server decides which of these it sends for you.
+이 중 어느 주소에서 보낼 수 있는지는 메일 서버가 정합니다.
+
+Mail Can’t Be Sent
+메일을 보낼 수 없습니다
+
+The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
+{}의 토큰은 읽기와 정리용입니다. Fastmail 설정에서 ‘Email submission’도 선택한 토큰을 만드세요.

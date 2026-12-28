@@ -123,7 +123,7 @@ fn favorites(v: &Main) -> Vec<Favorite> {
         .filter_map(|f| {
             let (account, id) = f.split_once('/')?;
             let a = v.book.account(account)?;
-            Some((a.address.as_str(), &a.places.all.iter().find(|p| p.1.id == id && p.1.role == Role::Own)?.1))
+            Some((a.key.as_str(), &a.places.all.iter().find(|p| p.1.id == id && p.1.role == Role::Own)?.1))
         })
         .collect();
     let last = |p: &mailroom_engine::model::Place| p.name.rsplit('/').next().unwrap_or(&p.name).to_owned();
@@ -153,7 +153,7 @@ pub fn lay(v: &mut Main) {
     let place = |b: Mailbox| Row::Place(At::Mailbox(b, None), mark_of(b));
     rows.push(place(Mailbox::Inbox));
     if several {
-        rows.extend(book.ready().map(|a| Row::Inbox(a.address.clone(), a.name.clone().into(), a.colour)));
+        rows.extend(book.ready().map(|a| Row::Inbox(a.key.clone(), a.name.clone().into(), a.colour)));
     }
     rows.extend([Mailbox::Starred, Mailbox::Aside, Mailbox::Snoozed, Mailbox::Waiting, Mailbox::Drafts, Mailbox::Sent, Mailbox::All].map(place));
     // (Where the person is always shows.)
@@ -170,7 +170,7 @@ pub fn lay(v: &mut Main) {
             rows.extend(favorites.into_iter().map(|f| Row::Label { account: f.account, id: f.id, name: f.name, colour: f.colour, depth: 0, folds: None }));
         }
     }
-    for a in &book.accounts {
+    for a in book.accounts.iter().filter(|a| a.is_here()) {
         // (A label that Gmail hides is hidden here, unless it is one that
         // shows with something unread in it.)
         let shows = |n: i64, p: &mailroom_engine::model::Place| match p.shown {
@@ -190,7 +190,7 @@ pub fn lay(v: &mut Main) {
         if all.is_empty() && says.is_none() {
             continue;
         }
-        let word = format!("account:{}", a.address);
+        let word = format!("account:{}", a.key);
         let shut = folded(s, &word);
         let name = if several || says.is_some() { a.name.clone().into() } else { w("Labels") };
         rows.push(Row::Heading(word, name, several.then_some(a.colour), shut));
@@ -206,10 +206,10 @@ pub fn lay(v: &mut Main) {
             }
             let hidden = over.iter().any(|o| o.1);
             let has = all.get(n + 1).is_some_and(|next| next.1.name.starts_with(&format!("{}/", p.name)));
-            let shut = has && folded(s, &fold_word(&a.address, &p.id));
+            let shut = has && folded(s, &fold_word(&a.key, &p.id));
             if !hidden {
                 let name = over.last().map_or_else(|| spaced(&p.name), |o| spaced(&p.name[o.0.len() + 1..]));
-                rows.push(Row::Label { account: a.address.clone(), id: p.id.clone(), name, colour: p.colour, depth: over.len(), folds: has.then_some(shut) });
+                rows.push(Row::Label { account: a.key.clone(), id: p.id.clone(), name, colour: p.colour, depth: over.len(), folds: has.then_some(shut) });
             }
             over.push((p.name.clone(), shut));
         }
@@ -622,7 +622,7 @@ pub fn strip(v: &mut Main, high: f32, cx: &mut Cx<Main>) -> Element {
     let mut foot = div().w_full().flex_shrink_0().pb(px(UNDER)).flex().flex_col().child(sign(cx, "strip-find".into(), w("Find"), Mark::Find, Number::None, v.at.is_search(), "find".into()));
     if v.book.several() {
         for a in v.book.ready() {
-            foot = foot.child(account(cx, a, letter_of(v, a), matches!(&v.at, At::Mailbox(Mailbox::Inbox, Some(x)) if *x == a.address)));
+            foot = foot.child(account(cx, a, letter_of(v, a), matches!(&v.at, At::Mailbox(Mailbox::Inbox, Some(x)) if *x == a.key)));
         }
     }
     div().size_full().relative().bg(sidebar::ground(&p)).flex().flex_col().child(col.child(tag)).child(foot).child(edge()).into_element()
@@ -644,7 +644,7 @@ fn account(cx: &Cx<Main>, a: &crate::hub::Acc, letter: String, on: bool) -> Elem
     let c = a.colour;
     let name: SharedString = a.name.clone().into();
     let look = (c, letter.clone(), on);
-    control(SharedString::from(format!("strip-{}", a.address)), STRIP - 1.0, ACCOUNT, move |g, b, s: ControlState| {
+    control(SharedString::from(format!("strip-{}", a.key)), STRIP - 1.0, ACCOUNT, move |g, b, s: ControlState| {
         let p = theme::palette();
         let ground = sidebar::row_behind(&p, false, false);
         let colour = olo_theme::readable(marks::ACCOUNTS[c % marks::ACCOUNTS.len()], [255, 255, 255, 255], 4.5);
@@ -661,7 +661,7 @@ fn account(cx: &Cx<Main>, a: &crate::hub::Acc, letter: String, on: bool) -> Elem
     .focusable()
     .agent("Button", name.clone(), Some(on))
     .tip(name)
-    .on_click(does_that(cx, format!("go:inbox:{}", a.address)))
+    .on_click(does_that(cx, format!("go:inbox:{}", a.key)))
     .into_element()
 }
 
@@ -677,7 +677,7 @@ fn places_menu(v: &Main) -> Menu {
         let mut all = all;
         all.sort_by_key(|p| p.1.name.to_lowercase());
         for (_, l) in all {
-            let at = At::Label(a.address.clone(), l.id.clone());
+            let at = At::Label(a.key.clone(), l.id.clone());
             menu = menu.item(spaced(&l.name), format!("go:{}", at.word())).checked(v.at == at);
         }
         menu = menu.separator();

@@ -45,7 +45,7 @@ impl Later {
     }
 
     fn times(&self) -> Vec<(Wait, i64, bool)> {
-        self.own.times(&self.d.store.address).unwrap().into_iter().map(|t| (t.wait, t.at - self.d.seconds(), t.back)).collect()
+        self.own.times(&self.d.store.key).unwrap().into_iter().map(|t| (t.wait, t.at - self.d.seconds(), t.back)).collect()
     }
 
     /// What comes back so many seconds after the beginning.
@@ -98,7 +98,7 @@ pub fn a_snooze_comes_back_on_top(d: Desk) {
     w.snooze(s, 2 * HOUR);
     // At once here, and there when it is sent. The label is made then.
     assert!(!w.d.is_in(Role::Inbox, s) && w.d.is_in(Role::Snoozed, s) && w.labels().is_empty());
-    assert_eq!(w.own.next(&w.d.store.address).unwrap(), Some(w.d.seconds() + 2 * HOUR));
+    assert_eq!(w.own.next(&w.d.store.key).unwrap(), Some(w.d.seconds() + 2 * HOUR));
     w.d.round().unwrap();
     assert_eq!(w.labels(), ["Mailroom/Snoozed"]);
     w.d.agree();
@@ -111,21 +111,21 @@ pub fn a_snooze_comes_back_on_top(d: Desk) {
     w.d.lists();
     // It is told of once, whoever asks.
     assert_eq!(w.own.take_untold().unwrap().iter().map(|t| t.thread.clone()).collect::<Vec<_>>(), [w.id(s)]);
-    assert!(w.own.take_untold().unwrap().is_empty() && !w.at(3 * HOUR) && w.own.next(&w.d.store.address).unwrap().is_none());
+    assert!(w.own.take_untold().unwrap().is_empty() && !w.at(3 * HOUR) && w.own.next(&w.d.store.key).unwrap().is_none());
     w.d.round().unwrap();
     w.d.agree();
     // Another program of ours that starts now shows it in the same place.
-    let store = mailroom_engine::Store::open(&w.d.store.folder, &w.d.store.address).unwrap();
+    let store = mailroom_engine::Store::open(&w.d.store.folder, &w.d.store.key).unwrap();
     store.choose(Arc::new(w.own.choices().unwrap())).unwrap();
     assert_eq!(store.entries(w.d.place(Role::Inbox)).unwrap()[0].thread, s.thread);
     // Nor does a thread that hasn't heard of it, when it writes about it.
-    let late = mailroom_engine::Store::open(&w.d.store.folder, &w.d.store.address).unwrap();
+    let late = mailroom_engine::Store::open(&w.d.store.folder, &w.d.store.key).unwrap();
     late.act(&late.edits(&Verb::Star(true), &[s]).unwrap(), w.d.seconds()).unwrap();
     w.choose();
     assert_eq!(w.inbox()[0].thread, s.thread);
     // Done is done, and after two months nobody remembers.
     w.d.act(&Verb::Done, s);
-    assert!(!w.d.is_in(Role::Inbox, s) && w.at(61 * 24 * HOUR) && w.own.times(&w.d.store.address).unwrap().is_empty());
+    assert!(!w.d.is_in(Role::Inbox, s) && w.at(61 * 24 * HOUR) && w.own.times(&w.d.store.key).unwrap().is_empty());
 }
 
 pub fn a_snooze_without_a_connection(d: Desk) {
@@ -160,6 +160,7 @@ pub fn a_snooze_without_a_connection(d: Desk) {
 pub fn a_label_that_was_made_elsewhere(d: Desk) {
     let w = Later::new(d);
     let place = w.d.api.make_place(OURS[1].1).unwrap();
+    let there = w.d.called(&place.name);
     let s = w.d.about("Invoice 2026-114");
     // (This round doesn't read the places first.)
     w.snooze(s, HOUR);
@@ -174,22 +175,22 @@ pub fn a_label_that_was_made_elsewhere(d: Desk) {
     let inbox = w.d.store.places().unwrap().role(Role::Inbox).unwrap().1.id.clone();
     w.d.there(|b| {
         let n = b.about("Proofs are at the printer").unwrap();
-        b.mark(n, &Mark { add: vec![place.id.clone()], remove: vec![inbox.clone()], ..Mark::default() });
+        b.mark(n, &Mark { add: vec![there.clone()], remove: vec![inbox.clone()], ..Mark::default() });
     });
     w.d.round().unwrap();
     assert!(!w.at(HOUR / 2) && w.d.is_in(Role::Snoozed, t));
     // And they take the first one out: nothing comes back at its time.
     w.d.there(|b| {
         let n = b.about("Invoice 2026-114").unwrap();
-        b.mark(n, &Mark { remove: vec![place.id.clone()], ..Mark::default() });
+        b.mark(n, &Mark { remove: vec![there.clone()], ..Mark::default() });
     });
     w.d.round().unwrap();
     assert!(w.at(HOUR) && !w.d.is_in(Role::Inbox, s) && w.own.take_untold().unwrap().is_empty());
     // The label is deleted there. The next one that is put away makes it
     // anew.
     w.d.there(|b| {
-        b.places.retain(|p| p.id != place.id);
-        b.messages.values_mut().for_each(|m| _ = m.places.remove(&place.id));
+        b.places.retain(|p| p.id != there);
+        b.messages.values_mut().for_each(|m| _ = m.places.remove(&there));
     });
     w.d.round().unwrap();
     assert!(w.d.store.places().unwrap().role(Role::Snoozed).is_none());
@@ -220,7 +221,7 @@ pub fn an_answer_to_what_waits(d: Desk) {
     assert!(w.d.is_in(Role::Inbox, aside) && w.d.is_in(Role::Aside, aside));
     assert!(!w.d.is_in(Role::Inbox, muted) && w.d.store.conversation(muted.thread).unwrap().last().unwrap().is(flag::UNREAD));
     // Nobody waits for its time now.
-    assert!(w.at(60) && w.own.next(&w.d.store.address).unwrap().is_none());
+    assert!(w.at(60) && w.own.next(&w.d.store.key).unwrap().is_none());
     w.d.round().unwrap();
     w.d.agree();
     // Done means that all of it is.
@@ -314,14 +315,14 @@ pub fn a_stranger_who_is_not_one(d: Desk) {
     // Who isn't held is only new with the first mail.
     own.set_hold(Hold::Off).unwrap();
     d.store.choose(Arc::new(own.choices().unwrap())).unwrap();
-    assert_eq!((new(&d).len(), own.choices().unwrap().hold(&d.store.address)), (1, Hold::Off));
+    assert_eq!((new(&d).len(), own.choices().unwrap().hold(&d.store.key)), (1, Hold::Off));
     d.there(|b| b.deliver(&from("Pim van Dam", "pim@ferrydesk.example", "A place in the harbour", d.seconds() + 7)));
     d.round().unwrap();
     assert!(new(&d).is_empty());
     // An account can differ from the others.
-    own.set_account(&d.store.address, &mailroom_engine::own::Settings { hold: Some(Hold::Notify), ..Default::default() }).unwrap();
+    own.set_account(&d.store.key, &mailroom_engine::own::Settings { hold: Some(Hold::Notify), ..Default::default() }).unwrap();
     let c = own.choices().unwrap();
-    assert_eq!((c.hold(&d.store.address), c.hold("other@example.org")), (Hold::Notify, Hold::Off));
+    assert_eq!((c.hold(&d.store.key), c.hold("other@example.org")), (Hold::Notify, Hold::Off));
 }
 
 /// With changes off nothing is put in the queue for what comes in.
@@ -398,10 +399,10 @@ pub fn undo_knows_the_time(d: Desk) {
 /// What is due and can't be dealt with yet isn't looked at without end.
 pub fn a_time_for_what_is_not_here(d: Desk) {
     let w = Later::new(d);
-    let t = Time { account: w.d.store.address.clone(), thread: "18c0ffee".into(), wait: Wait::Snooze, at: w.d.seconds() + HOUR, days: 0, message: String::new(), back: false };
+    let t = Time { account: w.d.store.key.clone(), thread: "18c0ffee".into(), wait: Wait::Snooze, at: w.d.seconds() + HOUR, days: 0, message: String::new(), back: false };
     w.own.set_time(&t).unwrap();
     assert!(!w.at(HOUR));
-    let next = w.own.next(&w.d.store.address).unwrap().unwrap() - w.d.seconds();
+    let next = w.own.next(&w.d.store.key).unwrap().unwrap() - w.d.seconds();
     assert!(next > HOUR && next < HOUR + 600, "{next}");
     assert_eq!(w.times().len(), 1);
 }

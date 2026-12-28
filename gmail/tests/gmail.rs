@@ -4,15 +4,13 @@
 mod scenes;
 
 use std::{
-    collections::BTreeSet,
     path::Path,
     sync::Arc,
     time::{Duration, Instant},
 };
 
 use mailroom_engine::{
-    Fault, Provider as _, Role, Store,
-    clean,
+    Fault, Provider as _, Role, Store, clean,
     filter::{Filter, When},
     mail::{At, Body, Leave, Mail},
     model::flag,
@@ -69,6 +67,7 @@ fn with(server: Arc<Standin>, address: &str, mode: Mode) -> Desk {
         }),
         lost: Box::new(move |w| l.once(if w == "keep" { "/upload/" } else { "drafts/send" }, standin::Fault::Lost)),
         cut: Box::new(move || c.once("drafts/send", standin::Fault::Drop)),
+        names: Box::new(scenes::numbers),
         now: scenes::now(),
         folder: folder.path().to_owned(),
         keep: vec![Box::new(folder), Box::new(server)],
@@ -94,20 +93,7 @@ scenes!(desk);
 #[test]
 fn a_search_finds_the_same_here_and_there() {
     let d = desk("sam@harbour.example").full();
-    // Looking the newest mail over first finds the same, in the same order.
-    let same = |q: &Query| {
-        for (most, newest) in [(1, 5), (3, 20), (10, 60), (1000, 60)] {
-            let plain = d.store.find_after(q, most, usize::MAX >> 1).unwrap();
-            assert_eq!(d.store.find_after(q, most, newest).unwrap(), plain, "{q:?}, {most} of the first {newest}");
-        }
-    };
-    // (Words that are still being typed.)
-    for (q, some) in [("co", true), ("from:mona co", true), ("-subject:spring co", true), ("{cover fold", true), ("before:2027/1/12 co", true), ("co ", false)] {
-        let q = Query::read(q, &d.now);
-        same(&q);
-        assert_eq!(!d.store.find(&q, 10).unwrap().is_empty(), some, "{q:?}");
-    }
-    for q in [
+    let all = [
         "cover ",
         "from:mona cover ",
         "from:mona has:attachment ",
@@ -131,44 +117,15 @@ fn a_search_finds_the_same_here_and_there() {
         "category:updates is:unread ",
         "after:2027/1/12 before:2027/1/13 ",
         "from:nobody ",
-    ] {
-        let q = Query::read(q, &d.now);
-        assert!(q.there().is_empty(), "{q:?}");
-        let here: BTreeSet<i64> = d.store.find(&q, 1000).unwrap().iter().map(|e| e.thread).collect();
-        same(&q);
-        let (mut there, mut page) = (Vec::new(), None);
-        loop {
-            let (some, next) = sync::search(&d.store, &*d.api, &q, page.as_deref()).unwrap();
-            there.extend(some);
-            page = next;
-            if page.is_none() {
-                break;
-            }
-        }
-        let all: BTreeSet<i64> = there.iter().copied().collect();
-        assert_eq!(here, all, "{:?}: {:?}", q, here.symmetric_difference(&all).map(|t| d.store.conversation(*t).unwrap()[0].subject.clone()).collect::<Vec<_>>());
-        assert_eq!(all.len(), there.len(), "twice in {q:?}");
-    }
+    ];
+    scenes::search::the_same_here_and_there(&d, &all, true);
     // What only Gmail knows is said to be so.
     assert_eq!(Query::read("has:nouserlabels cover ", &d.now).there(), ["has:nouserlabels"]);
 }
 
-/// A search brings mail that is older than the copy into it.
 #[test]
 fn a_search_reaches_behind_the_copy() {
-    let d = desk("sam@harbour.example");
-    d.round().unwrap();
-    assert!(d.fill(&Settings { months: 1, ..Settings::default() }, 2000));
-    let q = Query::read("eleven versions ", &d.now);
-    assert!(d.store.find(&q, 10).unwrap().is_empty());
-    let (found, _) = sync::search(&d.store, &*d.api, &q, None).unwrap();
-    assert_eq!(found.len(), 1);
-    let l = d.store.conversation(found[0]).unwrap();
-    assert!(l.len() == 7 && l.iter().all(|l| l.kept == Kept::Head) && l[0].subject == "Book cover, the long version");
-    // Opening it fetches the rest.
-    sync::conversation(&d.store, &*d.api, found[0]).unwrap();
-    assert!(d.store.conversation(found[0]).unwrap().iter().all(|l| l.kept != Kept::Head));
-    d.lists();
+    scenes::search::a_search_reaches_behind_the_copy(desk("sam@harbour.example"));
 }
 
 /// What is here isn't asked for again, and a page with nothing else on it
@@ -206,7 +163,7 @@ fn a_lost_answer() {
     for f in [standin::Fault::Lost, standin::Fault::Cut] {
         s.once("batchModify", f);
         let e = d.round();
-        assert!(matches!(e, Err(Failure::There(Fault::Unreachable(_)))) || e.is_ok(), "{e:?}");
+        assert!(matches!(e, Err(Failure::There(Fault::Unreachable(_)))), "{e:?}");
     }
     d.round().unwrap();
     assert_eq!(d.store.waiting().unwrap().changes, 0);
@@ -271,12 +228,14 @@ fn only_what_comes_back() {
     let s = server();
     let d = with(s.clone(), "sam@harbour.example", Mode::Later("Label_4".into())).full();
     let (ours, other) = ("Invoice 2026-114", "Cover, second round");
-    let there = |about: &str| s.world(|w| {
-        let b = &w.boxes["sam@harbour.example"];
-        let m = &b.messages[&b.about(about).unwrap()];
-        let named = |id: &String| b.places.iter().find(|p| p.id == *id).unwrap().name.clone();
-        (m.places.iter().map(named).filter(|n| n == "INBOX" || n.starts_with("Mailroom/")).collect::<Vec<_>>(), m.starred)
-    });
+    let there = |about: &str| {
+        s.world(|w| {
+            let b = &w.boxes["sam@harbour.example"];
+            let m = &b.messages[&b.about(about).unwrap()];
+            let named = |id: &String| b.places.iter().find(|p| p.id == *id).unwrap().name.clone();
+            (m.places.iter().map(named).filter(|n| n == "INBOX" || n.starts_with("Mailroom/")).collect::<Vec<_>>(), m.starred)
+        })
+    };
     for (verb, sent, refused, now) in [
         (Verb::Snooze, 1, 1, &["Mailroom/Snoozed"][..]),
         (Verb::Back, 1, 0, &["INBOX"]),
@@ -334,7 +293,16 @@ fn filters() {
     g.make_filter(&block).unwrap();
     assert!(matches!(g.make_filter(&block), Err(Fault::Refused(400, _))));
     let all = Filter {
-        when: When { from: "mona".into(), to: "sam".into(), subject: "a \"cover\"".into(), has: "museum OR fair".into(), hasnt: "lunch".into(), file: true, size: Some((false, 5 << 20)), no_chats: true },
+        when: When {
+            from: "mona".into(),
+            to: "sam".into(),
+            subject: "a \"cover\"".into(),
+            has: "museum OR fair".into(),
+            hasnt: "lunch".into(),
+            file: true,
+            size: Some((false, 5 << 20)),
+            no_chats: true,
+        },
         does: Mark { add: vec!["Label_1".into()], remove: vec!["INBOX".into(), "SPAM".into()], unread: Some(false), starred: Some(true) },
         ..Filter::default()
     };

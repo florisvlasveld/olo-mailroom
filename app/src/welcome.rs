@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use mailroom_engine::own::PERIODS;
+use mailroom_engine::{account, guard, own::PERIODS};
 use olo_kit::{
     ClickEvent, Cx, Element, IntoElement as _, Menu, ParentElement as _, SharedString, Styled as _, agent, canvas, div, metrics as m, px, style, theme,
     widgets::{Button, CheckBox, EmptyState, ScrollView, StringView},
@@ -40,6 +40,9 @@ const COLOURS: [&str; marks::ACCOUNTS.len()] = ["Blue", "Green", "Orange", "Purp
 
 /// What an account has, or what is wrong with it. Whether it is ready.
 fn standing(a: &Acc) -> (String, bool) {
+    if !a.allowed && a.is_fastmail() {
+        return (w("With an API token of Fastmail, its mail comes here too.").into(), false);
+    }
     if !a.allowed {
         return (w("Olo may not read this account’s mail. Sign in again and allow Gmail.").into(), false);
     }
@@ -75,9 +78,9 @@ fn card(v: &Main, a: &Arc<Acc>, wide: f32, cx: &mut Cx<Main>) -> Element {
     if ready && a.read_only {
         said = say!("{}. Read-only", said.trim_end_matches(['…', ' ']));
     }
-    let act = wrong(a).and_then(|f| f.1);
-    let (name, address) = (a.name.clone(), a.address.clone());
-    let named = name != address;
+    let act = if !a.allowed && a.is_fastmail() { Some((w("Add Token…"), format!("fastmail-token:{}", a.key))) } else { wrong(a).and_then(|f| f.1) };
+    let (name, email, key) = (a.name.clone(), a.email.clone(), a.key.clone());
+    let named = name != email;
     let colour = if a.allowed { marks::account(a.colour, p.document_background) } else { olo_theme::mix(p.document_background, p.document_text, 0.5) };
     let square = canvas(move |g, b| {
         let b = style::snap_centred(g, b.center(), 14.0, 14.0);
@@ -88,13 +91,12 @@ fn card(v: &Main, a: &Arc<Acc>, wide: f32, cx: &mut Cx<Main>) -> Element {
     .h(px(40.0))
     .flex_shrink_0();
     let mut title = div().w_full().flex().flex_row().gap(px(5.0)).child(line(name.clone(), style::PLAIN_SIZE, true));
-    if named {
-        title = title.child(div().flex_1().min_w_0().child(StringView::new(address.clone()).color(marks::quiet(&p, p.document_background)).cut(true)));
-    }
+    let of = if named { format!("{email} · {}", a.at) } else { a.at.clone() };
+    title = title.child(div().flex_1().min_w_0().child(StringView::new(of.clone()).color(marks::quiet(&p, p.document_background)).cut(true)));
     let ink = if ready { style::c(p.hue_text(Hue::Green)) } else { marks::quiet(&p, p.document_background) };
     let words = div().flex_1().min_w_0().flex().flex_col().child(title).child(StringView::new(said.clone()).color(ink).wrap(true));
     let node = canvas({
-        let (name, said) = (format!("{name} {address}"), said.clone());
+        let (name, said) = (format!("{name} {of}"), said.clone());
         move |g, b| g.agent(agent::Node { role: "ListItem", name: Some(name.clone().into()), value: Some(said.clone().into()), bounds: b, enabled: true, ..Default::default() })
     })
     .paint_key(style::key((&name, &said)))
@@ -111,13 +113,13 @@ fn card(v: &Main, a: &Arc<Acc>, wide: f32, cx: &mut Cx<Main>) -> Element {
     .inset_0();
     let mut row = div().relative().w_full().px(px(16.0)).py(px(12.0)).flex().flex_row().items_center().gap(px(14.0)).child(rim).child(node).child(square).child(words);
     if let Some((word, command)) = act.filter(|_| !ready) {
-        row = row.child(Button::new(word).id(format!("fix-{address}")).on_click(does_that(cx, command)));
+        row = row.child(Button::new(word).id(format!("fix-{key}")).on_click(does_that(cx, command)));
     }
     if a.allowed {
         if ready && wide > 600.0 {
             row = row.child(StringView::new(w("Keep complete mail of the last")).color(marks::quiet(&p, p.document_background)));
         }
-        let (months, of) = (a.set.months, address.clone());
+        let (months, of) = (a.set.months, key.clone());
         let periods = cx.listener(move |v: &mut Main, e: &ClickEvent, cx| {
             let mut menu = Menu::new(w("Keep Complete Mail Of"));
             for n in PERIODS {
@@ -126,32 +128,50 @@ fn card(v: &Main, a: &Arc<Acc>, wide: f32, cx: &mut Cx<Main>) -> Element {
             v.menu_at_point(menu, e.position(), cx);
         });
         if ready {
-            row = row.child(Button::new(period(months)).id(format!("period-{address}")).menu().tip(w("Older mail stays at Gmail")).on_click(periods));
+            row = row.child(Button::new(period(months)).id(format!("period-{key}")).menu().tip(say!("Older mail stays at {}", a.at)).on_click(periods));
         }
-        let (of, files, colour, held) = (address.clone(), a.set.files, a.colour, a.read_only);
+        let (of, files, colour, held, ours) = (key.clone(), a.set.files, a.colour, a.read_only, (a.is_fastmail(), a.is_imap()));
         let more = cx.listener(move |v: &mut Main, e: &ClickEvent, cx| {
             let mut colours = Menu::new(w("Colour"));
             for (n, c) in COLOURS.iter().enumerate() {
                 colours = colours.item(w(c), format!("colour:{of}:{n}")).swatch(style::c(marks::ACCOUNTS[n])).checked(n == colour % COLOURS.len());
             }
             let menu = Menu::new(w("Account")).item(w("Name…"), format!("name-account:{of}")).submenu(colours).separator().item(w("Keep Files Too"), format!("files:{of}")).checked(files);
-            let menu = menu.item(w("Read-only"), format!("read-only:{}:{of}", if held { "no" } else { "yes" })).checked(held).enabled(!mailroom_gmail::stays_read_only());
+            let mut menu = menu.item(w("Read-only"), format!("read-only:{}:{of}", if held { "no" } else { "yes" })).checked(held).enabled(!guard::stays_read_only());
+            if ours.1 {
+                menu = menu.item(w("Addresses to Write From…"), format!("write-from:{of}"));
+            }
+            if ours.0 {
+                menu = menu.separator().item(w("New API Token…"), format!("fastmail-token:{of}")).item(w("Remove Account…"), format!("remove-account:{of}"));
+            }
             v.menu_at_point(menu, e.position(), cx);
         });
-        row = row.child(tool(format!("more-{address}"), w("More"), Mark::More, more));
+        row = row.child(tool(format!("more-{key}"), w("More"), Mark::More, more));
     }
     _ = v;
     row.into_element()
 }
 
+/// The two ways to get another account here.
+fn ways(cx: &mut Cx<Main>) -> Element {
+    div()
+        .w_full()
+        .flex()
+        .flex_row()
+        .flex_wrap()
+        .gap(px(m::SPACING))
+        .child(Button::new(w("Add Fastmail Account…")).id("add-fastmail").on_click(does(cx, "add-fastmail")))
+        .child(Button::new(w("Open Integrations")).id("integrations").on_click(does(cx, "integrations")))
+}
+
 pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
     let p = theme::palette();
     if v.book.accounts.is_empty() {
-        let none = EmptyState::new(w("Olo has no Google accounts yet"))
+        let none = EmptyState::new(w("There are no mail accounts yet"))
             .icon("mail")
-            .detail(w("Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail."))
-            .action(w("Open Integrations"), does(cx, "integrations"));
-        return div().size_full().child(none).into_element();
+            .detail(w("Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here."));
+        let ways = ways(cx).justify_center().mt(px(m::SPACING * 1.5));
+        return div().size_full().flex().flex_col().justify_center().child(div().w_full().child(none)).child(ways).into_element();
     }
     let all = v.book.accounts.clone();
     let ground = crate::pane::ground(&p);
@@ -161,14 +181,14 @@ pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
         .w(px(inner))
         .flex()
         .flex_col()
-        .child(StringView::new(w("Your mail, from the accounts Olo already has")).size(23.0).bold(true).wrap(true))
-        .child(div().mt(px(6.0)).child(quiet(w("You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it."))));
+        .child(StringView::new(w("Your mail accounts")).size(23.0).bold(true).wrap(true))
+        .child(div().mt(px(6.0)).child(quiet(w("Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here."))));
     let mut list = div().w_full().mt(px(20.0)).flex().flex_col().gap(px(8.0));
     for a in &all {
         list = list.child(card(v, a, inner, cx));
     }
-    col = col.child(list);
-    let notes = quiet(w("Older mail stays at Gmail. Search finds it there, and you can read it while you’re online."));
+    col = col.child(list).child(ways(cx).mt(px(m::SPACING)));
+    let notes = quiet(w("Older mail stays with your provider. Search finds it there, and you can read it while you’re online."));
     col = col.child(div().mt(px(12.0)).child(notes));
     if all.iter().any(|a| a.state.why == mailroom_engine::sync::Why::Off) {
         col = col.child(div().mt(px(8.0)).child(quiet(w(
@@ -191,7 +211,7 @@ pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
     col = col.child(StringView::new(w("If you use Olo’s Mail too")).bold(true)).child(div().mt(px(2.0)).mb(px(18.0)).child(quiet(beside)));
     let on = v.book.read_only;
     let read_only = CheckBox::new(w("Read-only"), on)
-        .enabled(!mailroom_gmail::stays_read_only())
+        .enabled(!guard::stays_read_only())
         .on_toggle(cx.listener(|v: &mut Main, on: &bool, cx| _ = olo_kit::View::command(v, if *on { "read-only:yes" } else { "read-only:no" }, cx)));
     let mut last = div().w_full().flex().gap(px(m::WINDOW_INSET));
     last = if inner > 460.0 { last.flex_row().items_center() } else { last.flex_col() };
@@ -205,7 +225,7 @@ pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
                 .flex_col()
                 .gap(px(m::TIGHT))
                 .child(read_only)
-                .child(quiet(say!("Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.", w("Mail")).into())),
+                .child(quiet(say!("Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.", w("Mail")).into())),
         )
         .child(div().flex().justify_end().child(open)),
     );
@@ -214,12 +234,10 @@ pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
     div().size_full().bg(style::c(ground)).child(ScrollView::new(&v.page_scroll).border(false).auto_hide(true).background(ground).child(page)).into_element()
 }
 
-/// `colour:ADDRESS:N`, `months:ADDRESS:N` and `files:ADDRESS`.
+/// `colour:ACCOUNT:N`, `months:ACCOUNT:N` and `files:ACCOUNT`.
 pub fn set(v: &mut Main, what: &str, rest: &str) -> bool {
-    let (address, n) = match rest.rsplit_once(':') {
-        Some((a, n)) => (a, n.parse::<i64>().ok()),
-        None => (rest, None),
-    };
+    let (address, n) = account::split(rest);
+    let n = n.and_then(|n| n.parse::<i64>().ok());
     let Some(a) = v.book.account(address) else { return false };
     let mut set = a.set.clone();
     match (what, n) {

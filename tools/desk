@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""The app on a headless Olo desktop, against the stand-in Google.
+"""The app on a headless Olo desktop, against the stand-ins for Google, an IMAP server and Fastmail.
 
   desk start NAME [WxH] [--light|--dark] [--scale N] [--accounts A] [--fresh] [--twelve] [--set JSON]
   desk app NAME [ARGS...]           starts mailroom (--print and the like print here)
@@ -9,7 +9,9 @@
   desk menus NAME                   the menu commands and whether they can be chosen
   desk shot NAME OUT.png [X Y W H]  a picture
   desk frame NAME                   where our windows are, for such a picture
-  desk tell NAME JSON               tells the stand-in something (gmail/src/standin/mod.rs)
+  desk tell NAME JSON               tells the stand-in something (gmail/src/standin/told.rs), or the IMAP
+                                    server: '{"imap": …}' (imap/src/standin.rs), or Fastmail: '{"fastmail": …}'
+                                    (jmap/src/standin.rs)
   desk others NAME                  someone with a known name and another address writes, and one that names others only
   desk strangers NAME               two people who never wrote before write to the studio
   desk answers NAME WORD            what the person said in Datebook to the invitation to the spring fair,
@@ -20,11 +22,13 @@
   desk stop NAME
   desk ANYTHING NAME ...            goes to tsession (click, key, type, theme, scale, review)
 
+--accounts names Google's set, after a + that of the IMAP server, and after an @ that of Fastmail:
+ordinary+twin@boat (app/examples/standin.rs).
 --fresh begins at the page with the accounts, as on the first day. --twelve
 is a clock with AM and PM. --set puts more in the settings file: '{"text_size": 13, "spacing": "roomy"}'.
 MAILROOM_NOW is what time it is there: 13 January 2027, 14:05 unless set.
 
-Nothing of it reaches the person's session, files, keyring or Google: the
+Nothing of it reaches the person's session, files, keyring or accounts: the
 desktop has a home, a bus and a runtime folder of its own, and the app
 gets the stand-in's address, its accounts and its sign-ins.
 OLO_TREE names the Olo checkout that tools/build made (work/olo-TAG).

@@ -155,15 +155,22 @@ pub fn name(subject: &str) -> String {
     if subject.trim().is_empty() { w("a mail without a subject").into() } else { subject.to_owned() }
 }
 
+/// The most bytes that a mail from this account may have.
+pub fn most(account: &str) -> u64 {
+    hub().book().account(account).map_or(35 << 20, |a| a.most)
+}
+
 /// Why it couldn't go.
-pub fn refused(why: &str) -> String {
+pub fn refused(why: &str, account: &str) -> String {
+    let at = || hub().book().at(Some(account));
     match why {
-        why::PEOPLE => w("The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.").into(),
-        why::SIZE => w("It is larger than the 35 MB that Gmail takes.").into(),
+        why::PEOPLE => say!("The draft at {} goes to other people than this window showed. Look at who gets it and send it again.", at()),
+        why::SIZE => say!("It is larger than the {} that {} takes.", words::size(most(account)), at()),
+        why::TOKEN => crate::begin::no_sending(mailroom_engine::account::email(account)),
         why::NOBODY => w("Nobody is named to send it to.").into(),
         why::FILE => w("One of its files is no longer on this computer.").into(),
         why::OFF => w("Changes are off, so nothing is sent.").into(),
-        said => say!("Gmail refused it: {}", said),
+        said => say!("{} refused it: {}", at(), said),
     }
 }
 

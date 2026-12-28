@@ -130,8 +130,8 @@ Doorgestuurd bericht
 On {}, {} wrote:
 Op {} schreef {}:
 
-“{}” isn’t on this computer yet, and Gmail can’t be reached.
-‘{}’ staat nog niet op deze computer en Gmail is niet bereikbaar.
+“{}” isn’t on this computer yet, and {} can’t be reached.
+‘{}’ staat nog niet op deze computer en {} is niet bereikbaar.
 
 What the other program wrote is gone there by now.
 Wat het andere programma schreef, staat daar intussen niet meer.
@@ -156,6 +156,9 @@ Mailroom is nu alleen-lezen.
 
 Gmail’s answer: {}
 Antwoord van Gmail: {}
+
+The answer of {}: {}
+Antwoord van {}: {}
 
 Gmail refused it and didn’t say why.
 Gmail weigerde het en zei niet waarom.
@@ -534,14 +537,14 @@ Taak
 (no subject)
 (geen onderwerp)
 
-Gmail didn’t say why.
-Gmail zei niet waarom.
+{} didn’t say why.
+{} zei niet waarom.
 
-Gmail refused this change. Until you choose, your mail shows it as done.
-Gmail weigerde deze wijziging. Tot u kiest, toont uw mail de wijziging alsof die is gelukt.
+{} refused this change. Until you choose, your mail shows it as done.
+{} weigerde deze wijziging. Tot u kiest, toont uw mail de wijziging alsof die is gelukt.
 
-Gmail refused these changes. Until you choose, your mail shows them as done.
-Gmail weigerde deze wijzigingen. Tot u kiest, toont uw mail ze alsof ze zijn gelukt.
+{} refused these changes. Until you choose, your mail shows them as done.
+{} weigerde deze wijzigingen. Tot u kiest, toont uw mail ze alsof ze zijn gelukt.
 
 Discard Change
 Wijziging verwerpen
@@ -549,8 +552,8 @@ Wijziging verwerpen
 Discard Changes
 Wijzigingen verwerpen
 
-Your mail shows again as Gmail has it
-U ziet uw mail weer zoals Gmail die heeft
+Your mail shows again as {} has it
+U ziet uw mail weer zoals {} die heeft
 
 Refused Changes
 Geweigerde wijzigingen
@@ -618,8 +621,8 @@ Deze toetsen werken zolang u niet typt. Het zijn dezelfde als in Gmail.
 Single Keys
 Losse toetsen
 
-A mail client, Gmail first. Neither Google nor the makers of Olo made it.
-Een mailprogramma, allereerst voor Gmail. Niet gemaakt door Google of door de makers van Olo.
+A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo.
+Een mailprogramma voor Gmail, Fastmail en IMAP. Niet gemaakt door Google, Fastmail of de makers van Olo.
 
 (no title)
 (geen titel)
@@ -719,8 +722,8 @@ Niets op deze computer.
 Older mail can’t be searched while you’re offline.
 Oudere mail kan niet worden doorzocht terwijl u offline bent.
 
-Nothing more at Gmail.
-Niets meer bij Gmail.
+Nothing more at {}.
+Niets meer bij {}.
 
 Sending “{}”…
 ‘{}’ verzenden…
@@ -754,11 +757,11 @@ Gelezen
 complete since {}
 volledig sinds {}
 
-Older, Found at Gmail
-Ouder, gevonden bij Gmail
+Older, Found at {}
+Ouder, gevonden bij {}
 
-Show More from Gmail
-Meer van Gmail tonen
+Show More from {}
+Meer van {} tonen
 
 Mark All Done: {}
 Alles als klaar markeren: {}
@@ -795,8 +798,8 @@ other: Al {n} dagen geen antwoord
 Type a word, a name or a label
 Typ een woord, een naam of een label
 
-Getting your mail from Gmail…
-Uw mail wordt bij Gmail opgehaald…
+Getting your mail from {}…
+Uw mail wordt bij {} opgehaald…
 
 The inbox is empty
 Postvak IN is leeg
@@ -904,11 +907,11 @@ Concept verwerpen
 a mail without a subject
 een mail zonder onderwerp
 
-The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
-Het concept bij Gmail gaat naar andere mensen dan dit venster liet zien. Kijk wie het krijgt en verzend het opnieuw.
+The draft at {} goes to other people than this window showed. Look at who gets it and send it again.
+Het concept bij {} gaat naar andere mensen dan dit venster liet zien. Kijk wie het krijgt en verzend het opnieuw.
 
-It is larger than the 35 MB that Gmail takes.
-Deze mail is groter dan de 35 MB die Gmail aanneemt.
+It is larger than the {} that {} takes.
+Deze mail is groter dan de {} die {} aanneemt.
 
 Nobody is named to send it to.
 Er is niemand ingevuld om de mail naar te sturen.
@@ -919,8 +922,8 @@ Een van de bijlagen staat niet meer op deze computer.
 Changes are off, so nothing is sent.
 Wijzigen staat uit, dus er wordt niets verzonden.
 
-Gmail refused it: {}
-Gmail weigerde het: {}
+{} refused it: {}
+{} weigerde het: {}
 
 Did this go? {}
 Is dit verzonden? {}
@@ -999,8 +1002,8 @@ kopie aan {}
 one: {n} eerder bericht
 other: {n} eerdere berichten
 
-Getting this message from Gmail…
-Dit bericht wordt bij Gmail opgehaald…
+Getting this message from {}…
+Dit bericht wordt bij {} opgehaald…
 
 The draft was sent or thrown away in another program.
 Het concept is in een ander programma verzonden of weggegooid.
@@ -1011,17 +1014,17 @@ Allen beantwoorden
 Forward
 Doorsturen
 
-This isn’t on this computer yet, and Gmail can’t be reached.
-Dit staat nog niet op deze computer en Gmail is niet bereikbaar.
+This isn’t on this computer yet, and {} can’t be reached.
+Dit staat nog niet op deze computer en {} is niet bereikbaar.
 
-Gmail doesn’t have this any more.
-Gmail heeft dit niet meer.
+{} doesn’t have this any more.
+{} heeft dit niet meer.
 
-Gmail doesn’t accept the sign-in. Sign in again in Integrations.
-Gmail accepteert de aanmelding niet. Meld u opnieuw aan in Integraties.
+{} doesn’t accept the sign-in. Sign in again in Integrations.
+{} accepteert de aanmelding niet. Meld u opnieuw aan in Integraties.
 
-Gmail didn’t send this: {}
-Gmail heeft dit niet verzonden: {}
+{} didn’t send this: {}
+{} heeft dit niet verzonden: {}
 
 Print
 Afdrukken
@@ -1382,8 +1385,8 @@ Zoekopdracht bewaren…
 Open Mail Over the List
 Mail over de lijst openen
 
-Looking at Gmail too…
-Er wordt ook bij Gmail gezocht…
+Looking at {} too…
+Er wordt ook bij {} gezocht…
 
 {n} found
 one: {n} gevonden
@@ -1427,29 +1430,29 @@ Trying again in {n} minutes.
 one: Nieuwe poging over {n} minuut.
 other: Nieuwe poging over {n} minuten.
 
-Gmail can’t be reached. {}
-Gmail is niet bereikbaar. {}
+{} can’t be reached. {}
+{} is niet bereikbaar. {}
 
-Gmail refused the last check.
-Gmail weigerde de laatste controle.
+{} refused the last check.
+{} weigerde de laatste controle.
 
-Gmail refused the last check: {}
-Gmail weigerde de laatste controle: {}
+{} refused the last check: {}
+{} weigerde de laatste controle: {}
 
-Gmail refused {n} changes.
-one: Gmail weigerde {n} wijziging.
-other: Gmail weigerde {n} wijzigingen.
+{} refused {n} changes.
+one: {} weigerde {n} wijziging.
+other: {} weigerde {n} wijzigingen.
 
-Offline. {n} changes go to Gmail when you’re back.
-one: Offline. {n} wijziging gaat naar Gmail zodra u weer verbinding hebt.
-other: Offline. {n} wijzigingen gaan naar Gmail zodra u weer verbinding hebt.
+Offline. {n} changes go to {} when you’re back.
+one: Offline. {n} wijziging gaat naar {} zodra u weer verbinding hebt.
+other: Offline. {n} wijzigingen gaan naar {} zodra u weer verbinding hebt.
 
 Offline. {n} mails go out when you’re back.
 one: Offline. {n} mail wordt verzonden zodra u weer verbinding hebt.
 other: Offline. {n} mails worden verzonden zodra u weer verbinding hebt.
 
-Offline. {} and {} go to Gmail when you’re back.
-Offline. {} en {} gaan naar Gmail zodra u weer verbinding hebt.
+Offline. {} and {} go out when you’re back.
+Offline. {} en {} gaan weg zodra u weer verbinding hebt.
 
 {n} changes
 one: {n} wijziging
@@ -1465,8 +1468,8 @@ Offline.
 Offline. Last checked at {}.
 Offline. Laatst gecontroleerd: {}.
 
-This version only reads. Nothing changes at Gmail.
-Deze versie leest alleen. Bij Gmail verandert er niets.
+This version only reads. Nothing changes in your accounts.
+Deze versie leest alleen. In uw accounts verandert er niets.
 
 Read-only. Changes are off.
 Alleen-lezen. Wijzigen staat uit.
@@ -1533,8 +1536,8 @@ Volledige mail bewaren, periode:
 Keep Complete Mail Of
 Volledige mail bewaren
 
-Older mail stays at Gmail
-Oudere mail blijft bij Gmail
+Older mail stays at {}
+Oudere mail blijft bij {}
 
 Keep Files Too
 Ook bijlagen bewaren
@@ -1542,20 +1545,17 @@ Ook bijlagen bewaren
 Name…
 Naam…
 
-Olo has no Google accounts yet
-Olo heeft nog geen Google-accounts
+Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here.
+Mailroom toont de mail van de Google- en IMAP-accounts die u onder Integraties hebt. Voeg er daar een toe. Sta bij Google Gmail toe. Een account bij Fastmail voegt u hier toe.
 
-Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
-Mailroom toont de mail van de Google-accounts waarmee u zich onder Integraties aanmeldt. Meld u daar aan en sta Gmail toe.
+Your mail accounts
+Uw mailaccounts
 
-Your mail, from the accounts Olo already has
-Uw mail, uit de accounts die Olo al heeft
+Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here.
+Gmail- en IMAP-accounts zijn die in Voorkeuren ▸ Integraties. Mailroom wijzigt die lijst nooit. Die bij Fastmail voegt u hier toe.
 
-You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
-U hoeft zich niet opnieuw aan te melden. Mailroom leest de lijst in Voorkeuren ▸ Integraties en wijzigt die nooit.
-
-Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
-Oudere mail blijft bij Gmail. Zoeken vindt die daar, en u kunt die lezen zolang u online bent.
+Older mail stays with your provider. Search finds it there, and you can read it while you’re online.
+Oudere mail blijft bij uw provider. Zoeken vindt die daar, en u kunt die lezen zolang u online bent.
 
 Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
 ‘Inschakelen…’ opent de pagina van Google voor dat account in uw browser. Klik daar op ‘Enable’. Vraagt Google om een project, kies dan het project dat Olo gebruikt. Mailroom controleert het opnieuw als u terugkomt.
@@ -1575,14 +1575,14 @@ Als u ook Mail van Olo gebruikt
 Open the Inbox
 Postvak IN openen
 
-Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
-Bij Gmail verandert er niets: geen leesmarkeringen, geen labels, geen mail. U kunt dit aan- en uitzetten in het menu {}.
+Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+In uw accounts verandert er niets: geen leesmarkeringen, geen labels, geen mail. U kunt dit aan- en uitzetten in het menu {}.
 
-Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
-Mailroom mag dan de mail van {} bij Gmail wijzigen: leesmarkeringen, labels en wat u verzendt.
+Mailroom may then change the mail of {}: read marks, labels, and what you send.
+Mailroom mag dan de mail van {} wijzigen: leesmarkeringen, labels en wat u verzendt.
 
-Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
-Mailroom mag dan uw mail bij Gmail wijzigen: leesmarkeringen, labels en wat u verzendt.
+Mailroom may then change the mail in your accounts: read marks, labels, and what you send.
+Mailroom mag dan de mail in uw accounts wijzigen: leesmarkeringen, labels en wat u verzendt.
 
 Turn Off Read-only
 Alleen-lezen uitschakelen
@@ -1840,8 +1840,8 @@ Andere versie overnemen
 Its moment has passed while this computer was off. Send it now, or choose another moment.
 Het moment van verzenden is verstreken terwijl deze computer uit stond. Verzend de mail nu of kies een ander moment.
 
-Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
-Gmail gaf geen antwoord, dus het is niet zeker dat dit is verzonden. Kijk in Verzonden voordat u het opnieuw verzendt.
+{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+{} gaf geen antwoord, dus het is niet zeker dat dit is verzonden. Kijk in Verzonden voordat u het opnieuw verzendt.
 
 Saved {}
 Opgeslagen: {}
@@ -1954,8 +1954,8 @@ Link wijzigen…
 Paste Without Look
 Plakken zonder opmaak
 
-With its files this mail is {}, and Gmail takes 35 MB.
-Met de bijlagen is deze mail {} groot, en Gmail neemt maximaal 35 MB aan.
+With its files this mail is {}, and {} takes {}.
+Met de bijlagen is deze mail {} groot, en {} neemt maximaal {} aan.
 
 Full
 Volledig
@@ -2157,3 +2157,109 @@ de schijf is vol
 
 it couldn’t write to {}
 er kon niet in {} worden geschreven
+
+Goes to {} because a program sent it.
+Gaat naar {} omdat een programma het heeft verzonden.
+
+API token
+API-token
+
+API Token for Fastmail
+API-token voor Fastmail
+
+Add Fastmail Account
+Fastmail-account toevoegen
+
+Add Fastmail Account…
+Fastmail-account toevoegen…
+
+This token is for {}. Mailroom needs one for {}.
+Dit token is voor {}. Mailroom heeft er een nodig voor {}.
+
+Fastmail doesn’t know this token. Copy it whole, or make a new one.
+Fastmail kent dit token niet. Kopieer het helemaal, of maak een nieuw token.
+
+This token opens no mail. Make a new one, and tick “Email”.
+Dit token geeft geen toegang tot mail. Maak een nieuw token en vink ‘Email’ aan.
+
+Fastmail can’t be reached now.
+Fastmail is nu niet bereikbaar.
+
+For the mail of {}, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+Voor de mail van {} heeft Mailroom een API-token nodig. U maakt het één keer, in de instellingen van Fastmail.
+
+For your mail, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+Voor uw mail heeft Mailroom een API-token nodig. U maakt het één keer, in de instellingen van Fastmail.
+
+Open Fastmail’s Settings
+Instellingen van Fastmail openen
+
+Mailroom asks Fastmail whose token this is…
+Mailroom vraagt Fastmail van wie dit token is…
+
+Mailroom keeps it in your keyring, and sends it to nobody but Fastmail.
+Mailroom bewaart het in uw sleutelbos en stuurt het alleen naar Fastmail.
+
+Click “New API token” there. Choose “JMAP” as its type. Tick “Email”, and “Email submission” to send mail too. Then copy the token, and paste it here.
+Klik daar op ‘New API token’. Kies ‘JMAP’ als type. Vink ‘Email’ aan, en ook ‘Email submission’ als u mail wilt verzenden. Kopieer dan het token en plak het hier.
+
+The copy of its mail goes from this computer, and so does its token. At Fastmail nothing changes: your mail stays there, and the token works until you remove it in Fastmail’s settings.
+De kopie van de mail verdwijnt van deze computer, en het token ook. Bij Fastmail verandert niets: uw mail blijft daar, en het token werkt totdat u het in de instellingen van Fastmail verwijdert.
+
+New Token…
+Nieuw token…
+
+Add Token…
+Token toevoegen…
+
+New API Token…
+Nieuw API-token…
+
+Fastmail doesn’t accept the API token any more.
+Fastmail accepteert het API-token niet meer.
+
+the API token opens no mail.
+het API-token geeft geen toegang tot mail.
+
+Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.
+Fastmail accepteert het API-token niet meer. Onder Mail ▸ Accounts… kunt u een ander token opgeven.
+
+With an API token of Fastmail, its mail comes here too.
+Met een API-token van Fastmail komt de mail van dit account ook hier.
+
+There are no mail accounts yet
+Er zijn nog geen mailaccounts
+
+{n} changes haven’t gone to Fastmail yet. They will be lost.
+one: {n} wijziging is nog niet naar Fastmail gegaan. Die gaat verloren.
+other: {n} wijzigingen zijn nog niet naar Fastmail gegaan. Die gaan verloren.
+
+Addresses to Write From
+Afzenderadressen
+
+Addresses to Write From…
+Afzenderadressen…
+
+One address on each line, with the name that people see before it.
+Eén adres per regel, voorafgegaan door de naam die anderen zien.
+
+The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.
+Met het token voor {} kunt u geen mail verzenden. Maak in de instellingen van Fastmail een token dat ook ‘Email submission’ heeft, en voeg het toe via Accounts… in het menu Mail.
+
+You can’t send with it. For that, make a token that has “Email submission” too, and add it under Accounts… in the menu Mail.
+Verzenden kunt u er niet mee. Maak daarvoor een token dat ook ‘Email submission’ heeft, en voeg het toe via Accounts… in het menu Mail.
+
+Your Name <you@example.org>
+Uw naam <u@example.org>
+
+The account is here now. With this token you can read and sort its mail.
+Het account is toegevoegd. Met dit token kunt u de mail lezen en ordenen.
+
+Your mail server decides which of these it sends for you.
+Uw mailserver bepaalt vanaf welke van deze adressen u kunt verzenden.
+
+Mail Can’t Be Sent
+Kan geen mail verzenden
+
+The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
+Het token voor {} is alleen om te lezen en te ordenen. Maak in de instellingen van Fastmail een token dat ook ‘Email submission’ heeft.

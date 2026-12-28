@@ -11,7 +11,7 @@ use mailroom_engine::{
     answer::{self, How},
     clean,
     doubt::{self, Blind},
-    list::bare,
+    list::{bare, unsent},
     mail::{self, Body as Text, File, Head, Leave, Mail, Picture},
     model::{Address, Group, Role, flag},
     own::{Choices, Time},
@@ -215,12 +215,12 @@ pub fn read(desk: &mut Desk, choices: &Choices, id: &Id, stands: &Stands, dark: 
     let places = store.places()?;
     let of = store.places_of(id.thread)?;
     let refused = of.iter().any(|n| places.get(*n).is_some_and(|p| matches!(p.role, Role::Spam | Role::Trash)));
-    let (upto, flags) = (lines.iter().map(|l| l.n).max().unwrap_or(0), lines.iter().fold(0, |f, l| f | l.flags));
+    let (upto, flags) = (lines.iter().map(|l| l.n).max().unwrap_or(0), lines.iter().fold(unsent(&lines), |f, l| f | l.flags));
     let (subject, more, end) = (bare(&first.subject).to_owned(), first.is(flag::ANSWER) || lines.iter().any(|l| l.kept == Copied::Head), last.n);
     // The last draft that can be written in shows as a letter, unless
     // nothing may be changed.
     let writes = |l: &Line| l.is(flag::DRAFT) && l.kept != Copied::Head && of_line(l).is_none_or(Kept::is_open);
-    let draft = lines.iter().rposition(writes).filter(|_| crate::hub::hub().book().may(&id.account)).map(|at| {
+    let draft = lines.iter().rposition(writes).filter(|_| crate::hub::hub().book().may(&id.account) && crate::begin::cannot(&id.account).is_none()).map(|at| {
         let l = lines.remove(at);
         of_line(&l).map_or(Begun::Theirs(l.n), |k| Begun::Ours(k.n))
     });
@@ -231,7 +231,8 @@ pub fn read(desk: &mut Desk, choices: &Choices, id: &Id, stands: &Stands, dark: 
         (Some(w), _) if !w.answers.0.is_empty() => (w.answers.clone(), w.other.clone(), w.blind),
         (_, Some(l)) => match store.raw(l.n)? {
             Some((raw, _)) => {
-                let (head, me) = (Mail::read(&raw, true).head, store.aliases()?);
+                let head = Mail::read(&raw, true).head;
+                let me = answer::me(&head, l.is(flag::MINE), &store.aliases()?);
                 (answers(&head, &me, l), other(desk, &head, l)?, doubt::blind(&head, &me))
             }
             None => Default::default(),

@@ -182,11 +182,28 @@ pub fn may(on: &[On], book: &Book) -> bool {
     on.iter().any(|o| book.may(&o.id.account))
 }
 
+/// There is nothing in these but what the person hasn't sent yet. That can be
+/// thrown away, and isn't mail to be done with or to come back to.
+pub fn unsent(on: &[On]) -> bool {
+    !on.is_empty() && on.iter().all(|o| o.is(flag::UNSENT))
+}
+
+/// This may be done to one: its account can be changed, and there is mail
+/// in it that this is for.
+pub fn takes(what: &Act, o: &On, book: &Book) -> bool {
+    book.may(&o.id.account) && (*what == Act::Trash || !o.is(flag::UNSENT))
+}
+
+/// Something may be done to the mail in these.
+pub fn may_sort(on: &[On], book: &Book) -> bool {
+    on.iter().any(|o| takes(&Act::Done, o, book))
+}
+
 /// Does it, and keeps how it is taken back. `then` hears whether anything
 /// changed.
 pub fn act(what: &Act, on: Vec<On>, at: &At, book: &Book, then: impl FnOnce(bool) + Send + 'static) {
     let mut all: Vec<(String, Verb, Vec<Shown>)> = Vec::new();
-    let on: Vec<On> = on.into_iter().filter(|o| book.may(&o.id.account)).collect();
+    let on: Vec<On> = on.into_iter().filter(|o| takes(what, o, book)).collect();
     let n = on.len();
     for o in on {
         let shown = Shown { thread: o.id.thread, upto: o.upto };

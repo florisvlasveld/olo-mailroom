@@ -18,23 +18,26 @@ use std::{
 };
 
 use mailroom_engine::{
-    account::{self, Account},
+    account::{self, Account, Kind},
     clock,
     fill::{self, Progress, Step},
+    guard::{self, Mode},
     later::{self, Then, Was},
     list::Count,
-    model::Group,
+    model::{Address, Group},
+    ours,
     own::{self, Choice, Choices, Own, Saved},
     post::{self, Errand},
-    provider::{Fault, Provider},
+    provider::{Alias, Fault, Provider},
     queue::{Done, Shown, Verb, Waiting},
-    store::{Places, Store, Trouble},
+    store::{self, Places, Store, Trouble},
     sync::{self, Failure, State, Why},
 };
-use mailroom_gmail::{Api, Gmail, Mode, consent};
+use mailroom_gmail::{Gmail, consent};
+use mailroom_jmap::keys;
 use olo_sync::{Condvar, Mutex};
 
-use crate::rest;
+use crate::{client::Clients, rest, words};
 
 /// With a window in front, and without one.
 const IN_FRONT: Duration = Duration::from_secs(15);
@@ -53,11 +56,21 @@ const CALM: Duration = Duration::from_millis(250);
 /// An account, as the windows show it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Acc {
-    pub address: String,
-    /// Olo may read its mail.
+    /// How it is known everywhere here ([`account::Kind::key`]).
+    pub key: String,
+    /// Its mail address, to show and to compare with who wrote.
+    pub email: String,
+    /// Who has its mail: “Gmail”, or the name of its server.
+    pub at: String,
+    /// Its mail may be read.
     pub allowed: bool,
     /// Nothing changes there: the person chose that, or the copies can't say.
     pub read_only: bool,
+    /// Mail can be sent from it: the token isn't for reading and sorting
+    /// alone.
+    pub sends: bool,
+    /// The most bytes that a mail from it may have.
+    pub most: u64,
     /// What the person calls it.
     pub name: String,
     /// Which of the account colours it has.
@@ -72,6 +85,28 @@ pub struct Acc {
     pub progress: Progress,
     pub version: i64,
     pub trouble: Option<Trouble>,
+}
+
+impl Acc {
+    /// Filters, a page for each mail, and categories: only Google has them.
+    pub fn is_google(&self) -> bool {
+        Kind::of(&self.key) == Kind::Google
+    }
+
+    /// Mailroom signs in to it by itself.
+    pub fn is_fastmail(&self) -> bool {
+        Kind::of(&self.key) == Kind::Fastmail
+    }
+
+    /// The same as [`Account::is_here`].
+    pub fn is_here(&self) -> bool {
+        self.allowed || !self.is_fastmail()
+    }
+
+    /// Only its server has the mail, and no list of who writes there.
+    pub fn is_imap(&self) -> bool {
+        Kind::of(&self.key) == Kind::Imap
+    }
 }
 
 /// All there is, at one moment.
@@ -96,8 +131,30 @@ pub struct Book {
 }
 
 impl Book {
-    pub fn account(&self, address: &str) -> Option<&Arc<Acc>> {
-        self.accounts.iter().find(|a| a.address == address)
+    pub fn account(&self, key: &str) -> Option<&Arc<Acc>> {
+        self.accounts.iter().find(|a| a.key == key)
+    }
+
+    /// Whether one is at Google, also while it can't be read.
+    pub fn any_google(&self) -> bool {
+        self.accounts.iter().any(|a| a.is_google())
+    }
+
+    /// Who has the mail of this account, or of all of them: “Gmail and
+    /// imap.boat.example”.
+    pub fn at(&self, key: Option<&str>) -> String {
+        self.at_some(|a| key.map_or(a.allowed, |k| a.key == k))
+    }
+
+    pub fn at_some(&self, of: impl Fn(&Acc) -> bool) -> String {
+        let mut all: Vec<String> = Vec::new();
+        for a in self.accounts.iter().filter(|a| of(a)) {
+            if !all.contains(&a.at) {
+                all.push(a.at.clone());
+            }
+        }
+        // (Nobody yet: there is nothing to tell apart.)
+        if all.is_empty() { "Gmail".into() } else { words::list(&all) }
     }
 
     /// Whether something may be changed at this account.
@@ -212,13 +269,13 @@ impl Desk {
 
     /// Opens the copy of each account that has none open here yet.
     fn fit(&mut self, accounts: &[Account]) -> Vec<(String, Trouble)> {
-        self.stores.retain(|s| accounts.iter().any(|a| a.address == s.0));
+        self.stores.retain(|s| accounts.iter().any(|a| a.key == s.0 && a.is_here()));
         let mut bad = Vec::new();
-        for a in accounts {
-            if self.store(&a.address).is_none() {
-                match Store::open(&account::folder(&account::data(), &a.address), &a.address) {
-                    Ok(s) => self.stores.push((a.address.clone(), s)),
-                    Err(e) => bad.push((a.address.clone(), e)),
+        for a in accounts.iter().filter(|a| a.is_here()) {
+            if self.store(&a.key).is_none() {
+                match Store::open(&account::folder(&account::data(), &a.key), &a.key) {
+                    Ok(s) => self.stores.push((a.key.clone(), s)),
+                    Err(e) => bad.push((a.key.clone(), e)),
                 }
             }
         }
@@ -236,8 +293,10 @@ struct Talk {
     send: Option<Instant>,
     /// Someone asked for it: also an account that has to wait.
     thorough: bool,
-    /// Its account left Olo: the threads end.
-    gone: bool,
+    /// Its account went, and its threads end. (Each three have one of their
+    /// own: the same account can come back while a round is still going, and
+    /// its copy is another one then.)
+    over: Arc<AtomicBool>,
     /// When something is to be done about a mail that the person wrote, in
     /// seconds, and whether someone asked for it now.
     post: Option<i64>,
@@ -266,7 +325,7 @@ pub struct Hub {
     /// click.
     reads: Mutex<mpsc::Sender<Job>>,
     finds: Mutex<mpsc::Sender<Job>>,
-    apis: Mutex<HashMap<String, Arc<Gmail>>>,
+    clients: Mutex<Clients>,
     next_ear: AtomicU64,
     /// No thread talks with a provider: a one-job command.
     quiet: AtomicBool,
@@ -311,7 +370,7 @@ pub fn hub() -> &'static Hub {
         desk: Mutex::new(lane("mailroom-store")),
         reads: Mutex::new(lane("mailroom-read")),
         finds: Mutex::new(lane("mailroom-find")),
-        apis: Mutex::default(),
+        clients: Mutex::default(),
         next_ear: AtomicU64::new(1),
         quiet: AtomicBool::new(false),
         behind: AtomicBool::new(false),
@@ -320,7 +379,7 @@ pub fn hub() -> &'static Hub {
 
 /// Whether changes are off for an account.
 fn held(own: &Own, address: &str) -> Result<bool, Trouble> {
-    Ok(mailroom_gmail::stays_read_only() || own.is_held(address, mailroom_gmail::read_only(None))?)
+    Ok(guard::stays_read_only() || own.is_held(address, guard::read_only(None))?)
 }
 
 /// What may be written, looked up for each request that writes. When it
@@ -350,7 +409,7 @@ impl Hub {
             hub().tell(Told::Sync);
         });
         // (Olo's list of accounts, which Preferences writes.)
-        std::mem::forget(olo_kit::watch::watch([account::listed()], move |_| hub().stir()));
+        std::mem::forget(olo_kit::watch::watch(account::listed(), move |_| hub().stir()));
         std::thread::Builder::new().name("mailroom-calm".into()).spawn(move || self.calm()).expect("a thread that waits");
         self.refresh();
     }
@@ -410,7 +469,7 @@ impl Hub {
     }
 
     fn beside(&self, f: impl FnOnce(&mut Desk) + Send + 'static) -> Job {
-        let accounts: Vec<Account> = self.book().accounts.iter().map(|a| Account { address: a.address.clone(), allowed: a.allowed }).collect();
+        let accounts: Vec<Account> = self.book().accounts.iter().map(|a| Account { key: a.key.clone(), name: String::new(), allowed: a.allowed, at: a.at.clone(), reach: String::new() }).collect();
         Box::new(move |desk| {
             desk.fit(&accounts);
             f(desk);
@@ -456,8 +515,31 @@ impl Hub {
 
     /// Changes off, or on again, for all accounts or for one.
     pub fn read_only(&'static self, on: bool, one: Option<String>) {
-        let all: Vec<String> = self.book().accounts.iter().map(|a| a.address.clone()).collect();
-        self.choose(move |own| own.hold(&all, one.as_deref(), on, mailroom_gmail::read_only(None)));
+        let all: Vec<String> = self.book().accounts.iter().filter(|a| a.is_here()).map(|a| a.key.clone()).collect();
+        self.choose(move |own| own.hold(&all, one.as_deref(), on, guard::read_only(None)));
+    }
+
+    /// Takes an account at Fastmail away from this computer: off Mailroom's
+    /// list first, so that nothing asks for it any more, and then its key and
+    /// the copy of its mail.
+    pub fn sign_out(&'static self, key: String) {
+        self.job(move |desk| {
+            let email = account::email(&key).to_owned();
+            if let Err(e) = ours::remove(&email) {
+                return tracing::warn!("the list of accounts at Fastmail: {e}");
+            }
+            self.look(desk);
+            // (The keyring can ask the person something.)
+            let started = std::thread::Builder::new().name("mailroom-gone".into()).spawn(move || {
+                keys::forget(&email);
+                if let Err(e) = store::discard(&account::folder(&account::data(), &key)) {
+                    tracing::warn!("a copy that is no longer needed: {e}");
+                }
+            });
+            if let Err(e) = started {
+                tracing::warn!("no thread for what is left of an account: {e}");
+            }
+        });
     }
 
     /// The filling looks again at what there is to do.
@@ -541,7 +623,7 @@ impl Hub {
         let bad = desk.fit(&accounts);
         let was = self.book();
         // (Who left Olo takes the permission for filters along.)
-        let gone: Vec<String> = was.accounts.iter().map(|a| a.address.clone()).filter(|a| !accounts.is_empty() && !accounts.iter().any(|b| b.address == *a)).collect();
+        let gone: Vec<String> = was.accounts.iter().filter(|a| a.is_google()).map(|a| a.key.clone()).filter(|a| !accounts.is_empty() && !accounts.iter().any(|b| b.key == *a)).collect();
         if !gone.is_empty() {
             _ = std::thread::Builder::new().name("mailroom-gone".into()).spawn(move || gone.iter().for_each(|a| consent::forget(a)));
         }
@@ -555,14 +637,14 @@ impl Hub {
                 book.drafts = o.begun().unwrap_or_default();
                 book.searches = o.searches().unwrap_or_default();
                 book.choices = Arc::new(o.choices().unwrap_or_default());
-                let off = accounts.iter().map(|a| Ok((a.address.clone(), held(o, &a.address)?))).collect::<Result<HashMap<_, _>, Trouble>>();
+                let off = accounts.iter().filter(|a| a.is_here()).map(|a| Ok((a.key.clone(), held(o, &a.key)?))).collect::<Result<HashMap<_, _>, Trouble>>();
                 match off {
                     Ok(all) => (book.read_only, held_now) = (!all.is_empty() && all.values().all(|h| *h), all),
                     Err(e) => (book.read_only, book.trouble) = (true, Some(e)),
                 }
                 book.new_key = o.setting(crate::keys::STATE).ok().flatten().unwrap_or_default();
-                own = accounts.iter().map(|a| (a.address.clone(), o.account(&a.address).unwrap_or_default())).collect();
-                post = accounts.iter().map(|a| (a.address.clone(), next(o, &a.address, is_held(&held_now, &a.address)))).collect();
+                own = accounts.iter().map(|a| (a.key.clone(), o.account(&a.key).unwrap_or_default())).collect();
+                post = accounts.iter().map(|a| (a.key.clone(), next(o, &a.key, is_held(&held_now, &a.key)))).collect();
             }
             Err(e) => (book.read_only, book.trouble) = (true, Some(e)),
         }
@@ -570,13 +652,20 @@ impl Hub {
         let taken: Vec<usize> = own.values().filter_map(|s| s.colour).map(|c| c as usize).collect();
         let mut free = (0..).filter(|c| !taken.contains(c));
         for a in &accounts {
-            let set = own.remove(&a.address).unwrap_or_default();
+            let set = own.remove(&a.key).unwrap_or_default();
             let colour = set.colour.map_or_else(|| free.next().unwrap_or(0), |c| c as usize);
-            let name = if set.name.is_empty() { a.address.clone() } else { set.name.clone() };
+            let email = account::email(&a.key).to_owned();
+            // (Two of one address: Olo's name tells them apart.)
+            let twice = accounts.iter().filter(|b| account::email(&b.key) == email).count() > 1;
+            let name = [Some(&set.name), twice.then_some(&a.name)].into_iter().flatten().find(|n| !n.is_empty()).unwrap_or(&email).clone();
             let mut acc = Acc {
-                address: a.address.clone(),
+                key: a.key.clone(),
+                email,
+                at: a.at.clone(),
                 allowed: a.allowed,
-                read_only: is_held(&held_now, &a.address),
+                read_only: is_held(&held_now, &a.key),
+                sends: true,
+                most: MOST,
                 name,
                 colour,
                 set,
@@ -587,16 +676,16 @@ impl Hub {
                 since: None,
                 progress: Progress::default(),
                 version: 0,
-                trouble: bad.iter().find(|b| b.0 == a.address).map(|b| b.1.clone()),
+                trouble: bad.iter().find(|b| b.0 == a.key).map(|b| b.1.clone()),
             };
-            if let Some(s) = desk.store(&a.address)
+            if let Some(s) = desk.store(&a.key)
                 && let Err(e) = s.choose(book.choices.clone()).and_then(|()| show(s, &mut acc))
             {
                 tracing::warn!("reading a copy: {e}");
                 acc.trouble = Some(e);
             }
             // (The same one again where nothing changed.)
-            book.accounts.push(match was.account(&a.address) {
+            book.accounts.push(match was.account(&a.key) {
                 Some(o) if **o == acc => o.clone(),
                 _ => Arc::new(acc),
             });
@@ -647,18 +736,13 @@ impl Hub {
     }
 
     /// The client for an account's mail.
-    pub fn api(&self, address: &str) -> Arc<Gmail> {
-        self.apis
-            .lock()
-            .unwrap()
-            .entry(address.to_owned())
-            .or_insert_with(|| {
-                Arc::new(Gmail::new(Api::new(address, {
-                    let a = address.to_owned();
-                    move || mode(&a)
-                })))
-            })
-            .clone()
+    pub fn api(&self, key: &str) -> Arc<dyn Provider> {
+        self.clients.lock().unwrap().get(key, mode)
+    }
+
+    /// The same for what only Google has. None: another provider's account.
+    pub fn gmail(&self, key: &str) -> Option<Arc<Gmail>> {
+        self.clients.lock().unwrap().gmail(key, mode)
     }
 
     /// Three threads for each account that Olo has, and none for the others.
@@ -669,28 +753,31 @@ impl Hub {
         let mut new = Vec::new();
         {
             let mut s = self.shared.lock().unwrap();
-            for (address, t) in &mut s.talks {
-                t.gone = !book.accounts.iter().any(|a| a.address == *address && a.allowed);
-            }
+            s.talks.retain(|address, t| {
+                let here = book.accounts.iter().any(|a| a.key == *address && a.allowed);
+                t.over.store(!here, Ordering::Relaxed);
+                here
+            });
             for a in book.accounts.iter().filter(|a| a.allowed) {
-                if !s.talks.contains_key(&a.address) {
-                    s.talks.insert(a.address.clone(), Talk { due: Some(Instant::now()), ask: true, ..Talk::default() });
-                    new.push(a.address.clone());
+                if !s.talks.contains_key(&a.key) {
+                    let t = Talk { due: Some(Instant::now()), ask: true, ..Talk::default() };
+                    new.push((a.key.clone(), t.over.clone()));
+                    s.talks.insert(a.key.clone(), t);
                 }
-                let t = s.talks.get_mut(&a.address).expect("just put there");
+                let t = s.talks.get_mut(&a.key).expect("just put there");
                 let first = Instant::now() + if self.behind.load(Ordering::Relaxed) { SEND_FOR_OTHERS } else { SEND };
                 // (Another change doesn't put the first one off.)
                 t.send = (a.waiting.changes > 0 && !a.read_only).then(|| t.send.filter(|was| *was > Instant::now()).map_or(first, |was| was.min(first)));
             }
         }
         self.bell.notify_all();
-        for address in new {
-            let (fills, posts) = (address.clone(), address.clone());
+        for (address, over) in new {
+            let (fills, posts) = ((address.clone(), over.clone()), (address.clone(), over.clone()));
             let started = std::thread::Builder::new()
                 .name("mailroom-sync".into())
-                .spawn(move || self.syncing(&address))
-                .and_then(|_| std::thread::Builder::new().name("mailroom-fill".into()).spawn(move || self.filling(&fills)))
-                .and_then(|_| std::thread::Builder::new().name("mailroom-post".into()).spawn(move || self.posting(&posts)));
+                .spawn(move || self.syncing(&address, &over))
+                .and_then(|_| std::thread::Builder::new().name("mailroom-fill".into()).spawn(move || self.filling(&fills.0, &fills.1)))
+                .and_then(|_| std::thread::Builder::new().name("mailroom-post".into()).spawn(move || self.posting(&posts.0, &posts.1)));
             if let Err(e) = started {
                 tracing::warn!("no thread for the sync: {e}");
             }
@@ -769,24 +856,15 @@ impl Hub {
         }
     }
 
-    fn gone(&self, address: &str) -> bool {
-        self.shared.lock().unwrap().talks.get(address).is_none_or(|t| t.gone)
-    }
-
     /// One account's thread: sleeps until a round is due.
-    fn syncing(&'static self, address: &str) {
-        let api = self.api(address);
+    fn syncing(&'static self, address: &str, over: &AtomicBool) {
         let mut store: Option<Store> = None;
         loop {
             let thorough = {
                 let mut s = self.shared.lock().unwrap();
                 loop {
                     let now = Instant::now();
-                    let Some(t) = s.talks.get_mut(address) else { return };
-                    if t.gone {
-                        s.talks.remove(address);
-                        return;
-                    }
+                    let Some(t) = s.talks.get_mut(address).filter(|_| !over.load(Ordering::Relaxed)) else { return };
                     match [t.due, t.send].into_iter().flatten().min() {
                         Some(due) if due <= now => {
                             (t.due, t.send, t.running) = (None, None, true);
@@ -804,10 +882,11 @@ impl Hub {
             let done = match &store {
                 Some(s) => {
                     _ = s.choose(self.book().choices.clone());
-                    sync::round(s, &*api, clock::seconds(), thorough, &|| self.gone(address))
+                    sync::round(s, &*self.api(address), clock::seconds(), thorough, &|| over.load(Ordering::Relaxed))
                 }
                 None => Err(Failure::There(Fault::Stopped)),
             };
+            let other = store.as_ref().is_some_and(|s| able(s, &*self.api(address)).inspect_err(|e| tracing::warn!("what an account can do: {e}")).unwrap_or(false));
             let state = store.as_ref().and_then(|s| s.state().ok()).unwrap_or_default();
             if let Err(e) = &done {
                 tracing::info!("sync: {e}");
@@ -815,8 +894,12 @@ impl Hub {
             {
                 let mut s = self.shared.lock().unwrap();
                 let usual = if s.front > 0 { IN_FRONT } else { BEHIND };
-                let Some(t) = s.talks.get_mut(address) else { return };
+                let Some(t) = s.talks.get_mut(address).filter(|_| !over.load(Ordering::Relaxed)) else { return };
                 (t.running, t.last) = (false, Some(Instant::now()));
+                if other {
+                    t.ask = true;
+                    self.bell.notify_all();
+                }
                 let after = match &done {
                     Ok(r) if r.skipped && state.until <= clock::seconds() => BUSY,
                     Err(Failure::Here(_)) => Duration::from_secs(60),
@@ -849,15 +932,14 @@ impl Hub {
 
     /// One account's third thread: keeps drafts, and sends mail when its time
     /// has come.
-    fn posting(&'static self, address: &str) {
-        let api = self.api(address);
+    fn posting(&'static self, address: &str, over: &AtomicBool) {
         let mut desk = None;
         loop {
             let asked = {
                 let mut s = self.shared.lock().unwrap();
                 loop {
                     let now = clock::seconds();
-                    let Some(t) = s.talks.get_mut(address).filter(|t| !t.gone) else { return };
+                    let Some(t) = s.talks.get_mut(address).filter(|_| !over.load(Ordering::Relaxed)) else { return };
                     let look = std::mem::take(&mut t.look);
                     if std::mem::take(&mut t.ask) {
                         break true;
@@ -884,8 +966,9 @@ impl Hub {
             let again = match &desk {
                 Some((own, store)) => {
                     _ = store.choose(self.book().choices.clone());
-                    aliases(store, &*api);
-                    let done = post::round(own, store, &*api, clock::seconds(), asked, &|| self.gone(address));
+                    let api = self.api(address);
+                    aliases(own, store, &*api);
+                    let done = post::round(own, store, &*api, clock::seconds(), asked, &|| over.load(Ordering::Relaxed));
                     let busy = done.as_ref().is_ok_and(|r| r.skipped);
                     if let Err(e) = done {
                         tracing::info!("the outbox: {e}");
@@ -902,7 +985,7 @@ impl Hub {
                 }
                 None => Some(clock::seconds() + 60),
             };
-            if let Some(t) = self.shared.lock().unwrap().talks.get_mut(address) {
+            if let Some(t) = self.shared.lock().unwrap().talks.get_mut(address).filter(|_| !over.load(Ordering::Relaxed)) {
                 t.post = again;
             }
             self.refresh();
@@ -910,11 +993,10 @@ impl Hub {
     }
 
     /// One account's other thread: fetches what isn't here yet.
-    fn filling(&'static self, address: &str) {
-        let api = self.api(address);
+    fn filling(&'static self, address: &str, over: &AtomicBool) {
         let mut store: Option<Store> = None;
         let mut seen = 0;
-        while !self.gone(address) {
+        while !over.load(Ordering::Relaxed) {
             if store.is_none() {
                 store = Store::open(&account::folder(&account::data(), address), address).ok();
             }
@@ -929,7 +1011,7 @@ impl Hub {
                 Some(s) => match s.lock("fill") {
                     Ok(Some(_turn)) => {
                         _ = s.choose(self.book().choices.clone());
-                        fill::step(s, &*api, &set, &clock::now())
+                        fill::step(s, &*self.api(address), &set, &clock::now())
                     }
                     // (Another program of ours does it.)
                     _ => Ok(Step::Wait(Duration::from_secs(5))),
@@ -952,7 +1034,7 @@ impl Hub {
             };
             let until = Instant::now() + wait;
             let mut s = self.shared.lock().unwrap();
-            while s.fill == seen && !s.talks.get(address).is_none_or(|t| t.gone) {
+            while s.fill == seen && !over.load(Ordering::Relaxed) {
                 let now = Instant::now();
                 if now >= until {
                     break;
@@ -976,9 +1058,71 @@ fn next(own: &Own, address: &str, off: bool) -> Option<i64> {
     if off { own.next_post(address) } else { own.next(address) }.unwrap_or_default()
 }
 
+/// The most that most servers take of a mail, where nobody said.
+const MOST: u64 = 35 << 20;
+/// What a copy remembers of its provider: when it was asked for the addresses
+/// to write from, whether it sends, and the most that it takes.
+const AT: &str = "aliases-at";
+const SENDS: &str = "sends";
+const LARGEST: &str = "largest";
+
+/// Writes down what an account can do, for the windows: they ask nobody.
+/// True when another key made a difference to what it sends.
+pub fn able(store: &Store, api: &dyn Provider) -> Result<bool, Trouble> {
+    // (0 and all there is: nobody knows yet.)
+    let most = Some(api.can().write).filter(|m| (1..1 << 40).contains(m)).map(|m| m.to_string());
+    if most.is_some() && store.meta(LARGEST)? != most {
+        store.set_meta(LARGEST, most.as_deref())?;
+    }
+    let Some(sends) = api.sends() else { return Ok(false) };
+    if (store.meta(SENDS)?.as_deref() != Some("no")) == sends {
+        return Ok(false);
+    }
+    store.set_meta(SENDS, (!sends).then_some("no"))?;
+    // (There can be other addresses to write from too.)
+    store.set_meta(AT, None)?;
+    Ok(true)
+}
+
+/// The addresses that the person added to an account: a mail server has no
+/// list of who writes there. The account's own can be among them, for its
+/// name.
+pub fn added(own: &Own, key: &str) -> Vec<Address> {
+    own.setting(&format!("write-from:{key}")).ok().flatten().and_then(|j| serde_json::from_str(&j).ok()).unwrap_or_default()
+}
+
+fn with_added(mut all: Vec<Alias>, added: Vec<Address>) -> Vec<Alias> {
+    for who in added {
+        match all.iter_mut().find(|a| a.who.email == who.email) {
+            Some(a) => a.who = who,
+            None => all.push(Alias { who, ..Alias::default() }),
+        }
+    }
+    all
+}
+
+/// The person writes from these too.
+pub fn write_from(key: String, all: Vec<Address>) {
+    hub().job(move |desk| {
+        let done = || -> Result<(), Trouble> {
+            let kept = (!all.is_empty()).then(|| serde_json::to_string(&all).unwrap_or_default());
+            desk.own()?.set(&format!("write-from:{key}"), kept.as_deref())?;
+            if let Some(s) = desk.store(&key) {
+                let first: Vec<Alias> = s.aliases()?.into_iter().filter(|a| a.who.email == s.me).collect();
+                s.set_aliases(&with_added(first, all))?;
+                s.set_meta(AT, None)?;
+            }
+            Ok(())
+        };
+        if let Err(e) = done() {
+            tracing::warn!("the addresses to write from: {e}");
+        }
+    });
+    hub().refresh();
+}
+
 /// The addresses that the person may write from, asked for once a day.
-pub fn aliases(store: &Store, api: &dyn Provider) {
-    const AT: &str = "aliases-at";
+pub fn aliases(own: &Own, store: &Store, api: &dyn Provider) {
     let now = clock::seconds();
     let last = store.meta(AT).ok().flatten().and_then(|t| t.parse::<i64>().ok()).unwrap_or(0);
     if now - last < 24 * 3600 || !olo_net::online() {
@@ -986,7 +1130,8 @@ pub fn aliases(store: &Store, api: &dyn Provider) {
     }
     match api.aliases() {
         Ok(all) => {
-            let kept = store.set_aliases(&all).and_then(|()| store.set_meta(AT, Some(&now.to_string())));
+            let kept =
+                store.set_aliases(&with_added(all, if Kind::of(&store.key) == Kind::Imap { added(own, &store.key) } else { Vec::new() })).and_then(|()| store.set_meta(AT, Some(&now.to_string())));
             if let Err(e) = kept {
                 tracing::warn!("the addresses to write from: {e}");
             }
@@ -998,6 +1143,8 @@ pub fn aliases(store: &Store, api: &dyn Provider) {
 /// What a window shows of a copy.
 fn show(s: &Store, a: &mut Acc) -> Result<(), Trouble> {
     a.version = s.version()?;
+    a.sends = s.meta(SENDS)?.as_deref() != Some("no");
+    a.most = s.meta(LARGEST)?.and_then(|m| m.parse().ok()).unwrap_or(MOST);
     a.places = s.places()?;
     a.counts = s.counts()?;
     a.waiting = s.waiting()?;

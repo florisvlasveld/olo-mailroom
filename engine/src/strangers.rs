@@ -185,7 +185,7 @@ pub(crate) fn among(store: &Store, api: &dyn Provider, came: &[String]) -> Resul
     let choices = store.choices();
     let places = store.places()?;
     let (inbox, spam) = (places.role(Role::Inbox).map(|p| p.0), places.role(Role::Spam).map(|p| p.0).unwrap_or(0));
-    let me = crate::model::Address::new("", &store.address);
+    let me = crate::model::Address::new("", &store.me);
     let mine: Vec<String> = store.aliases()?.into_iter().map(|a| a.who.email).chain([me.email.clone()]).collect();
     // (With all mail here there is nobody else to ask.)
     let all_here = store.complete_since()? == Some(0);

@@ -87,13 +87,14 @@ Read in the source of 2.54.6, unless it says tried.
 `tools/try-page` builds the page process and runs the tests that start it, without a screen or a GPU.
 
 The app never meets a real account while it is a debug build: it refuses to start without a stand-in
+for each kind of account that Olo has
 (`engine/src/account.rs`). `tools/desk` gives it one, on a headless desktop with a home, a bus and a
 keyring of its own:
 
 ```sh
 cd work/olo-v2026.12.25
 cargo build -p app_server -p olo-bus -p olo-session -p olo-notifications   # once for each checkout
-cargo build -p mailroom -p mailroom-gmail --example standin
+cargo build -p mailroom --bins --examples
 cd ../..
 tools/desk start a --light && tools/desk app a
 tools/desk do a go:starred && tools/desk shot a /var/tmp/a.png
@@ -101,7 +102,10 @@ tools/desk tell a '{"deliver": {"account": "sam@example.com", "from": "eva@examp
 tools/desk stop a
 ```
 
-`tools/desk` without words says the rest. A desktop has a Tickbox and a Datebook of its own
+`tools/desk` without words says the rest. `--accounts ordinary+boat` adds an account on an IMAP server
+(`+twin`: one with an address that Google has too), and `ordinary@boat` adds it at Fastmail. With `@boat?` only Olo has
+that one so far, and `tools/desk tell a '{"fastmail": {"key": "sam@boat.example"}}'` gives a token to type.
+`'{"imap": …}'` and `'{"fastmail": …}'` tell those servers something. A desktop has a Tickbox and a Datebook of its own
 (`MAILROOM_APPS`), which only write in `asked` what they are asked (a number in `apps/datebook-ends` is
 what `--answer` ends with, and `old` there makes a Datebook without it and without `--new --title`), and a day for Datebook's file: 14
 January 2027, invented in `engine/src/standin/day.rs`. `tools/desk strangers a` lets two people
@@ -139,7 +143,7 @@ did things to the list.
 
 A release build is tested too, as GitHub does it: with `TSESSION_PROFILE=release`, and `OLO_TREE` for a
 checkout whose `target/release` has Mailroom, `examples/standin`, `olo-app-server`, `olo-bus`,
-`olo-session` and `olo-notifications`. With a stand-in for Google every build finds only the browser,
+`olo-session` and `olo-notifications`. With stand-ins every build finds only the browser,
 the Tickbox and the Datebook of the test (`account::standin`), never the real ones. The four programs of
 Olo can be links to the installed ones in `~/.local/bin`: that shows whether Mailroom works with an Olo that
 is newer than its last release. Don't ask `olo-session` for its `--version`: it begins a session.
@@ -182,6 +186,48 @@ top of `told.rs`. Where Google's documentation says nothing, it does what we ass
   shows a warning first, isn't in the documentation. The first real yes shows it.
 
 These have to be looked at once with a real account, before the app may change anything there.
+
+## IMAP and its two kinds of tests
+
+The scenes of the engine (`engine/tests/scenes/`) run for each provider: `scenes!` and `reading!` make a test
+of each. `imap/tests/imap.rs` runs them with the stand-in in `imap/src/standin.rs`, once with everything that
+makes a server quick and once with none of it. The program with all stand-ins is `app/examples/standin.rs`.
+
+A stand-in shares our misreadings, so `imap/tests/servers.rs` runs the same scenes with two real servers, Dovecot
+and Stalwart, in containers on this computer:
+
+```sh
+tools/servers start    # says how to run the tests with them
+tools/servers stop
+```
+
+What they taught, and the stand-in does now:
+
+- Dovecot answers `STATUS` for the folder that is open with old numbers. So that folder is opened again to
+  ask, and never asked for its `STATUS`.
+- Stalwart doesn't look in headers at all, and answers “nothing found” instead of “I can't”. Before Mailroom
+  believes such an answer it asks once for a header of a mail that is there (`finds_headers`). Without them it
+  finds files by the build of a mail, and the rest of a conversation by its subject.
+- The lasting names have a newer form, `OBJECTID+`, and a server may have only that one.
+- `LIST` names levels that can hold no mail (`\NonExistent`, `\Noselect`).
+
+**Sending.** The stand-in has a mail server for SMTP in it (`imap/src/standin/smtp.rs`). What it takes comes in at whoever has
+an account there, and goes nowhere else. `{"imap": {"keeps": true}}` makes it put its own copy in Sent, a fault on `MAIL`,
+`RCPT` or `DATA` breaks a sending there, and `nobody@` is refused. `{"imap": {"sent": "sam@boat.example"}}` lists who got
+each mail, and `{"fastmail": {"sent": …}}` does the same. `imap/tests/servers.rs` sends through Stalwart's SMTP, with
+TLS, from one of its accounts to another.
+
+## JMAP
+
+The same two kinds: `jmap/tests/jmap.rs` with the stand-in in `jmap/src/standin.rs`, and `jmap/tests/servers.rs` with
+Stalwart (`cargo test -p mailroom-jmap --test servers`, after `tools/servers start`). No test talks to Fastmail.
+
+What Stalwart taught, and the stand-in does now:
+
+- A server takes only so many requests at once, 4 at Stalwart, and refuses the rest. It says how many in its session. So
+  all requests of an account go through one gate (`Gate` in `jmap/src/api.rs`), files too.
+- A mail that would be in no mailbox is refused. Done looks up the archive just before the change.
+- Stalwart also counts the requests of a minute. `tools/servers` turns that off, as the scenes ask for more than a person.
 
 Seen at two real accounts on 2026-12-25 and 26, reading only, with a year of each:
 
@@ -249,6 +295,16 @@ computer, after every test of the windows passed on Olo's own published programs
 
 While a release is being built, don't push a commit that changes `.github/workflows`. The run then has everything
 built and tested, and GitHub refuses to publish it: “Resource not accessible by integration”. (2026-12-27, twice.)
+
+Before a release, let the program of the last one make its files and the new one open them. Unpack the
+archive for this computer from the releases page in a folder under `/var/tmp`, and name its program:
+
+```sh
+MAILROOM_LAST=/var/tmp/last/mailroom/bin/mailroom tools/app-test the-files-of-the-last-release-open
+```
+
+A letter that waits, one for tomorrow, a draft, a snooze and a signature have to survive that. Without `MAILROOM_LAST` the
+test says that it isn't run. (Tried on 2026-12-28 with `v2026.12.25-7`.)
 
 The top part of `NEWS.md` stands at the top of each release, where What’s New in Mailroom leads. Write it
 before you publish one. Only the part under the first heading goes there: what is new since the last release

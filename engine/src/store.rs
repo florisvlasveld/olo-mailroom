@@ -30,6 +30,11 @@ use crate::{
     sort::{Facts, sort},
 };
 
+/// Where the names are of conversations that became part of another one, each
+/// with the name of that one.
+const RENAMED: &str = "renamed";
+type Names = Vec<(String, String)>;
+
 /// Two places that every account has and no provider names: all mail but
 /// Spam and Trash, and what has a star.
 pub const ALL: i64 = 1;
@@ -136,17 +141,18 @@ impl Places {
         for n in mark.remove.iter().filter_map(|id| self.number(id)) {
             at.remove(&n);
         }
-        for n in mark.add.iter().filter_map(|id| self.number(id)) {
-            // A message is in one folder at a time.
-            if alone(n) {
-                at.retain(|m| !alone(*m));
-            }
-            at.insert(n);
+        let add: Vec<i64> = mark.add.iter().filter_map(|id| self.number(id)).collect();
+        // A message is in one folder at a time. (Unless it is said to be in
+        // two at once: a mail to oneself is in the inbox and in Sent.)
+        if add.iter().any(|n| alone(*n)) {
+            at.retain(|m| !alone(*m));
         }
-        // And always in one, where there are folders.
+        at.extend(add);
+        // And always in one, where there is an archive: in a folder, or with
+        // a label, whichever the provider has.
         if !mark.remove.is_empty()
-            && !at.iter().any(|n| alone(*n))
-            && let Some((n, _)) = self.role(Role::Archive)
+            && let Some((n, archive)) = self.role(Role::Archive)
+            && !at.iter().any(|n| alone(*n) || !archive.alone)
         {
             at.insert(n);
         }
@@ -155,7 +161,10 @@ impl Places {
 
 pub struct Store {
     pub folder: PathBuf,
-    pub address: String,
+    /// The account ([`crate::account::Kind::key`]).
+    pub key: String,
+    /// Its mail address: who the person is in their mail.
+    pub me: String,
     pub(crate) db: Mutex<Connection>,
     /// What the person chose for senders and conversations, from Mailroom's
     /// own file.
@@ -278,18 +287,13 @@ pub(crate) struct Work<'a> {
 impl Store {
     /// The copy in this folder, made when there is none. The folder is
     /// readable by this person alone.
-    pub fn open(folder: &Path, address: &str) -> Result<Store> {
-        private(folder)?;
-        // One program at a time from here: SQLite waits for nobody when it
-        // begins to share a file, so of the window and the service that
-        // open a new one together, one would be told that it is locked.
-        let turn = File::create(folder.join("copy.lock"))?;
-        turn.lock()?;
+    pub fn open(folder: &Path, key: &str) -> Result<Store> {
+        let _turn = turn(folder)?;
         let db = connect(&folder.join("copy.db"), &[TABLES, STRANGERS])?;
         // (The pages of a large list stay in memory.)
         db.execute_batch("PRAGMA cache_size=-16000; PRAGMA temp_store=MEMORY; PRAGMA mmap_size=268435456;")?;
         db.set_prepared_statement_cache_capacity(64);
-        Ok(Store { folder: folder.to_owned(), address: address.to_owned(), db: Mutex::new(db), choices: Mutex::default() })
+        Ok(Store { folder: folder.to_owned(), key: key.to_owned(), me: crate::account::email(key).to_owned(), db: Mutex::new(db), choices: Mutex::default() })
     }
 
     /// What tells another program that something changed: it watches this
@@ -329,6 +333,17 @@ impl Store {
         Ok(self.db.lock().unwrap().prepare_cached("SELECT value FROM meta WHERE key=?1")?.query_row([key], |r| r.get(0)).optional()?)
     }
 
+    /// Conversations that became part of another one, in the order in which
+    /// it happened, and the text to forget them by.
+    pub(crate) fn renamed(&self) -> Result<Option<(String, Names)>> {
+        Ok(self.meta(RENAMED)?.map(|s| (s.clone(), serde_json::from_str(&s).unwrap_or_default())))
+    }
+
+    pub(crate) fn forget_renamed(&self, said: &str) -> Result<()> {
+        self.db.lock().unwrap().execute("DELETE FROM meta WHERE key=?1 AND value=?2", [RENAMED, said])?;
+        Ok(())
+    }
+
     pub fn set_meta(&self, key: &str, value: Option<&str>) -> Result<()> {
         let db = self.db.lock().unwrap();
         match value {
@@ -364,8 +379,8 @@ impl Store {
         // (Or it was sorted with what was older than that: see `write`.)
         let all = old.is_empty() || self.meta("sorted")?.is_none();
         let senders: Vec<String> = if all { new.senders.keys().chain(old.senders.keys()).cloned().collect() } else { new.changed(&old) };
-        let back = |c: &Choices| c.times.iter().filter(|t| t.back && t.account == self.address).map(|t| t.thread.clone()).collect::<Vec<_>>();
-        let chosen = new.threads.keys().chain(old.threads.keys()).filter(|t| t.0 == self.address).map(|t| t.1.clone());
+        let back = |c: &Choices| c.times.iter().filter(|t| t.back && t.account == self.key).map(|t| t.thread.clone()).collect::<Vec<_>>();
+        let chosen = new.threads.keys().chain(old.threads.keys()).filter(|t| t.0 == self.key).map(|t| t.1.clone());
         let threads: BTreeSet<String> = chosen.chain(back(&new)).chain(back(&old)).collect();
         self.write(|w| {
             for s in &senders {
@@ -390,7 +405,7 @@ impl Store {
             // (A thread that hasn't heard yet of the newest choices sorts
             // with older ones. Whoever has them then does it again.)
             t.execute("DELETE FROM meta WHERE key='sorted' AND value<>?1", [choices.mark()])?;
-            let mut w = Work { t, places, choices, threads: BTreeSet::new(), written: BTreeSet::new(), me: self.address.clone() };
+            let mut w = Work { t, places, choices, threads: BTreeSet::new(), written: BTreeSet::new(), me: self.me.clone() };
             let out = f(&mut w)?;
             for who in std::mem::take(&mut w.written) {
                 w.sort_from(&who)?;
@@ -610,14 +625,9 @@ impl Store {
         if !kept.is_empty() {
             return Ok(kept);
         }
-        let name: Option<String> = self
-            .db
-            .lock()
-            .unwrap()
-            .prepare_cached("SELECT from_name FROM messages WHERE from_email=?1 AND from_name<>'' ORDER BY at DESC LIMIT 1")?
-            .query_row([&self.address], |r| r.get(0))
-            .optional()?;
-        Ok(vec![crate::provider::Alias { who: Address::new(name.as_deref().unwrap_or(""), &self.address), reply_to: None, signature: String::new(), usual: true }])
+        let name: Option<String> =
+            self.db.lock().unwrap().prepare_cached("SELECT from_name FROM messages WHERE from_email=?1 AND from_name<>'' ORDER BY at DESC LIMIT 1")?.query_row([&self.me], |r| r.get(0)).optional()?;
+        Ok(vec![crate::provider::Alias { who: Address::new(name.as_deref().unwrap_or(""), &self.me), reply_to: None, signature: String::new(), usual: true }])
     }
 
     pub fn set_aliases(&self, all: &[crate::provider::Alias]) -> Result<()> {
@@ -662,6 +672,38 @@ fn how(raw: &Raw) -> i64 {
         Raw::Head(_) => 0,
         Raw::Slim(_) | Raw::Whole(_) => 2,
     }
+}
+
+/// The folder of an account's copy, made when it isn't there, and one program
+/// at a time from here: SQLite waits for nobody when it begins to share a
+/// file, so of the window and the service that open a new one together, one
+/// would be told that it is locked.
+pub fn turn(folder: &Path) -> Result<File> {
+    private(folder)?;
+    let turn = File::create(folder.join("copy.lock"))?;
+    turn.lock()?;
+    Ok(turn)
+}
+
+/// Takes an account's copy away for good. It gets another name first, so that
+/// nobody opens half of one. What an earlier time left goes too.
+pub fn discard(folder: &Path) -> std::io::Result<()> {
+    const GONE: &str = ".gone-";
+    let Some(all) = folder.parent() else { return Ok(()) };
+    let at = std::time::UNIX_EPOCH.elapsed().map_or(0, |d| d.as_nanos());
+    let name = format!("{GONE}{}-{at}", std::process::id());
+    match std::fs::rename(folder, all.join(name)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+        _ => {}
+    }
+    for f in std::fs::read_dir(all)?.flatten().filter(|f| f.file_name().to_string_lossy().starts_with(GONE)) {
+        // (Two programs can be at it.)
+        match std::fs::remove_dir_all(f.path()) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 /// A folder that only this person can look into.
@@ -901,6 +943,32 @@ impl Work<'_> {
         Ok(true)
     }
 
+    /// The conversation it belongs to, when that is another one than before:
+    /// a provider can find out later that two are one.
+    pub fn joins(&mut self, id: &str, thread: &str) -> Result<()> {
+        let found: Option<(i64, i64)> = self
+            .t
+            .prepare_cached("SELECT m.n, m.thread FROM messages m JOIN threads t ON t.n=m.thread WHERE m.id=?1 AND t.id<>?2")?
+            .query_row([id, thread], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?;
+        let Some((n, old)) = found.filter(|_| !thread.is_empty()) else { return Ok(()) };
+        self.t.prepare_cached("INSERT INTO threads(id) VALUES(?1) ON CONFLICT DO NOTHING")?.execute([thread])?;
+        let new = self.thread(thread)?.unwrap_or(0);
+        self.t.prepare_cached("UPDATE messages SET thread=?2 WHERE n=?1")?.execute([n, new])?;
+        self.threads.extend([old, new]);
+        // The last of them went over: what the person decided about it goes
+        // along, at the next round of what comes back later.
+        let empty: bool = self.t.prepare_cached("SELECT NOT EXISTS(SELECT 1 FROM messages WHERE thread=?1)")?.query_row([old], |r| r.get(0))?;
+        if empty {
+            let was: String = self.t.prepare_cached("SELECT id FROM threads WHERE n=?1")?.query_row([old], |r| r.get(0))?;
+            let said: Option<String> = self.t.prepare_cached("SELECT value FROM meta WHERE key=?1")?.query_row([RENAMED], |r| r.get(0)).optional()?;
+            let mut all: Names = said.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+            all.push((was, thread.to_owned()));
+            self.t.prepare_cached("INSERT INTO meta VALUES(?1, ?2) ON CONFLICT DO UPDATE SET value=?2")?.execute([RENAMED, &serde_json::to_string(&all).unwrap_or_default()])?;
+        }
+        Ok(())
+    }
+
     /// These wrote for the first time. One who writes again isn't new any
     /// more, unless they are held until the person decides.
     pub fn meet_strangers(&mut self, who: &[String], now: i64) -> Result<()> {
@@ -971,6 +1039,7 @@ impl Work<'_> {
             let mut s = self.t.prepare_cached("SELECT place FROM placed WHERE message=?1")?;
             s.query_map([n], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?
         };
+        let sorted = self.places.all.iter().any(|p| matches!(p.1.role, Role::Category(_)));
         let category = at.iter().find_map(|p| match self.places.get(*p)?.role {
             Role::Category(c) => Some(c),
             _ => None,
@@ -981,6 +1050,7 @@ impl Work<'_> {
             invite: flags & flag::INVITE != 0,
             category,
             list: flags & flag::LIST != 0,
+            machine: !sorted && (flags & flag::AUTO != 0 || crate::sort::is_machine(&from)),
         });
         self.t.prepare_cached("UPDATE messages SET kind=?2, rule=?3 WHERE n=?1")?.execute([n, group.code(), rule])?;
         Ok(())

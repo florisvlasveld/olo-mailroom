@@ -1,5 +1,5 @@
-//! What the engine asks of whoever has the mail. Only `mailroom-gmail`
-//! answers for a real one. The rest of the engine and the windows ask what
+//! What the engine asks of whoever has the mail. `mailroom-gmail` and
+//! `mailroom-imap` answer for real ones. The rest of the engine and the windows ask what
 //! is possible, never who it is.
 
 use std::{collections::BTreeSet, time::Duration};
@@ -148,9 +148,26 @@ pub struct Found {
 /// Something that happened since the cursor.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
-    New { id: String, thread: String },
-    Gone { id: String },
-    Changed { id: String, thread: String, change: Mark },
+    New {
+        id: String,
+        thread: String,
+    },
+    /// It wasn't there and is now, without being new mail: it was thrown away
+    /// and came back, or another program put old mail there. `at`: when it
+    /// came in, in thousandths of a second.
+    Here {
+        id: String,
+        thread: String,
+        at: i64,
+    },
+    Gone {
+        id: String,
+    },
+    Changed {
+        id: String,
+        thread: String,
+        change: Mark,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -229,6 +246,19 @@ pub struct Alias {
     pub usual: bool,
 }
 
+/// What became of a mail that was to be sent.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Went {
+    /// It is in Sent: its message there, and the conversation of that.
+    Yes(String, String),
+    /// It went, and nothing may send it again. It still has to come into
+    /// Sent, and the draft has to go: [`Provider::file_sent`].
+    Handed,
+    No,
+    /// It can't be told, or not yet.
+    Unsure,
+}
+
 pub trait Provider: Send + Sync {
     fn address(&self) -> &str;
 
@@ -291,10 +321,31 @@ pub trait Provider: Send + Sync {
         Err(Fault::Unknown)
     }
 
-    /// Sends a draft, which is gone afterwards. The answer names the message
-    /// that was sent, and its conversation.
-    fn send_draft(&self, _draft: &str) -> Result<(String, String), Fault> {
+    /// Whether mail may be sent from here: a key can be for reading and
+    /// sorting alone. None: it isn't known yet.
+    fn sends(&self) -> Option<bool> {
+        Some(true)
+    }
+
+    /// Sends a draft. After a fault that isn't a refusal nobody knows whether
+    /// it went, until [`Provider::went`] says so.
+    fn send_draft(&self, _draft: &str) -> Result<Went, Fault> {
         Err(Fault::Unknown)
+    }
+
+    /// Puts a mail that went into Sent and takes its draft away. It looks
+    /// first what of that is done, so it does no harm twice. The answer
+    /// names the message in Sent, and its conversation.
+    fn file_sent(&self, _there: &There) -> Result<(String, String), Fault> {
+        Err(Fault::Unknown)
+    }
+
+    /// Whether that draft was sent. Only the provider can say what its answer
+    /// is worth: one that sends the draft itself has it no more, and one that
+    /// is given the mail apart from the draft keeps that either way. A second
+    /// mail to somebody is worse than a late one, so who doesn't know says so.
+    fn went(&self, _there: &There) -> Result<Went, Fault> {
+        Ok(Went::Unsure)
     }
 
     fn aliases(&self) -> Result<Vec<Alias>, Fault> {
@@ -375,8 +426,17 @@ impl<P: Provider + ?Sized> Provider for std::sync::Arc<P> {
     fn drop_draft(&self, draft: &str) -> Result<(), Fault> {
         (**self).drop_draft(draft)
     }
-    fn send_draft(&self, draft: &str) -> Result<(String, String), Fault> {
+    fn send_draft(&self, draft: &str) -> Result<Went, Fault> {
         (**self).send_draft(draft)
+    }
+    fn file_sent(&self, there: &There) -> Result<(String, String), Fault> {
+        (**self).file_sent(there)
+    }
+    fn went(&self, there: &There) -> Result<Went, Fault> {
+        (**self).went(there)
+    }
+    fn sends(&self) -> Option<bool> {
+        (**self).sends()
     }
     fn aliases(&self) -> Result<Vec<Alias>, Fault> {
         (**self).aliases()

@@ -1,4 +1,4 @@
-//! Mailroom: a mail client for Olo, Gmail first. See `docs/DESIGN.md`.
+//! Mailroom: a mail client for Olo. See `docs/DESIGN.md`.
 
 #[macro_use]
 mod words;
@@ -9,6 +9,8 @@ mod apps;
 mod at;
 mod begin;
 mod cli;
+mod client;
+mod fastmail;
 mod filled;
 mod filters;
 mod finder;
@@ -58,6 +60,7 @@ use olo_kit::{
 use win::{Main, Msg};
 
 pub use mailroom_engine::account::APP_ID;
+use mailroom_engine::guard;
 
 /// The release this is, "2026.12.23-1", or the Olo release it was built
 /// for from source, "2026.12.23-dev".
@@ -102,11 +105,11 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         Some("--version") => {
-            let less = if mailroom_gmail::stays_read_only() {
+            let less = if guard::stays_read_only() {
                 " (read-only)".to_owned()
             } else {
-                let begins = if mailroom_gmail::read_only(None) { " (begins read-only)" } else { "" };
-                mailroom_gmail::only_label().map_or_else(|| begins.to_owned(), |l| format!(" (only {l}{})", if mailroom_gmail::only_later() { ", later" } else { "" }))
+                let begins = if guard::read_only(None) { " (begins read-only)" } else { "" };
+                guard::only_label().map_or_else(|| begins.to_owned(), |l| format!(" (only {l}{})", if guard::only_later() { ", later" } else { "" }))
             };
             println!("mailroom {}{less}", version());
             return ExitCode::SUCCESS;

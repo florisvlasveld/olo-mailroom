@@ -1,10 +1,11 @@
 //! What has to be true with every provider. The tests of the engine play
 //! these scenes with folders, those of `mailroom-gmail` with the stand-in
 //! Gmail: `scenes!(desk)` makes a test of each.
-#![allow(dead_code)]
+#![allow(dead_code, unused_imports)]
 
 mod later;
 mod post;
+pub mod search;
 pub use later::*;
 pub use post::*;
 
@@ -27,6 +28,9 @@ use mailroom_engine::{
 /// Looks into a stand-in's accounts.
 pub type Look = Box<dyn Fn(&mut dyn FnMut(&mut World)) + Send + Sync>;
 
+/// What the account calls a mail, and its conversation.
+pub type Names = dyn Fn(&Mailbox, u64) -> (String, String) + Send + Sync;
+
 /// One account of a stand-in with a copy of it.
 pub struct Desk {
     pub store: Store,
@@ -40,10 +44,17 @@ pub struct Desk {
     pub lost: Box<dyn Fn(&str) + Send + Sync>,
     /// The next request that sends doesn't arrive.
     pub cut: Box<dyn Fn() + Send + Sync>,
+    /// What the provider calls a message and its conversation.
+    pub names: Box<Names>,
     pub now: Zoned,
     pub folder: PathBuf,
     /// Gone with the desk.
     pub keep: Vec<Box<dyn std::any::Any + Send + Sync>>,
+}
+
+/// Those of a provider that has names of its own.
+pub fn numbers(b: &Mailbox, n: u64) -> (String, String) {
+    (mailroom_engine::standin::hex(n), mailroom_engine::standin::hex(b.messages[&n].thread))
 }
 
 pub fn now() -> Zoned {
@@ -53,7 +64,7 @@ pub fn now() -> Zoned {
 impl Desk {
     pub fn there<R>(&self, mut f: impl FnMut(&mut Mailbox) -> R) -> R {
         let mut out = None;
-        let address = self.store.address.clone();
+        let address = self.store.me.clone();
         (self.world)(&mut |w| out = Some(f(w.boxes.get_mut(&address).unwrap())));
         out.unwrap()
     }
@@ -86,6 +97,12 @@ impl Desk {
         self
     }
 
+    /// What the account itself calls the place with this name. (A server can
+    /// write its folders in its own way.)
+    pub fn called(&self, name: &str) -> String {
+        self.there(|b| b.places.iter().find(|p| p.name == name).map(|p| p.id.clone())).unwrap_or_default()
+    }
+
     pub fn place(&self, r: Role) -> i64 {
         self.store.places().unwrap().role(r).unwrap_or_else(|| panic!("no {r:?}")).0
     }
@@ -115,7 +132,7 @@ impl Desk {
     /// lists the same as its messages.
     pub fn agree(&self) {
         let places = self.store.places().unwrap();
-        let there: Vec<_> = self.there(|b| b.messages.iter().map(|(n, k)| (mailroom_engine::standin::hex(*n), k.clone())).collect());
+        let there: Vec<_> = self.there(|b| b.messages.iter().map(|(n, k)| ((self.names)(b, *n).0, k.clone())).collect());
         for (id, k) in &there {
             let t = self.store.thread(id).unwrap().unwrap_or_else(|| panic!("{id} isn't here"));
             let l = self.store.conversation(t).unwrap().into_iter().find(|l| l.id == *id).unwrap();
@@ -127,11 +144,11 @@ impl Desk {
         for (n, p) in &places.all {
             let here: BTreeSet<i64> = self.store.entries(*n).unwrap().iter().map(|e| e.thread).collect();
             // (What is in Trash or Spam shows there, and not at its labels.)
-            let away = |r: Role| places.role(r).unwrap().1.id.clone();
-            let away = [away(Role::Trash), away(Role::Spam)];
+            let away = |r: Role| self.called(&places.role(r).unwrap().1.name);
+            let (away, id) = ([away(Role::Trash), away(Role::Spam)], self.called(&p.name));
             let theirs: BTreeSet<i64> = there
                 .iter()
-                .filter(|(_, k)| k.places.contains(&p.id) && (away.contains(&p.id) || !away.iter().any(|a| k.places.contains(a))))
+                .filter(|(_, k)| k.places.contains(&id) && (away.contains(&id) || !away.iter().any(|a| k.places.contains(a))))
                 .map(|(id, _)| self.store.thread(id).unwrap().unwrap())
                 .collect();
             assert_eq!(here, theirs, "{}", p.name);
@@ -188,7 +205,7 @@ pub fn a_filling_goes_on_where_it_stopped(d: Desk) {
     let there = d.there(|b| b.messages.values().filter(|k| k.places.contains(&place)).map(|k| k.thread).collect::<BTreeSet<_>>().len());
     assert_eq!((d.store.readable().unwrap(), d.store.entries(d.place(Role::Inbox)).unwrap().len()), (true, there));
     let Desk { store, .. } = &d;
-    let (folder, address) = (store.folder.clone(), store.address.clone());
+    let (folder, address) = (store.folder.clone(), store.key.clone());
     let d = Desk { store: Store::open(&folder, &address).unwrap(), ..d };
     // Another program that was at it just now spent this minute's units.
     let mark = folder.join("filling");
@@ -205,11 +222,8 @@ pub fn a_filling_goes_on_where_it_stopped(d: Desk) {
     // A year of it is here whole, and nothing from before.
     let here: BTreeSet<String> = d.store.entries(ALL).unwrap().iter().flat_map(|e| d.store.conversation(e.thread).unwrap()).filter(|l| l.kept != Kept::Head).map(|l| l.id).collect();
     let (young, old): (Vec<_>, Vec<_>) = d.there(|b| {
-        b.messages
-            .iter()
-            .filter(|m| !m.1.starred && !m.1.places.iter().any(|p| ["SPAM", "TRASH", "junk", "trash"].contains(&p.as_str())))
-            .map(|(n, k)| (mailroom_engine::standin::hex(*n), k.at / 1000))
-            .partition(|m| m.1 >= since)
+        let away: Vec<&String> = b.places.iter().filter(|p| matches!(p.role, Role::Spam | Role::Trash)).map(|p| &p.id).collect();
+        b.messages.iter().filter(|m| !m.1.starred && !m.1.places.iter().any(|p| away.contains(&p))).map(|(n, k)| ((d.names)(b, *n).0, k.at / 1000)).partition(|m| m.1 >= since)
     });
     assert!(!old.is_empty());
     assert!(young.iter().all(|m| here.contains(&m.0)) && !old.iter().any(|m| here.contains(&m.0)));
@@ -320,9 +334,10 @@ pub fn new_mail_is_told_of_whoever_fetched_it(d: Desk) {
     let inbox = d.store.places().unwrap().role(Role::Inbox).unwrap().1.id.clone();
     let mut id = String::new();
     d.there(|b| {
-        let n = b.deliver(&Letter::from("Willem", "willem@example.org").subject("Oars for sale").text("As good as new.\n").at(at).labels(&[&inbox, "UNREAD"]));
-        id = mailroom_engine::standin::hex(n);
+        b.deliver(&Letter::from("Willem", "willem@example.org").subject("Oars for sale").text("As good as new.\n").at(at).labels(&[&inbox, "UNREAD"]));
     });
+    // (Its name is the provider's to give.)
+    d.there(|b| id = (d.names)(b, b.about("Oars for sale").unwrap()).0);
     // The filling, or a search, had it before the check heard of it.
     d.store.keep(&d.api.fetch(std::slice::from_ref(&id), mailroom_engine::provider::How::Whole).unwrap()).unwrap();
     assert_eq!(d.store.arrivals(0).unwrap().len(), 0);
@@ -474,9 +489,10 @@ pub fn a_cursor_that_is_too_old(d: Desk) {
         let n = b.about("Invoice 2026-114").unwrap();
         b.mark(n, &Mark { unread: Some(true), remove: vec![inbox.clone()], ..Mark::default() });
         let gone = b.about("Two books").or(b.about("Ten free")).unwrap();
+        let name = (d.names)(b, gone).0;
         b.remove(gone);
         b.forget_cursors();
-        mailroom_engine::standin::hex(gone)
+        name
     });
     d.round().unwrap();
     assert_eq!(d.store.thread(&gone).unwrap(), None);
@@ -494,7 +510,7 @@ pub fn a_conversation_from_before_the_copy(d: Desk) {
     assert_eq!(lines.iter().map(|l| l.kept).collect::<Vec<_>>().len(), 3);
     // A copy with only the last message of it asks for the others.
     let other = d.folder.join("another copy");
-    let store = Store::open(&other, &d.store.address).unwrap();
+    let store = Store::open(&other, &d.store.key).unwrap();
     sync::round(&store, &*d.api, d.seconds(), true, &|| false).unwrap();
     store.keep(&d.api.fetch(&[lines[2].id.clone()], mailroom_engine::provider::How::Head).unwrap()).unwrap();
     let t = store.thread(&lines[2].id).unwrap().unwrap();
@@ -507,7 +523,7 @@ pub fn a_conversation_from_before_the_copy(d: Desk) {
 pub fn a_conversation_by_its_id(d: Desk) {
     // Nothing is here yet but the names of the places.
     d.round().unwrap();
-    let id = d.there(|b| mailroom_engine::standin::hex(b.messages[&b.about("Cover, second round").unwrap()].thread));
+    let id = d.there(|b| (d.names)(b, b.about("Cover, second round").unwrap()).1);
     assert_eq!(d.store.thread(&id).unwrap(), None);
     let t = sync::by_id(&d.store, &*d.api, &id).unwrap().unwrap();
     let all = d.store.conversation(t).unwrap();
@@ -541,7 +557,7 @@ pub fn the_person_decides_what_mail_is(d: Desk) {
     assert_eq!(group(), Group::Priority);
     d.lists();
     // It is still so when the program starts again.
-    let store = Store::open(&d.store.folder, &d.store.address).unwrap();
+    let store = Store::open(&d.store.folder, &d.store.key).unwrap();
     store.choose(Arc::new(own.choices().unwrap())).unwrap();
     assert_eq!(store.entries(inbox).unwrap().iter().find(|e| e.thread == s.thread).unwrap().group, Group::Priority);
 }
@@ -588,7 +604,7 @@ pub fn a_filling_beside_others(d: Desk) {
     let done = std::sync::atomic::AtomicBool::new(false);
     std::thread::scope(|s| {
         for k in 0..2 {
-            let (folder, address, done) = (d.store.folder.as_path(), d.store.address.clone(), &done);
+            let (folder, address, done) = (d.store.folder.as_path(), d.store.key.clone(), &done);
             s.spawn(move || {
                 let other = Store::open(folder, &address).unwrap();
                 let mut n = 0;
@@ -612,6 +628,18 @@ pub fn yesterday(d: &Desk) -> i64 {
     d.now.checked_sub(1.days()).unwrap().timestamp().as_second()
 }
 
+/// Those for a provider that can't send.
+#[macro_export]
+macro_rules! reading {
+    ($desk:path) => {
+        scenes! { $desk: everything_comes_and_is_sorted a_filling_goes_on_where_it_stopped a_filling_beside_others mail_is_read_again_as_the_program_learns done_goes_and_comes_back an_answer_that_came_meanwhile_stays
+            new_mail_is_told_of_whoever_fetched_it what_waits_goes_before_what_they_say without_a_connection_it_waits a_refused_change_is_told a_cursor_that_is_too_old
+            a_conversation_from_before_the_copy a_conversation_by_its_id the_person_decides_what_mail_is moves_and_what_they_leave
+            a_snooze_comes_back_on_top a_snooze_without_a_connection a_label_that_was_made_elsewhere an_answer_to_what_waits who_writes_for_the_first_time
+            a_stranger_who_is_not_one nothing_is_changed_when_changes_are_off later_leaves_no_trace_in_all_mail undo_knows_the_time a_time_for_what_is_not_here }
+    };
+}
+
 #[macro_export]
 macro_rules! scenes {
     ($desk:path: $($name:ident)*) => { $( #[test] fn $name() { scenes::$name($desk("sam@harbour.example")); } )* };
@@ -619,7 +647,7 @@ macro_rules! scenes {
         scenes! { $desk: everything_comes_and_is_sorted a_filling_goes_on_where_it_stopped a_filling_beside_others mail_is_read_again_as_the_program_learns done_goes_and_comes_back an_answer_that_came_meanwhile_stays
             new_mail_is_told_of_whoever_fetched_it what_waits_goes_before_what_they_say without_a_connection_it_waits a_refused_change_is_told a_cursor_that_is_too_old
             a_conversation_from_before_the_copy a_conversation_by_its_id the_person_decides_what_mail_is moves_and_what_they_leave
-            a_mail_goes_once an_answer_stays_in_its_conversation a_lost_answer_never_makes_a_second what_never_left_is_sent_again
+            a_mail_goes_once many_people_get_one an_answer_stays_in_its_conversation a_lost_answer_never_makes_a_second what_never_left_is_sent_again
             when_nobody_knows_the_person_is_asked a_draft_that_was_changed_elsewhere it_goes_to_whom_the_window_showed send_later send_later_goes_now the_program_ends
             a_draft_is_thrown_away files_go_along a_draft_of_another_program a_draft_known_by_its_message a_draft_with_two_names a_draft_that_was_renamed_between a_new_from_leaves_the_draft_of_another_program
             a_snooze_comes_back_on_top a_snooze_without_a_connection a_label_that_was_made_elsewhere an_answer_to_what_waits who_writes_for_the_first_time

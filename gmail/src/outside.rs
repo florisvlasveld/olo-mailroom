@@ -124,7 +124,7 @@ impl Outside {
     /// 8058). True: the list said that it is done. It is asked once, and
     /// isn't sent on to another address.
     pub fn leave(&self, address: &str) -> bool {
-        if !address.starts_with("https://") || crate::net::stays_read_only() {
+        if !address.starts_with("https://") || mailroom_engine::guard::stays_read_only() {
             return false;
         }
         let agent = self.agent.get();

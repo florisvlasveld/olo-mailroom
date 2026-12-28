@@ -46,6 +46,24 @@ mod tests {
         Doc::with_paras(text, Some(parts.iter().map(|p| Run { len: p.0.len(), style: p.1.clone() }).collect()), Some(paras))
     }
 
+    /// The font of an account is there before the first letter, and after the
+    /// last one went. What has a font of its own keeps it.
+    #[test]
+    fn a_text_begins_in_the_font_it_was_given() {
+        let look = doc::Look { family: "Verdana".into(), size: 14.0 };
+        let is = |s: Style| s.family == look.family && s.size == look.size;
+        let mut d = Doc::new(String::new(), None);
+        d.dress(&look);
+        assert!(is(d.style_at(0)));
+        d.edit(0..0, "Hi", 0..0);
+        assert!(is(d.style_at(2)));
+        d.edit(0..2, "", 0..2);
+        assert!(d.text().is_empty() && is(d.style_at(0)));
+        let mut t = doc(&[("Hi [name],", Style::default()), (" soon", Style { family: "Georgia".into(), ..Style::default() })], vec![Para::default()]);
+        t.dress(&look);
+        assert!(is(t.style_at(3)) && t.style_at(12).family == "Georgia" && t.style_at(12).size == doc::DEFAULT_SIZE);
+    }
+
     #[test]
     fn what_was_written_comes_back_the_same() {
         let plain = Style::default;

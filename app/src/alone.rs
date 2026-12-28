@@ -84,7 +84,7 @@ impl Alone {
         }
         let on = self.reader.on();
         if let Some(act) = Act::read(command) {
-            let Some(on) = on.filter(|_| self.may()) else { return false };
+            let Some(on) = on.filter(|o| self.may() && acts::takes(&act, o, &self.book)) else { return false };
             let leaves = act.leaves(&At::default()) && act != Act::ToInbox;
             acts::act(&act, vec![on], &self.at, &self.book.clone(), |_| {});
             // (It is dealt with: the window goes too.)
@@ -163,7 +163,7 @@ impl Alone {
         let chosen = conv.and_then(|c| reader::sender(c)).map(|a| self.book.choices.senders.get(&a.email).cloned().unwrap_or_default());
         let mut menu = {
             let muted = conv.is_some_and(|c| c.muted);
-            let about = About { one: self.one(), muted, priority, chosen: chosen.as_ref(), keys: self.settings.single() };
+            let about = About { one: self.one(), muted, priority, chosen: chosen.as_ref(), keys: self.settings.single(), gmail: self.book.any_google() };
             menu_of(Menu::new(w("Message")), &on, &self.at, about, may, some, one, self.reader.in_inbox(&self.book))
         };
         // (It has its window already, and its labels in a menu.)
@@ -261,6 +261,8 @@ impl Alone {
         let on = self.reader.on();
         let may = on.is_some() && self.may();
         let starred = on.as_ref().is_some_and(|o| o.is(flag::STARRED));
+        // (A draft by itself has none of what sorts mail.)
+        let mail = !on.as_ref().is_some_and(|o| o.is(flag::UNSENT));
         let ground = canvas(|g, b| {
             let p = theme::palette();
             style::fill_rect(g, style::snap(g, b), style::c(p.panel_background));
@@ -292,11 +294,11 @@ impl Alone {
             .items_center()
             .gap(px(m::TIGHT))
             .child(ground)
-            .child(crate::view::signed("done", w("Done"), Mark::Tick, false, Self::does(cx, "done")).enabled(may && self.reader.in_inbox(&self.book)))
-            .child(tool("star", star.0, star.1, Self::does(cx, "toggle-star")).enabled(may))
-            .child(tool("set-aside", w("Set Aside"), Mark::Aside, Self::does(cx, "set-aside")).enabled(may))
-            .child(tool("snooze", w("Snooze"), Mark::Clock, snooze).enabled(may))
-            .child(tool("label", w("Label…"), Mark::Tag, labels(false)).enabled(may))
+            .children(mail.then(|| crate::view::signed("done", w("Done"), Mark::Tick, false, Self::does(cx, "done")).enabled(may && self.reader.in_inbox(&self.book))))
+            .children(mail.then(|| tool("star", star.0, star.1, Self::does(cx, "toggle-star")).enabled(may)))
+            .children(mail.then(|| tool("set-aside", w("Set Aside"), Mark::Aside, Self::does(cx, "set-aside")).enabled(may)))
+            .children(mail.then(|| tool("snooze", w("Snooze"), Mark::Clock, snooze).enabled(may)))
+            .children(mail.then(|| tool("label", w("Label…"), Mark::Tag, labels(false)).enabled(may)))
             .children(crate::apps::has("tickbox").then(|| tool("task", w("Make a Task…"), Mark::Task, Self::does(cx, "task"))))
             .child(tool("trash", w("Delete"), Mark::Trash, Self::does(cx, "trash")).enabled(may))
             .child(tool("more", w("More"), Mark::More, more))

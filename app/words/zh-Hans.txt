@@ -129,8 +129,8 @@ Forwarded message
 On {}, {} wrote:
 {1} 于 {0} 写道：
 
-“{}” isn’t on this computer yet, and Gmail can’t be reached.
-“{}”尚未下载到这台电脑，而且无法连接 Gmail。
+“{}” isn’t on this computer yet, and {} can’t be reached.
+“{}”尚未下载到这台电脑，而且无法连接 {}。
 
 What the other program wrote is gone there by now.
 其他应用写入的内容现在已不在 Gmail 中。
@@ -155,6 +155,9 @@ Mailroom 目前为只读。
 
 Gmail’s answer: {}
 Gmail 的答复：{}
+
+The answer of {}: {}
+{} 的答复：{}
 
 Gmail refused it and didn’t say why.
 Gmail 拒绝了，但没有说明原因。
@@ -531,14 +534,14 @@ Task
 (no subject)
 （无主题）
 
-Gmail didn’t say why.
-Gmail 没有说明原因。
+{} didn’t say why.
+{} 没有说明原因。
 
-Gmail refused this change. Until you choose, your mail shows it as done.
-Gmail 拒绝了此更改。在您作出选择之前，您的邮件会显示为已更改。
+{} refused this change. Until you choose, your mail shows it as done.
+{} 拒绝了此更改。在您作出选择之前，您的邮件会显示为已更改。
 
-Gmail refused these changes. Until you choose, your mail shows them as done.
-Gmail 拒绝了这些更改。在您作出选择之前，您的邮件会显示为已更改。
+{} refused these changes. Until you choose, your mail shows them as done.
+{} 拒绝了这些更改。在您作出选择之前，您的邮件会显示为已更改。
 
 Discard Change
 丢弃更改
@@ -546,8 +549,8 @@ Discard Change
 Discard Changes
 丢弃更改
 
-Your mail shows again as Gmail has it
-您的邮件会恢复为 Gmail 中的状态
+Your mail shows again as {} has it
+您的邮件会恢复为 {} 中的状态
 
 Refused Changes
 被拒绝的更改
@@ -615,8 +618,8 @@ These keys work while you aren’t typing. They follow Gmail’s own.
 Single Keys
 单个按键
 
-A mail client, Gmail first. Neither Google nor the makers of Olo made it.
-优先支持 Gmail 的邮件客户端。它并非由 Google 或 Olo 的开发者制作。
+A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo.
+支持 Gmail、Fastmail 和 IMAP 的邮件客户端。它并非由 Google、Fastmail 或 Olo 的开发者制作。
 
 (no title)
 （无标题）
@@ -714,8 +717,8 @@ Nothing on this computer.
 Older mail can’t be searched while you’re offline.
 离线时无法搜索较早的邮件。
 
-Nothing more at Gmail.
-Gmail 中没有更多结果。
+Nothing more at {}.
+{} 中没有更多结果。
 
 Sending “{}”…
 正在发送“{}”…
@@ -747,11 +750,11 @@ Seen
 complete since {}
 {}起的邮件完整
 
-Older, Found at Gmail
-在 Gmail 中找到的较早邮件
+Older, Found at {}
+在 {} 中找到的较早邮件
 
-Show More from Gmail
-从 Gmail 显示更多
+Show More from {}
+从 {} 显示更多
 
 Mark All Done: {}
 全部完成：{}
@@ -786,8 +789,8 @@ other: {n} 天无回复
 Type a word, a name or a label
 输入词语、姓名或标签
 
-Getting your mail from Gmail…
-正在从 Gmail 获取您的邮件…
+Getting your mail from {}…
+正在从 {} 获取您的邮件…
 
 The inbox is empty
 收件箱是空的
@@ -894,11 +897,11 @@ Discard Draft
 a mail without a subject
 无主题的邮件
 
-The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
-Gmail 中草稿的收件人与此窗口显示的不同。请检查收件人，然后重新发送。
+The draft at {} goes to other people than this window showed. Look at who gets it and send it again.
+{} 中草稿的收件人与此窗口显示的不同。请检查收件人，然后重新发送。
 
-It is larger than the 35 MB that Gmail takes.
-超过了 Gmail 的 35 MB 上限。
+It is larger than the {} that {} takes.
+超过了 {} 的上限（{}）。
 
 Nobody is named to send it to.
 没有指定收件人。
@@ -909,8 +912,8 @@ One of its files is no longer on this computer.
 Changes are off, so nothing is sent.
 更改已关闭，因此不会发送任何内容。
 
-Gmail refused it: {}
-Gmail 拒绝了：{}
+{} refused it: {}
+{} 拒绝了：{}
 
 Did this go? {}
 这封发出去了吗？{}
@@ -987,8 +990,8 @@ copy to {}
 {n} earlier messages
 other: {n} 封较早的邮件
 
-Getting this message from Gmail…
-正在从 Gmail 获取此邮件…
+Getting this message from {}…
+正在从 {} 获取此邮件…
 
 The draft was sent or thrown away in another program.
 草稿已在其他应用中发送或丢弃。
@@ -999,17 +1002,17 @@ Reply to All
 Forward
 转发
 
-This isn’t on this computer yet, and Gmail can’t be reached.
-尚未下载到这台电脑，而且无法连接 Gmail。
+This isn’t on this computer yet, and {} can’t be reached.
+尚未下载到这台电脑，而且无法连接 {}。
 
-Gmail doesn’t have this any more.
-Gmail 中已没有它。
+{} doesn’t have this any more.
+{} 中已没有它。
 
-Gmail doesn’t accept the sign-in. Sign in again in Integrations.
-Gmail 不接受登录。请在“服务集成”中重新登录。
+{} doesn’t accept the sign-in. Sign in again in Integrations.
+{} 不接受登录。请在“服务集成”中重新登录。
 
-Gmail didn’t send this: {}
-未能从 Gmail 获取：{}
+{} didn’t send this: {}
+未能从 {} 获取：{}
 
 Print
 打印
@@ -1359,8 +1362,8 @@ Save Search…
 Open Mail Over the List
 打开邮件时覆盖列表
 
-Looking at Gmail too…
-也正在 Gmail 中查找…
+Looking at {} too…
+也正在 {} 中查找…
 
 {n} found
 other: 找到 {n} 个
@@ -1401,26 +1404,26 @@ Trying again in a moment.
 Trying again in {n} minutes.
 other: {n} 分钟后重试。
 
-Gmail can’t be reached. {}
-无法连接 Gmail。{}
+{} can’t be reached. {}
+无法连接 {}。{}
 
-Gmail refused the last check.
-Gmail 拒绝了上次检查。
+{} refused the last check.
+{} 拒绝了上次检查。
 
-Gmail refused the last check: {}
-Gmail 拒绝了上次检查：{}
+{} refused the last check: {}
+{} 拒绝了上次检查：{}
 
-Gmail refused {n} changes.
-other: Gmail 拒绝了 {n} 项更改。
+{} refused {n} changes.
+other: {} 拒绝了 {n} 项更改。
 
-Offline. {n} changes go to Gmail when you’re back.
-other: 离线。恢复连接后会将 {n} 项更改发送到 Gmail。
+Offline. {n} changes go to {} when you’re back.
+other: 离线。恢复连接后会将 {n} 项更改发送到 {}。
 
 Offline. {n} mails go out when you’re back.
 other: 离线。恢复连接后会发送 {n} 封邮件。
 
-Offline. {} and {} go to Gmail when you’re back.
-离线。恢复连接后会将 {} 和 {} 发送到 Gmail。
+Offline. {} and {} go out when you’re back.
+离线。恢复连接后会发送 {} 和 {}。
 
 {n} changes
 other: {n} 项更改
@@ -1434,8 +1437,8 @@ Offline.
 Offline. Last checked at {}.
 离线。上次检查：{}。
 
-This version only reads. Nothing changes at Gmail.
-此版本仅供读取。Gmail 中不会有任何更改。
+This version only reads. Nothing changes in your accounts.
+此版本仅供读取。您的账户中不会有任何更改。
 
 Read-only. Changes are off.
 只读。更改已关闭。
@@ -1500,8 +1503,8 @@ Keep complete mail of the last
 Keep Complete Mail Of
 完整邮件保留期限
 
-Older mail stays at Gmail
-较早的邮件保留在 Gmail 中
+Older mail stays at {}
+较早的邮件保留在 {} 中
 
 Keep Files Too
 同时保留附件
@@ -1509,20 +1512,17 @@ Keep Files Too
 Name…
 名称…
 
-Olo has no Google accounts yet
-Olo 还没有 Google 账户
+Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here.
+Mailroom 显示“服务集成”中的 Google 和 IMAP 账户的邮件。请在那里添加一个账户。如果是 Google 账户，请允许访问 Gmail。Fastmail 账户请在这里添加。
 
-Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
-Mailroom 显示您在“服务集成”中登录的 Google 账户的邮件。请在那里登录并允许访问 Gmail。
+Your mail accounts
+您的邮件账户
 
-Your mail, from the accounts Olo already has
-您的邮件，来自 Olo 已有的账户
+Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here.
+Gmail 和 IMAP 账户就是“偏好设置 ▸ 服务集成”中的那些账户。Mailroom 从不更改该列表。Fastmail 账户在这里添加。
 
-You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
-您无需再次登录。Mailroom 只读取“偏好设置 ▸ 服务集成”中的列表，从不更改它。
-
-Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
-较早的邮件保留在 Gmail 中。搜索可以找到它们，在线时即可阅读。
+Older mail stays with your provider. Search finds it there, and you can read it while you’re online.
+较早的邮件保留在您的邮件服务商处。搜索可以找到它们，在线时即可阅读。
 
 Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
 “启用…”会在浏览器中打开该账户的 Google 页面。请在那里点击“启用”。如果 Google 要求选择项目，请选择 Olo 使用的那个。您回来后，Mailroom 会重新检查。
@@ -1542,14 +1542,14 @@ If you use Olo’s Mail too
 Open the Inbox
 打开收件箱
 
-Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
-Gmail 中不会有任何更改：不标记已读，不更改标签，不发送邮件。您可以在“{}”菜单中打开或关闭只读。
+Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+您的账户中不会有任何更改：不标记已读，不更改标签，不发送邮件。您可以在“{}”菜单中打开或关闭只读。
 
-Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
-之后 Mailroom 可以更改 {} 在 Gmail 中的邮件：已读标记、标签，以及您发送的邮件。
+Mailroom may then change the mail of {}: read marks, labels, and what you send.
+之后 Mailroom 可以更改 {} 的邮件：已读标记、标签，以及您发送的邮件。
 
-Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
-之后 Mailroom 可以更改您在 Gmail 中的邮件：已读标记、标签，以及您发送的邮件。
+Mailroom may then change the mail in your accounts: read marks, labels, and what you send.
+之后 Mailroom 可以更改您账户中的邮件：已读标记、标签，以及您发送的邮件。
 
 Turn Off Read-only
 关闭只读
@@ -1806,8 +1806,8 @@ Take Theirs
 Its moment has passed while this computer was off. Send it now, or choose another moment.
 这台电脑关机期间已错过发送时间。请立即发送，或选择其他时间。
 
-Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
-Gmail 没有响应，因此无法确定此邮件是否已发出。重新发送之前，请先查看“已发送”。
+{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+{} 没有响应，因此无法确定此邮件是否已发出。重新发送之前，请先查看“已发送”。
 
 Saved {}
 保存于 {}
@@ -1917,8 +1917,8 @@ Change Link…
 Paste Without Look
 粘贴为纯文本
 
-With its files this mail is {}, and Gmail takes 35 MB.
-连同附件，此邮件大小为 {}，而 Gmail 的上限是 35 MB。
+With its files this mail is {}, and {} takes {}.
+连同附件，此邮件大小为 {}，而 {} 的上限是 {}。
 
 Full
 宽
@@ -2123,3 +2123,108 @@ the disk is full
 
 it couldn’t write to {}
 无法写入 {}
+
+Goes to {} because a program sent it.
+归入“{}”，因为这是程序发送的。
+
+API token
+API 令牌
+
+API Token for Fastmail
+Fastmail 的 API 令牌
+
+Add Fastmail Account
+添加 Fastmail 账户
+
+Add Fastmail Account…
+添加 Fastmail 账户…
+
+This token is for {}. Mailroom needs one for {}.
+此令牌属于 {}。Mailroom 需要 {} 的令牌。
+
+Fastmail doesn’t know this token. Copy it whole, or make a new one.
+Fastmail 不认识此令牌。请完整复制，或创建一个新令牌。
+
+This token opens no mail. Make a new one, and tick “Email”.
+此令牌无法打开邮件。请创建一个新令牌，并勾选“Email”。
+
+Fastmail can’t be reached now.
+目前无法连接 Fastmail。
+
+For the mail of {}, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+要显示 {} 的邮件，Mailroom 需要一个 API 令牌。只需在 Fastmail 的设置中创建一次。
+
+For your mail, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+要显示您的邮件，Mailroom 需要一个 API 令牌。只需在 Fastmail 的设置中创建一次。
+
+Open Fastmail’s Settings
+打开 Fastmail 的设置
+
+Mailroom asks Fastmail whose token this is…
+Mailroom 正在向 Fastmail 查询此令牌属于谁…
+
+Mailroom keeps it in your keyring, and sends it to nobody but Fastmail.
+Mailroom 将它保存在您的密钥环中，并且只发送给 Fastmail。
+
+Click “New API token” there. Choose “JMAP” as its type. Tick “Email”, and “Email submission” to send mail too. Then copy the token, and paste it here.
+在那里点按“New API token”。类型选择“JMAP”。勾选“Email”，如需发送邮件，还要勾选“Email submission”。然后复制令牌，粘贴到这里。
+
+The copy of its mail goes from this computer, and so does its token. At Fastmail nothing changes: your mail stays there, and the token works until you remove it in Fastmail’s settings.
+邮件副本和令牌会从这台电脑上移除。Fastmail 上不会有任何变化：您的邮件仍在那里，令牌在您从 Fastmail 的设置中移除之前一直有效。
+
+New Token…
+新令牌…
+
+Add Token…
+添加令牌…
+
+New API Token…
+新 API 令牌…
+
+Fastmail doesn’t accept the API token any more.
+Fastmail 不再接受此 API 令牌。
+
+the API token opens no mail.
+此 API 令牌无法打开邮件。
+
+Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.
+Fastmail 不再接受此 API 令牌。您可以在“邮件 ▸ 账户…”中提供另一个。
+
+With an API token of Fastmail, its mail comes here too.
+有了 Fastmail 的 API 令牌，此账户的邮件也会来到这里。
+
+There are no mail accounts yet
+还没有邮件账户
+
+{n} changes haven’t gone to Fastmail yet. They will be lost.
+other: {n} 项更改尚未发送到 Fastmail。这些更改将会丢失。
+
+Addresses to Write From
+发件人地址
+
+Addresses to Write From…
+发件人地址…
+
+One address on each line, with the name that people see before it.
+每行一个地址，前面写上别人看到的名称。
+
+The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.
+{} 的令牌无法发送邮件。请在 Fastmail 的设置中创建一个还包含“Email submission”的令牌，然后在“邮件”菜单的“账户…”中添加。
+
+You can’t send with it. For that, make a token that has “Email submission” too, and add it under Accounts… in the menu Mail.
+此令牌无法发送邮件。如需发送，请创建一个还包含“Email submission”的令牌，然后在“邮件”菜单的“账户…”中添加。
+
+Your Name <you@example.org>
+您的姓名 <you@example.org>
+
+The account is here now. With this token you can read and sort its mail.
+账户已添加。使用此令牌可以阅读和整理其中的邮件。
+
+Your mail server decides which of these it sends for you.
+可以从其中哪些地址发送，由您的邮件服务器决定。
+
+Mail Can’t Be Sent
+无法发送邮件
+
+The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
+{} 的令牌仅可用于阅读和整理。请在 Fastmail 的设置中创建一个还包含“Email submission”的令牌。

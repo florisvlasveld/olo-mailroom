@@ -55,6 +55,33 @@ pub(crate) fn is_mine(email: &str, me: &[Alias]) -> bool {
     me.iter().any(|a| a.who.email == email)
 }
 
+/// Whether it stands for all addresses of a domain: `*@example.com`.
+pub fn is_whole(a: &Alias) -> bool {
+    a.who.email.starts_with("*@")
+}
+
+/// Whether an address for a whole domain stands for this one too.
+pub fn covers(whole: &Alias, email: &str) -> bool {
+    is_whole(whole) && !email.starts_with('*') && email.strip_suffix(&whole.who.email[1..]).is_some_and(|who| !who.is_empty() && !who.contains('@'))
+}
+
+/// The address that this mail is about, where only one for a whole domain
+/// covers it: it was brought there, or the person wrote it from there
+/// (`mine`). Another address of the domain in To can be a colleague's, so
+/// that alone says nothing.
+pub fn also(h: &Head, mine: bool, all: &[Alias]) -> Option<Alias> {
+    let from = std::slice::from_ref(&h.from.email);
+    let who = if mine { from } else { &h.brought };
+    let (email, whole) = who.iter().find_map(|e| Some((e, all.iter().find(|a| covers(a, e))?)))?;
+    let name = if whole.who.name.is_empty() { usual(all).map_or("", |a| &a.who.name) } else { &whole.who.name };
+    (!is_mine(email, all)).then(|| Alias { who: Address::new(name, email), usual: false, ..whole.clone() })
+}
+
+/// The person's own addresses, as far as this mail is about them.
+pub fn me(h: &Head, mine: bool, all: &[Alias]) -> Vec<Alias> {
+    all.iter().filter(|a| !is_whole(a)).cloned().chain(also(h, mine, all)).collect()
+}
+
 /// Adds people that aren't in any of the lists yet.
 fn add(to: &mut Vec<Address>, who: &[Address], not: &[Address]) {
     for a in who {
@@ -106,7 +133,7 @@ pub fn from<'a>(h: &Head, me: &'a [Alias]) -> Option<&'a Alias> {
 }
 
 pub fn usual(me: &[Alias]) -> Option<&Alias> {
-    me.iter().find(|a| a.usual).or(me.first())
+    me.iter().find(|a| a.usual).or(me.iter().find(|a| !is_whole(a)))
 }
 
 pub fn answers(h: &Head, thread: &str, message: &str) -> Answers {
@@ -377,6 +404,37 @@ mod tests {
     fn head(from: &str, to: &[&str], cc: &[&str]) -> Head {
         let all = |l: &[&str]| l.iter().map(|e| a(e)).collect();
         Head { from: a(from), to: all(to), cc: all(cc), message_id: "3@x".into(), references: vec!["1@x".into(), "2@x".into()], subject: "Cover".into(), ..Head::default() }
+    }
+
+    /// All addresses of a domain are the person's to write from, and most of
+    /// them can be other people's.
+    #[test]
+    fn a_whole_domain() {
+        let mut all = me();
+        all[0].who.name = "Sam".into();
+        all.push(Alias { who: a("*@harbour.example"), signature: "Harbour".into(), ..Alias::default() });
+        let at = |to: &str, brought: &[&str]| Head { brought: brought.iter().map(|b| b.to_string()).collect(), ..head("mona@x.example", &[to, "eva@harbour.example"], &[]) };
+        let h = at("shop@harbour.example", &["shop@harbour.example"]);
+        let new = also(&h, false, &all).unwrap();
+        assert_eq!((new.who.name.as_str(), new.who.email.as_str(), new.signature.as_str(), new.usual), ("Sam", "shop@harbour.example", "Harbour", false));
+        assert_eq!(people(How::All, &h, &me_of(&h, false, &all)).0, [a("mona@x.example"), a("eva@harbour.example")]);
+        // One that has a name of its own needs nothing.
+        assert_eq!(also(&at("info@harbour.example", &["info@harbour.example"]), false, &all), None);
+        // Nobody says that it is theirs.
+        for h in [at("shop@harbour.example", &[]), at("shop@harbour.example", &["shop@x.example"]), at("shop@harbour.example", &["shop@old.harbour.example"])] {
+            assert_eq!(also(&h, false, &all), None, "{h:?}");
+            assert_eq!(from(&h, &me_of(&h, false, &all)).unwrap().who.email, "sam@harbour.example");
+        }
+        // What the person wrote from there goes on to the same people. What
+        // a colleague wrote is answered.
+        let h = head("shop@harbour.example", &["mona@x.example"], &[]);
+        assert_eq!(people(How::Sender, &h, &me_of(&h, true, &all)).0, [a("mona@x.example")]);
+        assert_eq!(people(How::Sender, &h, &me_of(&h, false, &all)).0, [a("shop@harbour.example")]);
+        assert_eq!(usual(&all[2..]), None);
+    }
+
+    fn me_of(h: &Head, mine: bool, all: &[Alias]) -> Vec<Alias> {
+        super::me(h, mine, all)
     }
 
     #[test]

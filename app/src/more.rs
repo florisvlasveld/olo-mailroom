@@ -16,7 +16,7 @@ use olo_kit::{Cx, Menu, Pixels, Point, widgets::open_alert};
 
 use crate::{
     acts::{self, About},
-    apps, filters, forms,
+    apps, fastmail, filters, forms,
     hub::{Book, hub},
     invite, later,
     lay::Id,
@@ -127,7 +127,12 @@ pub fn command<V: Shows>(v: &mut V, name: &str, rest: &str, cx: &mut Cx<V>) -> O
             decide(About::Accept(Some(group)), &[who.to_owned()], &v.book())
         }
         "clear" => decide(About::Clear, &if rest.is_empty() { v.senders() } else { vec![rest.to_owned()] }, &v.book()),
-        "invite" => invite::command(v, rest),
+        // (The answer is a mail.)
+        "invite" => match v.one().filter(|_| rest != "datebook") {
+            Some(o) if fastmail::sends_none(&o.id.account, cx) => true,
+            _ => invite::command(v, rest),
+        },
+        "invite-note" if v.one().is_some_and(|o| fastmail::sends_none(&o.id.account, cx)) => true,
         "invite-note" => {
             let to = v.reader_ref().conv.as_ref().and_then(|c| c.invite.clone()).filter(|i| i.asks && v.may()).and_then(|i| i.of.organizer());
             let Some(to) = to else { return Some(false) };
@@ -159,7 +164,7 @@ fn task<V: Shows>(v: &mut V, cx: &mut Cx<V>) -> bool {
         return false;
     }
     let doer = cx.doer();
-    forms::task(one.title(), mailroom_gmail::page(&one.id.account, &one.thread), move || _ = doer.run(|v: &mut V, cx| note(v, w("The task is in Tickbox.").into(), cx)));
+    forms::task(one.title(), reader::page_of(&one.id.account, &one.thread).unwrap_or_default(), move || _ = doer.run(|v: &mut V, cx| note(v, w("The task is in Tickbox.").into(), cx)));
     true
 }
 
@@ -254,6 +259,7 @@ fn ask<V: Shows>(v: &mut V, one: One, way: Option<Leave>, cx: &mut Cx<V>) {
                 }
             });
         }
+        Some(Leave::Mail(_)) if !only && fastmail::sends_none(&one.id.account, cx) => {}
         Some(Leave::Mail(link)) if !only => {
             crate::letter::link(&link);
             note(v, w("Send this mail to be taken off the list.").into(), cx);
@@ -299,6 +305,7 @@ pub fn why(rule: i64, group: Group) -> &'static str {
         4 => "Goes to {} because Gmail counts it as promotions.",
         5 => "Goes to {} because Gmail counts it as updates.",
         6 => "Goes to {} because it is a mailing list.",
+        8 => "Goes to {} because a program sent it.",
         _ => "Goes to {} because no other rule fits.",
     }
 }

@@ -12,7 +12,7 @@ use mailroom_engine::{
     post::{self, Along, Answers, Draft, From, Kept, LATE, Piece, QUIET, State, why},
     provider::There,
     queue::{Shown, Verb},
-    standin::{Letter, hex},
+    standin::{Letter, Mailbox, hex},
     sync::Failure,
 };
 
@@ -31,7 +31,7 @@ fn piece(t: &str) -> Piece {
 
 fn draft(d: &Desk) -> Draft {
     Draft {
-        from: Address::new("Sam Example", &d.store.address),
+        from: Address::new("Sam Example", &d.store.me),
         to: vec![Address::new("Mona Visser", "mona@harbour.example")],
         cc: vec![Address::new("", "eva@harbour.example")],
         bcc: vec![Address::new("", "archive@harbour.example")],
@@ -48,7 +48,7 @@ impl Writer {
         let own = Own::open(&d.folder.join("own")).unwrap();
         let mut w = draft(&d);
         f(&mut w, &d);
-        let n = own.new_draft(&d.store.address, &w, d.seconds()).unwrap();
+        let n = own.new_draft(&d.store.key, &w, d.seconds()).unwrap();
         let w = Writer { d, own, n };
         post::show(&w.own, &w.d.store, &w.it()).unwrap();
         w
@@ -105,11 +105,11 @@ pub fn a_mail_goes_once(d: Desk) {
     // It is among the drafts here before the provider hears of it.
     let s = w.d.about("The colour of the hull");
     assert!(w.d.is_in(Role::Drafts, s) && w.d.store.conversation(s.thread).unwrap()[0].is(flag::DRAFT));
-    assert_eq!(w.own.next_post(&w.d.store.address).unwrap(), Some(w.d.seconds() + QUIET));
+    assert_eq!(w.own.next_post(&w.d.store.key).unwrap(), Some(w.d.seconds() + QUIET));
     w.at(1).unwrap();
     assert_eq!(w.drafts(), before);
     w.at(QUIET).unwrap();
-    assert_eq!((w.drafts(), w.own.next_post(&w.d.store.address).unwrap()), (before + 1, None));
+    assert_eq!((w.drafts(), w.own.next_post(&w.d.store.key).unwrap()), (before + 1, None));
     // It is the same conversation, for a window that shows it.
     assert_eq!(w.d.about("The colour of the hull").thread, s.thread);
     w.agree();
@@ -122,18 +122,18 @@ pub fn a_mail_goes_once(d: Desk) {
     w.send(40);
     w.at(41).unwrap();
     assert_eq!((w.sent().len(), w.state()), (0, Some(State::Waiting)));
-    assert!(!w.own.save_draft(w.n, &w.d.store.address, &w.it().draft, w.d.seconds() + 42, true).unwrap(), "nobody writes in what is on its way");
+    assert!(!w.own.save_draft(w.n, &w.d.store.key, &w.it().draft, w.d.seconds() + 42, true).unwrap(), "nobody writes in what is on its way");
     assert!(w.own.hold_draft(w.n).unwrap() && !w.own.hold_draft(w.n).unwrap());
     w.at(60).unwrap();
     assert_eq!(w.sent().len(), 0);
     w.send(60);
     w.at(61).unwrap();
-    assert_eq!(w.own.next_post(&w.d.store.address).unwrap(), Some(w.d.seconds() + 70));
+    assert_eq!(w.own.next_post(&w.d.store.key).unwrap(), Some(w.d.seconds() + 70));
     let r = w.at(70).unwrap();
     assert_eq!(r.sent.iter().map(|s| (s.n, s.subject.as_str())).collect::<Vec<_>>(), [(w.n, "The colour of the hull")]);
     let sent = w.sent();
     assert_eq!(sent.iter().map(|s| &s.1).collect::<Vec<_>>(), [&people(&["archive@harbour.example", "eva@harbour.example", "mona@harbour.example"])]);
-    assert_eq!((w.state(), w.drafts(), w.own.next_post(&w.d.store.address).unwrap()), (None, before, None));
+    assert_eq!((w.state(), w.drafts(), w.own.next_post(&w.d.store.key).unwrap()), (None, before, None));
     // It is in Sent, where the draft was, and says when it went.
     // (At Gmail that is another conversation than it was at first.)
     let lines = w.d.store.conversation(w.d.about("The colour of the hull").thread).unwrap();
@@ -151,11 +151,27 @@ pub fn a_mail_goes_once(d: Desk) {
     assert_eq!(w.sent().len(), 1);
 }
 
+/// Each stands on a line of its own in the mail. Those who get it are the same
+/// here, in the draft at the provider, and when it goes.
+pub fn many_people_get_one(d: Desk) {
+    let a = |n: &str, e: &str| Address::new(n, e);
+    let w = Writer::new(d, |m, _| {
+        m.to = vec![a("Mona Visser", "mona@harbour.example"), a("Harbour, Office", "office@harbour.example"), a("", "karim@quay.example")];
+        m.cc = vec![a("Joël", "joel@quay.example"), a("", "eva@harbour.example")];
+        m.bcc = vec![a("", "archive@harbour.example"), a("", "lena@quay.example")];
+    });
+    let all = w.it().draft.everyone();
+    w.send(0);
+    w.at(10).unwrap();
+    w.at(20).unwrap();
+    assert_eq!((w.sent().iter().map(|s| s.1.clone()).collect::<Vec<_>>(), w.state()), (vec![all], None));
+}
+
 pub fn an_answer_stays_in_its_conversation(d: Desk) {
     let w = Writer::new(d, |a, d| {
         let s = d.about("Cover, second round");
         let last = d.store.conversation(s.thread).unwrap().pop().unwrap();
-        let thread = d.there(|b| hex(b.messages[&mailroom_engine::standin::number(&last.id).unwrap()].thread));
+        let thread = d.there(|b| b.messages.keys().map(|n| (d.names)(b, *n)).find(|n| n.0 == last.id).unwrap().1);
         a.subject = "Re: Cover, second round".into();
         a.answers = Some(Answers { thread, message: last.id, id: last.message_id, references: vec!["older@first.example".into()], subject: last.subject });
     });
@@ -261,6 +277,14 @@ pub fn a_draft_that_was_changed_elsewhere(d: Desk) {
             b.keep_draft(Some(&id), None, raw.as_bytes(), 1_799_845_600_000).unwrap();
         });
     };
+    // (Something changes each time: the very same mail once more is no other
+    // one everywhere.)
+    let once_more = |b: &mut Mailbox| {
+        let old = b.about("The colour of the hull").unwrap();
+        let id = b.drafts.iter().find(|d| *d.1 == old).unwrap().0.clone();
+        let raw = [&b.raw(old).unwrap()[..], b"\r\n"].concat();
+        b.keep_draft(Some(&id), None, &raw, 1_799_845_600_000).unwrap();
+    };
     // Written on here too: both stay, and the person says which.
     elsewhere("Red it is.");
     w.change(20, |d| d.text = piece("Yellow it is."));
@@ -280,26 +304,14 @@ pub fn a_draft_that_was_changed_elsewhere(d: Desk) {
     // A mail that was changed since the window showed it doesn't go.
     w.send(50);
     w.at(51).unwrap();
-    elsewhere("Red it is.");
-    w.d.there(|b| {
-        let old = b.about("The colour of the hull").unwrap();
-        let id = b.drafts.iter().find(|d| *d.1 == old).unwrap().0.clone();
-        let raw = b.raw(old).unwrap();
-        b.keep_draft(Some(&id), None, &raw, 1_799_845_600_000).unwrap();
-    });
+    w.d.there(once_more);
     w.at(60).unwrap();
     assert_eq!((w.state(), w.sent().len()), (Some(State::Elsewhere), 0));
     assert!(w.own.keep_ours(w.n).unwrap());
     w.at(70).unwrap();
     w.agree();
     // Only there: then ours is of no use any more.
-    elsewhere("Red it is.");
-    w.d.there(|b| {
-        let n = b.about("The colour of the hull").unwrap();
-        let raw = b.raw(n).unwrap();
-        let id = b.drafts.iter().find(|d| *d.1 == n).unwrap().0.clone();
-        b.keep_draft(Some(&id), None, &raw, 1_799_845_600_000).unwrap();
-    });
+    w.d.there(once_more);
     w.agree();
     w.at(80).unwrap();
     assert_eq!(w.state(), None);
@@ -327,7 +339,7 @@ pub fn send_later(d: Desk) {
     // Undo Send is about others.
     assert!(!w.own.hurry(None, w.d.seconds() + 5).unwrap());
     w.at(59_999).unwrap();
-    assert_eq!((w.sent().len(), w.own.next_post(&w.d.store.address).unwrap()), (0, Some(w.d.seconds() + 60_000)));
+    assert_eq!((w.sent().len(), w.own.next_post(&w.d.store.key).unwrap()), (0, Some(w.d.seconds() + 60_000)));
     // The computer was off for too long: the person is asked.
     w.at(60_001 + LATE).unwrap();
     assert_eq!((w.sent().len(), w.state()), (0, Some(State::Late)));
@@ -389,7 +401,7 @@ pub fn a_draft_is_thrown_away(d: Desk) {
     w.at(40 + 25 * 3600).unwrap();
     assert_eq!((w.state(), w.drafts(), w.sent().len()), (None, before, 0));
     // Another From brings it to another account, and none stays behind.
-    let w = Writer { n: w.own.new_draft(&w.d.store.address, &draft(&w.d), w.d.seconds()).unwrap(), ..w };
+    let w = Writer { n: w.own.new_draft(&w.d.store.key, &draft(&w.d), w.d.seconds()).unwrap(), ..w };
     w.at(QUIET).unwrap();
     assert_eq!(w.drafts(), before + 1);
     let old = w.it().message();
@@ -422,7 +434,7 @@ pub fn files_go_along(d: Desk) {
     w.agree();
     assert!(!w.own.draft_folder(w.n).exists());
     // One that is gone, and one that is too large.
-    let w = Writer { n: w.own.new_draft(&w.d.store.address, &draft(&w.d), w.d.seconds()).unwrap(), ..w };
+    let w = Writer { n: w.own.new_draft(&w.d.store.key, &draft(&w.d), w.d.seconds()).unwrap(), ..w };
     w.change(1, |d| d.along = vec![Along { name: "Gone.txt".into(), file: "nothing".into(), ..Along::default() }]);
     w.at(10).unwrap();
     assert_eq!((w.state(), w.it().why.as_str()), (Some(State::Refused), why::FILE));
@@ -440,7 +452,7 @@ pub fn a_draft_of_another_program(d: Desk) {
     let line = w.d.store.conversation(w.d.about("Poster for the fair").thread).unwrap().pop().unwrap();
     assert!(line.is(flag::DRAFT));
     let there: There = w.d.api.drafts().unwrap().into_iter().find(|t| t.message == line.id).unwrap();
-    let n = w.own.take_up(&w.d.store.address, &Draft { subject: line.subject.clone(), ..draft(&w.d) }, &there, w.d.seconds()).unwrap();
+    let n = w.own.take_up(&w.d.store.key, &Draft { subject: line.subject.clone(), ..draft(&w.d) }, &there, w.d.seconds()).unwrap();
     let w = Writer { n, ..w };
     // Nothing happens until someone writes in it.
     let before = w.drafts();
@@ -462,7 +474,7 @@ pub fn a_draft_known_by_its_message(d: Desk) {
         let line = w.d.store.conversation(w.d.about("Poster for the fair").thread).unwrap().pop().unwrap();
         let thread = w.d.store.thread_id(line.thread).unwrap().unwrap();
         let there = There { message: line.id.clone(), thread, ..There::default() };
-        let n = w.own.take_up(&w.d.store.address, &Draft { subject: line.subject.clone(), ..draft(&w.d) }, &there, w.d.seconds()).unwrap();
+        let n = w.own.take_up(&w.d.store.key, &Draft { subject: line.subject.clone(), ..draft(&w.d) }, &there, w.d.seconds()).unwrap();
         Writer { n, ..w }
     };
     let w = begun(w);
@@ -478,7 +490,7 @@ pub fn a_draft_known_by_its_message(d: Desk) {
     w.d.there(|b| {
         let old = b.about("Poster for the fair").unwrap();
         let id = b.drafts.iter().find(|d| *d.1 == old).unwrap().0.clone();
-        let raw = b.raw(old).unwrap();
+        let raw = [&b.raw(old).unwrap()[..], b"\r\n"].concat();
         b.keep_draft(Some(&id), None, &raw, 1_799_845_600_000).unwrap();
     });
     w.change(30, |d| d.text = piece("The best idea."));
@@ -511,8 +523,10 @@ pub fn a_draft_with_two_names(d: Desk) {
     (w.d.lost)("keep");
     assert!(w.at(12).is_err());
     w.d.round().unwrap();
-    assert!(!names(&w).contains(&w.it().message()), "{:?}", names(&w));
-    assert_eq!((whose(&w, &[]), w.state()), (Some(vec![Some(0)]), Some(State::Waiting)));
+    // (Where a mail can't change, the new one is there before the old one
+    // goes.)
+    assert!(names(&w).iter().any(|n| *n != w.it().message()), "{:?}", names(&w));
+    assert!(whose(&w, &[]).unwrap().iter().all(|o| *o == Some(0)) && w.state() == Some(State::Waiting));
     // Then both say the same again.
     w.at(200).unwrap();
     assert_eq!((w.sent().len(), w.state()), (1, None));
@@ -559,7 +573,7 @@ pub fn a_new_from_leaves_the_draft_of_another_program(d: Desk) {
 /// Who asked for it hears of a mail that nobody answered.
 pub fn nobody_answers(d: Desk) {
     let w = Writer::new(d, |d, _| d.remind = 4);
-    let address = w.d.store.address.clone();
+    let address = w.d.store.key.clone();
     let now = w.d.seconds();
     w.send(0);
     w.at(10).unwrap();
@@ -570,8 +584,12 @@ pub fn nobody_answers(d: Desk) {
     let round = |at: i64| later::round(&w.own, &w.d.store, at).unwrap();
     // Somebody is away, which is no answer.
     let come = |who: (&str, &str), auto: bool, at: i64| {
-        let (inbox, thread) = (w.d.store.places().unwrap().role(Role::Inbox).unwrap().1.id.clone(), w.d.there(|b| b.messages[&b.about("The colour of the hull").unwrap()].thread));
-        let l = Letter::from(who.0, who.1).subject("Re: The colour of the hull").text("Hm.\n").at(at * 1000).thread(thread).labels(&[&inbox, "UNREAD"]);
+        let inbox = w.d.store.places().unwrap().role(Role::Inbox).unwrap().1.id.clone();
+        let (thread, id) = w.d.there(|b| {
+            let n = b.about("The colour of the hull").unwrap();
+            (b.messages[&n].thread, Mail::read(&b.raw(n).unwrap(), false).head.message_id)
+        });
+        let l = Letter::from(who.0, who.1).subject("Re: The colour of the hull").text("Hm.\n").at(at * 1000).thread(thread).header("References", &format!("<{id}>")).labels(&[&inbox, "UNREAD"]);
         w.d.there(|b| b.deliver(&if auto { l.clone().header("Auto-Submitted", "auto-replied") } else { l.clone() }));
         w.d.round().unwrap();
     };

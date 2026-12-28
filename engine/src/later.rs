@@ -45,7 +45,7 @@ pub enum Then {
 }
 
 fn was(own: &Own, store: &Store, on: &[Shown]) -> Result<Vec<Was>> {
-    let all = own.times(&store.address)?;
+    let all = own.times(&store.key)?;
     let mut out = Vec::new();
     for s in on {
         let Some(thread) = store.thread_id(s.thread)? else { continue };
@@ -71,11 +71,11 @@ pub fn act(own: &Own, store: &Store, verb: &Verb, on: &[Shown], then: Then, now:
     for w in &was {
         let mut times: Vec<Time> = w.times.iter().filter(|t| !ends(t)).cloned().collect();
         if let (Verb::Snooze, Then::Until(at)) = (verb, then) {
-            times.push(Time { account: store.address.clone(), thread: w.thread.clone(), wait: Wait::Snooze, at, days: 0, message: String::new(), back: false });
+            times.push(Time { account: store.key.clone(), thread: w.thread.clone(), wait: Wait::Snooze, at, days: 0, message: String::new(), back: false });
         }
         let new = times != w.times;
         if new {
-            own.put_times(&store.address, &w.thread, &times)?;
+            own.put_times(&store.key, &w.thread, &times)?;
         }
         keep.push(new);
     }
@@ -86,12 +86,12 @@ pub fn act(own: &Own, store: &Store, verb: &Verb, on: &[Shown], then: Then, now:
 
 /// Takes that back. What it gives does it again.
 pub fn undo(own: &Own, store: &Store, done: &Done, was: &[Was], now: i64) -> Result<(Done, Vec<Was>)> {
-    let all = own.times(&store.address)?;
+    let all = own.times(&store.key)?;
     let again = was.iter().map(|w| Was { thread: w.thread.clone(), times: all.iter().filter(|t| t.thread == w.thread).cloned().collect() }).collect();
     // (The label first: a time without it is forgotten.)
     let done = if done.is_empty() { Done::default() } else { store.undo(done, now)? };
     for w in was {
-        own.put_times(&store.address, &w.thread, &w.times)?;
+        own.put_times(&store.key, &w.thread, &w.times)?;
     }
     Ok((done, again))
 }
@@ -108,10 +108,11 @@ pub fn after_days(now: i64, days: i64, zone: &TimeZone) -> i64 {
 /// for any more. True: something changed.
 pub fn round(own: &Own, store: &Store, now: i64) -> Result<bool> {
     let mut changed = false;
+    own.follow(store)?;
     // (While the copy is being filled the first time, what isn't here says
     // nothing.)
     let whole = store.complete_since()?.is_some();
-    for t in own.times(&store.address)? {
+    for t in own.times(&store.key)? {
         // (A due one that can't be dealt with now isn't looked at all the
         // time.)
         let wait = || if t.back || t.at > now { Ok(()) } else { own.look_later(&t, now + AGAIN) };

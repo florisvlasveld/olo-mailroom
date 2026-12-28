@@ -60,6 +60,20 @@ pub struct Style {
     pub picture: Option<Picture>,
 }
 
+/// The font and the size of text that nobody chose another for.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Look {
+    pub family: String,
+    pub size: f32,
+}
+
+impl Default for Look {
+    fn default() -> Look {
+        Look { family: String::new(), size: DEFAULT_SIZE }
+    }
+}
+
 fn is_default_size(s: &f32) -> bool {
     *s == DEFAULT_SIZE
 }
@@ -193,6 +207,8 @@ pub struct Doc {
     /// Style for text typed next at `typing.0` (bytes), set by a style
     /// command with nothing selected.
     pub typing: Option<(usize, Style)>,
+    /// How text looks where there is none yet to go on from.
+    pub usual: Look,
     /// Text and styles last copied here, to paste with styles.
     clip: Option<(String, Vec<Run>)>,
     undo: Vec<State>,
@@ -307,7 +323,21 @@ impl Doc {
         normalize(&mut runs);
         let count = text.bytes().filter(|&b| b == b'\n').count() + 1;
         let paras = paras.filter(|p| p.len() == count).unwrap_or_else(|| vec![Para::default(); count]);
-        let mut d = Doc { text, runs, starts: Vec::new(), paras, para_starts: Vec::new(), typing: None, clip: None, undo: Vec::new(), redo: Vec::new(), naming: None, last_edit: None, generation: 1 };
+        let mut d = Doc {
+            text,
+            runs,
+            starts: Vec::new(),
+            paras,
+            para_starts: Vec::new(),
+            typing: None,
+            usual: Look::default(),
+            clip: None,
+            undo: Vec::new(),
+            redo: Vec::new(),
+            naming: None,
+            last_edit: None,
+            generation: 1,
+        };
         d.index_runs();
         d.index_paras();
         d
@@ -395,7 +425,24 @@ impl Doc {
         }
         // The run with the character before `at` (the first, at 0).
         let i = if at == 0 { 0 } else { self.starts.partition_point(|&s| s < at).saturating_sub(1) };
-        self.runs.get(i).or(self.runs.last()).map(|r| r.style.clone()).unwrap_or_default()
+        self.runs.get(i).or(self.runs.last()).map(|r| r.style.clone()).unwrap_or_else(|| self.plain())
+    }
+
+    /// The style of text that nobody chose another for.
+    pub fn plain(&self) -> Style {
+        Style { family: self.usual.family.clone(), size: self.usual.size, ..Style::default() }
+    }
+
+    /// What has no font and no size of its own gets these. It is no step to
+    /// undo: it is for a text before anyone writes in it.
+    pub fn dress(&mut self, look: &Look) {
+        for s in self.runs.iter_mut().map(|r| &mut r.style).filter(|s| s.family.is_empty() && is_default_size(&s.size)) {
+            (s.family, s.size) = (look.family.clone(), look.size);
+        }
+        self.usual = look.clone();
+        normalize(&mut self.runs);
+        self.index_runs();
+        self.generation += 1;
     }
 
     /// Replace bytes `removed` with `inserted`, as typed: the styles move
@@ -482,7 +529,7 @@ impl Doc {
         }
         self.text.replace_range(removed, inserted);
         if self.runs.is_empty() && !self.text.is_empty() {
-            self.runs.push(Run { len: self.text.len(), style: Style::default() });
+            self.runs.push(Run { len: self.text.len(), style: self.plain() });
         }
         self.index_runs();
         debug_assert_eq!(self.runs.iter().map(|r| r.len).sum::<usize>(), self.text.len());

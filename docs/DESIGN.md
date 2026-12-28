@@ -10,6 +10,8 @@ people's HTML, and sending something that can't be taken back.
 | --- | --- |
 | `engine/` | A crate without windows: the local copy, the queue, the sync, sorting, search, reading and making mail, the stand-ins |
 | `gmail/` | A crate with the only code that knows Gmail |
+| `imap/` | A crate with the only code that knows IMAP: the connection, and an index that gives each mail a name that stays |
+| `jmap/` | A crate with the only code that knows JMAP and Fastmail |
 | `page/` | The program `mailroom-page`: the browser engine, in a process of its own |
 | `app/` | The program `mailroom`: windows, service and command line |
 | `tools/` | Building inside a checkout of an Olo release, testing, packing. Taken from Datebook |
@@ -23,7 +25,7 @@ FTS5 (the copy and its search), `ureq` (requests). All are MIT or Apache.
 
 ## 2. The layer under it
 
-The engine talks to a provider through one trait. Only Gmail is built.
+The engine talks to a provider through one trait. Gmail, IMAP with SMTP, and Fastmail (JMAP) are built.
 
 | A provider must | |
 | --- | --- |
@@ -34,16 +36,21 @@ The engine talks to a provider through one trait. Only Gmail is built.
 
 | A provider may | Asked for separately |
 | --- | --- |
-| Search in its own language | Gmail: yes |
-| Aliases and signatures | Gmail: read |
+| Search in its own language | All three. The question is Gmail's, and `imap/` and `jmap/` translate it |
+| Aliases and signatures | Gmail and Fastmail: read. IMAP: the person adds addresses (`hub::write_from`) |
 | Filters, vacation | Gmail: with the extra permission |
 
 - **A message has a set of placements.** A placement is a label or a folder, with a role
   (inbox, sent, archive, category and so on) and whether a message can be in only one. So a
-  folder is the poorer case of a label, and IMAP, JMAP and Microsoft Graph fit later.
+  folder is the poorer case of a label, and that is how IMAP fits.
 - The windows ask what is possible, never which provider it is.
-- A second, made-up provider with folders runs all engine tests too. It shows where Gmail
-  leaked into the engine. Nothing else is prepared for others.
+- A made-up provider with folders runs all engine tests too, and so does each real one.
+- An account is known by its key (`account::Kind`): the bare address at Google, `imap:ADDRESS` on an IMAP server, and
+  `fastmail:ADDRESS`. The same address can be at more than one.
+- Olo has the accounts at Google and on IMAP servers. Those at Fastmail are Mailroom's own (`engine/src/ours.rs`): Olo
+  keeps an app password for Fastmail, and that opens no JMAP. The person makes an API token there and types it once.
+  It is in the login keyring under Mailroom's name (`jmap/src/keys.rs`). An account at Fastmail that only Olo has shows
+  on the page with the accounts and nowhere else.
 
 ## 3. The local copy
 
@@ -55,7 +62,7 @@ folder for attached files, so an account that goes takes only its own along.
 | `messages` | Headers, placements, read mark, size, and the words of the first lines |
 | `bodies` | The whole message as it came, compressed. Empty for what isn't here |
 | `words` | The full-text index: people, subject, text, names of files |
-| `labels` | What Gmail says of each |
+| `labels` | What the provider says of each |
 | `threads` | One row per conversation, worked out from its messages, for the list |
 | `changes`, `outbox` | The queues |
 | `meta` | The cursor, and how far back it is complete |
@@ -64,7 +71,7 @@ A second file, `own.db`, holds what is Mailroom's alone and spans accounts: the 
 what you chose for them, times of snoozes and answers you wait for, templates, signatures and
 saved searches. It isn't a copy of anything, so it is backed up once a day beside itself.
 
-What Gmail says and what waits to be sent are stored apart. The window shows the first with the
+What the provider says and what waits to be sent are stored apart. The window shows the first with the
 second laid over it, so a sync can't undo an edit that hasn't been sent.
 
 **The list never waits for the whole copy.** It asks for the rows in view. The first account
@@ -126,7 +133,49 @@ one request of 2 units. With no network or no accounts, no timer runs. A signal 
 organisation can have IMAP off, so it isn't the start.
 
 **An expired cursor.** Gmail then answers 404. Mailroom reads all IDs again beside the copy, and
-asks Gmail about each message that is missing. Only when Gmail says “not found” does it go.
+asks Gmail about each message that is missing. Only when Gmail says “not found” does it go. The same happens
+when a server with JMAP can't say any more what changed.
+
+### Mail over IMAP
+
+Olo has the list of accounts, their passwords and the names of folders in many languages (`olo-mail`), and its code sends by SMTP.
+Mailroom reads those and never writes them. The connection for reading is our own (`imap/`): Olo's drops the answers that
+make a quick sync possible.
+
+**An index of our own.** IMAP knows a mail by folder and number, and both change when it moves. The engine wants a name that
+stays. So beside the copy there is `imap.db`, with for each mail its folder, number, date, size, marks and the headers that join
+conversations.
+
+- A server with `OBJECTID` gives lasting names itself. Elsewhere the name is made from `Message-ID`, date and size. So it is
+  the same again when the server numbers a folder anew or the index is lost, and nothing is fetched twice.
+- A conversation is named after its first message, as `References` gives it. Two answers find each other also when the first
+  mail isn't here.
+- It is built from new to old. The inbox shows after its newest 100, and the rest follows.
+- Each row knows in which round it changed. The cursor is the number of the round, so a program that dies halfway misses
+  nothing.
+- A mail that stands in two folders is two mails to the server. A conversation shows it once, and a change goes to each copy
+  that it applies to: Done takes the one in the inbox and leaves the one in Sent.
+
+**One round:**
+
+1. Ask for the numbers of all folders (`LIST-STATUS`: one question. Without it, one for each folder, less often).
+2. Open only the folders whose numbers changed.
+3. With `CONDSTORE` and `QRESYNC`: only what changed. Without: compare the marks of the newest 1,000, and of the rest
+   every 15 minutes.
+4. A mail that is gone here and new there, with the same name, has moved.
+
+At most three connections for an account. Moving uses `MOVE`, or copy, mark and `UID EXPUNGE`. A server with neither keeps the
+old copy, marked as deleted, and Mailroom doesn't show it. Never a plain `EXPUNGE`: that also takes what another program marked.
+With read-only on, folders are opened with `EXAMINE`, so the server itself changes nothing.
+
+### Mail over JMAP
+
+It fits almost one to one: lasting names, conversations, labels, “what changed since”, search, identities. `jmap/` is written for
+any server and tried with Stalwart. Only for Fastmail is there a way to sign in.
+
+Fastmail has a sign-in for programs by OAuth, and Mailroom's is written (`jmap/src/oauth.rs`). In December 2026 Fastmail
+refused every new program: “too many dynamically registered clients”. So the person makes an API token there. It stays the
+same until it is removed at Fastmail. When one is refused the keyring is asked again, so the service hears of a new one too.
 
 **Errors.** One account never stops another. 403 and 429 for too many requests wait as long as
 Google asks, and otherwise twice as long each time.
@@ -167,6 +216,24 @@ the last program ends, mail that is counting down goes at once, and what goes la
 The first real mail, from the owner to the owner, went on 2026-12-26. Step 4 holds there too:
 a program that never got the answer found the mail. What else it showed is in `HACKING.md`, under
 the stand-in.
+
+**IMAP and Fastmail.** Each provider answers for itself whether a mail went: yes, no, or nobody can tell
+(`provider::Went`). There is one more answer, “handed over”: the server took the mail, and the copy in Sent isn't there yet.
+Nobody can take back or send such a letter again, and only the filing is tried again. A draft has no lasting ID at either
+of them, so it is known by its `Message-ID`.
+
+- **SMTP** remembers nothing. So the index of an IMAP account (`imap.db`, the table `sending`) says how far each sending
+  came, and that is on the disk before the mail is handed over. A mail that was begun and has no answer is never sent
+  again by itself. What the server refused in so many words is known not to have gone.
+- **The copy in Sent.** Olo knows of each server whether it makes one. Where it does, the draft goes. Else the draft
+  itself moves to Sent: it has the hidden addresses, which are taken out only of what SMTP gets.
+- **Fastmail** sends the draft and files it in one request. A second try carries the state from before the first
+  (`ifInState`), so the server itself refuses to do it twice.
+- **What an account can do** (whether its key sends, and the largest mail it takes) stands in its copy after each sync
+  (`hub::able`). The windows read it there and ask nobody.
+- **A whole domain** (`*@example.com`) stands for addresses that nobody lists. `answer::also` makes one of it for one mail,
+  and only when a server wrote on it that it was brought there (`Head::brought`). Else an answer could go from a
+  colleague's address, or leave the colleague out.
 
 The window of a letter stays until the letter has gone, also when it is the last one. If Gmail
 refuses the mail, the letter shows again there, with the reason.
@@ -514,8 +581,9 @@ The pictures in its mail come from a second server that counts who asked. So a t
 nobody did.
 
 As with Datebook, `OLO_GOOGLE_ACCOUNTS`, `OLO_GOOGLE_SECRETS` and `OLO_GOOGLE_API` point the
-sign-in elsewhere. Mailroom refuses to start with one or two of them, and a debug build refuses to
-start without all three.
+sign-in elsewhere, and nine more do so for IMAP and for Fastmail, in Olo's lists and in Mailroom's own
+(`engine/src/account.rs`). Mailroom refuses to start with some of the twelve, and a debug build refuses to start
+without all of them.
 
 ## 17. Tests
 

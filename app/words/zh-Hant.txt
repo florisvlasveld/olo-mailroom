@@ -129,8 +129,8 @@ Forwarded message
 On {}, {} wrote:
 {1} 於 {0} 寫道：
 
-“{}” isn’t on this computer yet, and Gmail can’t be reached.
-「{}」尚未下載到這台電腦，而且無法連線到 Gmail。
+“{}” isn’t on this computer yet, and {} can’t be reached.
+「{}」尚未下載到這台電腦，而且無法連線到 {}。
 
 What the other program wrote is gone there by now.
 其他 App 寫入的內容現在已不在 Gmail 中。
@@ -155,6 +155,9 @@ Mailroom 目前為唯讀。
 
 Gmail’s answer: {}
 Gmail 的回應：{}
+
+The answer of {}: {}
+{} 的回應：{}
 
 Gmail refused it and didn’t say why.
 Gmail 拒絕了，但沒有說明原因。
@@ -531,14 +534,14 @@ Task
 (no subject)
 （無主旨）
 
-Gmail didn’t say why.
-Gmail 沒有說明原因。
+{} didn’t say why.
+{} 沒有說明原因。
 
-Gmail refused this change. Until you choose, your mail shows it as done.
-Gmail 拒絕了此變更。在您做出選擇之前，您的郵件會顯示為已變更。
+{} refused this change. Until you choose, your mail shows it as done.
+{} 拒絕了此變更。在您做出選擇之前，您的郵件會顯示為已變更。
 
-Gmail refused these changes. Until you choose, your mail shows them as done.
-Gmail 拒絕了這些變更。在您做出選擇之前，您的郵件會顯示為已變更。
+{} refused these changes. Until you choose, your mail shows them as done.
+{} 拒絕了這些變更。在您做出選擇之前，您的郵件會顯示為已變更。
 
 Discard Change
 捨棄變更
@@ -546,8 +549,8 @@ Discard Change
 Discard Changes
 捨棄變更
 
-Your mail shows again as Gmail has it
-您的郵件會恢復為 Gmail 中的狀態
+Your mail shows again as {} has it
+您的郵件會恢復為 {} 中的狀態
 
 Refused Changes
 被拒絕的變更
@@ -615,8 +618,8 @@ These keys work while you aren’t typing. They follow Gmail’s own.
 Single Keys
 單一按鍵
 
-A mail client, Gmail first. Neither Google nor the makers of Olo made it.
-優先支援 Gmail 的郵件用戶端。它並非由 Google 或 Olo 的開發者製作。
+A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo.
+支援 Gmail、Fastmail 和 IMAP 的郵件用戶端。它並非由 Google、Fastmail 或 Olo 的開發者製作。
 
 (no title)
 （無標題）
@@ -714,8 +717,8 @@ Nothing on this computer.
 Older mail can’t be searched while you’re offline.
 離線時無法搜尋較早的郵件。
 
-Nothing more at Gmail.
-Gmail 中沒有更多結果。
+Nothing more at {}.
+{} 中沒有更多結果。
 
 Sending “{}”…
 正在傳送「{}」…
@@ -747,11 +750,11 @@ Seen
 complete since {}
 {}起的郵件完整
 
-Older, Found at Gmail
-在 Gmail 中找到的較早郵件
+Older, Found at {}
+在 {} 中找到的較早郵件
 
-Show More from Gmail
-從 Gmail 顯示更多
+Show More from {}
+從 {} 顯示更多
 
 Mark All Done: {}
 全部完成：{}
@@ -786,8 +789,8 @@ other: {n} 天沒有回覆
 Type a word, a name or a label
 輸入字詞、姓名或標籤
 
-Getting your mail from Gmail…
-正在從 Gmail 取得您的郵件…
+Getting your mail from {}…
+正在從 {} 取得您的郵件…
 
 The inbox is empty
 收件匣是空的
@@ -894,11 +897,11 @@ Discard Draft
 a mail without a subject
 無主旨的郵件
 
-The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
-Gmail 中草稿的收件者與此視窗顯示的不同。請檢查收件者，然後重新傳送。
+The draft at {} goes to other people than this window showed. Look at who gets it and send it again.
+{} 中草稿的收件者與此視窗顯示的不同。請檢查收件者，然後重新傳送。
 
-It is larger than the 35 MB that Gmail takes.
-超過了 Gmail 的 35 MB 上限。
+It is larger than the {} that {} takes.
+超過了 {} 的上限（{}）。
 
 Nobody is named to send it to.
 沒有指定收件者。
@@ -909,8 +912,8 @@ One of its files is no longer on this computer.
 Changes are off, so nothing is sent.
 變更已關閉，因此不會傳送任何內容。
 
-Gmail refused it: {}
-Gmail 拒絕了：{}
+{} refused it: {}
+{} 拒絕了：{}
 
 Did this go? {}
 這封寄出去了嗎？{}
@@ -987,8 +990,8 @@ copy to {}
 {n} earlier messages
 other: {n} 封較早的郵件
 
-Getting this message from Gmail…
-正在從 Gmail 取得此郵件…
+Getting this message from {}…
+正在從 {} 取得此郵件…
 
 The draft was sent or thrown away in another program.
 草稿已在其他 App 中傳送或捨棄。
@@ -999,17 +1002,17 @@ Reply to All
 Forward
 轉寄
 
-This isn’t on this computer yet, and Gmail can’t be reached.
-尚未下載到這台電腦，而且無法連線到 Gmail。
+This isn’t on this computer yet, and {} can’t be reached.
+尚未下載到這台電腦，而且無法連線到 {}。
 
-Gmail doesn’t have this any more.
-Gmail 中已沒有它。
+{} doesn’t have this any more.
+{} 中已沒有它。
 
-Gmail doesn’t accept the sign-in. Sign in again in Integrations.
-Gmail 不接受登入。請在「服務整合」中重新登入。
+{} doesn’t accept the sign-in. Sign in again in Integrations.
+{} 不接受登入。請在「服務整合」中重新登入。
 
-Gmail didn’t send this: {}
-未能從 Gmail 取得：{}
+{} didn’t send this: {}
+未能從 {} 取得：{}
 
 Print
 列印
@@ -1359,8 +1362,8 @@ Save Search…
 Open Mail Over the List
 開啟郵件時覆蓋清單
 
-Looking at Gmail too…
-也正在 Gmail 中尋找…
+Looking at {} too…
+也正在 {} 中尋找…
 
 {n} found
 other: 找到 {n} 個
@@ -1401,26 +1404,26 @@ Trying again in a moment.
 Trying again in {n} minutes.
 other: {n} 分鐘後重試。
 
-Gmail can’t be reached. {}
-無法連線到 Gmail。{}
+{} can’t be reached. {}
+無法連線到 {}。{}
 
-Gmail refused the last check.
-Gmail 拒絕了上次檢查。
+{} refused the last check.
+{} 拒絕了上次檢查。
 
-Gmail refused the last check: {}
-Gmail 拒絕了上次檢查：{}
+{} refused the last check: {}
+{} 拒絕了上次檢查：{}
 
-Gmail refused {n} changes.
-other: Gmail 拒絕了 {n} 項變更。
+{} refused {n} changes.
+other: {} 拒絕了 {n} 項變更。
 
-Offline. {n} changes go to Gmail when you’re back.
-other: 離線。恢復連線後會將 {n} 項變更傳送到 Gmail。
+Offline. {n} changes go to {} when you’re back.
+other: 離線。恢復連線後會將 {n} 項變更傳送到 {}。
 
 Offline. {n} mails go out when you’re back.
 other: 離線。恢復連線後會傳送 {n} 封郵件。
 
-Offline. {} and {} go to Gmail when you’re back.
-離線。恢復連線後會將 {} 和 {} 傳送到 Gmail。
+Offline. {} and {} go out when you’re back.
+離線。恢復連線後會傳送 {} 和 {}。
 
 {n} changes
 other: {n} 項變更
@@ -1434,8 +1437,8 @@ Offline.
 Offline. Last checked at {}.
 離線。上次檢查：{}。
 
-This version only reads. Nothing changes at Gmail.
-此版本僅供讀取。Gmail 中不會有任何變更。
+This version only reads. Nothing changes in your accounts.
+此版本僅供讀取。您的帳號中不會有任何變更。
 
 Read-only. Changes are off.
 唯讀。變更已關閉。
@@ -1500,8 +1503,8 @@ Keep complete mail of the last
 Keep Complete Mail Of
 完整郵件保留期限
 
-Older mail stays at Gmail
-較早的郵件保留在 Gmail 中
+Older mail stays at {}
+較早的郵件保留在 {} 中
 
 Keep Files Too
 同時保留附件
@@ -1509,20 +1512,17 @@ Keep Files Too
 Name…
 名稱…
 
-Olo has no Google accounts yet
-Olo 還沒有 Google 帳號
+Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here.
+Mailroom 會顯示「服務整合」中的 Google 和 IMAP 帳號的郵件。請在那裡新增一個帳號。如果是 Google 帳號，請允許存取 Gmail。Fastmail 帳號請在這裡新增。
 
-Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
-Mailroom 會顯示您在「服務整合」中登入的 Google 帳號的郵件。請在那裡登入並允許存取 Gmail。
+Your mail accounts
+您的郵件帳號
 
-Your mail, from the accounts Olo already has
-您的郵件，來自 Olo 已有的帳號
+Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here.
+Gmail 和 IMAP 帳號就是「偏好設定 ▸ 服務整合」中的那些帳號。Mailroom 從不變更該清單。Fastmail 帳號在這裡新增。
 
-You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
-您不需要再次登入。Mailroom 只讀取「偏好設定 ▸ 服務整合」中的清單，從不變更它。
-
-Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
-較早的郵件保留在 Gmail 中。搜尋可以找到它們，連線時即可閱讀。
+Older mail stays with your provider. Search finds it there, and you can read it while you’re online.
+較早的郵件保留在您的郵件服務商處。搜尋可以找到它們，連線時即可閱讀。
 
 Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
 「啟用…」會在瀏覽器中開啟該帳號的 Google 頁面。請在那裡點按「啟用」。如果 Google 要求選擇專案，請選擇 Olo 使用的那個。您回來後，Mailroom 會再檢查一次。
@@ -1542,14 +1542,14 @@ If you use Olo’s Mail too
 Open the Inbox
 開啟收件匣
 
-Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
-Gmail 中不會有任何變更：不標記已讀，不變更標籤，不傳送郵件。您可以在「{}」選單中開啟或關閉唯讀。
+Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+您的帳號中不會有任何變更：不標記已讀，不變更標籤，不傳送郵件。您可以在「{}」選單中開啟或關閉唯讀。
 
-Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
-之後 Mailroom 可以變更 {} 在 Gmail 中的郵件：已讀標記、標籤，以及您傳送的郵件。
+Mailroom may then change the mail of {}: read marks, labels, and what you send.
+之後 Mailroom 可以變更 {} 的郵件：已讀標記、標籤，以及您傳送的郵件。
 
-Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
-之後 Mailroom 可以變更您在 Gmail 中的郵件：已讀標記、標籤，以及您傳送的郵件。
+Mailroom may then change the mail in your accounts: read marks, labels, and what you send.
+之後 Mailroom 可以變更您帳號中的郵件：已讀標記、標籤，以及您傳送的郵件。
 
 Turn Off Read-only
 關閉唯讀
@@ -1806,8 +1806,8 @@ Take Theirs
 Its moment has passed while this computer was off. Send it now, or choose another moment.
 這台電腦關機期間已錯過傳送時間。請立即傳送，或選擇其他時間。
 
-Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
-Gmail 沒有回應，因此無法確定此郵件是否已送出。重新傳送之前，請先查看「已傳送」。
+{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+{} 沒有回應，因此無法確定此郵件是否已送出。重新傳送之前，請先查看「已傳送」。
 
 Saved {}
 儲存於 {}
@@ -1917,8 +1917,8 @@ Change Link…
 Paste Without Look
 貼上為純文字
 
-With its files this mail is {}, and Gmail takes 35 MB.
-連同附件，此郵件大小為 {}，而 Gmail 的上限是 35 MB。
+With its files this mail is {}, and {} takes {}.
+連同附件，此郵件大小為 {}，而 {} 的上限是 {}。
 
 Full
 寬
@@ -2135,3 +2135,108 @@ the disk is full
 
 it couldn’t write to {}
 無法寫入 {}
+
+Goes to {} because a program sent it.
+歸入「{}」，因為這是程式傳送的。
+
+API token
+API 權杖
+
+API Token for Fastmail
+Fastmail 的 API 權杖
+
+Add Fastmail Account
+新增 Fastmail 帳號
+
+Add Fastmail Account…
+新增 Fastmail 帳號…
+
+This token is for {}. Mailroom needs one for {}.
+此權杖屬於 {}。Mailroom 需要 {} 的權杖。
+
+Fastmail doesn’t know this token. Copy it whole, or make a new one.
+Fastmail 不認得此權杖。請完整拷貝，或建立新的權杖。
+
+This token opens no mail. Make a new one, and tick “Email”.
+此權杖無法開啟郵件。請建立新的權杖，並勾選「Email」。
+
+Fastmail can’t be reached now.
+目前無法連線到 Fastmail。
+
+For the mail of {}, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+若要顯示 {} 的郵件，Mailroom 需要一個 API 權杖。只需在 Fastmail 的設定中建立一次。
+
+For your mail, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+若要顯示您的郵件，Mailroom 需要一個 API 權杖。只需在 Fastmail 的設定中建立一次。
+
+Open Fastmail’s Settings
+開啟 Fastmail 的設定
+
+Mailroom asks Fastmail whose token this is…
+Mailroom 正在向 Fastmail 查詢此權杖屬於誰…
+
+Mailroom keeps it in your keyring, and sends it to nobody but Fastmail.
+Mailroom 將它儲存在您的鑰匙圈中，並且只傳送給 Fastmail。
+
+Click “New API token” there. Choose “JMAP” as its type. Tick “Email”, and “Email submission” to send mail too. Then copy the token, and paste it here.
+在那裡按一下「New API token」。類型選擇「JMAP」。勾選「Email」，如需傳送郵件，也要勾選「Email submission」。然後拷貝權杖，貼到這裡。
+
+The copy of its mail goes from this computer, and so does its token. At Fastmail nothing changes: your mail stays there, and the token works until you remove it in Fastmail’s settings.
+郵件副本和權杖會從這台電腦上移除。Fastmail 上不會有任何變化：您的郵件仍在那裡，權杖在您從 Fastmail 的設定中移除之前一直有效。
+
+New Token…
+新權杖…
+
+Add Token…
+新增權杖…
+
+New API Token…
+新 API 權杖…
+
+Fastmail doesn’t accept the API token any more.
+Fastmail 不再接受此 API 權杖。
+
+the API token opens no mail.
+此 API 權杖無法開啟郵件。
+
+Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.
+Fastmail 不再接受此 API 權杖。您可以在「郵件 ▸ 帳號…」中提供另一個。
+
+With an API token of Fastmail, its mail comes here too.
+有了 Fastmail 的 API 權杖，此帳號的郵件也會來到這裡。
+
+There are no mail accounts yet
+還沒有郵件帳號
+
+{n} changes haven’t gone to Fastmail yet. They will be lost.
+other: {n} 項變更尚未傳送到 Fastmail。這些變更將會遺失。
+
+Addresses to Write From
+寄件者地址
+
+Addresses to Write From…
+寄件者地址…
+
+One address on each line, with the name that people see before it.
+每行一個地址，前面寫上別人看到的名稱。
+
+The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.
+{} 的權杖無法傳送郵件。請在 Fastmail 的設定中建立一個也包含「Email submission」的權杖，然後在「郵件」選單的「帳號…」中加入。
+
+You can’t send with it. For that, make a token that has “Email submission” too, and add it under Accounts… in the menu Mail.
+此權杖無法傳送郵件。如需傳送，請建立一個也包含「Email submission」的權杖，然後在「郵件」選單的「帳號…」中加入。
+
+Your Name <you@example.org>
+您的姓名 <you@example.org>
+
+The account is here now. With this token you can read and sort its mail.
+帳號已加入。使用此權杖可以閱讀和整理其中的郵件。
+
+Your mail server decides which of these it sends for you.
+可以從其中哪些地址傳送，由您的郵件伺服器決定。
+
+Mail Can’t Be Sent
+無法傳送郵件
+
+The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
+{} 的權杖僅可用於閱讀和整理。請在 Fastmail 的設定中建立一個也包含「Email submission」的權杖。

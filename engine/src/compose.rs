@@ -275,6 +275,22 @@ pub fn message(o: &Outgoing) -> Vec<u8> {
     out
 }
 
+/// A mail with this header gone, and `new` before all others.
+pub fn without(raw: &[u8], header: &str, new: &str) -> Vec<u8> {
+    let end = raw.windows(4).position(|w| w == b"\r\n\r\n").map_or(raw.len(), |e| e + 2);
+    let (mut out, mut drop) = (new.as_bytes().to_vec(), false);
+    for l in raw[..end].split_inclusive(|b| *b == b'\n') {
+        if !l.starts_with(b" ") && !l.starts_with(b"\t") {
+            drop = l.len() > header.len() && l[header.len()] == b':' && l[..header.len()].eq_ignore_ascii_case(header.as_bytes());
+        }
+        if !drop {
+            out.extend_from_slice(l);
+        }
+    }
+    out.extend_from_slice(&raw[end..]);
+    out
+}
+
 /// Everyone the finished mail goes to, as its own headers have it.
 pub fn recipients(raw: &[u8]) -> std::collections::BTreeSet<String> {
     let h = crate::mail::Head::read(raw);

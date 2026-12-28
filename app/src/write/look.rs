@@ -18,6 +18,7 @@ use super::{Event, FONTS, Write, sign, text};
 use crate::{
     begin::Drawn,
     filled,
+    hub::hub,
     marks::{self, Mark},
     outbox, people,
     rich::{self, Doc, doc},
@@ -57,6 +58,8 @@ const NAMES: f32 = 72.0;
 const GAP: f32 = 6.0;
 /// The room above the signature and below what is under the text.
 const UNDER: f32 = 6.0;
+/// A signature in one line, where there is no room for it.
+const SIGN_LINE: f32 = 22.0;
 
 thread_local! {
     /// The signature that was read last. Several letters show the same one.
@@ -806,6 +809,29 @@ impl Write {
             .into_element()
     }
 
+    /// The signature where it has no room: its first words, so that nobody
+    /// has to wonder whether it goes along.
+    fn sign_words(&self) -> Element {
+        let said = self.letter.as_ref().map(|l| l.draft.sign.text.split_whitespace().collect::<Vec<_>>().join(" ")).unwrap_or_default();
+        let node = SharedString::from(said.clone());
+        let known = canvas(move |g, b| {
+            agent::record(g, agent::Node { role: "Label", name: Some(w("Signature")), value: Some(node.clone()), bounds: b, enabled: true, ..Default::default() });
+        });
+        div()
+            .relative()
+            .flex_1()
+            .min_w_0()
+            .h(px(SIGN_LINE))
+            .flex()
+            .flex_row()
+            .items_center()
+            .gap(px(GAP))
+            .child(known.absolute().inset_0())
+            .child(quiet(w("Signature")))
+            .child(div().flex_1().min_w_0().child(StringView::new(said).color(style::c(theme::palette().document_text)).cut(true)))
+            .into_element()
+    }
+
     /// The original: a small sign with a menu, and its words when they are
     /// asked for.
     fn quote_high(&self) -> f32 {
@@ -818,10 +844,15 @@ impl Write {
         }
     }
 
-    fn quote_view(&self, cx: &Cx<Self>) -> Element {
+    /// `sign`: the words of the signature stand before it.
+    fn quote_view(&self, sign: Option<Element>, cx: &Cx<Self>) -> Element {
         let row = div().relative().w_full().flex_shrink_0().px(px(INSET.0)).pt(px(8.0));
+        let line = |e: Element| match sign {
+            Some(s) => div().w_full().h(px(SIGN_LINE)).flex().flex_row().items_center().gap(px(m::SPACING)).child(s).child(e).into_element(),
+            None => e,
+        };
         if self.letter.as_ref().is_none_or(|l| l.draft.quote.html.is_empty()) {
-            return row.h(px(34.0)).child(div().ml(px(-4.0)).child(quiet_button("quote-back", w("Quote the Original"), does(cx, "quote-back")))).into_element();
+            return row.h(px(34.0)).child(line(div().ml(px(-4.0)).child(quiet_button("quote-back", w("Quote the Original"), does(cx, "quote-back"))).into_element())).into_element();
         }
         let pill = control("quote", 28.0, 16.0, |g, b, s: ControlState| {
             let p = theme::palette();
@@ -849,7 +880,7 @@ impl Write {
             let all = div().w_full().flex().flex_col().gap(px(6.0)).child(text(own)).children(quoted);
             div().mt(px(8.0)).w_full().h(px(118.0)).child(ScrollView::new(&self.quote_scroll).border(false).auto_hide(true).child(all))
         });
-        row.h(px(self.quote_high())).child(pill).children(words).into_element()
+        row.h(px(self.quote_high())).child(line(pill.into_element())).children(words).into_element()
     }
 
     /// The files that go along. (A picture in the text isn't one.)
@@ -909,9 +940,9 @@ impl Write {
         }
         match l.state {
             State::Elsewhere => Some((w("Another program changed this draft.").into(), vec![(w("Take Theirs"), "take-theirs"), (w("Keep Mine"), "keep-mine")])),
-            State::Refused => Some((outbox::refused(&l.why), Vec::new())),
+            State::Refused => Some((outbox::refused(&l.why, &l.account), Vec::new())),
             State::Late => Some((w("Its moment has passed while this computer was off. Send it now, or choose another moment.").into(), Vec::new())),
-            State::Unsure => Some((w("Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.").into(), Vec::new())),
+            State::Unsure => Some((say!("{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.", hub().book().at(Some(&l.account))), Vec::new())),
             _ => self.heavy().map(|said| (said, Vec::new())),
         }
     }
@@ -1134,12 +1165,17 @@ impl Write {
         let (files, files_high) = self.files(room, cx);
         let files = files.filter(|_| left - files_high >= LEAST);
         left -= if files.is_some() { files_high } else { 0.0 };
-        let quote_high = self.quote_high();
-        let quote = quote_high > 0.0 && left - quote_high - UNDER >= LEAST;
-        left -= if quote { quote_high + UNDER } else { UNDER };
-        let sign_high = self.sign_high(across, cx);
-        let sign = sign_high > 0.0 && left - sign_high >= LEAST;
-        left -= if sign { sign_high } else { 0.0 };
+        let (quote_high, sign_high) = (self.quote_high(), self.sign_high(across, cx));
+        let holds = |left: f32, high: f32| left - UNDER - high >= LEAST;
+        let below = |left: f32| if quote_high > 0.0 && holds(left, quote_high) { quote_high } else { 0.0 };
+        let sign = sign_high > 0.0 && holds(left, below(left) + sign_high);
+        let short = sign_high > 0.0 && !sign;
+        // (The two stand on one line when they can.)
+        let one = short && !self.quote_shown && below(left) > 0.0;
+        let own = short && !one && holds(left, SIGN_LINE);
+        left -= if own { SIGN_LINE } else { 0.0 };
+        let quote = below(left) > 0.0;
+        left -= UNDER + below(left) + if sign { sign_high } else { 0.0 };
         let natural = self.text_high(room);
         let least = if self.card { USUAL - if sign { 24.0 } else { 0.0 } } else { 0.0 };
         let text_high = natural.max(least).min(left).max(LEAST.min(left)).max(0.0);
@@ -1147,8 +1183,8 @@ impl Write {
         self.beside = None;
         let beside = if fits && !tools { self.tools_beside((head_high, text_high), (room, high), cx) } else { None };
         let text = self.text_view(natural, text_high, cx);
-        let sign = sign.then(|| self.sign_view(across, sign_high, cx));
-        let quote = quote.then(|| self.quote_view(cx));
+        let sign = if sign { Some(self.sign_view(across, sign_high, cx)) } else { own.then(|| div().w_full().flex_shrink_0().px(px(INSET.0)).flex().child(self.sign_words()).into_element()) };
+        let quote = quote.then(|| self.quote_view(one.then(|| self.sign_words()), cx));
         let below = cx.listener(|v: &mut Write, _: &MouseDownEvent, cx| {
             let end = v.doc.text().len();
             v.editor.select(v.doc.text(), end..end);

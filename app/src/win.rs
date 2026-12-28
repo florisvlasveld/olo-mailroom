@@ -10,7 +10,9 @@ use std::{
 
 use jiff::Zoned;
 use mailroom_engine::{
-    Provider, Store, clock, datebook,
+    Provider, Store,
+    account::Kind,
+    clock, datebook,
     list::Row,
     model::{Address, Group, Role, flag},
     own::{self, Choice, Hold},
@@ -33,7 +35,7 @@ use crate::{
     acts::{self, Act, On},
     apps,
     at::{At, Mailbox},
-    filters, finder, forms,
+    fastmail, filters, finder, forms,
     hub::{Book, Ear, Told, away, hub},
     keys,
     lay::{self, Ask, Away, Id, Laid, Line, Looking, Under},
@@ -841,12 +843,12 @@ impl Main {
             }
             let from: Vec<(Arc<str>, Option<String>)> = match more {
                 Some(next) => next.into_iter().map(|(a, n)| (a, Some(n))).collect(),
-                None => v.book.accounts.iter().filter(|a| a.allowed).map(|a| (Arc::from(a.address.as_str()), None)).collect(),
+                None => v.book.accounts.iter().filter(|a| a.allowed).map(|a| (Arc::from(a.key.as_str()), None)).collect(),
             };
             v.away.next.clear();
             for (account, page) in from {
-                let (messenger, q, name) = (cx.messenger(), q.clone(), account.clone());
-                away(&account, move |s, api| sync::search_beyond(s, api, &q, page.as_deref()), move |found| _ = messenger.send(Msg::Found(run, name, found.map_err(|e| reader::why_not(&e)))));
+                let (messenger, q, name, of) = (cx.messenger(), q.clone(), account.clone(), account.clone());
+                away(&account, move |s, api| sync::search_beyond(s, api, &q, page.as_deref()), move |found| _ = messenger.send(Msg::Found(run, name, found.map_err(|e| reader::why_not(&e, &of)))));
             }
         });
     }
@@ -1062,8 +1064,7 @@ impl Main {
                 let places = self.at.places(&self.book);
                 // (That a mail couldn't go is only in the outbox.)
                 let errands = was.errands != self.book.errands;
-                if !was.loaded || errands || was.accounts.len() != self.book.accounts.len() || was.choices != self.book.choices || places.iter().any(|(n, _)| changed(&self.book.accounts[*n].address))
-                {
+                if !was.loaded || errands || was.accounts.len() != self.book.accounts.len() || was.choices != self.book.choices || places.iter().any(|(n, _)| changed(&self.book.accounts[*n].key)) {
                     self.lay(cx);
                 }
                 if self.reader.id.as_ref().is_some_and(|i| changed(&i.account)) || errands || was.choices != self.book.choices {
@@ -1107,7 +1108,7 @@ impl Main {
             Msg::Show(at, Some(Id { account: account.into(), thread }))
         }
         let (what, messenger) = (what.to_owned(), cx.messenger());
-        let accounts: Vec<String> = self.book.accounts.iter().map(|a| a.address.clone()).collect();
+        let accounts: Vec<String> = self.book.accounts.iter().map(|a| a.key.clone()).collect();
         hub().job(move |desk| {
             for a in &accounts {
                 let Some(s) = desk.store(a) else { continue };
@@ -1169,8 +1170,8 @@ impl Main {
             None => None,
         };
         let said = match name {
-            Some(n) => say!("Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.", n),
-            None => w("Mailroom may then change your mail at Gmail: read marks, labels, and what you send.").into(),
+            Some(n) => say!("Mailroom may then change the mail of {}: read marks, labels, and what you send.", n),
+            None => w("Mailroom may then change the mail in your accounts: read marks, labels, and what you send.").into(),
         };
         olo_kit::widgets::open_alert(cx, &w("Turn Off Read-only"), "info", &said, &[&w("Cancel"), &w("Turn Off")], move |n, _| {
             if *n == Some(1) {
@@ -1189,7 +1190,7 @@ impl Main {
 
     pub fn act_on(&mut self, act: Act, on: Vec<On>, then: Option<bool>, cx: &mut Cx<Self>) -> bool {
         // (Of several, those of an account that is read-only stay.)
-        let on: Vec<On> = on.into_iter().filter(|o| self.book.may(&o.id.account)).collect();
+        let on: Vec<On> = on.into_iter().filter(|o| acts::takes(&act, o, &self.book)).collect();
         if on.is_empty() {
             return false;
         }
@@ -1426,6 +1427,9 @@ impl Main {
                 | "sync"
                 | "accounts"
                 | "integrations"
+                | "add-fastmail"
+                | "fastmail-token"
+                | "remove-account"
                 | "turn-on"
                 | "welcomed"
                 | "read-only"
@@ -1436,6 +1440,7 @@ impl Main {
                 | "months"
                 | "files"
                 | "name-account"
+                | "write-from"
                 | "background"
                 | "mail-links"
                 | "update"
@@ -1833,18 +1838,43 @@ impl Main {
                 forms::name_account(rest.to_owned(), self.book.account(rest).map(|a| a.set.clone()).unwrap_or_default());
                 true
             }
+            "write-from" => {
+                if self.book.account(rest).is_none_or(|a| !a.is_imap()) {
+                    return false;
+                }
+                let (key, doer) = (rest.to_owned(), cx.doer());
+                hub().job(move |desk| {
+                    let all = desk.store(&key).and_then(|s| s.aliases().ok()).unwrap_or_default();
+                    doer.run(move |_: &mut Main, _| forms::write_from(key, all.into_iter().map(|a| a.who).collect()));
+                });
+                true
+            }
+            "add-fastmail" => {
+                fastmail::add(None);
+                true
+            }
+            "fastmail-token" | "remove-account" => {
+                let Some(a) = self.book.account(rest).filter(|a| a.is_fastmail()).cloned() else { return false };
+                if name == "fastmail-token" {
+                    fastmail::add(Some(a.email.clone()))
+                } else {
+                    fastmail::remove(&a, cx)
+                }
+                true
+            }
             "integrations" => {
                 olo_kit::app_menu::open_settings("integrations");
                 true
             }
             "turn-on" => {
-                let a = self.book.accounts.iter().find(|a| if rest.is_empty() { a.state.why == sync::Why::Off } else { a.address == rest });
+                let a = self.book.accounts.iter().find(|a| if rest.is_empty() { a.state.why == sync::Why::Off } else { a.key == rest });
                 if let Some(a) = a {
-                    crate::apps::open_page(&mailroom_gmail::enable_page(&a.address, &a.state.words));
+                    // (Only Google has such a page.)
+                    crate::apps::open_page(&mailroom_gmail::enable_page(&a.key, &a.state.words));
                 }
                 a.is_some()
             }
-            "read-only" if !mailroom_gmail::stays_read_only() => {
+            "read-only" if !mailroom_engine::guard::stays_read_only() => {
                 let (word, one) = rest.split_once(':').map_or((rest, None), |(w, a)| (w, Some(a)));
                 let on = match word {
                     "ask" => return self.ask_for_changes(one.map(str::to_owned), cx),
@@ -1929,7 +1959,7 @@ impl Main {
         if b.several() {
             notes = notes.separator();
             for a in b.ready() {
-                notes = notes.item(a.name.clone(), format!("notify-account:{}", a.address)).checked(!s.quiet_accounts.contains(&a.address)).enabled(s.notify);
+                notes = notes.item(a.name.clone(), format!("notify-account:{}", a.key)).checked(!s.quiet_accounts.contains(&a.key)).enabled(s.notify);
             }
         }
         let links = Menu::new(w("Email Links"))
@@ -1959,10 +1989,10 @@ impl Main {
             .item(w("Accounts…"), "accounts")
             .english("Accounts…")
             .checked(self.accounts)
-            .submenu(notes)
-            .item(w("Filters…"), "filters")
-            .english("Filters…")
-            .enabled(b.ready().next().is_some())
+            .submenu(notes);
+        // (Only Gmail has them.)
+        let file = if b.any_google() { file.item(w("Filters…"), "filters").english("Filters…").enabled(filters::has(b).next().is_some()) } else { file };
+        let file = file
             .submenu(new_menu(b))
             .item(w("Check with No Window Open"), "background")
             .english("Check with No Window Open")
@@ -1971,7 +2001,7 @@ impl Main {
             .item(w("Read-only"), "read-only")
             .english("Read-only")
             .checked(b.read_only)
-            .enabled(!mailroom_gmail::stays_read_only())
+            .enabled(!mailroom_engine::guard::stays_read_only())
             .separator()
             .item(w("Close Window"), "close")
             .english("Close Window")
@@ -2194,7 +2224,16 @@ impl Main {
         let shows = one && self.reader.id.as_ref() == on.first().map(|o| &o.id);
         let menu = reader::answer_items(self, Menu::new(w("Message")), may && one, cx);
         let muted = self.reader.conv.as_ref().is_some_and(|c| shows && c.muted);
-        menu_of(menu, &on, &self.at, About { one: self.one(), muted, priority, chosen: chosen.as_ref(), keys: self.settings.single() }, may && some, some, one, self.in_inbox())
+        menu_of(
+            menu,
+            &on,
+            &self.at,
+            About { one: self.one(), muted, priority, chosen: chosen.as_ref(), keys: self.settings.single(), gmail: self.book.any_google() },
+            may && some,
+            some,
+            one,
+            self.in_inbox(),
+        )
     }
 
     /// What a right click and “…” have of it.
@@ -2361,9 +2400,9 @@ fn new_menu(b: &Book) -> Menu {
     if b.several() {
         menu = menu.separator();
         for a in b.ready() {
-            let own = b.choices.holds.get(&a.address).copied();
-            let of = names(Menu::new(a.name.clone()), own, &a.address);
-            menu = menu.submenu(of.separator().item(w("As for All Accounts"), format!("hold-new:usual:{}", a.address)).english("As for All Accounts").checked(own.is_none()));
+            let own = b.choices.holds.get(&a.key).copied();
+            let of = names(Menu::new(a.name.clone()), own, &a.key);
+            menu = menu.submenu(of.separator().item(w("As for All Accounts"), format!("hold-new:usual:{}", a.key)).english("As for All Accounts").checked(own.is_none()));
         }
     }
     menu
@@ -2384,7 +2423,7 @@ fn hold_new(b: &Book, rest: &str) -> bool {
         return true;
     }
     let Some(a) = b.account(account) else { return false };
-    let (address, set) = (a.address.clone(), own::Settings { hold: to, ..a.set.clone() });
+    let (address, set) = (a.key.clone(), own::Settings { hold: to, ..a.set.clone() });
     hub().choose(move |own| own.set_account(&address, &set));
     true
 }
@@ -2398,17 +2437,22 @@ pub struct About<'a> {
     pub chosen: Option<&'a Choice>,
     /// The single keys, when they do something.
     pub keys: Option<Keys>,
+    /// There is an account at Google. What only Gmail has isn't there for who
+    /// has none.
+    pub gmail: bool,
 }
 
 /// What can be done to these conversations, as a menu: all of it, for the
 /// menu bar and ⌘K. (`short` is what a right click has.)
 #[allow(clippy::too_many_arguments)]
 pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bool, one: bool, inbox: bool) -> Menu {
-    let About { one: which, muted, priority, chosen, keys } = about;
+    let About { one: which, muted, priority, chosen, keys, gmail } = about;
     let key = |command: &str| keys.map(|k| k.shown(command)).unwrap_or_default();
     let starred = acts::all(on, flag::STARRED);
     let unread = acts::any_unread(on);
     let gone = matches!(at, At::Mailbox(Mailbox::Trash | Mailbox::Spam, _));
+    // (A draft by itself can only be thrown away.)
+    let (any, may) = (may, may && !acts::unsent(on));
     let mut menu = menu.item(w("Open in Its Own Window"), "open-window").english("Open in Its Own Window").key("o").enabled(one).separator();
     menu = if gone {
         menu.item(w("Move to Inbox"), "to-inbox").english("Move to Inbox").keys(key("done")).enabled(may)
@@ -2454,7 +2498,7 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
         .item(w("Delete"), "trash")
         .english("Delete")
         .key("backspace")
-        .enabled(may && !matches!(at, At::Mailbox(Mailbox::Trash, _)))
+        .enabled(any && !matches!(at, At::Mailbox(Mailbox::Trash, _)))
         .separator()
         .item(w("Make a Task…"), "task")
         .english("Make a Task…")
@@ -2469,6 +2513,7 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
         .english("Sender…")
         .keys(key("sender"))
         .enabled(one && which.as_ref().is_some_and(|o| o.who.is_some()));
+    let google = which.as_ref().is_some_and(|o| Kind::of(&o.id.account) == Kind::Google);
     if on.iter().all(|o| o.is(flag::NEW)) && some {
         menu = menu.item(w("Accept This Sender"), "accept").english("Accept This Sender");
     }
@@ -2478,13 +2523,15 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
     } else {
         menu.item(w("Block This Sender"), "block").english("Block This Sender").enabled(may)
     };
-    menu = menu
-        .item(w("Block in Gmail Too"), "block-there")
-        .english("Block in Gmail Too")
-        .enabled(may && one)
-        .item(w("Filter Mail Like This…"), "filter")
-        .english("Filter Mail Like This…")
-        .enabled(may && one && which.as_ref().is_some_and(|o| o.who.is_some()));
+    if gmail {
+        menu = menu
+            .item(w("Block in Gmail Too"), "block-there")
+            .english("Block in Gmail Too")
+            .enabled(may && one && google)
+            .item(w("Filter Mail Like This…"), "filter")
+            .english("Filter Mail Like This…")
+            .enabled(may && one && google && which.as_ref().is_some_and(|o| o.who.is_some()));
+    }
     let mut group = Menu::new(w("This Sender Goes To"));
     let now = chosen.map(|c| if c.priority { Some(Group::Priority) } else { c.group });
     for g in Group::ALL {
@@ -2501,7 +2548,8 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
     };
     let pictures = three("Pictures of This Sender", "pictures-sender", |c| c.pictures, ["Always Show", "Never Show", "As in View"]);
     let notes = three("Notify of This Sender", "notify-sender", |c| c.notify, ["Always", "Never", "As for Its Group"]);
-    menu.item(if priority { w("Remove Priority from This Mail") } else { w("Give This Mail Priority") }, if priority { "priority-mail:no" } else { "priority-mail" })
+    menu = menu
+        .item(if priority { w("Remove Priority from This Mail") } else { w("Give This Mail Priority") }, if priority { "priority-mail:no" } else { "priority-mail" })
         .english("Give This Mail Priority")
         .keys(key("toggle-priority"))
         .enabled(some)
@@ -2511,14 +2559,17 @@ pub fn menu_of(menu: Menu, on: &[On], at: &At, about: About, may: bool, some: bo
         .enabled(some)
         .submenu(notes)
         .enabled(some)
-        .separator()
-        .item(w("Open in Gmail"), "gmail")
-        .english("Open in Gmail")
-        .enabled(one)
-        .item(w("Copy Link to This Mail"), "copy-link")
-        .english("Copy Link to This Mail")
-        .enabled(one)
-        .item(w("Show Source"), "source")
+        .separator();
+    if gmail {
+        menu = menu
+            .item(w("Open in Gmail"), "gmail")
+            .english("Open in Gmail")
+            .enabled(one && google)
+            .item(w("Copy Link to This Mail"), "copy-link")
+            .english("Copy Link to This Mail")
+            .enabled(one && google);
+    }
+    menu.item(w("Show Source"), "source")
         .english("Show Source")
         .enabled(one)
         .item(w("Save as File…"), "save-mail")
@@ -2701,7 +2752,7 @@ impl Shows for Main {
     }
 
     fn may_some(&self) -> bool {
-        acts::may(&self.on(), &self.book)
+        acts::may_sort(&self.on(), &self.book)
     }
 
     fn went(&mut self, done: bool, cx: &mut Cx<Self>) {
@@ -2895,8 +2946,8 @@ mod tests {
     fn a_right_click_leaves_out_only_what_the_senders_card_has() {
         let blocked = Choice { pass: Some(false), ..Choice::default() };
         for at in [At::default(), At::Mailbox(Mailbox::Starred, None), At::Mailbox(Mailbox::Trash, None), At::Mailbox(Mailbox::Spam, None)] {
-            for (priority, chosen) in [(false, None), (true, Some(&blocked))] {
-                let about = About { one: None, muted: false, priority, chosen, keys: Some(Keys::Gmail) };
+            for (priority, chosen, gmail) in [(false, None, true), (true, Some(&blocked), true), (false, None, false)] {
+                let about = About { one: None, muted: false, priority, chosen, keys: Some(Keys::Gmail), gmail };
                 let answers = Menu::new("Message").item("Send", "send").separator().item("Reply", "reply").item("Reply to All", "reply:all").item("Forward", "reply:forward").separator();
                 let whole = menu_of(answers, &[], &at, about, true, true, true, true);
                 let (mut all, mut short) = (commands(&whole), commands(&short(whole)));

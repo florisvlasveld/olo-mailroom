@@ -130,8 +130,8 @@ Forwarded message
 On {}, {} wrote:
 {} बजे {} ने लिखा:
 
-“{}” isn’t on this computer yet, and Gmail can’t be reached.
-“{}” अभी इस कंप्यूटर पर नहीं है और Gmail से संपर्क नहीं हो रहा।
+“{}” isn’t on this computer yet, and {} can’t be reached.
+“{}” अभी इस कंप्यूटर पर नहीं है और {} से संपर्क नहीं हो रहा।
 
 What the other program wrote is gone there by now.
 दूसरे प्रोग्राम ने जो लिखा था, वह अब वहाँ नहीं है।
@@ -156,6 +156,9 @@ Mailroom अभी केवल पढ़ने के लिए है।
 
 Gmail’s answer: {}
 Gmail का जवाब: {}
+
+The answer of {}: {}
+{} का जवाब: {}
 
 Gmail refused it and didn’t say why.
 Gmail ने इसे अस्वीकार किया और कारण नहीं बताया।
@@ -534,14 +537,14 @@ Task
 (no subject)
 (बिना विषय)
 
-Gmail didn’t say why.
-Gmail ने कारण नहीं बताया।
+{} didn’t say why.
+{} ने कारण नहीं बताया।
 
-Gmail refused this change. Until you choose, your mail shows it as done.
-Gmail ने यह बदलाव अस्वीकार किया। जब तक आप कुछ न चुनें, आपके मेल में यह हुआ दिखेगा।
+{} refused this change. Until you choose, your mail shows it as done.
+{} ने यह बदलाव अस्वीकार किया। जब तक आप कुछ न चुनें, आपके मेल में यह हुआ दिखेगा।
 
-Gmail refused these changes. Until you choose, your mail shows them as done.
-Gmail ने ये बदलाव अस्वीकार किए। जब तक आप कुछ न चुनें, आपके मेल में ये हुए दिखेंगे।
+{} refused these changes. Until you choose, your mail shows them as done.
+{} ने ये बदलाव अस्वीकार किए। जब तक आप कुछ न चुनें, आपके मेल में ये हुए दिखेंगे।
 
 Discard Change
 बदलाव त्यागें
@@ -549,8 +552,8 @@ Discard Change
 Discard Changes
 बदलाव त्यागें
 
-Your mail shows again as Gmail has it
-आपके मेल फिर वैसे ही दिख रहे हैं जैसे Gmail में हैं
+Your mail shows again as {} has it
+आपके मेल फिर वैसे ही दिख रहे हैं जैसे {} में हैं
 
 Refused Changes
 अस्वीकार किए गए बदलाव
@@ -618,8 +621,8 @@ These keys work while you aren’t typing. They follow Gmail’s own.
 Single Keys
 अकेली कुंजियाँ
 
-A mail client, Gmail first. Neither Google nor the makers of Olo made it.
-एक मेल ऐप, सबसे पहले Gmail के लिए। इसे न Google ने बनाया है, न Olo बनाने वालों ने।
+A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo.
+Gmail, Fastmail और IMAP के लिए एक मेल ऐप। इसे न Google ने बनाया है, न Fastmail ने, न Olo बनाने वालों ने।
 
 (no title)
 (बिना शीर्षक)
@@ -719,8 +722,8 @@ Nothing on this computer.
 Older mail can’t be searched while you’re offline.
 ऑफ़लाइन होने पर पुराने मेल में खोज नहीं हो सकती।
 
-Nothing more at Gmail.
-Gmail पर और कुछ नहीं है।
+Nothing more at {}.
+{} पर और कुछ नहीं है।
 
 Sending “{}”…
 “{}” भेजा जा रहा है…
@@ -754,11 +757,11 @@ Seen
 complete since {}
 {} से पूरे मेल
 
-Older, Found at Gmail
-पुराने, Gmail पर मिले
+Older, Found at {}
+पुराने, {} पर मिले
 
-Show More from Gmail
-Gmail से और दिखाएँ
+Show More from {}
+{} से और दिखाएँ
 
 Mark All Done: {}
 सभी को “हो गया” करें: {}
@@ -795,8 +798,8 @@ other: {n} दिनों से जवाब नहीं
 Type a word, a name or a label
 कोई शब्द, नाम या लेबल लिखें
 
-Getting your mail from Gmail…
-Gmail से आपके मेल लाए जा रहे हैं…
+Getting your mail from {}…
+{} से आपके मेल लाए जा रहे हैं…
 
 The inbox is empty
 इनबॉक्स खाली है
@@ -904,11 +907,11 @@ Discard Draft
 a mail without a subject
 बिना विषय का मेल
 
-The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
-Gmail पर यह ड्राफ़्ट उन लोगों को जा रहा है जो इस विंडो में नहीं दिखे थे। प्राप्तकर्ता देख लें और इसे फिर भेजें।
+The draft at {} goes to other people than this window showed. Look at who gets it and send it again.
+{} पर यह ड्राफ़्ट उन लोगों को जा रहा है जो इस विंडो में नहीं दिखे थे। प्राप्तकर्ता देख लें और इसे फिर भेजें।
 
-It is larger than the 35 MB that Gmail takes.
-यह 35 MB से बड़ा है, जो Gmail की सीमा है।
+It is larger than the {} that {} takes.
+यह {} से बड़ा है, जो {} की सीमा है।
 
 Nobody is named to send it to.
 यह नहीं बताया गया कि किसे भेजना है।
@@ -919,8 +922,8 @@ One of its files is no longer on this computer.
 Changes are off, so nothing is sent.
 बदलाव बंद हैं, इसलिए कुछ नहीं भेजा जाता।
 
-Gmail refused it: {}
-Gmail ने इसे अस्वीकार किया: {}
+{} refused it: {}
+{} ने इसे अस्वीकार किया: {}
 
 Did this go? {}
 क्या यह चला गया? {}
@@ -999,8 +1002,8 @@ copy to {}
 one: {n} पुराना संदेश
 other: {n} पुराने संदेश
 
-Getting this message from Gmail…
-Gmail से यह संदेश लाया जा रहा है…
+Getting this message from {}…
+{} से यह संदेश लाया जा रहा है…
 
 The draft was sent or thrown away in another program.
 यह ड्राफ़्ट किसी दूसरे प्रोग्राम में भेजा या मिटाया गया।
@@ -1011,17 +1014,17 @@ Reply to All
 Forward
 फ़ॉरवर्ड करें
 
-This isn’t on this computer yet, and Gmail can’t be reached.
-यह अभी इस कंप्यूटर पर नहीं है और Gmail से संपर्क नहीं हो रहा।
+This isn’t on this computer yet, and {} can’t be reached.
+यह अभी इस कंप्यूटर पर नहीं है और {} से संपर्क नहीं हो रहा।
 
-Gmail doesn’t have this any more.
-यह अब Gmail पर नहीं है।
+{} doesn’t have this any more.
+यह अब {} पर नहीं है।
 
-Gmail doesn’t accept the sign-in. Sign in again in Integrations.
-Gmail यह लॉगिन स्वीकार नहीं करता। “एकीकरण” में फिर से लॉगिन करें।
+{} doesn’t accept the sign-in. Sign in again in Integrations.
+{} यह लॉगिन स्वीकार नहीं करता। “एकीकरण” में फिर से लॉगिन करें।
 
-Gmail didn’t send this: {}
-Gmail से यह नहीं मिला: {}
+{} didn’t send this: {}
+{} से यह नहीं मिला: {}
 
 Print
 छापें
@@ -1382,8 +1385,8 @@ Save Search…
 Open Mail Over the List
 मेल सूची के ऊपर खोलें
 
-Looking at Gmail too…
-Gmail पर भी खोज रहे हैं…
+Looking at {} too…
+{} पर भी खोज रहे हैं…
 
 {n} found
 one: {n} मिला
@@ -1427,29 +1430,29 @@ Trying again in {n} minutes.
 one: {n} मिनट में फिर कोशिश होगी।
 other: {n} मिनट में फिर कोशिश होगी।
 
-Gmail can’t be reached. {}
-Gmail से संपर्क नहीं हो रहा। {}
+{} can’t be reached. {}
+{} से संपर्क नहीं हो रहा। {}
 
-Gmail refused the last check.
-Gmail ने पिछली जाँच अस्वीकार की।
+{} refused the last check.
+{} ने पिछली जाँच अस्वीकार की।
 
-Gmail refused the last check: {}
-Gmail ने पिछली जाँच अस्वीकार की: {}
+{} refused the last check: {}
+{} ने पिछली जाँच अस्वीकार की: {}
 
-Gmail refused {n} changes.
-one: Gmail ने {n} बदलाव अस्वीकार किया।
-other: Gmail ने {n} बदलाव अस्वीकार किए।
+{} refused {n} changes.
+one: {} ने {n} बदलाव अस्वीकार किया।
+other: {} ने {n} बदलाव अस्वीकार किए।
 
-Offline. {n} changes go to Gmail when you’re back.
-one: ऑफ़लाइन। नेटवर्क लौटने पर {n} बदलाव Gmail को जाएगा।
-other: ऑफ़लाइन। नेटवर्क लौटने पर {n} बदलाव Gmail को जाएँगे।
+Offline. {n} changes go to {} when you’re back.
+one: ऑफ़लाइन। नेटवर्क लौटने पर {n} बदलाव {} को जाएगा।
+other: ऑफ़लाइन। नेटवर्क लौटने पर {n} बदलाव {} को जाएँगे।
 
 Offline. {n} mails go out when you’re back.
 one: ऑफ़लाइन। नेटवर्क लौटने पर {n} मेल जाएगा।
 other: ऑफ़लाइन। नेटवर्क लौटने पर {n} मेल जाएँगे।
 
-Offline. {} and {} go to Gmail when you’re back.
-ऑफ़लाइन। नेटवर्क लौटने पर {} और {} Gmail को जाएँगे।
+Offline. {} and {} go out when you’re back.
+ऑफ़लाइन। नेटवर्क लौटने पर {} और {} जाएँगे।
 
 {n} changes
 one: {n} बदलाव
@@ -1465,8 +1468,8 @@ Offline.
 Offline. Last checked at {}.
 ऑफ़लाइन। पिछली जाँच: {}।
 
-This version only reads. Nothing changes at Gmail.
-यह संस्करण केवल पढ़ता है। Gmail पर कुछ नहीं बदलता।
+This version only reads. Nothing changes in your accounts.
+यह संस्करण केवल पढ़ता है। आपके खातों में कुछ नहीं बदलता।
 
 Read-only. Changes are off.
 केवल पढ़ने के लिए। बदलाव बंद हैं।
@@ -1533,8 +1536,8 @@ Keep complete mail of the last
 Keep Complete Mail Of
 पूरे मेल रखने की अवधि
 
-Older mail stays at Gmail
-पुराने मेल Gmail पर रहते हैं
+Older mail stays at {}
+पुराने मेल {} पर रहते हैं
 
 Keep Files Too
 फ़ाइलें भी रखें
@@ -1542,20 +1545,17 @@ Keep Files Too
 Name…
 नाम…
 
-Olo has no Google accounts yet
-Olo में अभी कोई Google खाता नहीं है
+Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here.
+Mailroom उन Google और IMAP खातों के मेल दिखाता है जो “एकीकरण” में हैं। वहाँ एक खाता जोड़ें। Google के लिए Gmail की अनुमति दें। Fastmail का खाता यहाँ जोड़ें।
 
-Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
-Mailroom उन Google खातों के मेल दिखाता है जिनसे आप “एकीकरण” में लॉगिन करते हैं। वहाँ लॉगिन करें और Gmail की अनुमति दें।
+Your mail accounts
+आपके मेल खाते
 
-Your mail, from the accounts Olo already has
-आपके मेल, उन खातों से जो Olo में पहले से हैं
+Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here.
+Gmail और IMAP खाते वही हैं जो “वरीयताएँ” ▸ “एकीकरण” में हैं। Mailroom उस सूची को कभी नहीं बदलता। Fastmail के खाते यहाँ जोड़े जाते हैं।
 
-You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
-फिर से लॉगिन करने की ज़रूरत नहीं है। Mailroom “वरीयताएँ” ▸ “एकीकरण” की सूची पढ़ता है और उसे कभी नहीं बदलता।
-
-Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
-पुराने मेल Gmail पर रहते हैं। खोज उन्हें वहाँ ढूँढ़ लेती है और ऑनलाइन होने पर आप उन्हें पढ़ सकते हैं।
+Older mail stays with your provider. Search finds it there, and you can read it while you’re online.
+पुराने मेल आपके प्रदाता के पास रहते हैं। खोज उन्हें वहाँ ढूँढ़ लेती है और ऑनलाइन होने पर आप उन्हें पढ़ सकते हैं।
 
 Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
 “चालू करें…” आपके ब्राउज़र में उस खाते का Google पेज खोलता है। वहाँ “Enable” पर क्लिक करें। अगर Google प्रोजेक्ट पूछे, तो वही चुनें जिसे Olo इस्तेमाल करता है। आपके लौटने पर Mailroom फिर जाँच करता है।
@@ -1575,14 +1575,14 @@ If you use Olo’s Mail too
 Open the Inbox
 इनबॉक्स खोलें
 
-Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
-Gmail पर कुछ नहीं बदलता: न पढ़े जाने के निशान, न लेबल, न मेल। इसे “{}” मेनू में चालू और बंद किया जा सकता है।
+Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+आपके खातों में कुछ नहीं बदलता: न पढ़े जाने के निशान, न लेबल, न मेल। इसे “{}” मेनू में चालू और बंद किया जा सकता है।
 
-Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
-तब Mailroom Gmail पर {} के मेल बदल सकेगा: पढ़े जाने के निशान, लेबल और जो आप भेजते हैं।
+Mailroom may then change the mail of {}: read marks, labels, and what you send.
+तब Mailroom {} के मेल बदल सकेगा: पढ़े जाने के निशान, लेबल और जो आप भेजते हैं।
 
-Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
-तब Mailroom Gmail पर आपके मेल बदल सकेगा: पढ़े जाने के निशान, लेबल और जो आप भेजते हैं।
+Mailroom may then change the mail in your accounts: read marks, labels, and what you send.
+तब Mailroom आपके खातों के मेल बदल सकेगा: पढ़े जाने के निशान, लेबल और जो आप भेजते हैं।
 
 Turn Off Read-only
 “केवल पढ़ने के लिए” बंद करें
@@ -1840,8 +1840,8 @@ Take Theirs
 Its moment has passed while this computer was off. Send it now, or choose another moment.
 यह कंप्यूटर बंद था और इसे भेजने का समय निकल गया। इसे अभी भेजें या कोई और समय चुनें।
 
-Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
-Gmail ने जवाब नहीं दिया, इसलिए पक्का नहीं है कि यह गया या नहीं। फिर भेजने से पहले “भेजे गए” में देख लें।
+{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+{} ने जवाब नहीं दिया, इसलिए पक्का नहीं है कि यह गया या नहीं। फिर भेजने से पहले “भेजे गए” में देख लें।
 
 Saved {}
 सहेजा गया: {}
@@ -1954,8 +1954,8 @@ Change Link…
 Paste Without Look
 बिना फ़ॉर्मेटिंग के पेस्ट करें
 
-With its files this mail is {}, and Gmail takes 35 MB.
-फ़ाइलों के साथ यह मेल {} का है, और Gmail 35 MB तक ही लेता है।
+With its files this mail is {}, and {} takes {}.
+फ़ाइलों के साथ यह मेल {} का है, और {} {} तक ही लेता है।
 
 Full
 चौड़ा
@@ -2154,3 +2154,109 @@ the disk is full
 
 it couldn’t write to {}
 {} में लिखा नहीं जा सका
+
+Goes to {} because a program sent it.
+“{}” में जाता है क्योंकि इसे किसी प्रोग्राम ने भेजा है।
+
+API token
+API टोकन
+
+API Token for Fastmail
+Fastmail के लिए API टोकन
+
+Add Fastmail Account
+Fastmail खाता जोड़ें
+
+Add Fastmail Account…
+Fastmail खाता जोड़ें…
+
+This token is for {}. Mailroom needs one for {}.
+यह टोकन {} का है। Mailroom को {} का टोकन चाहिए।
+
+Fastmail doesn’t know this token. Copy it whole, or make a new one.
+Fastmail इस टोकन को नहीं पहचानता। इसे पूरा कॉपी करें या नया बनाएँ।
+
+This token opens no mail. Make a new one, and tick “Email”.
+इस टोकन से मेल नहीं खुलता। नया टोकन बनाएँ और “Email” पर सही का निशान लगाएँ।
+
+Fastmail can’t be reached now.
+अभी Fastmail से संपर्क नहीं हो रहा।
+
+For the mail of {}, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+{} के मेल के लिए Mailroom को एक API टोकन चाहिए। इसे Fastmail की सेटिंग में एक ही बार बनाना होता है।
+
+For your mail, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+आपके मेल के लिए Mailroom को एक API टोकन चाहिए। इसे Fastmail की सेटिंग में एक ही बार बनाना होता है।
+
+Open Fastmail’s Settings
+Fastmail की सेटिंग खोलें
+
+Mailroom asks Fastmail whose token this is…
+Mailroom Fastmail से पूछ रहा है कि यह टोकन किसका है…
+
+Mailroom keeps it in your keyring, and sends it to nobody but Fastmail.
+Mailroom इसे आपकी कीरिंग में रखता है और सिर्फ़ Fastmail को भेजता है।
+
+Click “New API token” there. Choose “JMAP” as its type. Tick “Email”, and “Email submission” to send mail too. Then copy the token, and paste it here.
+वहाँ “New API token” पर क्लिक करें। प्रकार में “JMAP” चुनें। “Email” पर सही का निशान लगाएँ, और मेल भेजने के लिए “Email submission” पर भी। फिर टोकन कॉपी करके यहाँ पेस्ट करें।
+
+The copy of its mail goes from this computer, and so does its token. At Fastmail nothing changes: your mail stays there, and the token works until you remove it in Fastmail’s settings.
+इसके मेल की कॉपी और इसका टोकन इस कंप्यूटर से हट जाएँगे। Fastmail पर कुछ नहीं बदलता: आपका मेल वहीं रहता है, और टोकन तब तक काम करता है जब तक आप उसे Fastmail की सेटिंग में न हटाएँ।
+
+New Token…
+नया टोकन…
+
+Add Token…
+टोकन जोड़ें…
+
+New API Token…
+नया API टोकन…
+
+Fastmail doesn’t accept the API token any more.
+Fastmail अब इस API टोकन को स्वीकार नहीं करता।
+
+the API token opens no mail.
+इस API टोकन से मेल नहीं खुलता।
+
+Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.
+Fastmail अब इस API टोकन को स्वीकार नहीं करता। “मेल” ▸ “खाते…” में आप दूसरा टोकन दे सकते हैं।
+
+With an API token of Fastmail, its mail comes here too.
+Fastmail के API टोकन से इस खाते का मेल भी यहाँ आता है।
+
+There are no mail accounts yet
+अभी कोई मेल खाता नहीं है
+
+{n} changes haven’t gone to Fastmail yet. They will be lost.
+one: {n} बदलाव अभी Fastmail तक नहीं पहुँचा है। वह खो जाएगा।
+other: {n} बदलाव अभी Fastmail तक नहीं पहुँचे हैं। वे खो जाएँगे।
+
+Addresses to Write From
+भेजने के पते
+
+Addresses to Write From…
+भेजने के पते…
+
+One address on each line, with the name that people see before it.
+हर पंक्ति में एक पता, और उसके पहले वह नाम जो लोगों को दिखता है।
+
+The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.
+{} के टोकन से मेल नहीं भेजा जा सकता। Fastmail की सेटिंग में ऐसा टोकन बनाएँ जिसमें “Email submission” भी हो, और उसे “मेल” मेनू के “खाते…” में जोड़ें।
+
+You can’t send with it. For that, make a token that has “Email submission” too, and add it under Accounts… in the menu Mail.
+इससे मेल नहीं भेजा जा सकता। उसके लिए ऐसा टोकन बनाएँ जिसमें “Email submission” भी हो, और उसे “मेल” मेनू के “खाते…” में जोड़ें।
+
+Your Name <you@example.org>
+आपका नाम <aap@example.org>
+
+The account is here now. With this token you can read and sort its mail.
+खाता अब यहाँ है। इस टोकन से आप उसके मेल पढ़ और छाँट सकते हैं।
+
+Your mail server decides which of these it sends for you.
+इनमें से किन पतों से मेल भेजना है, यह आपका मेल सर्वर तय करता है।
+
+Mail Can’t Be Sent
+मेल नहीं भेजा जा सकता
+
+The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
+{} का टोकन केवल पढ़ने और छाँटने के लिए है। Fastmail की सेटिंग में ऐसा टोकन बनाएँ जिसमें “Email submission” भी हो।

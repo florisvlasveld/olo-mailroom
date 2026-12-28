@@ -27,6 +27,7 @@ fn desk(address: &str) -> Desk {
         fault: Box::new(move |f| a.faults.lock().unwrap().push(f)),
         lost: Box::new(move |w| l.lost.lock().unwrap().push((format!("{w}_draft"), true))),
         cut: Box::new(move || c.lost.lock().unwrap().push(("send_draft".into(), false))),
+        names: Box::new(scenes::numbers),
         now,
         folder: folder.path().to_owned(),
         keep: vec![Box::new(folder)],

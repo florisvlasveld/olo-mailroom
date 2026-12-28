@@ -506,6 +506,26 @@ impl Own {
         Ok(())
     }
 
+    /// What was decided about conversations that are part of another one now
+    /// is about that one.
+    pub(crate) fn follow(&self, store: &Store) -> Result<()> {
+        let Some((said, all)) = store.renamed()? else { return Ok(()) };
+        {
+            let mut db = self.db.lock().unwrap();
+            let w = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+            for (was, now) in &all {
+                // (What was decided about that one itself comes first.)
+                for table in ["times", "conversations"] {
+                    w.execute(&format!("UPDATE OR IGNORE {table} SET thread=?3 WHERE account=?1 AND thread=?2"), [&store.key, was, now])?;
+                    w.execute(&format!("DELETE FROM {table} WHERE account=?1 AND thread=?2"), [&store.key, was])?;
+                }
+            }
+            w.commit()?;
+        }
+        std::fs::write(self.marker(), b"")?;
+        store.forget_renamed(&said)
+    }
+
     /// It was due, and what it is about isn't here yet: another look then.
     pub(crate) fn look_later(&self, t: &Time, at: i64) -> Result<()> {
         self.write("UPDATE times SET look=?4 WHERE account=?1 AND thread=?2 AND wait=?3", params![t.account, t.thread, t.wait as i64, at])
@@ -553,9 +573,9 @@ impl Own {
         let senders = self.choices()?.senders;
         let first = store.senders_of(thread)?.iter().any(|s| senders.get(s).is_some_and(|c| c.priority));
         if on == first {
-            self.write("DELETE FROM conversations WHERE account=?1 AND thread=?2", [&store.address, thread])
+            self.write("DELETE FROM conversations WHERE account=?1 AND thread=?2", [&store.key, thread])
         } else {
-            self.write("INSERT INTO conversations VALUES(?1, ?2, ?3) ON CONFLICT DO UPDATE SET priority=?3", params![store.address, thread, on])
+            self.write("INSERT INTO conversations VALUES(?1, ?2, ?3) ON CONFLICT DO UPDATE SET priority=?3", params![store.key, thread, on])
         }
     }
 

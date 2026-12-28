@@ -1,0 +1,11 @@
+{
+  "client_id": "https://florisvlasveld.github.io/olo-mailroom/fastmail.json",
+  "client_name": "Mailroom",
+  "client_uri": "https://github.com/florisvlasveld/olo-mailroom",
+  "redirect_uris": ["http://127.0.0.1/fastmail", "http://localhost/fastmail"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "urn:ietf:params:oauth:scope:mail offline_access",
+  "application_type": "native"
+}

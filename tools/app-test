@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Tests of the whole program: mailroom itself, on headless Olo desktops,
-against the stand-in Google. Each test is a fault a person would meet.
+against the stand-ins for Google, an IMAP server and Fastmail. Each test is a fault a person would meet.
 
   tools/app-test [--jobs N] [--list] [NAME...]
 
@@ -12,7 +12,7 @@ stand-in of its own (see tools/desk), so several run at once.
 A wait looks for what should have happened and gives up after its
 deadline. How long something took is never a result.
 """
-import concurrent.futures, contextlib, datetime, hashlib, http.server, importlib.machinery, importlib.util, io, json, os, re, shutil, signal, socket, sqlite3, struct, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request
+import base64, concurrent.futures, contextlib, datetime, hashlib, http.server, importlib.machinery, importlib.util, io, json, os, re, shutil, signal, socket, sqlite3, struct, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -23,7 +23,9 @@ EQUALS, ZERO = 13, 11
 ENTER, ESC, DOWN, UP, LEFT, RIGHT, CTRL, SHIFT, ALT, META = 28, 1, 108, 103, 105, 106, 29, 42, 56, 125
 Z, X, J, K, S, E, F, SLASH = 44, 45, 36, 37, 31, 18, 33, 53
 R, A, C, TAB, I, P = 19, 30, 46, 15, 23, 25
+BACK = 14
 D, G, U, N, O, SPACE = 32, 34, 22, 49, 24, 57
+Y, H = 21, 35
 # (The service is off in the other tests.)
 SERVED = ("--set", '{"background": true}')
 # The step of the filling after the inbox (engine/src/fill.rs).
@@ -31,6 +33,8 @@ AFTER_INBOX, WHOLE = 3, 9
 # (A letter goes after five seconds, the shortest that Undo Send can be.)
 SOON = ("--set", '{"undo_send": 5}')
 PRIVATE, STUDIO = "sam@example.org", "sam@harbour.example"
+# (On an IMAP server.)
+BOAT = "sam@boat.example"
 # The field of a letter, and that of a signature or a template.
 TEXT = ("Message", "Text")
 
@@ -262,6 +266,41 @@ class T:
         and starred."""
         return self.tell(message={"account": account, "about": subject})
 
+    # What the IMAP server has.
+
+    def on_boat(self, **what):
+        """Tells it something (imap/src/standin.rs)."""
+        said = self.tell(imap=what)
+        assert not isinstance(said, dict) or "error" not in said, said
+        return said
+
+    def at_boat(self, subject, account=BOAT):
+        """A message as the server has it: its folder, and its marks."""
+        return self.on_boat(message={"account": account, "about": subject})
+
+    def moved(self, subject, folder, account=BOAT):
+        self.wait(f"{subject} in {folder}", lambda: self.at_boat(subject, account)["places"] == [folder])
+
+    # What Fastmail has.
+
+    def on_fastmail(self, **what):
+        """Tells it something (jmap/src/standin.rs)."""
+        said = self.tell(fastmail=what)
+        assert not isinstance(said, dict) or "error" not in said, said
+        return said
+
+    def labelled(self, subject, *names):
+        """A message has these labels there and no others."""
+        called = {"INBOX": "Inbox", "P3": "Archive", "P4": "Spam", "P5": "Trash"}
+        at = lambda: {called.get(p, "Other") for p in self.on_fastmail(message={"account": BOAT, "about": subject})["places"]}
+        self.wait(f"{subject} with {names}", lambda: at() == set(names))
+
+    def gives_token(self, token, title="API Token for Fastmail"):
+        self.wait("the field", lambda: (n := self.node("TextInput", "API token", title)) and n.get("focused"))
+        self.type(token)
+        assert token not in self.text(title), "the token can be read in the window"
+        self.key(ENTER)
+
     def there(self, place, account=STUDIO):
         """How many messages Gmail has there."""
         return self.tell(count={"account": account, "place": place})
@@ -274,6 +313,16 @@ class T:
         """How far the letters are that Mailroom has (post::State)."""
         with contextlib.closing(sqlite3.connect(f"file:{next(self.d.dir.rglob('own.db'))}?mode=ro", uri=True, timeout=10)) as db:
             return [r[0] for r in db.execute("SELECT state FROM drafts")]
+
+    def letters_html(self):
+        """The texts of the letters that Mailroom has, as they are sent."""
+        with contextlib.closing(sqlite3.connect(f"file:{next(self.d.dir.rglob('own.db'))}?mode=ro", uri=True, timeout=10)) as db:
+            return [json.dumps(json.loads(r[0])["text"]) for r in db.execute("SELECT json FROM drafts")]
+
+    def may(self, title="Mailroom"):
+        """The commands in the menus that can be chosen now."""
+        w = self.d.window(title)
+        return {e["command"] for e in self.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"] if e.get("enabled") and e.get("command")}
 
     def written(self, title=""):
         """What stands in the letter's text."""
@@ -359,7 +408,7 @@ class T:
         """What each copy keeps of itself."""
         out = []
         for f in (Path(self.d.own()["XDG_DATA_HOME"]) / "mailroom").rglob("copy.db"):
-            with contextlib.closing(sqlite3.connect(f"file:{f}?mode=ro", uri=True)) as db:
+            with contextlib.closing(sqlite3.connect(f"{f.as_uri()}?mode=ro", uri=True)) as db:
                 out.append(dict(db.execute("SELECT key, value FROM meta")))
         return out
 
@@ -405,12 +454,16 @@ class T:
         subprocess.run([desk.BIN / "olo-notifications", "--bus", bus, "--invoke", str(id), key], env=self.env(), capture_output=True, timeout=20, check=True)
 
     def no_token(self):
-        """What the app wrote has no token in it: its log, its copy, its
-        settings."""
+        """What the app wrote has no token and no password in it: its log,
+        its copy, its settings."""
         own = self.d.own()
+        words = [b"standin-", *(base64.b64encode(f"\0{a}\0standin".encode()) for a in (BOAT, PRIVATE))]
+        # (The password for IMAP. The stand-in Google has that word in the
+        # names of what was sent, so a copy of its mail has it too.)
+        bare = lambda f: (f.suffix in (".log", ".json") or "imap" in str(f)) and b"standin" in f.read_bytes()
         for top in [self.d.dir / "mailroom.log", *(Path(own[v]) / "mailroom" for v in ("XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME") if v in own)]:
             for f in [top] if top.is_file() else top.rglob("*"):
-                assert not f.is_file() or b"standin-" not in f.read_bytes(), f"a token in {f}"
+                assert not f.is_file() or not (bare(f) or any(w in f.read_bytes() for w in words)), f"a token in {f}"
 
     def end(self):
         for p in self.procs:
@@ -1309,10 +1362,430 @@ def all_from(found, address):
 
 
 @test
+def an_imap_account_is_read_and_sorted():
+    """Every key does what it does for Gmail, and the mail goes to the folder
+    that is meant for it."""
+    t = yield T("boat", "--accounts", "ordinary+boat")
+    t.app()
+    t.pick("Noor Bakker", "The new mainsail")
+    t.reads("The new mainsail")
+    t.sees("Two is enough, we never go out in more than that.")
+    t.wait("the read mark", lambda: not t.at_boat("The new mainsail")["unread"])
+    t.do("star")
+    t.wait("the star", lambda: t.at_boat("The new mainsail")["starred"])
+    t.do("done")
+    t.moved("The new mainsail", "Archive")
+    t.wait("it to be gone", lambda: not t.row("Noor Bakker"))
+    t.do("undo")
+    t.moved("The new mainsail", "INBOX")
+    t.wait("it to be back", lambda: t.row("Noor Bakker", "The new mainsail"))
+    for command, folder in [("label", "Boat/Papers"), ("set-aside", "Mailroom/Set Aside"), ("trash", "Trash"), ("spam", "Junk")]:
+        t.pick("Noor Bakker", "The new mainsail")
+        t.reads("The new mainsail")
+        t.do(command)
+        if command == "label":
+            t.wait("the folders", lambda: any("Papers" in n for n in t.pop()))
+            t.type("pap")
+            t.key(ENTER)
+        t.moved("The new mainsail", folder)
+        t.do("undo")
+        t.moved("The new mainsail", "INBOX")
+        t.wait("it to be back", lambda: t.row("Noor Bakker", "The new mainsail"))
+    assert t.changes() == [], "Gmail hears of nothing"
+
+
+@test
+def mail_comes_in_over_imap():
+    """New mail, what is done elsewhere, and what a program sent, which a
+    server without categories doesn't tell apart."""
+    t = yield T("boat-comes", "--accounts", "none+boat")
+    t.app()
+    group = lambda: next((n["value"] for n in t.nodes("Mailroom") if n["role"] == "ListItem" and n["name"] == "Notifications"), None)
+    t.wait("the notifications", lambda: group() == "2")
+    for name, subject in [("noor@sailmaker.example", "Battens"), ("no-reply@haven.example", "The water is off")]:
+        t.on_boat(deliver={"account": BOAT, "from": name, "name": name.split("@")[0], "subject": subject, "text": "Today."})
+    t.do("sync")
+    t.sees("Battens")
+    t.wait("one more notification", lambda: group() == "3")
+    t.on_boat(mark={"account": BOAT, "about": "Battens", "remove": ["INBOX"], "add": ["Archive"]})
+    t.do("sync")
+    t.misses("Battens")
+
+
+@test
+def an_imap_server_that_is_away():
+    """It is called by its name, what was done waits, and goes later."""
+    t = yield T("boat-away", "--accounts", "none+boat")
+    t.app()
+    t.on_boat(closed=100000)
+    t.pick("Ruben Mol", "Your place this winter")
+    t.do("done")
+    t.do("sync")
+    t.wait("what waits", lambda: re.search("Offline. (1 change goes|2 changes go) to imap.boat.example when you’re back.", t.text()))
+    assert t.at_boat("Your place this winter")["places"] == ["INBOX"]
+    t.on_boat(closed=0)
+    t.do("sync")
+    t.moved("Your place this winter", "Archive")
+    t.misses("Offline")
+
+
+@test
+def older_mail_is_found_on_an_imap_server():
+    t = yield T("boat-older", "--accounts", "none+boat")
+    t.app()
+    t.do("find")
+    t.type("mainsail")
+    t.key(ENTER)
+    old = t.wait("the older one", lambda: t.row("The old mainsail"))
+    line = t.node("Heading", "Older, Found at imap.boat.example")
+    assert t.row("The new mainsail")["y"] < line["y"] < old["y"], t.text()
+    t.pick("The old mainsail")
+    t.reads("The old mainsail")
+    t.sees("I can mend the tear, but the cloth is tired.")
+
+
+@test
+def an_answer_goes_by_smtp():
+    """What is written is a draft on the server first. It goes once, by the
+    account's own server, and lies in Sent after it."""
+    t = yield T("boat-sends", "--accounts", "ordinary+boat", *SOON)
+    t.app()
+    kept = lambda: t.on_boat(count={"account": BOAT, "place": "Drafts"})
+    before = kept()
+    t.answers("Noor Bakker", "The new mainsail", text="Two it is.")
+    t.wait("the draft there", lambda: kept() == before + 1, 30)
+    t.writes(" Thank you.")
+    t.key(CTRL, ENTER)
+    t.sees("Sending “Re: The new mainsail”")
+    t.wait("the row to go", lambda: not t.row("Noor Bakker", "The new mainsail"))
+    t.wait("it to be sent", lambda: t.on_boat(sent=BOAT), 30)
+    m = t.wait("it in Sent", lambda: (m := t.at_boat("The new mainsail"))["places"] == ["Sent"] and m, 30)
+    assert "Two it is. Thank you." in m["words"], m["words"]
+    t.wait("no draft there", lambda: kept() == before)
+    t.misses("Sending")
+    t.wait("the outbox to be empty", lambda: not t.letters(), 30)
+    assert t.on_boat(sent=BOAT) == [["noor@sailmaker.example"]], t.on_boat(sent=BOAT)
+    assert t.changes() == [], "Gmail hears of nothing"
+
+
+@test
+def a_mail_server_that_refuses():
+    """It says why, in its own words, and the letter comes back."""
+    t = yield T("boat-refuses", "--accounts", "none+boat", *SOON)
+    p = t.start("mailto:nobody@quay.example?subject=Oars&body=Bring%20the%20oars.")
+    w = "Oars"
+    t.wait("the words", lambda: "Bring the oars." in (t.written(w) or ""))
+    t.do("send", w)
+    t.wait("the end of the letter", lambda: t.written(w) is None)
+    t.wait("the letter again", lambda: "Bring the oars." in (t.written(w) or ""), 30)
+    t.sees("imap.boat.example refused it", "No such person", title=w)
+    assert t.on_boat(sent=BOAT) == [], t.on_boat(sent=BOAT)
+    assert p.poll() is None
+
+
+@test
+def another_address_to_write_from():
+    """A mail server has no list of them, so the person makes it."""
+    t = yield T("boat-from", "--accounts", "none+boat", *SOON)
+    t.app()
+    title = "Addresses to Write From"
+    t.do(f"write-from:imap:{BOAT}")
+    field = lambda: next((n for n in t.nodes(title) if n["role"] == "TextInput" and n.get("focused")), None)
+    t.wait("the field", lambda: BOAT in ((field() or {}).get("value") or ""))
+    t.key(ENTER)
+    t.type("not one")
+    t.press("Button", "Done", title)
+    t.sees("“not one” isn’t an address.", title=title)
+    for _ in "not one":
+        t.key(BACK)
+    t.type("Rowing Club <board@boat.example>")
+    t.press("Button", "Done", title)
+    t.wait("its end", lambda: not t.d.window(title))
+    t.do("new-mail:mailto:karim@quay.example?subject=Oars&body=Bring%20the%20oars.")
+    t.wait("the words", lambda: "Bring the oars." in (t.written("Oars") or ""))
+    who = lambda: next((n["value"] for n in t.nodes("Oars") if n.get("name") == "From" and n.get("value")), None)
+    t.wait("the usual one", lambda: who() == BOAT)
+    t.do("from:1", "Oars")
+    t.wait("the other one", lambda: who() == "board@boat.example")
+    t.do("send", "Oars")
+    t.wait("it to be sent", lambda: t.on_boat(sent=BOAT) == [["karim@quay.example"]], 30)
+    t.wait("it in Sent", lambda: t.at_boat("Oars")["places"] == ["Sent"], 30)
+    assert "board@boat.example" in json.dumps(t.at_boat("Oars")), t.at_boat("Oars")
+
+
+@test
+def an_answer_goes_from_fastmail():
+    """The same with JMAP: a draft there, which goes once and is in Sent."""
+    t = yield T("token-sends", "--accounts", "ordinary@boat", *SOON)
+    t.app()
+    t.answers("Noor Bakker", "The new mainsail", text="Two it is.")
+    drafts = lambda: [a[0] for a in t.on_fastmail(asked=True) if a[0] == "Email/import"]
+    t.wait("the draft there", drafts, 30)
+    t.key(CTRL, ENTER)
+    t.wait("the row to go", lambda: not t.row("Noor Bakker", "The new mainsail"))
+    t.wait("it to be sent", lambda: t.on_fastmail(sent=BOAT), 30)
+    t.wait("the outbox to be empty", lambda: not t.letters(), 30)
+    m = t.on_fastmail(message={"account": BOAT, "about": "The new mainsail"})
+    assert "Two it is." in m["words"], m
+    assert t.on_fastmail(sent=BOAT) == [["noor@sailmaker.example"]], t.on_fastmail(sent=BOAT)
+    assert t.changes() == [], "Gmail hears of nothing"
+
+
+@test
+def an_answer_from_an_address_of_the_whole_domain():
+    """Fastmail lets this person write from every address of the domain. An
+    answer goes from the one that the mail was brought to. A colleague who got
+    it too gets the answer, and nothing goes from that name."""
+    t = yield T("token-domain", "--accounts", "none@boat", *SOON)
+    t.app()
+    for to, also, brought in [("shop@boat.example", "eva@boat.example", "shop@boat.example"), ("lena@boat.example", BOAT, BOAT)]:
+        t.on_fastmail(deliver={"account": BOAT, "from": "noor@sailmaker.example", "name": "Noor Bakker", "to": f"{to}, {also}", "brought": brought, "subject": f"For {to[:4]}", "text": "How much is it?"})
+    t.do("sync")
+    who = lambda: next((n["value"] for n in t.nodes() if n.get("name") == "From" and n.get("value")), None)
+    t.answers("Noor Bakker", "For shop", text="Ten.")
+    t.wait("the address of the mail", lambda: who() == "shop@boat.example")
+    t.key(CTRL, ENTER)
+    t.wait("it to be sent", lambda: t.on_fastmail(sent=BOAT) == [["eva@boat.example", "noor@sailmaker.example"]], 30)
+    t.wait("it in Sent", lambda: "shop@boat.example" in json.dumps(t.on_fastmail(message={"account": BOAT, "about": "For shop"})), 30)
+    t.answers("Noor Bakker", "For lena", text="Twelve.")
+    assert who() in (None, BOAT), who()
+    t.key(CTRL, ENTER)
+    t.wait("the other one", lambda: t.on_fastmail(sent=BOAT)[1:] == [["lena@boat.example", "noor@sailmaker.example"]], 30)
+
+
+@test
+def a_token_that_cannot_send():
+    """It reads and sorts. The window of the token says so, and so does an
+    answer, before anything is written. With another token it goes."""
+    t = yield T("token-sorts", "--accounts", "none@boat?", *SOON)
+    t.on_fastmail(sends=False)
+    t.start()
+    title = "API Token for Fastmail"
+    no = f"The token for {BOAT} can’t send mail."
+    t.press("Button", "Add Token…")
+    t.gives_token(t.on_fastmail(key=BOAT)["key"])
+    t.sees("The account is here now. With this token you can read and sort its mail.", title=title)
+    t.press("Button", "Done", title)
+    t.wait("its end", lambda: not t.d.window(title))
+    t.pick("Noor Bakker", "The new mainsail")
+    t.reads("The new mainsail")
+    refused = lambda: f"The token for {BOAT} is for reading and sorting." in "\n".join(t.pop())
+    for key in (R, A, F):
+        t.key(key)
+        t.wait("the word of it", refused)
+        assert t.written() is None
+        t.answer_alert("Cancel")
+        t.wait("its end", lambda: not refused())
+    t.do("new-mail")
+    t.sees(no, title="New Mail")
+    assert t.written("New Mail") is None
+    t.press("Button", "Close", "New Mail")
+    t.wait("its end", lambda: t.titles() == ["Mailroom"])
+    # (It sorts.)
+    t.do("star")
+    t.wait("the star", lambda: t.on_fastmail(message={"account": BOAT, "about": "The new mainsail"})["starred"])
+    t.on_fastmail(sends=True)
+    t.key(R)
+    t.wait("the word of it", refused)
+    t.answer_alert("New Token…")
+    t.gives_token(t.on_fastmail(key=BOAT)["key"])
+    t.wait("the end of the window", lambda: not t.d.window(title))
+    def answers():
+        t.key(R)
+        time.sleep(0.5)
+        return t.written() is not None
+    t.wait("a letter", answers, 30)
+    t.misses(no)
+
+
+@test
+def two_accounts_with_one_address():
+    """One is at Google and one on an IMAP server. Neither gets what is meant
+    for the other."""
+    t = yield T("twin", "--accounts", "ordinary+twin")
+    t.app()
+    t.pick("Noor Bakker", "The new mainsail")
+    t.reads("The new mainsail")
+    t.do("done")
+    t.moved("The new mainsail", "Archive", PRIVATE)
+    assert t.changes() == [], t.changes()
+    t.pick("Dad", "The garden in the snow")
+    t.reads("The garden in the snow")
+    t.do("done")
+    t.wait("Done at Gmail", lambda: "INBOX" not in t.at_gmail("The garden in the snow")["places"])
+    t.do("accounts")
+    t.wait("both cards", lambda: {n["name"] for n in t.nodes() if n["role"] == "ListItem" and PRIVATE in n["name"]} >= {f"{PRIVATE} Gmail", f"Boat {PRIVATE} · imap.boat.example"})
+
+
+@test
+def read_only_over_imap():
+    """The server isn't even asked to open a folder for changes."""
+    t = yield T("boat-read-only", "--accounts", "none+boat")
+    t.app()
+    t.do("read-only:yes")
+    t.sees("Read-only. Changes are off.")
+    # (What it did until then.)
+    t.on_boat(asked=True)
+    t.pick("Noor Bakker", "The new mainsail")
+    t.reads("The new mainsail")
+    for c in ["done", "trash", "spam", "star", "unread", "set-aside", "move-to:Boat", "add-label:Boat", "day-done:0"]:
+        t.do(c, ok=False)
+    t.on_boat(deliver={"account": BOAT, "from": "noor@sailmaker.example", "name": "Noor Bakker", "subject": "Battens", "text": "Today."})
+    t.do("sync")
+    t.sees("Battens")
+    time.sleep(1.5)
+    asked = [a.split()[1 if a.upper().startswith("UID ") else 0].upper() for a in t.on_boat(asked=True)]
+    assert "EXAMINE" in asked and not {"SELECT", "STORE", "MOVE", "COPY", "APPEND", "CREATE", "EXPUNGE"} & set(asked), asked
+
+
+@test
+def fastmail_with_a_token():
+    """Olo has the account, with a password that opens no JMAP. With a token
+    its mail comes here, and every key does what it does for Gmail."""
+    t = yield T("token", "--accounts", "one@boat?")
+    olo = Path(t.env()["OLO_FASTMAIL_ACCOUNTS"])
+    olo.write_text(json.dumps([*json.loads(olo.read_text()), {"address": "board@rowing.example", "services": ["mail"]}]))
+    before = olo.read_text()
+    t.app()
+    assert "boat.example" not in t.text() and "rowing" not in t.text(), t.text()
+    t.do("accounts")
+    t.sees("With an API token of Fastmail, its mail comes here too.")
+    title = "API Token for Fastmail"
+    # A token of somebody else's.
+    t.do("fastmail-token:fastmail:board@rowing.example")
+    t.gives_token(t.on_fastmail(key=BOAT)["key"])
+    t.sees(f"This token is for {BOAT}. Mailroom needs one for board@rowing.example.", title=title)
+    t.do("close", title)
+    t.wait("its end", lambda: not t.d.window(title))
+    # Its own, after two that are none.
+    t.press("Button", "Add Token…")
+    t.sees(f"For the mail of {BOAT}, Mailroom needs an API token.", title=title)
+    t.press("Button", "Open Fastmail’s Settings", title)
+    t.wait("Fastmail's page", lambda: any("https://app.fastmail.com/settings/security/tokens" in a for a in t.others()))
+    for wrong in ("two words", "fmu1-nobody"):
+        t.gives_token(wrong)
+        t.sees("Fastmail doesn’t know this token.", title=title)
+    t.gives_token(t.on_fastmail(key=BOAT)["key"])
+    t.wait("the end of the window", lambda: not t.d.window(title))
+    t.wait("its card", lambda: any(n["role"] == "ListItem" and f"{BOAT} Fastmail" in n["name"] and "Ready" in n["value"] for n in t.nodes()))
+    # (With three cards the button for it is below the edge of the window.)
+    t.do("welcomed")
+    t.pick("Noor Bakker", "The new mainsail")
+    t.reads("The new mainsail")
+    t.sees("Two is enough, we never go out in more than that.")
+    message = lambda: t.on_fastmail(message={"account": BOAT, "about": "The new mainsail"})
+    t.wait("the read mark", lambda: not message()["unread"])
+    t.do("star")
+    t.wait("the star", lambda: message()["starred"])
+    for command, labels in [("done", ["Archive"]), ("trash", ["Trash"]), ("spam", ["Spam"]), ("set-aside", ["Other"])]:
+        t.pick("Noor Bakker", "The new mainsail")
+        t.reads("The new mainsail")
+        t.do(command)
+        t.labelled("The new mainsail", *labels)
+        t.do("undo")
+        t.labelled("The new mainsail", "Inbox")
+        t.wait("it to be back", lambda: t.row("Noor Bakker", "The new mainsail"))
+    assert t.changes() == [], "Gmail hears of nothing"
+    assert olo.read_text() == before, "Olo's list is Olo's"
+
+
+@test
+def a_token_that_ends():
+    """It was taken away in Fastmail's settings. The window says so, and goes
+    on with another one."""
+    t = yield T("token-ends", "--accounts", "none@boat")
+    t.app()
+    t.on_fastmail(end_keys=True)
+    t.do("sync")
+    t.sees("Fastmail doesn’t accept the API token any more.")
+    t.on_fastmail(deliver={"account": BOAT, "from": "noor@sailmaker.example", "name": "Noor Bakker", "subject": "Battens", "text": "Today."})
+    t.press("Button", "New Token…")
+    t.gives_token(t.on_fastmail(key=BOAT)["key"])
+    t.wait("the end of the window", lambda: not t.d.window("API Token for Fastmail"))
+    t.sees("Battens")
+    t.misses("doesn’t accept the API token")
+
+
+@test
+def a_token_that_only_reads():
+    """The first account of all, and its token may change nothing: Mailroom
+    leaves it read-only by itself."""
+    t = yield T("token-reads", "--accounts", "none@boat?", "--fresh")
+    Path(t.env()["OLO_FASTMAIL_ACCOUNTS"]).write_text("[]")
+    t.on_fastmail(only_read=True)
+    t.start()
+    t.sees("There are no mail accounts yet")
+    t.press("Button", "Add Fastmail Account…")
+    t.gives_token(t.on_fastmail(key=BOAT)["key"], "Add Fastmail Account")
+    t.wait("its card", lambda: any(n["role"] == "ListItem" and BOAT in n["name"] and "Read-only" in n["value"] for n in t.nodes()))
+    t.press("Button", "Open the Inbox")
+    t.pick("Noor Bakker", "The new mainsail")
+    t.reads("The new mainsail")
+    for c in ["done", "trash", "star", "unread", "set-aside"]:
+        t.do(c, ok=False)
+    t.do("sync")
+    time.sleep(1.5)
+    asked = {a[0] for a in t.on_fastmail(asked=True)}
+    assert "Email/query" in asked and not any(a.endswith("/set") for a in asked), asked
+
+
+@test
+def an_account_that_goes():
+    """Remove Account… takes the copy and the token, also with something that
+    waits. The same account can come back at once."""
+    t = yield T("token-goes", "--accounts", "one@boat")
+    t.app()
+    env, data = t.env(), Path(t.d.own()["XDG_DATA_HOME"]) / "mailroom"
+    copies = lambda: [f.name for f in data.iterdir() if f.is_dir()]
+    secrets = lambda: list((Path(env["MAILROOM_SECRETS"]) / "fastmail").iterdir())
+    assert any("boat" in f for f in copies()) and secrets()
+    t.on_fastmail(fault={"call": "Email/set", "kind": "status", "status": 503})
+    t.pick("Ruben Mol", "Your place this winter")
+    t.do("done")
+    t.sees("Fastmail can’t be reached.")
+    t.do("accounts")
+    more = t.wait("the menu", lambda: t.node("Button", "More") and [n for n in t.nodes() if n["role"] == "Button" and n["name"] == "More"])
+    t.click(more[1])
+    t.wait("Remove Account…", lambda: "Remove Account…" in t.menu())
+    t.key(ESC)
+    t.do(f"remove-account:fastmail:{BOAT}")
+    t.wait("the warning", lambda: "1 change hasn’t gone to Fastmail yet. It will be lost." in "\n".join(t.pop()))
+    t.answer_alert("Remove Account")
+    t.wait("its end", lambda: BOAT not in t.text())
+    t.wait("no copy", lambda: not any("boat" in f or "gone" in f for f in copies()))
+    t.wait("no token", lambda: not secrets())
+    assert json.loads(Path(env["MAILROOM_ACCOUNTS"]).read_text()) == []
+    t.press("Button", "Add Fastmail Account…")
+    t.gives_token(t.on_fastmail(key=BOAT)["key"], "Add Fastmail Account")
+    t.wait("its card", lambda: any(n["role"] == "ListItem" and BOAT in n["name"] and "Ready" in n["value"] for n in t.nodes()))
+    t.press("Button", "Open the Inbox")
+    t.pick("Ruben Mol", "Your place this winter")
+    t.do("done")
+    t.labelled("Your place this winter", "Archive")
+
+
+@test
+def the_service_hears_of_fastmail():
+    """It runs already when a window adds the account, and gets the mail by
+    itself."""
+    t = yield T("token-service", *SERVED, "--accounts", "one@boat?")
+    t.start("--service")
+    t.wait("the service's copy", lambda: t.stages())
+    env, copies = t.env(), lambda: [f.parent.name for f in (Path(t.d.own()["XDG_DATA_HOME"]) / "mailroom").rglob("copy.db")]
+    assert not any("boat" in f for f in copies()), copies()
+    # (What the window does, with no window to do the rest.)
+    (Path(env["MAILROOM_SECRETS"]) / f"fastmail/{BOAT}.json").write_text(json.dumps({"token": t.on_fastmail(key=BOAT)["key"]}))
+    new = Path(env["MAILROOM_ACCOUNTS"]).with_suffix(".new")
+    new.write_text(json.dumps([{"address": BOAT, "since": 5}]))
+    new.rename(env["MAILROOM_ACCOUNTS"])
+    t.wait("its copy", lambda: any("boat" in f for f in copies()) and "The new mainsail" in t.cli("--print", "all"))
+
+
+@test
 def the_page_with_the_accounts():
     t = yield T("accounts", "--accounts", "off", "--fresh")
     p = t.start()
-    t.sees("Your mail, from the accounts Olo already has", "Turn On…")
+    t.sees("Your mail accounts", "Turn On…")
     p.terminate()
 
 
@@ -1548,6 +2021,30 @@ def the_filled_button_is_what_command_return_does():
 
 
 @test
+def the_keys_of_olos_own_mail():
+    """Who comes from Olo's Mail presses Y to archive and H to snooze. They do
+    what E and B do, and the menu still shows E for Done."""
+    t = yield T("olos-keys")
+    t.whole()
+    cover = ("Mona Visser", "Cover, second round")
+    t.pick(*cover)
+    t.reads(cover[1])
+    w = t.d.window("Mailroom")
+    shown = [e["keys"] for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"] if e["command"] == "done"]
+    assert set(shown) == {"E"}, shown
+    t.key(H)
+    t.wait("the times", lambda: any("This Weekend" in l for l in t.pop()))
+    t.key(ESC)
+    t.wait("no times", lambda: not t.over())
+    assert t.row(*cover) and "INBOX" in t.at_gmail(cover[1], STUDIO)["places"]
+    t.key(Y)
+    t.wait("it to be gone", lambda: not t.row(*cover))
+    t.wait("Done at Gmail", lambda: "INBOX" not in t.at_gmail(cover[1], STUDIO)["places"])
+    t.do("undo")
+    t.wait("it to be back", lambda: t.row(*cover))
+
+
+@test
 def keys_like_sparks():
     """The person chooses them in the window that lists them. Each does what
     it does in Spark, the menus show it, and it is so the next time too."""
@@ -1769,6 +2266,21 @@ def a_new_mail_is_written_on_in_the_main_window():
         assert t.written().strip() == text, t.written()
         assert any(n["role"] == "TextInput" and n.get("name") in TEXT and n.get("focused") for n in t.nodes()), "the keyboard went"
     assert sum("Oars" in (n.get("value") or "") for n in t.nodes("Mailroom") if n["role"] == "ListItem") == 1
+
+
+@test
+def without_a_gmail_account_its_commands_are_not_there():
+    """They stood in the menus, and could never be chosen."""
+    t = yield T("no-google", "--accounts", "none@boat")
+    t.app()
+    t.pick("Noor Bakker", "The new mainsail")
+    t.reads("The new mainsail")
+    def there():
+        w = t.d.window("Mailroom")
+        return {e["command"] for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"] if e.get("command")}
+    t.wait("the menus", lambda: "unsubscribe" in there())
+    assert not there() & {"filters", "filter", "block-there", "gmail", "copy-link"}, there()
+    assert {"accounts", "block", "source", "sender"} <= there(), there()
 
 
 @test
@@ -2032,6 +2544,74 @@ def a_signature_of_ones_own():
     t.sees("Harbour Studio")
     t.press("Button", "Another Signature")
     t.sees("Sam, by the water")
+
+
+@test
+def a_signature_without_room_says_so():
+    """It went along all the same, and the window didn't say so."""
+    t = yield T("sign-low", size="1280x900")
+    t.app()
+    t.answers("Mona Visser", "Cover, second round", text="Hello.")
+    t.wait("its words", lambda: any(n["role"] == "Label" and n.get("name") == "Signature" and "Harbour Studio" in (n.get("value") or "") for n in t.nodes("Mailroom")))
+    assert t.node("Button", "The Original"), "the original has to say so too"
+
+
+@test
+def the_font_stays_with_the_account():
+    t = yield T("font")
+    t.whole()
+    looks = lambda: tuple(next((n.get("value") for n in t.nodes("Mailroom") if n["role"] == "ComboBox" and n.get("name") == name), None) for name in ("Font", "Size"))
+    html = lambda word: next((d for d in t.letters_html() if word in d), "")
+
+    def letter(command, *words):
+        t.pick(*words)
+        t.reads(words[-1])
+        t.do(command)
+        t.wait("the letter", lambda: t.written("Mailroom") is not None and looks()[0])
+
+    letter("reply:sender", "Mona Visser", "Cover, second round")
+    assert looks() == ("Default Font", "13"), looks()
+    t.do("font:Verdana")
+    t.do("size:14")
+    t.writes("Fine by me")
+    # Some of the words are about those words only.
+    t.do("select-all")
+    t.key(RIGHT)
+    for _ in "by me":
+        t.key(SHIFT, LEFT)
+    t.do("font:Georgia")
+    t.wait("both fonts", lambda: "Verdana" in html("Fine") and "Georgia" in html("Fine"))
+    letter("reply:sender", "Joost Bakker", "Plan the spring fair")
+    assert looks() == ("Verdana", "14"), looks()
+    t.writes("See you there")
+    t.wait("the font in the mail", lambda: "Verdana" in html("See you there"))
+    # The other account has its own.
+    letter("reply:sender", "Eva de Wit", "Saturday: who drives?")
+    assert looks() == ("Default Font", "13"), looks()
+    # And it is still so on another day.
+    t.do("close")
+    t.wait("no window", lambda: not t.d.windows())
+    t.whole()
+    letter("reply:forward", "Karim Aziz", "Proofs are at the printer")
+    assert looks() == ("Verdana", "14"), looks()
+
+
+@test
+def a_draft_by_itself_is_no_mail_to_sort():
+    t = yield T("draft-bar")
+    t.whole()
+    t.do("go:drafts")
+    t.pick("Mona Visser", "Poster for the fair")
+    t.wait("the letter", lambda: t.node("Button", "Send"))
+    there = {n.get("name") for n in t.nodes("Mailroom") if n["role"] == "Button"}
+    assert not there & {"Done", "Star", "Set Aside", "Snooze", "Label…"} and {"Delete", "More"} <= there, there
+    may = t.may() & {"done", "toggle-star", "set-aside", "toggle-read", "label", "move", "toggle-mute", "spam", "trash"}
+    assert may == {"trash"}, may
+    # With mail in the conversation they are about that mail.
+    t.do("go:inbox")
+    t.answers("Joost Bakker", "Plan the spring fair")
+    there = {n.get("name") for n in t.nodes("Mailroom") if n["role"] == "Button"}
+    assert {"Done", "Star", "Set Aside", "Snooze", "Label…"} <= there, there
 
 
 @test
@@ -2826,6 +3406,95 @@ def set_aside_and_back():
     t.do("go:inbox")
     t.wait("it to be back", lambda: t.row("Karim Aziz", "Proofs"))
     t.wait("the inbox at Gmail", lambda: "INBOX" in t.at_gmail("Proofs are at the printer", STUDIO)["places"])
+
+
+@test
+def the_files_of_the_last_release_open():
+    """Everything that can wait for its moment waits in them. (Given as
+    MAILROOM_LAST: the program of a release, to be run before the next.)"""
+    last = os.environ.get("MAILROOM_LAST")
+    if not last:
+        raise NotHere("MAILROOM_LAST names no program of an older release")
+    t = yield T("last", *SOON)
+    for f in (last, desk.BIN / "mailroom"):
+        print("     ", subprocess.run([f, "--version"], env=t.env(), capture_output=True, text=True, timeout=20).stdout.strip(), flush=True)
+    p = t.app(exe=last)
+    t.wait("the whole copy", lambda: (s := t.stages()) and min(s) >= WHOLE, 40)
+    # A signature, a name for an account, someone with priority.
+    t.do("signatures")
+    w = "Signatures"
+    t.press("Button", "Add", w)
+    t.wait("its name", lambda: any(n.get("focused") for n in t.nodes(w) if n["role"] == "TextInput"))
+    t.type("Short")
+    t.key(TAB)
+    t.writes("Sam, by the water", w)
+    t.do("close", w)
+    t.do(f"name-account:{STUDIO}")
+    t.wait("the field for a name", lambda: len(t.titles()) > 1)
+    t.type("The Studio")
+    t.key(ENTER)
+    t.wait("the window alone", lambda: t.titles() == ["Mailroom"])
+    # One set aside, and one until Friday.
+    t.pick("Eva de Wit", "Saturday: who drives?")
+    t.do("set-aside")
+    t.wait("it to be aside", lambda: not t.row("Eva de Wit", "Saturday"))
+    t.pick("Karim Aziz", "Proofs")
+    t.key(48)  # B
+    t.wait("the choices", lambda: any("This Weekend" in l for l in t.pop()))
+    t.type("friday 9")
+    t.wait("the moment that was typed", lambda: any("It comes back Friday at 09:00." in l for l in t.pop()))
+    t.key(ENTER)
+    t.wait("it to be gone", lambda: not t.row("Karim Aziz", "Proofs"))
+    # A letter for tomorrow.
+    t.answers("Mona Visser", "Cover, second round", text="On time.")
+    t.do("send-at:1799935500")
+    t.sees("goes tomorrow at")
+    t.wait("Gmail to have it all", lambda: "DRAFT" in t.at_gmail("Cover, second round", STUDIO)["places"] and t.saved())
+    # And without the network: one that is done, a letter, and a draft.
+    t.tell(fault={"kind": "drop", "always": True})
+    t.do("go:inbox")
+    t.answers("Joost Bakker", "Plan the spring fair", text="From the boat.")
+    t.key(CTRL, SHIFT, ENTER)
+    t.sees("Offline. 1 mail goes out when you’re back.")
+    t.do("new-mail")
+    t.wait("the letter's window", lambda: len(t.titles()) > 1)
+    t.type("noor@sailmaker.example")
+    t.key(ENTER)
+    t.key(TAB)
+    t.type("Half a letter")
+    t.wait("the window's name", lambda: t.d.window("Half a letter"))
+    time.sleep(2)
+    before = (sorted(t.letters()), t.own("signatures"), t.went())
+    t.do("quit", "Half a letter")
+    p.wait(15)
+    asked = len(t.changes())
+    # The new one finds all of it, and nothing goes twice. (Its clock begins
+    # where the old one's began, and the next try of a letter lies after that.)
+    t.now = "2027-01-13T14:20:00+01:00[Europe/Amsterdam]"
+    t.app()
+    assert sorted(t.letters()) == before[0], (t.letters(), before)
+    t.tell(clear=True)
+    t.do("sync")
+    t.wait("the letter to go", lambda: "SENT" in t.at_gmail("Plan the spring fair", STUDIO)["places"], 40)
+    assert t.went() == 1, t.changes()[asked:]
+    t.do("go:drafts")
+    t.wait("the half letter", lambda: t.row("Half a letter"))
+    assert t.row("Mona Visser", "Cover, second round"), "the letter for tomorrow"
+    t.do("go:aside")
+    t.wait("what was aside", lambda: t.row("Eva de Wit", "Saturday"))
+    t.do("go:snoozed")
+    t.wait("what sleeps", lambda: t.row("Karim Aziz", "back Friday at 09:00"))
+    t.sees("The Studio")
+    t.do("signatures")
+    t.wait("the signature", lambda: "Short" in t.text(w))
+    t.do("close", w)
+    t.wait("the window to close", lambda: t.titles() == ["Mailroom"])
+    # The next morning, and Friday.
+    t.later("2027-01-14T15:06:00+01:00[Europe/Amsterdam]")
+    t.wait("the letter for that day", lambda: "SENT" in t.at_gmail("Cover, second round", STUDIO)["places"], 40)
+    assert t.went() == 2
+    t.later(FRIDAY)
+    t.wait("it to be back", lambda: t.row("Karim Aziz", "Proofs"))
 
 
 @test

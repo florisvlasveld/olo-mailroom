@@ -9,7 +9,7 @@ use mailroom_engine::{
     answer::{self, Above, How},
     clean, clock,
     mail::{At as Where, Body, Mail},
-    model::Address,
+    model::{Address, flag},
     own::{Own, Signature, Template},
     post::{self, Along, Draft, From, Kept, Piece, State},
     provider::{Alias, There},
@@ -18,7 +18,10 @@ use mailroom_engine::{
 
 use crate::{
     hub::{Book, Desk, hub},
-    rich::{self, Doc, doc},
+    rich::{
+        self, Doc,
+        doc::{self, Look},
+    },
     words::{self, w},
 };
 
@@ -56,6 +59,8 @@ pub struct Mine {
     pub account: String,
     pub colour: usize,
     pub alias: Alias,
+    /// The font and the size that the account writes in.
+    pub look: Look,
 }
 
 /// The signature that a provider keeps for an address.
@@ -72,6 +77,9 @@ pub struct Letter {
     /// When it was kept last. None: nobody wrote in it yet.
     pub saved: Option<i64>,
     pub mine: Vec<Mine>,
+    /// Those for a whole domain (`*@example.com`). Nobody writes from one as
+    /// it is: an address that it covers comes in `mine`, for this letter.
+    pub whole: Vec<Mine>,
     pub signatures: Vec<Signature>,
     /// Which one an address has as its own. None in it: no signature.
     pub usual: HashMap<String, Option<i64>>,
@@ -121,13 +129,29 @@ pub fn set_usual(own: &Own, email: &str, n: Option<i64>) -> Result<(), Trouble> 
     own.set(&key(email), Some(&n.map_or("none".to_owned(), |n| n.to_string())))
 }
 
+/// The setting that says which font and size an account writes in.
+fn look_key(account: &str) -> String {
+    format!("look:{account}")
+}
+
+/// Keeps the font and the size that the person chose last.
+pub fn set_look(own: &Own, account: &str, look: &Look) -> Result<(), Trouble> {
+    let kept = (*look != Look::default()).then(|| serde_json::to_string(look).unwrap_or_default());
+    own.set(&look_key(account), kept.as_deref())
+}
+
+fn look(own: &Own, account: &str) -> Look {
+    own.setting(&look_key(account)).ok().flatten().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+}
+
 /// All addresses that can be written from, and what each signs with.
 fn mine(desk: &mut Desk, book: &Book) -> (Vec<Mine>, HashMap<String, Option<i64>>) {
     let mut all = Vec::new();
     // (With changes off for all of them, a letter that is open keeps its own.)
-    for a in book.accounts.iter().filter(|a| a.allowed && (book.read_only || !a.read_only)) {
-        let aliases = desk.store(&a.address).and_then(|s| s.aliases().ok()).unwrap_or_default();
-        all.extend(aliases.into_iter().map(|alias| Mine { account: a.address.clone(), colour: a.colour, alias }));
+    for a in book.accounts.iter().filter(|a| a.allowed && a.sends && (book.read_only || !a.read_only)) {
+        let aliases = desk.store(&a.key).and_then(|s| s.aliases().ok()).unwrap_or_default();
+        let look = desk.own().map(|o| look(o, &a.key)).unwrap_or_default();
+        all.extend(aliases.into_iter().map(|alias| Mine { account: a.key.clone(), colour: a.colour, alias, look: look.clone() }));
     }
     let own = desk.own().ok();
     let usual = all.iter().map(|m| {
@@ -150,6 +174,25 @@ pub fn lists(desk: &mut Desk, book: &Book) -> Lists {
     let (all, usual) = mine(desk, book);
     let signatures = desk.own().and_then(Own::signatures).unwrap_or_default();
     (all, usual, signatures, desk.own().and_then(Own::templates).unwrap_or_default())
+}
+
+/// Gives a letter what there is to choose from.
+pub fn take(l: &mut Letter, (all, usual, signatures, templates): Lists) {
+    (l.whole, l.mine) = all.into_iter().partition(|m| answer::is_whole(&m.alias));
+    (l.usual, l.signatures, l.templates) = (usual, signatures, templates);
+    known(l);
+}
+
+/// The address that a letter goes from is among those to choose from, also
+/// where only one for its whole domain covers it.
+fn known(l: &mut Letter) {
+    let who = l.draft.from.clone();
+    if l.mine.iter().any(|m| m.account == l.account && m.alias.who.email == who.email) {
+        return;
+    }
+    let Some(w) = l.whole.iter().find(|w| w.account == l.account && answer::covers(&w.alias, &who.email)).cloned() else { return };
+    l.usual.insert(who.email.clone(), l.usual.get(&w.alias.who.email).copied().flatten());
+    l.mine.push(Mine { alias: Alias { who, usual: false, ..w.alias.clone() }, ..w });
 }
 
 /// What a signature says.
@@ -220,7 +263,6 @@ pub fn now() -> i64 {
 
 pub fn begin(desk: &mut Desk, book: &Book, why: &Why) -> Result<Letter, String> {
     let bad = |t: Trouble| say!("The copy on this computer can’t be used: {}", t);
-    let (mine, usual, signatures, templates) = lists(desk, book);
     let mut l = Letter {
         n: 0,
         account: String::new(),
@@ -229,16 +271,30 @@ pub fn begin(desk: &mut Desk, book: &Book, why: &Why) -> Result<Letter, String> 
         state: State::Writing,
         why: String::new(),
         saved: None,
-        mine,
-        signatures,
-        usual,
-        templates,
+        mine: Vec::new(),
+        whole: Vec::new(),
+        signatures: Vec::new(),
+        usual: HashMap::new(),
+        templates: Vec::new(),
         left_out: Vec::new(),
         chosen: None,
         pictures: HashMap::new(),
         fixed: false,
         original: None,
     };
+    take(&mut l, lists(desk, book));
+    // (An answer never goes from another account than the one it came in at,
+    // without a word.)
+    let of = match why {
+        Why::Answer { account, .. } | Why::Theirs { account, .. } => cannot(account),
+        Why::New { .. } if l.mine.is_empty() && !book.accounts.is_empty() => {
+            book.accounts.iter().filter(|a| a.allowed).map(|a| cannot(&a.key)).collect::<Option<Vec<_>>>().and_then(|all| all.into_iter().next())
+        }
+        _ => None,
+    };
+    if let Some(no) = of {
+        return Err(no);
+    }
     match why {
         Why::Ours(n) => {
             let k = desk.own().and_then(|o| o.draft(*n)).map_err(bad)?.ok_or_else(|| w("This draft isn’t there any more.").to_string())?;
@@ -278,7 +334,19 @@ pub fn begin(desk: &mut Desk, book: &Book, why: &Why) -> Result<Letter, String> 
             answer(desk, &mut l, account, *message, *how, words.as_deref())?;
         }
     }
+    known(&mut l);
     Ok(l)
+}
+
+/// Why nothing can be written from an account: its token is for reading and
+/// sorting alone.
+pub fn cannot(account: &str) -> Option<String> {
+    let book = crate::hub::hub().book();
+    book.account(account).filter(|a| !a.sends).map(|a| no_sending(&a.email))
+}
+
+pub fn no_sending(email: &str) -> String {
+    say!("The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.", email)
 }
 
 fn gone() -> String {
@@ -288,7 +356,7 @@ fn gone() -> String {
 /// The address that new mail is written from when nothing says otherwise.
 pub fn usual_from(mine: &[Mine], book: &Book) -> Option<usize> {
     book.ready().find_map(|a| {
-        let of = |m: &&Mine| m.account == a.address;
+        let of = |m: &&Mine| m.account == a.key;
         mine.iter().position(|m| of(&m) && m.alias.usual).or_else(|| mine.iter().position(|m| of(&m)))
     })
 }
@@ -335,8 +403,14 @@ pub fn write_from(l: &mut Letter, m: &Mine) {
     l.draft.sign = sign(l.draft.signature, &m.alias, &l.signatures);
 }
 
+/// The font and the size of the account that it is written from.
+pub fn look_of(l: &Letter) -> Look {
+    l.mine.iter().find(|m| m.account == l.account).map(|m| m.look.clone()).unwrap_or_default()
+}
+
 /// Gives it a number and a place of its own.
 fn finish(desk: &mut Desk, l: &mut Letter) -> Result<(), Trouble> {
+    l.doc.dress(&look_of(l));
     l.draft.doc = l.doc.keep();
     l.draft.text = piece(&l.doc);
     l.n = desk.own()?.begin_draft(&l.account, &l.draft, now())?;
@@ -359,6 +433,7 @@ fn open(desk: &mut Desk, l: &mut Letter, k: Kept) {
     });
     l.doc = Doc::read(&k.draft.doc);
     (l.n, l.account, l.state, l.why, l.saved, l.fixed) = (k.n, k.account, k.state, k.why, Some(k.changed), true);
+    l.doc.usual = look_of(l);
     l.draft = k.draft;
 }
 
@@ -430,7 +505,8 @@ fn answer(desk: &mut Desk, l: &mut Letter, account: &str, message: i64, how: How
     let (raw, _) = s.raw(message).map_err(bad)?.ok_or_else(|| w("This mail isn’t on this computer yet.").to_string())?;
     let thread = s.thread_id(line.thread).map_err(bad)?.unwrap_or_default();
     let m = Mail::read(&raw, line.kept == Part::Slim);
-    let me: Vec<Alias> = l.mine.iter().filter(|x| x.account == account).map(|x| x.alias.clone()).collect();
+    let all: Vec<Alias> = l.mine.iter().chain(&l.whole).filter(|x| x.account == account).map(|x| x.alias.clone()).collect();
+    let (me, also) = (answer::me(&m.head, line.is(flag::MINE), &all), answer::also(&m.head, line.is(flag::MINE), &all));
     let (to, cc) = answer::people(how, &m.head, &me);
     let gets: BTreeSet<String> = to.iter().chain(&cc).map(|a| a.email.clone()).collect();
     if how == How::Sender {
@@ -438,7 +514,11 @@ fn answer(desk: &mut Desk, l: &mut Letter, account: &str, message: i64, how: How
     }
     l.account = account.to_owned();
     l.original = Some(message);
-    if let Some(a) = answer::from(&m.head, &me)
+    if let Some(a) = &also {
+        l.draft.from = a.who.clone();
+        known(l);
+    }
+    if let Some(a) = also.as_ref().or_else(|| answer::from(&m.head, &me))
         && let Some(x) = l.mine.iter().find(|x| x.account == account && x.alias == *a).cloned()
     {
         write_from(l, &x);
@@ -486,7 +566,7 @@ fn answer(desk: &mut Desk, l: &mut Letter, account: &str, message: i64, how: How
             Some(b) => parts.push((name, kind, cid, b)),
             // (A picture that can't be had is missing in the quote. A file
             // is what it was passed on for.)
-            None if cid.is_empty() => return Err(say!("“{}” isn’t on this computer yet, and Gmail can’t be reached.", name)),
+            None if cid.is_empty() => return Err(say!("“{}” isn’t on this computer yet, and {} can’t be reached.", name, hub().book().at(Some(account)))),
             None => {}
         }
     }
@@ -504,9 +584,11 @@ fn answer(desk: &mut Desk, l: &mut Letter, account: &str, message: i64, how: How
 /// Who gets the answer when it goes to others than it did: to, a copy, and
 /// who is left out.
 pub fn people(desk: &Desk, l: &[Mine], account: &str, message: i64, how: How) -> Option<(Vec<Address>, Vec<Address>, Vec<Address>)> {
-    let raw = desk.store(account)?.raw(message).ok()??;
+    let s = desk.store(account)?;
+    let (raw, line) = (s.raw(message).ok()??, s.line(message).ok()??);
     let m = Mail::read(&raw.0, raw.1);
-    let me: Vec<Alias> = l.iter().filter(|x| x.account == account).map(|x| x.alias.clone()).collect();
+    let all: Vec<Alias> = l.iter().filter(|x| x.account == account).map(|x| x.alias.clone()).collect();
+    let me = answer::me(&m.head, line.is(flag::MINE), &all);
     let (to, cc) = answer::people(how, &m.head, &me);
     let gets: BTreeSet<String> = to.iter().chain(&cc).map(|a| a.email.clone()).collect();
     let out = if how == How::Sender { answer::left_out(&m.head, &me, &gets) } else { Vec::new() };
@@ -564,7 +646,7 @@ pub fn theirs(desk: &mut Desk, book: &Book, n: i64) -> Result<Letter, String> {
     let got = mailroom_engine::sync::whole(s, &*api, std::slice::from_ref(&k.why), &|| false);
     let here = s.message(&k.why).map_err(bad)?.filter(|n| s.raw(*n).is_ok_and(|r| r.is_some_and(|r| !r.1)));
     let line = here.ok_or_else(|| match got {
-        Err(e) => crate::reader::why_not(&e).to_string(),
+        Err(e) => crate::reader::why_not(&e, &k.account),
         Ok(()) => w("What the other program wrote is gone there by now.").into(),
     })?;
     // (Ours is in the copy under the name that it had before.)

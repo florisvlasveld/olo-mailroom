@@ -384,8 +384,8 @@ fn searched(desk: &Desk, book: &Book, text: &str, ask: &Ask) -> Result<Laid, Tro
     let mut since: Option<i64> = None;
     for (n, place) in ask.at.places(book) {
         let a = &book.accounts[n];
-        let Some(store) = desk.store(&a.address) else { continue };
-        let account: Arc<str> = a.address.as_str().into();
+        let Some(store) = desk.store(&a.key) else { continue };
+        let account: Arc<str> = a.key.as_str().into();
         let index = out.accounts.len() as u16;
         since = since.max(a.since);
         // (Mail from before the time that is here whole was found or read once.
@@ -424,7 +424,7 @@ fn searched(desk: &Desk, book: &Book, text: &str, ask: &Ask) -> Result<Laid, Tro
         Looking::No | Looking::Yes => {}
         Looking::Offline => out.lines.push(Line::Note(words::w("Older mail can’t be searched while you’re offline.").into())),
         Looking::Failed(why) => out.lines.push(Line::Note(why.clone())),
-        Looking::Done if none && ask.away.next.is_empty() => out.lines.push(Line::Note(words::w("Nothing more at Gmail.").into())),
+        Looking::Done if none && ask.away.next.is_empty() => out.lines.push(Line::Note(say!("Nothing more at {}.", book.at(None)))),
         Looking::Done => {}
     }
     if !ask.away.next.is_empty() && ask.away.state == Looking::Done {
@@ -450,14 +450,14 @@ fn waits(desk: &Desk, book: &Book, ask: &Ask, wait: Wait) -> Result<Laid, Troubl
     let mut out = Laid { at: ask.at.clone(), list: Some(List::Simple), ..Laid::default() };
     for (n, place) in ask.at.places(book) {
         let a = &book.accounts[n];
-        let Some(store) = desk.store(&a.address) else { continue };
-        let times = times(store, book, &a.address, |t| t.wait == wait)?;
+        let Some(store) = desk.store(&a.key) else { continue };
+        let times = times(store, book, &a.key, |t| t.wait == wait)?;
         let entries = match wait {
             Wait::Snooze => store.entries(place)?,
             Wait::Answer => store.some(&times.keys().copied().collect::<Vec<_>>())?,
         };
         let index = out.accounts.len() as u16;
-        out.accounts.push(a.address.as_str().into());
+        out.accounts.push(a.key.as_str().into());
         out.places.push(place);
         out.back.extend(entries.iter().map(|e| ((index, e.thread), times.get(&e.thread).cloned())));
         out.items.extend(entries.into_iter().map(|e| Item { account: index, e }));
@@ -475,9 +475,9 @@ fn strangers(desk: &Desk, book: &Book, ask: &Ask) -> Result<Laid, Trouble> {
     let mut all: Vec<(Address, Vec<Item>)> = Vec::new();
     for (n, place) in ask.at.places(book) {
         let a = &book.accounts[n];
-        let Some(store) = desk.store(&a.address) else { continue };
+        let Some(store) = desk.store(&a.key) else { continue };
         let index = out.accounts.len() as u16;
-        out.accounts.push(a.address.as_str().into());
+        out.accounts.push(a.key.as_str().into());
         out.places.push(place);
         for s in store.strangers()? {
             let items = store.some(&s.threads)?.into_iter().map(|e| Item { account: index, e });
@@ -526,9 +526,9 @@ pub fn read(desk: &mut Desk, book: &Book, ask: &Ask) -> Laid {
                 let (mut sets, mut new, mut back) = (Vec::new(), Vec::new(), HashMap::new());
                 for (n, place) in ask.at.places(book) {
                     let a = &book.accounts[n];
-                    let Some(s) = desk.store(&a.address) else { continue };
+                    let Some(s) = desk.store(&a.key) else { continue };
                     let mut entries = s.entries(place)?;
-                    if ask.at.is_inbox() && book.choices.hold(&a.address).holds() {
+                    if ask.at.is_inbox() && book.choices.hold(&a.key).holds() {
                         entries.retain(|e| !e.is(flag::NEW));
                         for s in s.strangers()? {
                             if !new.iter().any(|n: &(Address, usize)| n.0.email == s.who.email) {
@@ -536,9 +536,9 @@ pub fn read(desk: &mut Desk, book: &Book, ask: &Ask) -> Laid {
                             }
                         }
                     }
-                    let times = if ask.at.is_inbox() { times(s, book, &a.address, |t| t.back)? } else { HashMap::new() };
+                    let times = if ask.at.is_inbox() { times(s, book, &a.key, |t| t.back)? } else { HashMap::new() };
                     back.extend(times.into_iter().map(|(thread, t)| ((sets.len() as u16, thread), Some(t))));
-                    sets.push((Arc::from(a.address.as_str()), place, entries));
+                    sets.push((Arc::from(a.key.as_str()), place, entries));
                 }
                 let mut laid = lay(sets, ask);
                 laid.back = back;

@@ -11,6 +11,7 @@ use std::{
 use jiff::Zoned;
 
 use crate::{
+    compose::{recipients, without},
     filter::Filter,
     model::{Place, Role},
     provider::{Alias, Mark},
@@ -20,6 +21,8 @@ pub mod day;
 mod folders;
 pub mod letters;
 mod many;
+pub mod parts;
+pub mod told;
 
 pub use folders::Folders;
 pub use letters::Letter;
@@ -91,6 +94,8 @@ pub struct Mailbox {
 
 /// The first number of a message. They look like Gmail's.
 const FIRST: u64 = 0x19b0_0000_0000_0000;
+/// Between two of them.
+const STEP: u64 = 0x1f;
 
 pub fn hex(n: u64) -> String {
     format!("{n:016x}")
@@ -116,14 +121,14 @@ impl Mailbox {
 
     /// A message arrives. The answer is its number.
     pub fn deliver(&mut self, l: &Letter) -> u64 {
-        let raw = l.raw(&self.address);
+        let raw = l.clone().numbered(self.next + STEP).raw(&self.address);
         let thread = l.thread;
         self.put(Kept { thread, at: l.at, places: l.places.iter().cloned().collect(), unread: l.unread, starred: l.starred, size: raw.len(), raw: Raw::Bytes(raw.into()) })
     }
 
     fn put(&mut self, mut k: Kept) -> u64 {
         // (Gmail's numbers go up, and tell nothing else.)
-        self.next += 0x1f;
+        self.next += STEP;
         let n = self.next;
         if k.thread == 0 {
             k.thread = n;
@@ -148,20 +153,18 @@ impl Mailbox {
     /// Changes a message, as another program of the person would.
     pub fn mark(&mut self, n: u64, m: &Mark) -> bool {
         let alone: Vec<String> = self.places.iter().filter(|p| p.alone).map(|p| p.id.clone()).collect();
-        let archive = self.places.iter().find(|p| p.role == Role::Archive).map(|p| p.id.clone());
+        let archive = self.places.iter().find(|p| p.role == Role::Archive).map(|p| (p.id.clone(), p.alone));
         let Some(k) = self.messages.get_mut(&n) else { return false };
         let before = (k.places.clone(), k.unread, k.starred);
         for r in &m.remove {
             k.places.remove(r);
         }
-        for a in &m.add {
-            if alone.contains(a) {
-                k.places.retain(|p| !alone.contains(p));
-            }
-            k.places.insert(a.clone());
+        if m.add.iter().any(|a| alone.contains(a)) {
+            k.places.retain(|p| !alone.contains(p));
         }
-        if !k.places.iter().any(|p| alone.contains(p))
-            && let Some(a) = archive
+        k.places.extend(m.add.iter().cloned());
+        if let Some((a, folder)) = archive
+            && !k.places.iter().any(|p| alone.contains(p) || !folder)
         {
             k.places.insert(a);
         }
@@ -173,6 +176,13 @@ impl Mailbox {
             unread: (k.unread != before.1).then_some(k.unread),
             starred: (k.starred != before.2).then_some(k.starred),
         };
+        if let Some(d) = self.place(Role::Drafts) {
+            if change.remove.contains(&d) {
+                self.drafts.retain(|_, x| *x != n);
+            } else if change.add.contains(&d) {
+                self.drafts.insert(format!("r{n}"), n);
+            }
+        }
         if !change.is_empty() {
             self.happened(Happened::Changed(n, change));
         }
@@ -218,6 +228,12 @@ impl Mailbox {
         Some((id, n))
     }
 
+    /// A mail that somebody puts in a folder, as it is.
+    pub fn import(&mut self, role: Role, thread: Option<u64>, raw: &[u8], at: i64) -> u64 {
+        let places = self.place(role).into_iter().collect();
+        self.put(Kept { thread: thread.unwrap_or(0), at, places, unread: false, starred: false, size: raw.len(), raw: Raw::Bytes(raw.into()) })
+    }
+
     /// What Gmail writes in a mail itself, whatever we wrote there: its own
     /// ID, and its own time, in the zone of its server.
     fn stamped(&self, raw: &[u8], at: i64) -> Vec<u8> {
@@ -244,25 +260,23 @@ impl Mailbox {
         self.order.iter().map(|o| o.1).find(|n| self.raw(*n).is_some_and(|r| crate::mail::Head::read(&r).subject.contains(words)))
     }
 
+    /// The newest message with this ID of its own.
+    pub fn about_id(&self, message_id: &str) -> Option<u64> {
+        let is = |n: &u64| self.raw(*n).is_some_and(|r| crate::mail::Head::read(&r).message_id == message_id);
+        self.order.iter().map(|o| o.1).find(|n| !message_id.is_empty() && is(n))
+    }
+
+    /// The conversation of a mail that somebody puts here: that of the mails
+    /// that it names, and of one that has the same name as itself.
+    pub fn belongs(&self, raw: &[u8]) -> Option<u64> {
+        let head = crate::mail::Head::read(raw);
+        let of = |n: &u64| self.raw(*n).map(|r| crate::mail::Head::read(&r).message_id).filter(|i| !i.is_empty()).is_some_and(|i| i == head.message_id || head.references.contains(&i));
+        self.order.iter().map(|o| o.1).find(of).map(|n| self.messages[&n].thread)
+    }
+
     fn place(&self, r: Role) -> Option<String> {
         self.places.iter().find(|p| p.role == r).map(|p| p.id.clone())
     }
-}
-
-/// A mail with this header gone, and `new` before all others.
-fn without(raw: &[u8], header: &str, new: &str) -> Vec<u8> {
-    let end = raw.windows(4).position(|w| w == b"\r\n\r\n").map_or(raw.len(), |e| e + 2);
-    let (mut out, mut drop) = (new.as_bytes().to_vec(), false);
-    for l in raw[..end].split_inclusive(|b| *b == b'\n') {
-        if !l.starts_with(b" ") && !l.starts_with(b"\t") {
-            drop = l.len() > header.len() && l[header.len()] == b':' && l[..header.len()].eq_ignore_ascii_case(header.as_bytes());
-        }
-        if !drop {
-            out.extend_from_slice(l);
-        }
-    }
-    out.extend_from_slice(&raw[end..]);
-    out
 }
 
 /// All accounts of a stand-in.
@@ -278,7 +292,7 @@ impl World {
         let b = self.boxes.get_mut(from)?;
         let old = *b.drafts.get(draft)?;
         let (raw, thread) = (b.raw(old)?, b.messages[&old].thread);
-        let to = crate::compose::recipients(&raw);
+        let to = recipients(&raw);
         b.remove(old);
         // (The ID that we gave it may not be the one it goes out with.)
         let raw = if b.gmail { b.stamped(&raw, at) } else { without(&raw, "message-id", &format!("Message-ID: <CAstandin{:x}@mail.example>\r\n", b.next)) };
@@ -289,20 +303,27 @@ impl World {
         }
         let n = b.put(Kept { thread, at, places, unread: mine, starred: false, size: raw.len(), raw: Raw::Bytes(raw.clone().into()) });
         b.sent.push((n, to.clone()));
-        let head = crate::mail::Head::read(&raw);
-        let raw: Arc<[u8]> = without(&raw, "bcc", "").into();
-        for (_, b) in self.boxes.iter_mut().filter(|b| b.0 != from && to.contains(b.0)) {
+        self.arrives(&raw, to.iter().filter(|a| *a != from), at);
+        Some(n)
+    }
+
+    /// A mail that was sent comes in at whoever has an account here, without
+    /// the line with the hidden addresses.
+    pub fn arrives<'a>(&mut self, raw: &[u8], to: impl Iterator<Item = &'a String>, at: i64) {
+        let (head, to) = (crate::mail::Head::read(raw), to.collect::<BTreeSet<_>>());
+        let raw: Arc<[u8]> = without(raw, "bcc", "").into();
+        for (_, b) in self.boxes.iter_mut().filter(|b| to.contains(b.0)) {
             let of = |n: &u64| b.raw(*n).is_some_and(|r| head.references.contains(&crate::mail::Head::read(&r).message_id));
             let thread = if head.references.is_empty() { 0 } else { b.order.iter().map(|o| o.1).find(of).map_or(0, |n| b.messages[&n].thread) };
             let places = b.place(Role::Inbox).into_iter().collect();
             b.put(Kept { thread, at, places, unread: true, starred: false, size: raw.len(), raw: Raw::Bytes(raw.clone()) });
         }
-        Some(n)
     }
 
     /// The accounts of this name: `ordinary` (two of one person), `start`
     /// (the same and one where mail wasn't allowed), `machine`, `empty`,
-    /// `off`, `none`, and `full:N` with N conversations.
+    /// `off`, `none`, and `full:N` with N conversations. `boat` is one that
+    /// is no Gmail, and `twin` the same with an address of `ordinary`.
     pub fn new(name: &str, now: &Zoned) -> World {
         let mut w = World::default();
         let mut add = |b: Mailbox| w.boxes.insert(b.address.clone(), b);
@@ -329,6 +350,12 @@ impl World {
             }
             "full" => {
                 add(many::full(n.parse().unwrap_or(20000), now));
+            }
+            "boat" => {
+                add(letters::boat(now, "sam@boat.example"));
+            }
+            "twin" => {
+                add(letters::boat(now, "sam@example.org"));
             }
             "none" => {}
             other => panic!("no accounts are called {other}"),

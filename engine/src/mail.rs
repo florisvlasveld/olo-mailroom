@@ -38,6 +38,9 @@ pub struct Head {
     pub auto: bool,
     /// Made to hold files.
     pub mixed: bool,
+    /// The addresses that the servers on its way brought it to, as they
+    /// wrote them on it: the one that it was sent to comes first.
+    pub brought: Vec<String>,
 }
 
 /// A file that came with a message.
@@ -173,6 +176,15 @@ fn head(m: &mail_parser::Message) -> Head {
         through: h.contains(HeaderName::ListId) || h.contains(HeaderName::ListPost),
         auto: h.get("Auto-Submitted").and_then(|v| std::str::from_utf8(v.raw_value()).ok()).is_some_and(|v| !v.trim().is_empty() && !v.trim().to_ascii_lowercase().starts_with("no")),
         mixed: m.is_content_type("multipart", "mixed"),
+        // (Fastmail, Postfix, and most others. A server writes on top of what
+        // is there, so the first of a name is that of the person's own.)
+        brought: ["X-Delivered-To", "X-Original-To", "Delivered-To"]
+            .into_iter()
+            .filter_map(|n| h.iter().find(|x| x.name().as_str().eq_ignore_ascii_case(n)))
+            .filter_map(|x| std::str::from_utf8(x.raw_value()).ok())
+            .map(|v| v.trim().trim_matches(['<', '>']).to_lowercase())
+            .filter(|v| v.contains('@'))
+            .collect(),
     }
 }
 
@@ -450,6 +462,14 @@ mod tests {
         let At::Here(n) = m.files[0].at else { panic!() };
         assert_eq!(part(RICH.as_bytes(), n).unwrap().1, b"PDF");
         assert_eq!(Head::read(RICH.as_bytes()), m.head);
+    }
+
+    /// The servers of the person wrote theirs on top.
+    #[test]
+    fn where_it_was_brought() {
+        let raw = "Delivered-To: sam@boat.example\r\nx-original-to: <Shop@Boat.example>\r\nReceived: from x\r\nX-Original-To: other@boat.example\r\nDelivered-To: mona@x.example\r\nTo: a@x.example\r\n\r\nHello";
+        assert_eq!(Head::read(raw.as_bytes()).brought, ["shop@boat.example", "sam@boat.example"]);
+        assert!(Head::read(b"To: sam@boat.example\r\n\r\nHello").brought.is_empty());
     }
 
     #[test]

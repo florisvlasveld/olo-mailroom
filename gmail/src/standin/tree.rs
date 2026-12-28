@@ -5,16 +5,14 @@ use base64::{
     Engine as _,
     engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD},
 };
+use mailroom_engine::standin::parts::{halves, named, parts, plain, value};
 use serde_json::{Value, json};
-
-fn halves(raw: &[u8]) -> (&str, &[u8]) {
-    let end = raw.windows(4).position(|w| w == b"\r\n\r\n").unwrap_or(raw.len());
-    (std::str::from_utf8(&raw[..end]).unwrap_or(""), raw.get(end + 4..).unwrap_or(&[]))
-}
 
 /// The headers, decoded as Gmail does, or some of them.
 pub fn headers(raw: &[u8], only: &[&str]) -> Vec<Value> {
-    let lines = halves(raw).0.split("\r\n").filter_map(|l| l.split_once(": "));
+    // (Gmail gives one that goes on in the next lines as one line.)
+    let whole = halves(raw).0.replace("\r\n ", " ").replace("\r\n\t", " ");
+    let lines = whole.split("\r\n").filter_map(|l| l.split_once(": "));
     lines.filter(|(k, _)| only.is_empty() || only.iter().any(|o| o.eq_ignore_ascii_case(k))).map(|(k, v)| json!({ "name": k, "value": decoded(v) })).collect()
 }
 
@@ -23,35 +21,6 @@ fn decoded(v: &str) -> String {
     let Some((before, rest)) = v.split_once("=?utf-8?B?") else { return v.to_owned() };
     let Some((word, after)) = rest.split_once("?=") else { return v.to_owned() };
     format!("{before}{}{}", String::from_utf8_lossy(&STANDARD.decode(word).unwrap_or_default()), decoded(after))
-}
-
-fn value<'a>(head: &'a str, name: &str) -> &'a str {
-    head.split("\r\n").filter_map(|l| l.split_once(": ")).find(|(k, _)| k.eq_ignore_ascii_case(name)).map_or("", |h| h.1)
-}
-
-fn named<'a>(v: &'a str, k: &str) -> &'a str {
-    v.split_once(&format!("{k}=\"")).and_then(|v| v.1.split_once('"')).map_or("", |v| v.0)
-}
-
-fn parts<'a>(kind: &str, body: &'a [u8]) -> Vec<&'a [u8]> {
-    let edge = format!("--{}", named(kind, "boundary")).into_bytes();
-    if !kind.starts_with("multipart/") || edge.len() < 3 {
-        return Vec::new();
-    }
-    let mut at: Vec<usize> = Vec::new();
-    let mut i = 0;
-    while let Some(p) = body[i..].windows(edge.len()).position(|w| w == edge) {
-        at.push(i + p);
-        i += p + edge.len();
-    }
-    at.windows(2).map(|w| &body[w[0] + edge.len() + 2..w[1] - 2]).collect()
-}
-
-fn plain(head: &str, body: &[u8]) -> Vec<u8> {
-    match value(head, "Content-Transfer-Encoding") {
-        "base64" => STANDARD.decode(body.iter().copied().filter(|b| !b.is_ascii_whitespace()).collect::<Vec<_>>()).unwrap_or_default(),
-        _ => body.to_vec(),
-    }
 }
 
 fn child(id: &str, n: usize) -> String {

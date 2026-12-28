@@ -52,8 +52,6 @@ use text::{Pasted, Text};
 /// So long nobody types before it is kept, and so long at the most.
 const PAUSE: Duration = Duration::from_millis(800);
 const MOST: Duration = Duration::from_secs(5);
-/// The largest mail that Gmail takes.
-const LARGEST: u64 = 36_700_160;
 /// So many people are offered.
 const HINTS: usize = 6;
 
@@ -341,6 +339,8 @@ impl Write {
         self.editor.select(self.doc.text(), end..end);
         // (A space is something too.)
         if !typed.text().is_empty() {
+            let mut typed = typed;
+            typed.dress(&self.doc.usual.clone());
             let change = self.doc.insert_doc(end..end, &typed, end..end, "Typing");
             let to = change.removed.start + change.inserted;
             self.changed(change, to..to);
@@ -562,6 +562,7 @@ impl Write {
                 let Some(l) = v.letter.as_mut().filter(|l| !l.fixed) else { return };
                 let usual = begin::usual_from(&l.mine, &hub().book());
                 begin::from(l, last, Some(&to), usual);
+                v.doc.usual = begin::look_of(l);
                 v.touched(cx);
             });
         });
@@ -696,10 +697,16 @@ impl Write {
         Some(d)
     }
 
-    /// Its files are more than Gmail takes.
+    fn too_large(&self, size: u64) -> Option<String> {
+        let account = self.letter.as_ref().map(|l| l.account.as_str()).unwrap_or_default();
+        let most = outbox::most(account);
+        (size > most).then(|| say!("With its files this mail is {}, and {} takes {}.", words::size(size), hub().book().at(Some(account)), words::size(most)))
+    }
+
+    /// Its files are more than its provider takes.
     fn heavy(&self) -> Option<String> {
         let size = self.goes().iter().map(|a| a.size * 78 / 57).sum::<u64>();
-        (size > LARGEST).then(|| too_large(size))
+        self.too_large(size)
     }
 
     /// Keeps it on this computer. From there it goes to Gmail's drafts once
@@ -800,12 +807,13 @@ impl Write {
             let lists = begin::lists(desk, &hub().book());
             doer.run(move |v: &mut Write, cx| {
                 if let Some(l) = &mut v.letter {
-                    (l.mine, l.usual, l.signatures, l.templates) = lists;
+                    begin::take(l, lists);
                     cx.invalidate();
                     // (There was no account before.)
                     if l.account.is_empty() && !l.mine.is_empty() {
                         let usual = begin::usual_from(&l.mine, &hub().book());
                         begin::from(l, None, None, usual);
+                        v.doc.usual = begin::look_of(l);
                         v.touched(cx);
                     }
                 }
@@ -888,8 +896,8 @@ impl Write {
             self.note = Some(w("Who is it for?").into());
             return self.inputs[0].focus(cx);
         }
-        if d.size() > LARGEST {
-            self.note = Some(too_large(d.size()));
+        if let Some(no) = self.too_large(d.size()) {
+            self.note = Some(no);
             return;
         }
         if self.letter.as_ref().is_some_and(|l| l.account.is_empty()) {
@@ -1111,7 +1119,10 @@ impl Write {
                 let to = COLOURS.iter().find(|c| c.0 == rest).and_then(|c| c.1);
                 restyle(self, &|s| s.color = to);
             }
-            "plain" => restyle(self, &|s| *s = Style { link: s.link.clone(), picture: s.picture.clone(), ..Style::default() }),
+            "plain" => {
+                let plain = self.doc.plain();
+                restyle(self, &|s| *s = Style { link: s.link.clone(), picture: s.picture.clone(), ..plain.clone() });
+            }
             "align" => {
                 let to = match rest {
                     "center" => Align::Center,
@@ -1156,9 +1167,28 @@ impl Write {
             }
             _ => return false,
         }
+        if matches!(name, "font" | "size" | "text-larger" | "text-smaller") {
+            self.keep_look();
+        }
         self.enter_text(cx);
         self.touched(cx);
         true
+    }
+
+    /// The account goes on in the font and the size that were chosen just
+    /// now, unless that was for some of the words only.
+    fn keep_look(&mut self) {
+        let sel = self.editor.selection();
+        let (text, now) = (self.doc.text(), self.style());
+        if !sel.is_empty() && !(text[..sel.start].trim().is_empty() && text[sel.end..].trim().is_empty()) {
+            return;
+        }
+        let Some(l) = self.letter.as_mut().filter(|l| !l.account.is_empty()) else { return };
+        let look = doc::Look { family: now.family, size: now.size };
+        l.mine.iter_mut().filter(|m| m.account == l.account).for_each(|m| m.look = look.clone());
+        self.doc.usual = look.clone();
+        let account = l.account.clone();
+        hub().choose(move |own| begin::set_look(own, &account, &look));
     }
 
     /// Asks where the chosen words lead.
@@ -1205,7 +1235,9 @@ impl Write {
 
     fn template(&mut self, n: i64, cx: &mut Cx<Self>) {
         let Some(t) = self.letter.as_ref().and_then(|l| l.templates.iter().find(|t| t.n == n)).cloned() else { return };
-        let put = self.insert(&Doc::read(&t.doc), "Template", cx);
+        let mut d = Doc::read(&t.doc);
+        d.dress(&self.doc.usual);
+        let put = self.insert(&d, "Template", cx);
         if self.subject.read(cx).text().trim().is_empty() && !t.subject.is_empty() {
             self.subject.update(cx, |f, cx| f.set_text(&t.subject, cx));
             if let Some(l) = &mut self.letter {
@@ -1495,6 +1527,9 @@ impl Write {
                 let Some(m) = rest.parse::<usize>().ok().and_then(|n| l.mine.get(n)).cloned() else { return Some(false) };
                 begin::write_from(l, &m);
                 (l.fixed, l.chosen) = (true, None);
+                // (The next text begins in that font. What was written stays
+                // as it is.)
+                self.doc.usual = begin::look_of(l);
                 self.touched(cx);
                 true
             }
@@ -2001,8 +2036,4 @@ pub fn field_command(f: &mut TextField, command: &str, cx: &mut Cx<TextField>) -
         _ => return false,
     }
     true
-}
-
-fn too_large(size: u64) -> String {
-    say!("With its files this mail is {}, and Gmail takes 35 MB.", words::size(size))
 }

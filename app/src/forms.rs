@@ -3,18 +3,19 @@
 
 use std::{cell::RefCell, sync::Arc};
 
-use mailroom_engine::own;
+use mailroom_engine::{model::Address, own};
 use olo_kit::{
-    Child, ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, ParentElement as _, ScrollHandle, SharedString, Styled as _, View, WindowCx, WindowOptions, div,
-    metrics as m, open_window, px, style, theme,
+    Child, ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, MouseButton, MouseDownEvent, ParentElement as _, ScrollHandle, SharedString, Styled as _, View, WindowCx,
+    WindowOptions, div, metrics as m, open_window, px, style, theme,
     widgets::{Button, CheckBox, RadioButton, ScrollView, StringView, TextControl, TextField, TextFieldEvent, button_width, open_alert, text_field},
 };
 
 use crate::{
-    hub::{Book, Ear, Told, hub},
+    hub::{self, Book, Ear, Told, hub},
     settings::Settings,
     single::Keys,
     words::w,
+    write::people,
 };
 
 /// Closes the small window that is open.
@@ -135,6 +136,86 @@ pub fn name_account(address: String, was: own::Settings) {
     });
 }
 
+/// The addresses that mail goes from, for an account whose server has no list
+/// of them.
+struct WriteFrom {
+    key: String,
+    field: Child<TextField>,
+    scroll: ScrollHandle,
+    wrong: Option<String>,
+}
+
+impl WriteFrom {
+    fn done(&mut self, cx: &mut Cx<Self>) {
+        let (all, rest) = people::read(self.field.read(cx).text());
+        if !rest.is_empty() {
+            self.wrong = Some(say!("“{}” isn’t an address.", rest));
+            self.field.focus(cx);
+            return cx.invalidate();
+        }
+        hub::write_from(self.key.clone(), all);
+        cx.close_window();
+    }
+}
+
+impl View for WriteFrom {
+    type Message = ();
+
+    fn command(&mut self, command: &str, cx: &mut Cx<Self>) -> bool {
+        match command {
+            "close" => cx.close_window(),
+            "done" => self.done(cx),
+            _ => return false,
+        }
+        true
+    }
+
+    fn body(&mut self, cx: &mut Cx<Self>) -> Element {
+        let p = theme::palette();
+        let least = button_width(&w("Cancel"), false).max(button_width(&w("Done"), false));
+        let buttons = div()
+            .mt(px(m::TIGHT))
+            .flex()
+            .justify_end()
+            .gap(px(m::SPACING))
+            .child(Button::new(w("Cancel")).id("cancel").min_width(least).on_click(cx.listener(|_: &mut WriteFrom, _: &ClickEvent, cx| cx.close_window())))
+            .child(Button::new(w("Done")).id("done").default(true).min_width(least).on_click(cx.listener(|v: &mut WriteFrom, _: &ClickEvent, cx| v.done(cx))));
+        let said = |text: SharedString| StringView::new(text).wrap(true);
+        // (Room for five.)
+        const HIGH: f32 = 96.0;
+        let focused = self.field.is_focused(cx);
+        let all = |v: &mut WriteFrom, _: &MouseDownEvent, cx: &mut Cx<WriteFrom>| {
+            v.field.focus(cx);
+            v.field.update(cx, |f, cx| f.caret_to_end(cx));
+        };
+        let text = div().min_h(px(HIGH - 4.0)).flex().flex_col().px(px(m::TEXT_INSET)).py(px(3.0)).child(&self.field).child(div().flex_1().on_mouse_down(MouseButton::Left, cx.listener(all)));
+        let field = div().w_full().h(px(HIGH)).child(ScrollView::new(&self.scroll).auto_hide(true).focused(focused).background(p.document_background).child(text));
+        let note = match &self.wrong {
+            Some(e) => said(e.clone().into()).bold(true),
+            None => said(w("Your mail server decides which of these it sends for you.")).dim(true),
+        };
+        form(cx).child(said(w("One address on each line, with the name that people see before it."))).child(field).child(note).child(buttons).into_element()
+    }
+}
+
+/// Asks which addresses mail goes from.
+pub fn write_from(key: String, now: Vec<Address>) {
+    open(w("Addresses to Write From"), 400.0, move |cx| {
+        let scroll = ScrollHandle::new();
+        let text = now.iter().map(|a| if a.name.is_empty() { a.email.clone() } else { format!("{} <{}>", a.name, a.email) }).collect::<Vec<_>>().join("\n");
+        let field = text_field(cx, |f| f.name(w("Addresses to Write From")).hint(w("Your Name <you@example.org>")).multiline(false).with_text(text).scrolled_by(&scroll));
+        cx.subscribe(&field, |v: &mut WriteFrom, e: &TextFieldEvent, cx| {
+            if matches!(e, TextFieldEvent::Changed) {
+                v.wrong = None;
+                cx.invalidate();
+            }
+        });
+        field.update(cx, |f, cx| f.caret_to_end(cx));
+        field.focus(cx);
+        WriteFrom { key, field, scroll, wrong: None }
+    });
+}
+
 /// Where the words that are chosen in a letter lead. Without an address
 /// they lead nowhere.
 pub fn link(was: String, then: impl Fn(String) + Send + 'static) {
@@ -236,7 +317,7 @@ impl Task {
         }
         (self.busy, self.wrong) = (true, None);
         let doer = cx.doer();
-        let text = if self.with { format!("{title} // {}", self.link) } else { title };
+        let text = if self.with && !self.link.is_empty() { format!("{title} // {}", self.link) } else { title };
         crate::apps::ask("tickbox", vec!["--add".into(), text], move |r| {
             doer.run(move |v: &mut Task, cx| {
                 v.busy = false;
@@ -290,7 +371,9 @@ impl View for Task {
             v.with = *on;
             cx.invalidate();
         }));
-        form(cx).child(TextControl::new(cx, &self.field)).child(StringView::new(said).small(true).dim(self.wrong.is_none()).wrap(true)).child(link).child(buttons).into_element()
+        // (Not every provider has a page to link to.)
+        let link = (!self.link.is_empty()).then_some(link);
+        form(cx).child(TextControl::new(cx, &self.field)).child(StringView::new(said).small(true).dim(self.wrong.is_none()).wrap(true)).children(link).child(buttons).into_element()
     }
 }
 
@@ -321,7 +404,7 @@ struct Refused {
 
 impl Refused {
     fn each(&self, cx: &mut Cx<Self>, retry: bool) {
-        let all: Vec<(String, i64)> = self.book.accounts.iter().flat_map(|a| a.waiting.refused.iter().map(|r| (a.address.clone(), r.n))).collect();
+        let all: Vec<(String, i64)> = self.book.accounts.iter().flat_map(|a| a.waiting.refused.iter().map(|r| (a.key.clone(), r.n))).collect();
         hub().job(move |desk| {
             for (a, n) in all {
                 if let Some(s) = desk.store(&a) {
@@ -365,7 +448,7 @@ impl View for Refused {
 
     fn body(&mut self, cx: &mut Cx<Self>) -> Element {
         let p = theme::palette();
-        let several = self.book.several();
+        let (several, at) = (self.book.several(), self.book.at_some(|a| !a.waiting.refused.is_empty()));
         let mut list = div().w_full().flex().flex_col().gap(px(m::SPACING));
         let mut n = 0;
         for a in &self.book.accounts {
@@ -376,7 +459,7 @@ impl View for Refused {
                 if several {
                     said = format!("{}: {said}", a.name);
                 }
-                let why = if r.why == "?" { w("Gmail didn’t say why.").to_string() } else { say!("Gmail’s answer: {}", r.why) };
+                let why = if r.why == "?" { say!("{} didn’t say why.", a.at) } else { say!("The answer of {}: {}", a.at, r.why) };
                 list = list.child(
                     div().w_full().flex().flex_col().child(StringView::new(title).bold(true).cut(true)).child(StringView::new(said).wrap(true)).child(StringView::new(why).dim(true).wrap(true)),
                 );
@@ -386,9 +469,9 @@ impl View for Refused {
         form(cx)
             .child(
                 StringView::new(if n == 1 {
-                    w("Gmail refused this change. Until you choose, your mail shows it as done.")
+                    say!("{} refused this change. Until you choose, your mail shows it as done.", at)
                 } else {
-                    w("Gmail refused these changes. Until you choose, your mail shows them as done.")
+                    say!("{} refused these changes. Until you choose, your mail shows them as done.", at)
                 })
                 .wrap(true),
             )
@@ -402,7 +485,7 @@ impl View for Refused {
                     .child(
                         Button::new(if n == 1 { w("Discard Change") } else { w("Discard Changes") })
                             .id("let-go")
-                            .tip(w("Your mail shows again as Gmail has it"))
+                            .tip(say!("Your mail shows again as {} has it", at))
                             .on_click(cx.listener(|v: &mut Refused, _: &ClickEvent, cx| v.each(cx, false))),
                     )
                     .child(Button::new(w("Try Again")).id("try-again").default(true).on_click(cx.listener(|v: &mut Refused, _: &ClickEvent, cx| v.each(cx, true)))),
@@ -476,6 +559,6 @@ pub fn keys() {
 }
 
 pub fn about(cx: &mut WindowCx) {
-    let said = format!("Mailroom {}\n\n{}", crate::version(), w("A mail client, Gmail first. Neither Google nor the makers of Olo made it."));
+    let said = format!("Mailroom {}\n\n{}", crate::version(), w("A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo."));
     open_alert(cx, &say!("About {}", "Mailroom"), crate::APP_ID, &said, &[&w("OK")], |_, _| {});
 }

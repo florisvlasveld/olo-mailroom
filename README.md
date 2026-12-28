@@ -1,15 +1,15 @@
-# Mailroom for Gmail
+# Mailroom
 
 ![Mailroom's window: mailboxes, the list, and a mail](docs/screens/window.png)
 
 Mailroom is a mail program for [Olo Desktop](https://olo-desktop.com), the Linux
-desktop in the spirit of BeOS. It shows the mail of all your Gmail accounts together, in
-Olo's own windows and menus. A browser engine draws each mail as its sender made it. A
-copy of your mail stays on your computer, so you can go on without a network. What you
-change then goes to Gmail when the network is back.
+desktop in the spirit of BeOS. It shows the mail of all your accounts together, in Olo's own
+windows and menus: Gmail, Fastmail, and any provider with IMAP and SMTP. A browser engine
+draws each mail as its sender made it. A copy of your mail stays on your computer, so you can
+go on without a network. What you change then goes to your provider when the network is back.
 
-Mailroom is not created by, affiliated with, or supported by Google. It isn't part of Olo
-either, and Olo's authors don't make it.
+Mailroom is not created by, affiliated with, or supported by Google or Fastmail. It isn't part
+of Olo either, and Olo's authors don't make it.
 
 | | |
 | --- | --- |
@@ -17,6 +17,8 @@ either, and Olo's authors don't make it.
 | A designed mail, here in dark | You answer under the mail |
 | ![An invitation](docs/screens/invitation.png) | ![The commands](docs/screens/commands.png) |
 | An invitation, with your own day beside it | ⌘K does everything |
+| ![The accounts](docs/screens/kinds.png) | ![The card of a sender](docs/screens/sender.png) |
+| Accounts at Gmail, at Fastmail and on a mail server | You choose what happens with a sender's mail |
 
 ## Install
 
@@ -61,24 +63,51 @@ never looks.
 
 ### Your accounts
 
-Mailroom uses the Google accounts you signed in to under Integrations in Olo's
-Preferences. You don't sign in again, and it adds no accounts of its own. The first window
-lists them and says which are ready.
+The first window lists your accounts and says which are ready. Mail ▸ Accounts… brings that page
+back.
+
+| Account | Where you add it | What it needs |
+| --- | --- | --- |
+| Gmail | Olo's Preferences ▸ Integrations | Your sign-in at Google there, with Gmail allowed |
+| Fastmail | Mailroom, Add Fastmail Account… | An API token from Fastmail's settings. Its Basic plan has none |
+| Any other with IMAP and SMTP | Olo's Preferences ▸ Integrations, as an IMAP account | Your password, or the app password that your provider wants |
+
+What is in Integrations already you don't add again. An account at Fastmail that is there as an IMAP
+account has a card in Mailroom too, with Add Token….
 
 - **The Gmail API is off.** Google wants it turned on for each account. Turn On… opens
   Google's page for that account. Click Enable there and come back.
-- **Mail wasn't allowed.** Sign in to that account again under Integrations, and allow
+- **Mail wasn't allowed.** Sign in to that Google account again under Integrations, and allow
   Gmail.
+- **The token for Fastmail.** Add Fastmail Account… leads you to the right page and says what to tick
+  there: “Email”, and “Email submission” to send mail too. With a token that only reads, the account is
+  read-only here.
+- **Your other addresses.** Gmail and Fastmail tell Mailroom which you have. For a mail server you
+  add them yourself: Addresses to Write From…, under the three dots of the account.
 - **Mail is announced twice.** Olo's own Mail does it too. Quit it with Mail ▸ Quit, and it
   stays quiet until you open it again. Leave Mail ticked under Integrations: Olo fills in
   one-time codes from your mail through it.
 
 If you want to look around first, tick Read-only on that first page. Mailroom then
-changes nothing at Gmail: no read mark, no label, no mail.
+changes nothing in your accounts: no read mark, no label, no mail.
 
 A year of mail is kept on your computer at first, which takes about 1 GB for a busy account.
-You can choose from one month to everything. Older mail stays at Gmail, and search finds it
+You can choose from one month to everything. Older mail stays with your provider, and search finds it
 there.
+
+### What differs between them
+
+You work the same way in every account. A few things depend on the provider:
+
+- **Labels or folders.** At Gmail and Fastmail a mail can have several labels. On a mail server it is in one
+  folder, so a label moves it there.
+- **Done** takes a mail out of the inbox. At Fastmail and on a mail server it then stands in Archive, unless it has
+  another label.
+- **What is set aside or snoozed** has a label “Mailroom/…”, or stands in a folder of that name. You find it
+  there on your phone.
+- **Gmail alone** has Filters…, Block in Gmail Too and Open in Gmail.
+- **Sorting** is best at Gmail, whose own categories help. Elsewhere Mailroom goes by who sent a mail
+  and how. What you choose for a sender comes first everywhere.
 
 ## Use
 
@@ -96,14 +125,14 @@ there.
 - **⌘K** finds every command, mailbox, label and person, and shows the key that does it
   faster. The single keys are Gmail's, or Spark's if you like those better. Mail ▸ Single Keys… lists
   them and has the choice.
-- **Search** (/) looks on your computer first and then at Gmail. It reads what Gmail reads,
-  such as `from:mona has:attachment`.
+- **Search** (/) looks on your computer first and then at your provider. It reads what Gmail
+  reads, such as `from:mona has:attachment`, for every account.
 - **Labels** that you use a lot can stand together under the mailboxes: right-click one and add
   it to Favorites.
 - **Copy as Markdown**, ⌥⌘C, takes a mail along to your notes, or only the part you selected.
 - **You answer under the mail**: R to the sender, A to everyone. Undo Send holds a mail for 10
   seconds. Send Later takes `friday 9`, in English, Dutch, German or Spanish.
-- **Signatures** begin as the ones that Gmail has. Mail ▸ Signatures… makes others, as a text
+- **Signatures** begin as the ones that Gmail or Fastmail has. Mail ▸ Signatures… makes others, as a text
   or as HTML with a preview. Under your letter they look as they will be sent.
 - Mailroom warns you before a mail goes without the file it speaks of, when a link leads
   somewhere else than it says, and when a name you know writes from an address you don't.
@@ -118,7 +147,7 @@ there.
   [Tickbox](https://github.com/florisvlasveld/olo-tickbox), ⇧T makes a task of a mail.
 - View ▸ Text Size and Spacing change how much fits. A pinch makes a designed mail larger,
   and that is kept for each sender.
-- ⌘Z takes back your last steps, also after they reached Gmail.
+- ⌘Z takes back your last steps, also after they reached your provider.
 
 A small service starts with Mailroom and again at each login. It checks for new mail while no
 window is open, tells you about it, and sends what you planned. Mail ▸ Check with No Window
@@ -132,10 +161,10 @@ correct the file in `app/words`.
 
 ```
 mailroom --print                    the inbox, as JSON
-mailroom --print "from:mona has:attachment"   a search, as Gmail reads it
+mailroom --print "from:mona has:attachment"   a search
 mailroom --show starred             opens a mail or a place
 mailroom --new mona@example.com "Hi Mona,"   begins a mail; you send it yourself
-mailroom --sync                     talks with Gmail once
+mailroom --sync                     sends your changes and gets what is new, once
 mailroom --check-update             asks GitHub for a newer Mailroom, as JSON
 mailroom --update                   the same, and installs it
 ```
@@ -144,26 +173,33 @@ mailroom --update                   the same, and installs it
 
 ## What isn't there yet
 
-- Only Gmail. The layer under the app leaves room for other providers, and none is built.
+- No mail at Microsoft (Outlook.com, Microsoft 365). It takes no password over IMAP any more, and
+  Mailroom has no sign-in for it. No POP either.
+- Fastmail's own sign-in page. Fastmail takes no new programs there now, so you make a token.
 - Snoozing and sending later are done by your own computer, so it has to be on. Gmail has them
-  too, but lets no other program use them. On your phone, a snoozed mail has the label
-  “Mailroom/Snoozed”.
+  too, but lets no other program use them.
+- New mail comes within a minute, and within 15 seconds while the window is in front. No server tells
+  Mailroom of it at once yet.
 - No encrypted or signed mail (OpenPGP, S/MIME).
-- No page of settings for your vacation reply and other things of Gmail's own. You find
-  those at Gmail.
+- No page of settings for your vacation reply and other things that your provider does. You find
+  those there.
 - Sound and moving pictures in a mail don't play.
-- Mailroom is new. Its reading was tried with two real accounts. Writing, labels, snoozing and
-  setting aside were tried on a few mails in one of them. Unsubscribing, blocking, filters, and
-  the unusual ways a mail can go wrong were only tried with a stand-in server.
+- Mailroom is new. With Gmail, reading was tried in two real accounts, and writing, labels, snoozing and
+  setting aside on a few mails in one of them. Unsubscribing, blocking, filters, and the unusual
+  ways a mail can go wrong were only tried with a stand-in server.
+- Fastmail and mail servers are newer still. At Fastmail, reading was tried in one real account, with one
+  label and one mail. Mail over IMAP was tried with a stand-in and with two real servers, Dovecot and
+  Stalwart, and not yet at a provider. Tick Read-only first, and tell us what you find.
 
 ## What is kept, and who is told
 
 - The copy of your mail is in `~/.local/share/mailroom`, not encrypted, as with most mail
   programs. Only your own account on this computer can read it. Settings are in
   `~/.config/mailroom`.
-- Olo keeps your sign-ins, in the login keyring. Mailroom reads them there, uses them with
-  Google and tells nobody else. The extra permission for filters is in the keyring too, apart
-  from them. Mail ▸ Filters… can forget it.
+- Olo keeps your sign-ins and passwords, in the login keyring. Mailroom reads them there, uses them
+  with the provider they are for, and tells nobody else. It keeps a token for Fastmail in the same
+  keyring, and the extra permission for Gmail's filters. Remove Account… and Mail ▸ Filters… take them
+  away again.
 - Mail is drawn in a separate process that has no network and can't see your files. No script
   in a mail runs. Mailroom itself fetches the pictures you ask for, without cookies and without
   saying who you are. The server that has them sees your internet address.
@@ -173,7 +209,8 @@ mailroom --update                   the same, and installs it
   mail. Mail ▸ Check for Updates Automatically turns that off. When you click Install, the new
   version comes from GitHub too. Mailroom checks that it arrived whole, and that it starts here,
   before it replaces anything.
-- Nothing else goes to anyone but Google. Mailroom counts nothing and reports nothing.
+- Nothing else goes to anyone but the providers of your accounts. Mailroom counts nothing and reports
+  nothing.
 
 ## Uninstall
 
@@ -183,13 +220,14 @@ Run the uninstaller from the folder you unpacked:
 mailroom/uninstall.sh
 ```
 
-Your mail stays at Gmail. The copy stays in `~/.local/share/mailroom`, because it may hold
-drafts and changes that Gmail never got. Delete that folder if you no longer need it.
+Your mail stays with your provider. The copy stays in `~/.local/share/mailroom`, because it may hold
+drafts and changes that never got there. Delete that folder if you no longer need it. If you have an
+account at Fastmail, choose Remove Account… for it first: that takes the token out of your keyring.
 
 ## Building
 
 `tools/engine` builds the browser engine, in a container, in an hour or two. `tools/build
-v2026.12.23` then builds Mailroom against that Olo release. [docs/HACKING.md](docs/HACKING.md)
+v2026.12.25` then builds Mailroom against that Olo release. [docs/HACKING.md](docs/HACKING.md)
 has how the build works and how to test, [docs/DESIGN.md](docs/DESIGN.md) how the app works
 inside, and [docs/UX.md](docs/UX.md) what each window does.
 

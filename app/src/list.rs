@@ -275,6 +275,7 @@ fn all_tools(v: &Main, id: &Id) -> &'static [Tool] {
     match v.at {
         At::Mailbox(Mailbox::Spam | Mailbox::Trash, _) => GONE,
         _ if !v.book.may(&id.account) => KEPT,
+        _ if v.row(id).is_some_and(|r| r.flags & flag::UNSENT != 0) => GONE,
         // (Its card has buttons.)
         At::Mailbox(Mailbox::New, _) => &[],
         At::Mailbox(Mailbox::Aside | Mailbox::Snoozed, _) => ASIDE,
@@ -646,8 +647,9 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
         }
         Line::There => {
             let more = (v.away.state == Looking::Yes).then(|| w("Looking…"));
-            section(g, b, &w("Older, Found at Gmail"), more.as_ref().map(|m| m.as_ref()), quiet);
-            tell(g, agent::Node { clickable: false, ..press("Heading", w("Older, Found at Gmail").into(), more.map(Into::into)) });
+            let said = say!("Older, Found at {}", v.book.at(None));
+            section(g, b, &said, more.as_ref().map(|m| m.as_ref()), quiet);
+            tell(g, agent::Node { clickable: false, ..press("Heading", said, more.map(Into::into)) });
         }
         Line::Note(said) => {
             let x = b.left() + px(face_left());
@@ -656,7 +658,7 @@ fn paint_line(v: &Main, laid: &Laid, g: &mut Painter, b: Bounds<Pixels>, line: &
             tell(g, agent::Node { clickable: false, ..press("Label", said.clone(), None) });
         }
         Line::MoreThere => {
-            let said = w("Show More from Gmail");
+            let said = SharedString::from(say!("Show More from {}", v.book.at(None)));
             style::label(g, b.left() + px(face_left()), cy, style::Align::Left, said.clone(), z.plain(), marks::plain(), link);
             tell(g, press("Button", said.into(), None));
         }
@@ -1160,7 +1162,7 @@ fn empty(v: &Main) -> Option<Empty> {
     Some(match &v.at {
         At::Search(q) if Query::read(q, &v.now).is_empty() => (w("Type a word, a name or a label"), "search", None),
         At::Search(_) => return None,
-        _ if filling => (w("Getting your mail from Gmail…"), "mail", None),
+        _ if filling => (say!("Getting your mail from {}…", v.book.at(v.at.account())).into(), "mail", None),
         At::Mailbox(Mailbox::Inbox, _) => (w("The inbox is empty"), "mail", None),
         At::Mailbox(Mailbox::Spam, _) => (w("No spam"), "mail", None),
         At::Mailbox(Mailbox::Trash, _) => (w("The Trash is empty"), "trash", None),
@@ -1420,7 +1422,7 @@ pub fn moved(v: &mut Main, e: &MouseMoveEvent, cx: &mut Cx<Main>) {
     }
     if !d.moves {
         let (dx, dy) = (f32::from(e.position.x - d.from.x).abs(), f32::from(e.position.y - d.from.y).abs());
-        if dx.max(dy) < 5.0 || !acts::may(&d.on, &v.book) {
+        if dx.max(dy) < 5.0 || !acts::may_sort(&d.on, &v.book) {
             return;
         }
         d.moves = true;

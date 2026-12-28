@@ -1,6 +1,6 @@
 #!/bin/bash
 # Mailroom's own pictures, from the program itself on headless desktops with
-# the stand-in Gmail: docs/screens/*.png. Every name and mail is invented.
+# the stand-ins for Gmail, Fastmail and a mail server: docs/screens/*.png. Every name and mail is invented.
 #
 #   tools/pictures [FOLDER] [PART...]
 #
@@ -292,7 +292,21 @@ favorites() {
     $desk stop s21 > /dev/null
 }
 
-[ $# -eq 0 ] && set -- light find dark sizes others narrow writing texts dark_writing senders later apps first filters dark_later favorites
+# Accounts at Google, at Fastmail and on a mail server beside each other.
+kinds() {
+    begin s22 --light --accounts "ordinary+twin@boat"
+    # (Until all mail is there: the filling waits a minute, to leave room at Gmail.)
+    $desk do s22 accounts > /dev/null
+    for _ in $(seq 40); do
+        $desk tree s22 | grep -q "Ready. 97 messages" && break
+        sleep 2
+    done
+    shot s22 kinds accounts
+    shot s22 add-fastmail add-fastmail
+    $desk stop s22 > /dev/null
+}
+
+[ $# -eq 0 ] && set -- light find dark sizes others narrow writing texts dark_writing senders later apps first filters dark_later favorites kinds
 # (Four at a time: each is a whole desktop.)
 for part in "$@"; do
     [ "$(jobs -rp | wc -l)" -lt 4 ] || wait -n

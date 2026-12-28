@@ -9,7 +9,7 @@ use olo_sync::Mutex;
 use super::{Happened, Ill, Mailbox, World, hex, number};
 use crate::{
     model::{Place, Role},
-    provider::{Alias, Can, Changes, Cursor, Event, Fault, Got, Hello, How, Mark, Message, Page, Provider, Raw, There, Which},
+    provider::{Alias, Can, Changes, Cursor, Event, Fault, Got, Hello, How, Mark, Message, Page, Provider, Raw, There, Went, Which},
 };
 
 pub struct Folders {
@@ -214,7 +214,7 @@ impl Provider for Folders {
         })
     }
 
-    fn send_draft(&self, draft: &str) -> Result<(String, String), Fault> {
+    fn send_draft(&self, draft: &str) -> Result<Went, Fault> {
         self.ask("send_draft", |_| Ok(()))?;
         let lost = self.lost("send_draft");
         if lost == Some(false) {
@@ -225,7 +225,11 @@ impl Provider for Folders {
         if lost.is_some() {
             return Err(Fault::Unreachable("no answer".into()));
         }
-        Ok((hex(n), hex(w.boxes[&self.address].messages[&n].thread)))
+        Ok(Went::Yes(hex(n), hex(w.boxes[&self.address].messages[&n].thread)))
+    }
+
+    fn went(&self, there: &There) -> Result<Went, Fault> {
+        Ok(if self.draft(&there.draft)?.is_some() { Went::No } else { Went::Unsure })
     }
 
     fn aliases(&self) -> Result<Vec<Alias>, Fault> {

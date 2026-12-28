@@ -1,0 +1,138 @@
+#!/usr/bin/python3
+"""Two real mail servers, Dovecot and Stalwart, for the tests that need more
+than our own stand-in:
+
+  tools/servers start          starts them in containers and says what the
+                               tests need to know, as a line for the shell
+  tools/servers stop           stops them. Nothing of them stays.
+
+  eval "$(tools/servers start)"
+  cd work/olo-TAG && cargo test -p mailroom-imap --test servers
+  (or -p mailroom-jmap: that one asks Stalwart alone)
+  tools/servers stop
+
+Only this computer reaches their ports, their mail is the invented mail of
+the tests, and it lives in the containers. They need podman, and the two
+images from Docker Hub (about 640 MB) the first time.
+"""
+
+import base64, hashlib, json, os, socket, ssl, subprocess, sys, tempfile, time, urllib.request
+
+DOVECOT, STALWART = "mailroom-test-dovecot", "mailroom-test-stalwart"
+IMAGES = {DOVECOT: "docker.io/dovecot/dovecot:2.4.5", STALWART: "docker.io/stalwartlabs/stalwart:v1.3.2"}
+PASSWORD = "a stand-in for a password"
+# The accounts at Stalwart, one for each test: t0, t1 and so on. (Dovecot
+# takes any name.)
+ACCOUNTS = 80
+
+
+def podman(*args, check=True):
+    r = subprocess.run(["podman", *args], capture_output=True, text=True)
+    if check and r.returncode:
+        sys.exit(f"podman {args[0]}: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def stop():
+    podman("rm", "-f", "-t", "1", DOVECOT, STALWART, check=False)
+
+
+def port(name, inside):
+    return int(podman("port", name, f"{inside}/tcp").splitlines()[0].rsplit(":", 1)[1])
+
+
+def wait(what, seconds=30):
+    until = time.monotonic() + seconds
+    while True:
+        try:
+            return what()
+        except OSError as e:
+            if time.monotonic() > until:
+                sys.exit(f"it doesn't answer: {e}")
+            time.sleep(0.1)
+
+
+def hello(p):
+    """The first words of a mail server."""
+    with socket.create_connection(("127.0.0.1", p), 5) as s:
+        s.settimeout(5)
+        if not s.recv(200).startswith(b"* OK"):
+            raise OSError("no greeting")
+
+
+def fingerprint(p):
+    c = ssl.create_default_context()
+    c.check_hostname, c.verify_mode = False, ssl.CERT_NONE
+    with socket.create_connection(("127.0.0.1", p), 5) as s, c.wrap_socket(s, server_hostname="localhost") as t:
+        return hashlib.sha256(t.getpeercert(True)).hexdigest()
+
+
+def jmap(p, *calls):
+    """Stalwart is set up with the same requests that mail is read with."""
+    body = {"using": ["urn:ietf:params:jmap:core", "urn:stalwart:jmap"], "methodCalls": [[m, a, str(i)] for i, (m, a) in enumerate(calls)]}
+    r = urllib.request.Request(f"http://127.0.0.1:{p}/jmap/", json.dumps(body).encode(), {"Content-Type": "application/json", "Authorization": "Basic " + base64.b64encode(f"admin:{PASSWORD}".encode()).decode()})
+    with urllib.request.urlopen(r, timeout=20) as f:
+        said = json.load(f)["methodResponses"]
+    for m, a, _ in said:
+        wrong = m == "error" or a.get("notCreated") or a.get("notUpdated")
+        if wrong:
+            sys.exit(f"Stalwart: {json.dumps(a)[:600]}")
+    return [a for _, a, _ in said]
+
+
+def dovecot(folder):
+    conf = os.path.join(folder, "mailroom.conf")
+    with open(conf, "w") as f:
+        # (The tests look at the mail themselves too, on a connection without
+        # TLS. Mailroom's own is with TLS.)
+        f.write("auth_allow_cleartext = yes\nmail_max_userip_connections = 100\n")
+    podman("run", "-d", "--name", DOVECOT, "-e", f"USER_PASSWORD={PASSWORD}", "-v", f"{conf}:/etc/dovecot/conf.d/mailroom.conf:ro,Z", "-p", "127.0.0.1::31143", "-p", "127.0.0.1::31993", IMAGES[DOVECOT])
+    plain, tls = port(DOVECOT, 31143), port(DOVECOT, 31993)
+    wait(lambda: hello(plain))
+    # (It speaks no JMAP, and takes no mail to send.)
+    return plain, tls, 0, 0
+
+
+def stalwart():
+    podman("run", "-d", "--name", STALWART, "-e", f"STALWART_RECOVERY_ADMIN=admin:{PASSWORD}", "-p", "127.0.0.1::8080", "-p", "127.0.0.1::143", "-p", "127.0.0.1::993", "-p", "127.0.0.1::465", IMAGES[STALWART])
+    web = port(STALWART, 8080)
+    wait(lambda: urllib.request.urlopen(f"http://127.0.0.1:{web}/healthz/live", timeout=2).read())
+    jmap(web, ("x:Bootstrap/set", {"update": {"singleton": {"defaultHostname": "mail.harbour.example", "defaultDomain": "harbour.example", "requestTlsCertificate": False, "generateDkimKeys": False}}}))
+    # It begins as a real server only after this, and opens a port only at
+    # its start.
+    podman("restart", "-t", "2", STALWART)
+    web = port(STALWART, 8080)
+    wait(lambda: urllib.request.urlopen(f"http://127.0.0.1:{web}/healthz/live", timeout=2).read())
+    d = next(d["id"] for d in jmap(web, ("x:Domain/get", {"ids": None}))[0]["list"] if d["name"] == "harbour.example")
+    one = lambda n: {"@type": "User", "name": n, "domainId": d, "credentials": {"0": {"@type": "Password", "secret": PASSWORD}}}
+    jmap(
+        web,
+        ("x:NetworkListener/set", {"create": {"imap": {"name": "imap", "bind": {"[::]:143": True}, "protocol": "imap"}}}),
+        # (Many tests at once are more than one person ever is.)
+        ("x:Imap/set", {"update": {"singleton": {"allowPlainTextAuth": True, "rateLimit": None, "maxConcurrentConnections": 100}}}),
+        ("x:Http/set", {"update": {"singleton": {"rateLimitAuthenticated": None, "rateLimitAnonymous": None}}}),
+        ("x:Jmap/set", {"update": {"singleton": {"uploadQuota": 500000000, "maxUploadCount": 20000}}}),
+        ("x:Account/set", {"create": {f"t{i}": one(f"t{i}") for i in range(ACCOUNTS)}}),
+    )
+    podman("restart", "-t", "2", STALWART)
+    plain, tls, web, out = port(STALWART, 143), port(STALWART, 993), port(STALWART, 8080), port(STALWART, 465)
+    wait(lambda: hello(plain))
+    return plain, tls, web, out
+
+
+def start():
+    stop()
+    with tempfile.TemporaryDirectory(dir="/var/tmp", prefix="mailroom-servers-") as folder:
+        os.chmod(folder, 0o755)
+        all_ = {"dovecot": dovecot(folder), "stalwart": stalwart()}
+    said = " ".join(f"{name}:{plain}:{tls}:{fingerprint(tls)}:{out}:{web}" for name, (plain, tls, web, out) in all_.items())
+    print(f"export MAILROOM_SERVERS='{said}' MAILROOM_SERVERS_PASSWORD='{PASSWORD}'")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["start"]:
+        start()
+    elif sys.argv[1:] == ["stop"]:
+        stop()
+    else:
+        sys.exit(__doc__)

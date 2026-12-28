@@ -91,7 +91,7 @@ fn login_item() -> Option<PathBuf> {
 pub fn keep_running() {
     let s = Settings::load();
     // (Not before the person has seen the page with the accounts.)
-    if !s.background || !s.welcomed || account::all().is_empty() {
+    if !s.background || !s.welcomed || !account::all().iter().any(|a| a.is_here()) {
         return;
     }
     let (Some(exe), Some(item)) = (program(), login_item()) else { return };

@@ -1,6 +1,6 @@
 [package]
 name = "mailroom"
-description = "Mailroom: a mail client for Olo, Gmail first"
+description = "Mailroom: a mail client for Olo"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,6 +14,8 @@ jiff = "0.2"
 libc = "0.2"
 mailroom-engine = { path = "../../crates/mailroom-engine" }
 mailroom-gmail = { path = "../../crates/mailroom-gmail" }
+mailroom-imap = { path = "../../crates/mailroom-imap" }
+mailroom-jmap = { path = "../../crates/mailroom-jmap" }
 mailroom-wire = { path = "../../crates/mailroom-wire" }
 olo-crash.workspace = true
 olo-kit.workspace = true

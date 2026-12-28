@@ -131,8 +131,8 @@ Forwarded message
 On {}, {} wrote:
 {}, {} пишет:
 
-“{}” isn’t on this computer yet, and Gmail can’t be reached.
-«{}» ещё нет на этом компьютере, а Gmail недоступен.
+“{}” isn’t on this computer yet, and {} can’t be reached.
+«{}» ещё нет на этом компьютере, а {} недоступен.
 
 What the other program wrote is gone there by now.
 Того, что написала другая программа, там уже нет.
@@ -157,6 +157,9 @@ Mailroom сейчас только читает почту.
 
 Gmail’s answer: {}
 Ответ Gmail: {}
+
+The answer of {}: {}
+Ответ {}: {}
 
 Gmail refused it and didn’t say why.
 Gmail отклонил запрос и не сообщил причину.
@@ -537,14 +540,14 @@ Task
 (no subject)
 (без темы)
 
-Gmail didn’t say why.
-Gmail не сообщил причину.
+{} didn’t say why.
+{} не сообщил причину.
 
-Gmail refused this change. Until you choose, your mail shows it as done.
-Gmail отклонил это изменение. Пока вы не решите, что с ним делать, ваша почта показывает его как выполненное.
+{} refused this change. Until you choose, your mail shows it as done.
+{} отклонил это изменение. Пока вы не решите, что с ним делать, ваша почта показывает его как выполненное.
 
-Gmail refused these changes. Until you choose, your mail shows them as done.
-Gmail отклонил эти изменения. Пока вы не решите, что с ними делать, ваша почта показывает их как выполненные.
+{} refused these changes. Until you choose, your mail shows them as done.
+{} отклонил эти изменения. Пока вы не решите, что с ними делать, ваша почта показывает их как выполненные.
 
 Discard Change
 Отбросить изменение
@@ -552,8 +555,8 @@ Discard Change
 Discard Changes
 Отбросить изменения
 
-Your mail shows again as Gmail has it
-Ваша почта снова выглядит так, как в Gmail
+Your mail shows again as {} has it
+Ваша почта снова выглядит так, как в {}
 
 Refused Changes
 Отклонённые изменения
@@ -621,8 +624,8 @@ These keys work while you aren’t typing. They follow Gmail’s own.
 Single Keys
 Одиночные клавиши
 
-A mail client, Gmail first. Neither Google nor the makers of Olo made it.
-Почтовая программа, в первую очередь для Gmail. Её создали не Google и не авторы Olo.
+A mail client for Gmail, Fastmail and IMAP. It wasn’t made by Google, Fastmail or the makers of Olo.
+Почтовая программа для Gmail, Fastmail и IMAP. Её создали не Google, не Fastmail и не авторы Olo.
 
 (no title)
 (без названия)
@@ -724,8 +727,8 @@ Nothing on this computer.
 Older mail can’t be searched while you’re offline.
 Без сети искать в старых письмах нельзя.
 
-Nothing more at Gmail.
-В Gmail больше ничего нет.
+Nothing more at {}.
+В {} больше ничего нет.
 
 Sending “{}”…
 Отправка «{}»…
@@ -761,11 +764,11 @@ Seen
 complete since {}
 первый полный месяц: {}
 
-Older, Found at Gmail
-Более старые, найдены в Gmail
+Older, Found at {}
+Более старые, найдены в {}
 
-Show More from Gmail
-Показать ещё из Gmail
+Show More from {}
+Показать ещё из {}
 
 Mark All Done: {}
 Отметить всё готовым: {}
@@ -804,8 +807,8 @@ many: Нет ответа {n} дней
 Type a word, a name or a label
 Введите слово, имя или ярлык
 
-Getting your mail from Gmail…
-Загрузка вашей почты из Gmail…
+Getting your mail from {}…
+Загрузка вашей почты из {}…
 
 The inbox is empty
 Во «Входящих» пусто
@@ -914,11 +917,11 @@ Discard Draft
 a mail without a subject
 письмо без темы
 
-The draft at Gmail goes to other people than this window showed. Look at who gets it and send it again.
-Черновик в Gmail адресован не тем, кто был указан в этом окне. Проверьте получателей и отправьте его снова.
+The draft at {} goes to other people than this window showed. Look at who gets it and send it again.
+Черновик в {} адресован не тем, кто был указан в этом окне. Проверьте получателей и отправьте его снова.
 
-It is larger than the 35 MB that Gmail takes.
-Письмо больше 35 МБ, а столько Gmail не принимает.
+It is larger than the {} that {} takes.
+Письмо больше {}, а столько {} не принимает.
 
 Nobody is named to send it to.
 Не указано, кому отправить.
@@ -929,8 +932,8 @@ One of its files is no longer on this computer.
 Changes are off, so nothing is sent.
 Изменения отключены, поэтому ничего не отправляется.
 
-Gmail refused it: {}
-Gmail отклонил письмо: {}
+{} refused it: {}
+{} отклонил письмо: {}
 
 Did this go? {}
 Ушло ли это письмо? {}
@@ -1011,8 +1014,8 @@ one: {n} предыдущее письмо
 few: {n} предыдущих письма
 many: {n} предыдущих писем
 
-Getting this message from Gmail…
-Загрузка этого письма из Gmail…
+Getting this message from {}…
+Загрузка этого письма из {}…
 
 The draft was sent or thrown away in another program.
 Черновик отправили или удалили в другой программе.
@@ -1023,17 +1026,17 @@ Reply to All
 Forward
 Переслать
 
-This isn’t on this computer yet, and Gmail can’t be reached.
-Этого ещё нет на этом компьютере, а Gmail недоступен.
+This isn’t on this computer yet, and {} can’t be reached.
+Этого ещё нет на этом компьютере, а {} недоступен.
 
-Gmail doesn’t have this any more.
-В Gmail этого больше нет.
+{} doesn’t have this any more.
+В {} этого больше нет.
 
-Gmail doesn’t accept the sign-in. Sign in again in Integrations.
-Gmail не принимает вход. Войдите снова в разделе «Интеграции».
+{} doesn’t accept the sign-in. Sign in again in Integrations.
+{} не принимает вход. Войдите снова в разделе «Интеграции».
 
-Gmail didn’t send this: {}
-Gmail не передал это: {}
+{} didn’t send this: {}
+{} не передал это: {}
 
 Print
 Печать
@@ -1405,8 +1408,8 @@ Save Search…
 Open Mail Over the List
 Открывать письма поверх списка
 
-Looking at Gmail too…
-Ищем и в Gmail…
+Looking at {} too…
+Ищем и в {}…
 
 {n} found
 one: Найдено: {n}
@@ -1453,32 +1456,32 @@ one: Повтор через {n} минуту.
 few: Повтор через {n} минуты.
 many: Повтор через {n} минут.
 
-Gmail can’t be reached. {}
-Gmail недоступен. {}
+{} can’t be reached. {}
+{} недоступен. {}
 
-Gmail refused the last check.
-Gmail отклонил последнюю проверку.
+{} refused the last check.
+{} отклонил последнюю проверку.
 
-Gmail refused the last check: {}
-Gmail отклонил последнюю проверку: {}
+{} refused the last check: {}
+{} отклонил последнюю проверку: {}
 
-Gmail refused {n} changes.
-one: Gmail отклонил {n} изменение.
-few: Gmail отклонил {n} изменения.
-many: Gmail отклонил {n} изменений.
+{} refused {n} changes.
+one: {} отклонил {n} изменение.
+few: {} отклонил {n} изменения.
+many: {} отклонил {n} изменений.
 
-Offline. {n} changes go to Gmail when you’re back.
-one: Нет сети. {n} изменение уйдёт в Gmail, когда связь появится.
-few: Нет сети. {n} изменения уйдут в Gmail, когда связь появится.
-many: Нет сети. {n} изменений уйдут в Gmail, когда связь появится.
+Offline. {n} changes go to {} when you’re back.
+one: Нет сети. {n} изменение уйдёт в {}, когда связь появится.
+few: Нет сети. {n} изменения уйдут в {}, когда связь появится.
+many: Нет сети. {n} изменений уйдут в {}, когда связь появится.
 
 Offline. {n} mails go out when you’re back.
 one: Нет сети. {n} письмо уйдёт, когда связь появится.
 few: Нет сети. {n} письма уйдут, когда связь появится.
 many: Нет сети. {n} писем уйдут, когда связь появится.
 
-Offline. {} and {} go to Gmail when you’re back.
-Нет сети. {} и {} уйдут в Gmail, когда связь появится.
+Offline. {} and {} go out when you’re back.
+Нет сети. {} и {} уйдут, когда связь появится.
 
 {n} changes
 one: {n} изменение
@@ -1496,8 +1499,8 @@ Offline.
 Offline. Last checked at {}.
 Нет сети. Последняя проверка: {}.
 
-This version only reads. Nothing changes at Gmail.
-Эта версия только читает почту. В Gmail ничего не меняется.
+This version only reads. Nothing changes in your accounts.
+Эта версия только читает почту. В ваших учётных записях ничего не меняется.
 
 Read-only. Changes are off.
 Только чтение. Изменения отключены.
@@ -1566,8 +1569,8 @@ Keep complete mail of the last
 Keep Complete Mail Of
 Хранить письма целиком
 
-Older mail stays at Gmail
-Старые письма остаются в Gmail
+Older mail stays at {}
+Старые письма остаются в {}
 
 Keep Files Too
 Хранить и файлы
@@ -1575,20 +1578,17 @@ Keep Files Too
 Name…
 Имя…
 
-Olo has no Google accounts yet
-В Olo ещё нет учётных записей Google
+Mailroom shows the mail of the Google and IMAP accounts you have under Integrations. Add one there. For Google, allow Gmail. An account at Fastmail you add here.
+Mailroom показывает почту учётных записей Google и IMAP из раздела «Интеграции». Добавьте там учётную запись. Для Google разрешите доступ к Gmail. Учётную запись Fastmail добавьте здесь.
 
-Mailroom shows the mail of the Google accounts you sign in to under Integrations. Sign in there and allow Gmail.
-Mailroom показывает почту учётных записей Google, в которые вы вошли в разделе «Интеграции». Войдите там и разрешите доступ к Gmail.
+Your mail accounts
+Ваши почтовые учётные записи
 
-Your mail, from the accounts Olo already has
-Ваша почта из учётных записей, которые уже есть в Olo
+Gmail and IMAP accounts are the ones in Preferences ▸ Integrations. Mailroom never changes that list. Those at Fastmail you add here.
+Учётные записи Gmail и IMAP берутся из раздела «Настройки ▸ Интеграции». Mailroom никогда не меняет этот список. Учётные записи Fastmail добавляются здесь.
 
-You don’t sign in again. Mailroom reads the list in Preferences ▸ Integrations and never changes it.
-Входить ещё раз не нужно. Mailroom читает список в «Настройки ▸ Интеграции» и никогда его не меняет.
-
-Older mail stays at Gmail. Search finds it there, and you can read it while you’re online.
-Старые письма остаются в Gmail. Поиск находит их там, и при наличии сети их можно читать.
+Older mail stays with your provider. Search finds it there, and you can read it while you’re online.
+Старые письма остаются у вашего провайдера. Поиск находит их там, и при наличии сети их можно читать.
 
 Turn On… opens Google’s page for that account in your browser. Click Enable there. If Google asks for a project, choose the one Olo uses. Mailroom checks again when you come back.
 «Включить…» открывает в браузере страницу Google для этой учётной записи. Нажмите там «Включить». Если Google спросит о проекте, выберите тот, который использует Olo. Когда вы вернётесь, Mailroom проверит снова.
@@ -1608,14 +1608,14 @@ If you use Olo’s Mail too
 Open the Inbox
 Открыть «Входящие»
 
-Nothing changes at Gmail: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
-В Gmail ничего не меняется: ни отметки о прочтении, ни ярлыки, ни письма. Включить и выключить это можно в меню «{}».
+Nothing changes in your accounts: no read marks, no labels, no mail. You can turn it on and off in the menu {}.
+В ваших учётных записях ничего не меняется: ни отметки о прочтении, ни ярлыки, ни письма. Включить и выключить это можно в меню «{}».
 
-Mailroom may then change the mail of {} at Gmail: read marks, labels, and what you send.
-После этого Mailroom сможет менять почту {} в Gmail: отметки о прочтении, ярлыки и то, что вы отправляете.
+Mailroom may then change the mail of {}: read marks, labels, and what you send.
+После этого Mailroom сможет менять почту {}: отметки о прочтении, ярлыки и то, что вы отправляете.
 
-Mailroom may then change your mail at Gmail: read marks, labels, and what you send.
-После этого Mailroom сможет менять вашу почту в Gmail: отметки о прочтении, ярлыки и то, что вы отправляете.
+Mailroom may then change the mail in your accounts: read marks, labels, and what you send.
+После этого Mailroom сможет менять почту в ваших учётных записях: отметки о прочтении, ярлыки и то, что вы отправляете.
 
 Turn Off Read-only
 Выключить «Только чтение»
@@ -1874,8 +1874,8 @@ Take Theirs
 Its moment has passed while this computer was off. Send it now, or choose another moment.
 Назначенное время прошло, пока этот компьютер был выключен. Отправьте письмо сейчас или выберите другое время.
 
-Gmail didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
-Gmail не ответил, поэтому неизвестно, ушло ли письмо. Прежде чем отправлять его снова, посмотрите в «Отправлено».
+{} didn’t answer, so it isn’t certain that this went. Look in Sent before you send it again.
+{} не ответил, поэтому неизвестно, ушло ли письмо. Прежде чем отправлять его снова, посмотрите в «Отправлено».
 
 Saved {}
 Сохранено: {}
@@ -1991,8 +1991,8 @@ Change Link…
 Paste Without Look
 Вставить без оформления
 
-With its files this mail is {}, and Gmail takes 35 MB.
-С файлами это письмо занимает {}, а Gmail принимает не больше 35 МБ.
+With its files this mail is {}, and {} takes {}.
+С файлами это письмо занимает {}, а {} принимает не больше {}.
 
 Full
 Широкая
@@ -2194,3 +2194,110 @@ the disk is full
 
 it couldn’t write to {}
 не удалось записать в {}
+
+Goes to {} because a program sent it.
+Попадает в «{}»: это письмо отправила программа.
+
+API token
+API-токен
+
+API Token for Fastmail
+API-токен для Fastmail
+
+Add Fastmail Account
+Добавление учётной записи Fastmail
+
+Add Fastmail Account…
+Добавить учётную запись Fastmail…
+
+This token is for {}. Mailroom needs one for {}.
+Этот токен относится к {}. Mailroom нужен токен для {}.
+
+Fastmail doesn’t know this token. Copy it whole, or make a new one.
+Fastmail не знает этот токен. Скопируйте его целиком или создайте новый.
+
+This token opens no mail. Make a new one, and tick “Email”.
+Этот токен не даёт доступа к почте. Создайте новый и отметьте «Email».
+
+Fastmail can’t be reached now.
+Fastmail сейчас недоступен.
+
+For the mail of {}, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+Для почты {} Mailroom нужен API-токен. Его создают один раз, в настройках Fastmail.
+
+For your mail, Mailroom needs an API token. You make it once, in Fastmail’s settings.
+Для вашей почты Mailroom нужен API-токен. Его создают один раз, в настройках Fastmail.
+
+Open Fastmail’s Settings
+Открыть настройки Fastmail
+
+Mailroom asks Fastmail whose token this is…
+Mailroom спрашивает у Fastmail, чей это токен…
+
+Mailroom keeps it in your keyring, and sends it to nobody but Fastmail.
+Mailroom хранит его в вашей связке ключей и отправляет только в Fastmail.
+
+Click “New API token” there. Choose “JMAP” as its type. Tick “Email”, and “Email submission” to send mail too. Then copy the token, and paste it here.
+Нажмите там «New API token». Выберите тип «JMAP». Отметьте «Email», а чтобы отправлять письма, ещё и «Email submission». Затем скопируйте токен и вставьте его сюда.
+
+The copy of its mail goes from this computer, and so does its token. At Fastmail nothing changes: your mail stays there, and the token works until you remove it in Fastmail’s settings.
+Копия почты и токен будут удалены с этого компьютера. В Fastmail ничего не изменится: почта останется там, а токен будет действовать, пока вы не удалите его в настройках Fastmail.
+
+New Token…
+Новый токен…
+
+Add Token…
+Добавить токен…
+
+New API Token…
+Новый API-токен…
+
+Fastmail doesn’t accept the API token any more.
+Fastmail больше не принимает API-токен.
+
+the API token opens no mail.
+API-токен не даёт доступа к почте.
+
+Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.
+Fastmail больше не принимает API-токен. Указать другой можно в меню «Почта ▸ Учётные записи…».
+
+With an API token of Fastmail, its mail comes here too.
+С API-токеном Fastmail почта этой учётной записи тоже появится здесь.
+
+There are no mail accounts yet
+Почтовых учётных записей пока нет
+
+{n} changes haven’t gone to Fastmail yet. They will be lost.
+one: {n} изменение ещё не отправлено в Fastmail. Оно будет потеряно.
+few: {n} изменения ещё не отправлены в Fastmail. Они будут потеряны.
+many: {n} изменений ещё не отправлено в Fastmail. Они будут потеряны.
+
+Addresses to Write From
+Адреса отправителя
+
+Addresses to Write From…
+Адреса отправителя…
+
+One address on each line, with the name that people see before it.
+По одному адресу в строке, перед ним имя, которое видят другие.
+
+The token for {} can’t send mail. Make one in Fastmail’s settings that has “Email submission” too, and add it under Accounts… in the menu Mail.
+Токен для {} не позволяет отправлять почту. Создайте в настройках Fastmail токен, в котором отмечено и «Email submission», и добавьте его в разделе «Учётные записи…» меню «Почта».
+
+You can’t send with it. For that, make a token that has “Email submission” too, and add it under Accounts… in the menu Mail.
+Отправлять с ним нельзя. Для этого создайте токен, в котором отмечено и «Email submission», и добавьте его в разделе «Учётные записи…» меню «Почта».
+
+Your Name <you@example.org>
+Ваше имя <vy@example.org>
+
+The account is here now. With this token you can read and sort its mail.
+Учётная запись добавлена. С этим токеном можно читать и разбирать её почту.
+
+Your mail server decides which of these it sends for you.
+Ваш почтовый сервер решает, с каких из этих адресов он отправляет за вас.
+
+Mail Can’t Be Sent
+Почту нельзя отправить
+
+The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
+Токен для {} позволяет только читать и разбирать почту. Создайте в настройках Fastmail токен, в котором отмечено и «Email submission».

@@ -36,7 +36,7 @@ edges between them can be dragged.
 | --- | --- |
 | Mailboxes | Inbox with a line per account, Starred, Set Aside, Snoozed, No Answer Yet, Drafts, Sent, All Mail. A last line unfolds Spam and Trash |
 | Favorites | Labels that you want at hand, in the order you added them. It isn't there while you have none |
-| An account | Its labels, nested and in Gmail's colours |
+| An account | Its labels, nested, and in Gmail's colours at Gmail. On a mail server they are its folders |
 | Saved searches | Yours |
 
 - The number is what is unread. The inbox counts mail from people and Priority only: what
@@ -153,6 +153,10 @@ wins:
 | 6. It has an unsubscribe address | Newsletters |
 | 7. The rest | People |
 
+Only Gmail has categories. Everywhere else one rule takes the place of 4 and 5: mail that says it was sent by a program, or
+comes from an address like `no-reply@`, goes to Notifications. That is coarser than what Gmail knows, and what you choose
+for a sender comes first there too.
+
 View ▸ Groups… says for each kind whether it is one line or shown in full, and whether the
 groups stay under Today.
 
@@ -257,7 +261,7 @@ finds Delete, “junk” finds Spam and “folder” finds Move.
 ⌘F or /. Words turn into tokens as you type: a person, a label, a file, a date. A click on a
 token changes what it means. Gmail's own words work too, such as `from:mona has:attachment`.
 
-- Results come in two parts: **On this computer**, at once, and **Older, found at Gmail**,
+- Results come in two parts: **On this computer**, at once, and **Older, found at Gmail** (or at Fastmail, or your server),
   which comes after it. The first names the month from which it is complete. What is in the
   first isn't said again in the second.
 - Offline, the second part says that it can't look.
@@ -288,7 +292,8 @@ are 8:00, 13:00, 18:00 and 9:00 at the start. Send Later has the same choices an
 back in the inbox at 08:00 as “No answer for 4 days”.
 
 Gmail has its own snooze, which no other program can use. Mailroom puts the label
-“Mailroom/Snoozed” or “Mailroom/Set Aside” on it, so on your phone you find it there.
+“Mailroom/Snoozed” or “Mailroom/Set Aside” on it, so on your phone you find it there. On a mail server those are
+folders, and the mail stands in one until it comes back.
 
 ## 7. Writing
 
@@ -301,8 +306,9 @@ button at the top right of an answer. When you answer the sender alone and other
 too, the line of addresses offers “Add Eva”. If you select words first, they are quoted above your text.
 
 The answer stands under the mail, and the messages above it fold. F forwards it with its files, and
-begins in To. A conversation with a draft always shows the draft like this. Return in the list puts
-the keyboard into it.
+begins in To. A conversation with a draft always shows the draft like this, and Return in the list puts the keyboard
+into it. Done, Set Aside and the like are about the mail there, and the draft stays. For a draft by itself they aren't
+there: it can be deleted, and no more.
 
 - What you type right after R, A, F or Undo goes into the letter, also when it doesn't show
   yet. Until then no letter is a command of the list.
@@ -334,11 +340,12 @@ C or ⌘N. **New Mail from Anywhere** in the Mail menu has keys that work in eve
 | --- | --- |
 | From | Chosen by who you write to: the account and alias you used with them last. It says why |
 | To | People you wrote with, the most recent first. Someone outside your organisation has an orange ground. An address that is known gets its name |
+| Font | The one chosen last for that account, with its size. For chosen words it is about those words only |
 | Text | Fonts, sizes, bold, lists, quotes, links ⇧⌘K, tables, pictures in the text and spelling. Return is one line, without room of its own. “- ” and “1. ” start a list, Return in an empty item ends it, and ⇧⌘V pastes without a look |
 | Templates | Your own, with blanks such as [name]. Mailroom doesn't send while a blank is empty |
-| Signature | Gmail's own at first. Signatures… makes others, and says which address has which. While you write, it stands under the text as it will be sent, with its pictures and its layout. On a dark desktop its colours are turned, as those of a mail are |
-| Files | Drop them anywhere. Gmail takes 35 MB in all, and the window says so before you send |
-| Saved | Every pause on this computer, and shortly after that in Gmail's Drafts |
+| Signature | The one that Gmail or Fastmail has, at first. Signatures… makes others, and says which address has which. While you write, it stands under the text as it will be sent, with its pictures and its layout. On a dark desktop its colours are turned, as those of a mail are |
+| Files | Drop them anywhere. Gmail takes 35 MB in all, another provider what it says itself, and the window tells you before you send |
+| Saved | Every pause on this computer, and shortly after that in Drafts at your provider |
 
 **A signature in HTML.** Edit as HTML, in the window Signatures, shows the HTML of the chosen one with
 a preview beside it, or below it in a narrow window. The preview is what others get: on white, with
@@ -353,13 +360,13 @@ no file, no subject, an empty blank, or an address that is new and looks like on
 **Undo Send.** A line at the foot counts 10 seconds, with Undo and Send Now. View ▸ Undo Send
 has 5, 10, 20 and 30. Undo, or ⌘Z, puts you back in the text where you were.
 
-**Send Later** keeps it as a draft in Gmail and sends it from this computer. The window says
+**Send Later** keeps it as a draft at your provider and sends it from this computer. The window says
 “Goes tomorrow at 08:00, if this computer is on.” Without Check with No Window Open it says “if
 Mailroom is open”. Another Time… reads words such as “friday 9”. The foot confirms it with
 Undo, and the list says “Goes Fri”. The mail itself then has Edit and Send Now.
 
 After up to two hours of delay it still goes. After more than that it comes back as a letter that
-says so, and you send it or choose another moment. The same happens when Gmail refuses a mail,
+says so, and you send it or choose another moment. The same happens when your provider refuses a mail,
 and when nobody can tell whether it went.
 
 **While you write** nothing takes the letter or the keyboard away: not a mail that arrives, and not
@@ -389,7 +396,7 @@ doesn't know this, and can go on showing the event as not answered (`DESIGN.md`,
 
 **A task.** ⇧T asks for the words of the task, with the subject filled in, and gives them to Tickbox
 with a link to the mail. A date, #project, @label and p1 work as they do there. The link also works
-on a phone, where it opens Gmail.
+on a phone, where it opens Gmail. Mail at another provider has no page to link to, so there it is the words alone.
 
 **An event.** ⇧E opens Datebook's New Event with the subject, the day the mail names, and the account
 the mail came to. Datebook offers to invite the people the mail is between, and invites nobody by
@@ -400,24 +407,39 @@ people yourself.
 
 ![The first start](pictures/start.png)
 
-Mailroom uses the Google accounts in Olo's Integrations. You don't sign in again.
+Mailroom uses the Google and IMAP accounts in Olo's Integrations. You don't sign in again. An account at Fastmail you add
+in Mailroom, with Add Fastmail Account… on the page with the accounts.
 
 | Account | What it says |
 | --- | --- |
 | Ready | How many messages are here, and how many follow |
 | Mail wasn't allowed at sign-in | “Olo may not read this account’s mail.” with Open Integrations |
 | The Gmail API is off | “The Gmail API is off for this account.” with Turn On… |
-| None | “Olo has no Google accounts yet.” with Open Integrations |
+| At Fastmail, and only Olo has it | “With an API token of Fastmail, its mail comes here too.” with Add Token… |
+| Fastmail refuses the token | “Fastmail doesn’t accept the API token any more.” with New Token… |
+| None | “There are no mail accounts yet”, with Add Fastmail Account… and Open Integrations |
+
+**Fastmail.** You make an API token once in Fastmail's settings, and paste it in Mailroom. The window opens those settings
+for you, says what to choose there, and asks Fastmail whose token it is before it keeps it. A token that can only read
+makes the account read-only here. One without “Email submission” reads and sorts, and can't send. The window says so when
+you add it. An answer asks for another token before you write a word, with New Token… to add it at once. Remove Account… takes the copy of the mail and the token off this computer. It asks
+first, and says so when a change still has to go. The token itself works until you remove it at Fastmail.
+
+**Addresses to write from.** Gmail and Fastmail tell Mailroom which you have. At Fastmail that can be a whole domain,
+`*@example.com`. An answer then goes from the address that the mail was brought to, when Fastmail wrote that on it. An
+address in To alone isn't enough: it can be a colleague's. A mail server has no list. There, Addresses to Write From… under
+the three dots of the account takes your own, one on each line, also `*@example.com`. The server decides which of them it
+sends for you, and Mailroom shows its words when it refuses.
 
 **How far back.** Complete mail is kept for 1 month, 3 months, 1 year, 3 years or everything,
 per account. It starts at 1 year. The page says what each takes: a year of a busy account is
 about 1 GB. Attached files over 1 MB are fetched when you open them, unless you tick Keep
-Files Too. Older mail stays at Gmail, and search finds it.
+Files Too. Older mail stays with your provider, and search finds it.
 
 While the battery is under 20%, or on a metered network, only the inbox and new mail are
 fetched. The page then says what the rest waits for.
 
-A shorter period only removes copies from this computer, never mail from Gmail.
+A shorter period only removes copies from this computer, never mail from your account.
 
 **Extra permission.** Gmail's filters need a permission that Olo doesn't ask for. The first
 time you use Block in Gmail Too or Filters…, Mailroom explains it and opens Google's page.
@@ -430,8 +452,8 @@ and what happens to it. Add, change and take away are there. Message ▸ Filter 
 begins one from the mail that is open. Gmail can't change a filter, so Mailroom makes the new one
 first and then takes the old one away. A filter that forwards mail is shown and can only be taken away.
 
-**Read-only** is a switch on the same page and in the menu Mail. While it is on, nothing changes at
-Gmail: no read mark, no label, no mail. It starts off, except in a build that asks for it. Each
+**Read-only** is a switch on the same page and in the menu Mail. While it is on, nothing changes in
+your accounts: no read mark, no label, no mail. It starts off, except in a build that asks for it. Each
 account has the same switch for itself, in its menu on that page. The buttons for its mail are then off,
 the foot of the window says why, and a new mail goes from another account.
 
@@ -468,7 +490,8 @@ A build that can't notify yet doesn't offer this.
 
 ## 11. When something is wrong
 
-One line at the foot of the window, 30 high, only while it applies.
+One line at the foot of the window, 30 high, only while it applies. Where it says Gmail here, it names the provider that
+it is about: Fastmail, or the server, such as imap.boat.example.
 
 | State | Line |
 | --- | --- |
@@ -476,8 +499,8 @@ One line at the foot of the window, 30 high, only while it applies.
 | Offline, changes waiting | “Offline. 6 changes and 1 mail go to Gmail when you’re back.” |
 | One account fails | “Harbour Studio: Gmail can’t be reached. Trying again in 1 minute.” with Try Now |
 | Sign-in no longer accepted | “Harbour Studio: sign in again.” with Open Integrations |
-| Gmail asks to slow down | Nothing for reading. “Older mail follows more slowly.” in Accounts |
-| Gmail refuses a change | What it was and why, with Try Again and Discard Change |
+| The provider asks to slow down | Nothing for reading. “Older mail follows more slowly.” in Accounts |
+| The provider refuses a change | What it was and why, with Try Again and Discard Change |
 | Mail refused | “Not sent: Quote for the signs.” with Show |
 | It isn't sure whether a mail went | “Did this go? Quote for the signs.” with Check, never a second mail by itself |
 | A new version | See below |
@@ -513,7 +536,7 @@ Later leaves everything as it was, and is what Return does.
 
 ⌘Z undoes each step: done, star, labels, move, delete, set aside, snooze, mute, a whole group
 at once. Sending can be undone for its 10 seconds. Delete moves to Trash, where Gmail keeps it
-for 30 days. Only Trash itself has Delete Forever, which asks first.
+for 30 days, and another provider as long as its own settings say. Only Trash itself has Delete Forever, which asks first.
 
 ## 13. Menus and keys
 
@@ -555,9 +578,9 @@ pictures and their notifications are in the sender's card. The menu Message and 
 | A, ⇧A | Answer everyone, in a window | N, P | Next, previous message in it |
 | F, ⇧F | Forward, in a window | O or Return | Open it |
 | C, D | New mail | U | Back to the list |
-| E | Done | X | Select |
+| E, Y | Done | X | Select |
 | [ and ] | Done, and to the previous or next | L, V | Label, move |
-| S | Star | B | Snooze |
+| S | Star | B, H | Snooze |
 | M | Mute | ⇧T | Make a task |
 | # | Delete | ! | Spam |
 | ⇧I, ⇧U | Read, unread | Z | Undo |
@@ -565,7 +588,8 @@ pictures and their notifications are in the sender's card. The menu Message and 
 | G, then I S B T D A L | Inbox, Starred, Snoozed, Sent, Drafts, All Mail, a label | / and ? | Search, all keys |
 
 Four keys are Mailroom's own: **W** Set Aside, **I** Priority, **⇧E** New Event and **⇧S** the
-sender's card. Gmail doesn't use them.
+sender's card. Gmail doesn't use them. **Y** and **H** are for who comes from Olo's own Mail, where Y
+archives and H snoozes until tomorrow. Here H asks until when, as B does. Where a key stands beside a command, it is E or B.
 
 **Or Spark's.** View ▸ Single Keys ▸ Like Spark takes the set “Spark Desktop” of the current Spark, as
 [its help page](https://sparkmailapp.com/help/tips-tricks/use-keyboard-shortcuts) gave it on 2026-12-27.
@@ -612,8 +636,8 @@ for the sender. Mail that is wider than the window is made to fit first.
 The strip shows as many signs as fit in its height. Its last one, Labels and More, has them all.
 
 It works down to Olo's smallest tile, 417 × 257. A letter gives way too. When it is narrow the
-fonts, Templates and Send Later go. When it is low the tools, the files, the original and the
-signature go, so that one line of text always stays. The Format and Message menus have what
+fonts, Templates and Send Later go. When it is low the signature becomes one line, with its first words, and the
+tools, the files and the original go, so that one line of text always stays. The Format and Message menus have what
 doesn't show, and all of it is still sent.
 
 ## 16. Light, dark and other looks

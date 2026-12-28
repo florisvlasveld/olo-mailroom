@@ -12,7 +12,9 @@ jiff = "0.2"
 lol_html = "3"
 mail-parser = { version = "1.1", default-features = false, features = ["full_encoding"] }
 olo-calendar.workspace = true
+olo-fastmail.workspace = true
 olo-google.workspace = true
+olo-mail.workspace = true
 olo-sync.workspace = true
 olo-xdg.workspace = true
 rusqlite = { version = "0.39", features = ["bundled"] }

@@ -8,7 +8,7 @@
 use std::sync::Arc;
 
 use jiff::{ToSpan as _, Zoned};
-use mailroom_engine::model::Address;
+use mailroom_engine::{account, model::Address};
 use olo_kit::{
     Bounds, Child, Corner, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, LocalWindow, Menu, Messenger, MouseButton, MouseDownEvent, MouseMoveEvent, Painter,
     ParentElement as _, Pixels, Point, ScrollHandle, SharedString, Styled as _, View, WindowKind, WindowSpec, agent, canvas, div,
@@ -476,7 +476,7 @@ impl Finder {
             return;
         };
         let (run, me) = (self.asked, cx.messenger());
-        let accounts: Vec<String> = self.book.ready().map(|a| a.address.clone()).collect();
+        let accounts: Vec<String> = self.book.ready().map(|a| a.key.clone()).collect();
         hub().read(move |desk| {
             let mut all: Vec<Address> = Vec::new();
             for a in accounts {
@@ -514,10 +514,10 @@ impl Finder {
     fn labels(&self, typed: &str, of: Option<&str>) -> Vec<(String, String, olo_theme::Rgba)> {
         let p = theme::palette();
         let mut all = Vec::new();
-        for a in self.book.ready().filter(|a| of.is_none_or(|o| o == a.address)) {
-            for (_, l) in acts::labels(&self.book, &a.address) {
+        for a in self.book.ready().filter(|a| of.is_none_or(|o| o == a.key)) {
+            for (_, l) in acts::labels(&self.book, &a.key) {
                 if fits(typed, &l.name) {
-                    all.push((format!("{}:{}", a.address, l.id), l.name.clone(), marks::label_sign(l.colour, &p, p.document_background)));
+                    all.push((format!("{}:{}", a.key, l.id), l.name.clone(), marks::label_sign(l.colour, &p, p.document_background)));
                 }
             }
         }
@@ -565,7 +565,7 @@ impl Finder {
             let Some(a) = &account else { return vec![Line::Heading(w("Choose a mail first"))] };
             let mut all: Vec<Row> = Vec::new();
             for (word, name, tint) in self.labels(name, Some(a)) {
-                let id = word.split_once(':').map_or("", |p| p.1).to_owned();
+                let id = account::split(&word).1.unwrap_or_default().to_owned();
                 all.push(Row { tint: Some(tint), ..Row::command(if does == "move-to" { Mark::Move } else { Mark::Tag }, spaced(&name), format!("{does}:{id}")) });
             }
             // (Where such mail went before, first.)
@@ -621,7 +621,7 @@ impl Finder {
         }
         if account.as_ref().is_some_and(|a| self.book.may(a)) && one_account {
             for (word, name, tint) in self.labels(typed, account.as_deref()).into_iter().take(4) {
-                let id = word.split_once(':').map_or("", |p| p.1).to_owned();
+                let id = account::split(&word).1.unwrap_or_default().to_owned();
                 all.push(Row { tint: Some(tint), before: w("Label"), ..Row::command(Mark::Tag, spaced(&name), format!("add-label:{id}")) });
             }
         }
@@ -632,7 +632,7 @@ impl Finder {
 
     /// When it can come back: as it was typed, or as the menu has it.
     fn moments(&self, typed: &str) -> Vec<Line> {
-        if !acts::may(&self.on, &self.book) {
+        if !acts::may_sort(&self.on, &self.book) {
             return vec![Line::Heading(w("Choose a mail first"))];
         }
         let times = Settings::shared().times;
@@ -664,11 +664,11 @@ impl Finder {
         let mut out: Vec<Row> = Mailbox::ALL.into_iter().filter(|b| fits(typed, &b.name())).map(|b| Row::command(side::mark_of(b), b.name(), format!("go:{}", b.word()))).collect();
         if self.book.several() {
             for a in self.book.ready().filter(|a| fits(typed, &format!("{} {}", w("Inbox"), a.name))) {
-                out.push(Row { more: a.name.clone().into(), ..Row::command(Mark::Inbox, w("Inbox"), format!("go:inbox:{}", a.address)) });
+                out.push(Row { more: a.name.clone().into(), ..Row::command(Mark::Inbox, w("Inbox"), format!("go:inbox:{}", a.key)) });
             }
         }
         for (word, name, tint) in self.labels(typed, None) {
-            let account = self.book.account(word.split(':').next().unwrap_or("")).filter(|_| self.book.several()).map(|a| a.name.clone()).unwrap_or_default();
+            let account = self.book.account(account::split(&word).0).filter(|_| self.book.several()).map(|a| a.name.clone()).unwrap_or_default();
             out.push(Row { tint: Some(tint), more: account.into(), ..Row::command(Mark::Tag, spaced(&name), format!("go:label:{word}")) });
         }
         for s in self.book.searches.iter().filter(|s| fits(typed, &s.name)) {

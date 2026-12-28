@@ -11,16 +11,31 @@ pub enum Keys {
     Spark,
 }
 
-/// Those of Gmail that mean something else in Spark. (G is the first of two:
-/// see `after_g`.)
-const GMAIL: [(&str, &str); 8] = [("r", "reply"), ("R", "reply-window"), ("o", "open"), ("u", "back"), ("p", "previous-message"), ("s", "toggle-star"), ("b", "snooze"), ("/", "find")];
+/// Those of Gmail that mean something else in Spark, or nothing. (G is the
+/// first of two: see `after_g`. Of two keys for one command the menus show
+/// the first.)
+const GMAIL: [(&str, &str); 11] = [
+    ("r", "reply"),
+    ("R", "reply-window"),
+    ("o", "open"),
+    ("u", "back"),
+    ("p", "previous-message"),
+    ("s", "toggle-star"),
+    ("e", "done"),
+    ("b", "snooze"),
+    ("/", "find"),
+    // (Olo Mail's, for who comes from there.)
+    ("y", "done"),
+    ("h", "snooze"),
+];
 
 /// Spark's, of its set “Spark Desktop”. (⇧N is ours: P prints there.)
-const SPARK: [(&str, &str); 14] = [
+const SPARK: [(&str, &str); 15] = [
     ("right", "next"),
     ("left", "previous"),
     ("r", "reply:all"),
     ("R", "reply"),
+    ("e", "done"),
     ("s", "snooze"),
     ("d", "toggle-star"),
     ("g", "set-aside"),
@@ -34,7 +49,7 @@ const SPARK: [(&str, &str); 14] = [
     ("b", "snooze"),
 ];
 
-const BOTH: [(&str, &str); 25] = [
+const BOTH: [(&str, &str); 24] = [
     ("j", "next"),
     ("k", "previous"),
     ("n", "next-message"),
@@ -44,7 +59,6 @@ const BOTH: [(&str, &str); 25] = [
     ("F", "reply-window:forward"),
     ("c", "new-mail"),
     ("x", "select"),
-    ("e", "done"),
     ("[", "done-previous"),
     ("]", "done-next"),
     ("i", "toggle-priority"),
@@ -80,12 +94,12 @@ const GMAIL_LINES: [(&str, &str); 33] = [
     ("R", "Reply to the sender. ⇧R in a window"),
     ("A", "Reply to everyone. ⇧A in a window"),
     ("F", "Forward. ⇧F in a window"),
-    ("E", "Done"),
+    ("E, Y", "Done"),
     ("[ ]", "Done, and to the previous or the next"),
     ("S", "Star"),
     ("I", "Priority"),
     ("W", "Set aside"),
-    ("B", "Snooze…"),
+    ("B, H", "Snooze…"),
     ("M", "Mute"),
     ("L", "Label…"),
     ("V", "Move…"),
@@ -260,6 +274,7 @@ mod tests {
         assert_eq!(of("toggle-star"), ["S", "D"]);
         assert_eq!(of("set-aside"), ["W", "G"]);
         assert_eq!(of("done"), ["E", "E"]);
+        assert_eq!(of("snooze"), ["B", "S"]);
         assert_eq!(of("next"), ["J", "→"]);
         assert_eq!(of("toggle-read"), ["", "U"]);
         assert_eq!(of("gmail"), ["", ""]);

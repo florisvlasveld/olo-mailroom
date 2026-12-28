@@ -221,7 +221,7 @@ fn unread_words(v: &Main) -> Option<String> {
     }
     let places = v.at.places(&v.book);
     let of = |groups: &[Group]| -> i64 {
-        let unread = |a: &Acc, n: i64, g: Group| a.counts.get(&(n, g)).map_or(0, |c| if v.book.choices.hold(&a.address).holds() { c.known().unread } else { c.unread });
+        let unread = |a: &Acc, n: i64, g: Group| a.counts.get(&(n, g)).map_or(0, |c| if v.book.choices.hold(&a.key).holds() { c.known().unread } else { c.unread });
         places.iter().map(|(a, n)| groups.iter().map(|g| unread(&v.book.accounts[*a], *n, *g)).sum::<i64>()).sum()
     };
     let people = of(&[Group::Priority, Group::People]);
@@ -336,7 +336,7 @@ fn searched(v: &Main) -> String {
     let n = v.laid.items.len();
     match &v.away.state {
         _ if matches!(&v.at, At::Search(q) if q.trim().is_empty()) => w("All mail").into(),
-        Looking::Yes => w("Looking at Gmail too…").into(),
+        Looking::Yes => say!("Looking at {} too…", v.book.at(None)),
         _ => count(n, "1 found", "{n} found"),
     }
 }
@@ -353,10 +353,12 @@ fn mail_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
     let on = v.on();
     let some = !on.is_empty() && matches!(v.spot, Some(Spot::Mail(_)));
     let may = some && acts::may(&on, &v.book);
+    // (A draft by itself has none of what sorts mail.)
+    let mail = some && !acts::unsent(&on);
     let gone = matches!(v.at, At::Mailbox(Mailbox::Trash | Mailbox::Spam, _));
     let starred = acts::all(&on, flag::STARRED);
     let done = may && (gone || v.in_inbox());
-    if some {
+    if mail {
         let (word, k, command) = if gone { (w("Move to Inbox"), Mark::Inbox, "to-inbox") } else { (w("Done"), Mark::Tick, "done") };
         row = if wide > 340.0 && left.fits(signed_width(&word) - SIGN_BUTTON - m::TIGHT) {
             row.child(signed("done", word, k, false, does(cx, command)).enabled(done))
@@ -376,6 +378,9 @@ fn mail_header(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
         if room > 420.0 && left.fits(SIGN_BUTTON) {
             row = row.child(tool("label", w("Label…"), Mark::Tag, does(cx, "label")).enabled(may));
         }
+    }
+    if some {
+        let room = wide - if over { 32.0 } else { 0.0 };
         if room > 520.0 && v.marked.is_empty() && crate::apps::has("tickbox") && left.fits(SIGN_BUTTON) {
             row = row.child(tool("task", w("Make a Task…"), Mark::Task, does(cx, "task")));
         }
@@ -406,10 +411,14 @@ pub fn place_in_list(v: &Main) -> Option<(usize, usize)> {
 
 /// In place of a mail, when several are marked.
 fn several(v: &mut Main, cx: &mut Cx<Main>) -> Element {
-    let may = acts::may(&v.on(), &v.book);
+    let on = v.on();
+    let (may, any) = (acts::may_sort(&on, &v.book), acts::may(&on, &v.book));
     // (Wide enough for the longest of them, so that they are two columns.)
-    let button = |word: SharedString, command: &'static str| Button::new(word).id(format!("all-{command}")).enabled(may).min_width(124.0).on_click(does(cx, command));
-    let unread = acts::any_unread(&v.on());
+    let button = |word: SharedString, command: &'static str| {
+        let may = if command == "trash" { any } else { may };
+        Button::new(word).id(format!("all-{command}")).enabled(may).min_width(124.0).on_click(does(cx, command))
+    };
+    let unread = acts::any_unread(&on);
     let row = |a: Button, b: Button| div().flex().flex_row().gap(px(m::SPACING)).child(a).child(b);
     let read = if unread { w("Mark as Read") } else { w("Mark as Unread") };
     let at = cx.listener(|v: &mut Main, e: &ClickEvent, cx| _ = more::snooze(v, Some(e.position()), cx));
@@ -474,24 +483,29 @@ pub fn wrong(a: &Acc) -> Option<(String, Option<(SharedString, String)>)> {
     if let Some(t) = &a.trouble {
         return Some((say!("the copy on this computer can’t be used: {}", t), Some((w("Try Now"), "sync".into()))));
     }
+    let token = || Some((w("New Token…"), format!("fastmail-token:{}", a.key)));
     if !a.allowed {
         return Some((w("Olo may not read this account’s mail.").into(), integrations()));
     }
     let now = mailroom_engine::clock::seconds();
     Some(match a.state.why {
         Why::Fine | Why::Offline => return None,
+        Why::SignIn if a.is_fastmail() => (w("Fastmail doesn’t accept the API token any more.").into(), token()),
+        Why::NotAllowed if a.is_fastmail() => (w("the API token opens no mail.").into(), token()),
         Why::SignIn => (w("sign in again.").into(), integrations()),
         Why::NotAllowed => (w("Olo may not read this account’s mail.").into(), integrations()),
-        Why::Off => (w("the Gmail API is off for this account.").into(), Some((w("Turn On…"), format!("turn-on:{}", a.address)))),
+        Why::Off => (w("the Gmail API is off for this account.").into(), Some((w("Turn On…"), format!("turn-on:{}", a.key)))),
         Why::Later => {
             let left = (a.state.until - now).max(0);
             let again = match left {
                 0..60 => w("Trying again in a moment.").to_string(),
                 l => count(((l + 30) / 60) as usize, "Trying again in 1 minute.", "Trying again in {n} minutes."),
             };
-            (say!("Gmail can’t be reached. {}", again), Some((w("Try Now"), "sync".into())))
+            (say!("{} can’t be reached. {}", a.at, again), Some((w("Try Now"), "sync".into())))
         }
-        Why::Other => (if a.state.words.is_empty() { w("Gmail refused the last check.").into() } else { say!("Gmail refused the last check: {}", a.state.words) }, Some((w("Try Now"), "sync".into()))),
+        Why::Other => {
+            (if a.state.words.is_empty() { say!("{} refused the last check.", a.at) } else { say!("{} refused the last check: {}", a.at, a.state.words) }, Some((w("Try Now"), "sync".into())))
+        }
     })
 }
 
@@ -511,21 +525,23 @@ fn state_line(v: &Main) -> Option<Foot> {
         return Some(l);
     }
     if refused > 0 {
-        return Some((count(refused, "Gmail refused 1 change.", "Gmail refused {n} changes."), vec![(w("Show"), "refused".into())]));
+        let at = b.at_some(|a| !a.waiting.refused.is_empty());
+        return Some((words::fill(count(refused, "{} refused 1 change.", "{} refused {n} changes.").into(), &[&at]), vec![(w("Show"), "refused".into())]));
     }
     let of = |a: &Acc, said: String| {
         let mut c = said.chars();
         let capital = c.next().map(|x| x.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default();
-        if b.accounts.len() > 1 { format!("{}: {said}", a.name) } else { capital }
+        if b.accounts.iter().filter(|a| a.is_here()).count() > 1 { format!("{}: {said}", a.name) } else { capital }
     };
     if offline {
         // (One that goes later isn't waiting for this.)
         let mails = b.errands.iter().filter(|e| matches!(e.state, State::Waiting | State::Going) && e.due <= now).count();
+        let at = b.at_some(|a| a.waiting.changes > 0);
         let said = match (waiting, mails) {
             (0, 0) => None,
-            (n, 0) => Some(count(n, "Offline. 1 change goes to Gmail when you’re back.", "Offline. {n} changes go to Gmail when you’re back.")),
+            (n, 0) => Some(words::fill(count(n, "Offline. 1 change goes to {} when you’re back.", "Offline. {n} changes go to {} when you’re back.").into(), &[&at])),
             (0, n) => Some(count(n, "Offline. 1 mail goes out when you’re back.", "Offline. {n} mails go out when you’re back.")),
-            (n, k) => Some(say!("Offline. {} and {} go to Gmail when you’re back.", count(n, "1 change", "{n} changes"), count(k, "1 mail", "{n} mails"))),
+            (n, k) => Some(say!("Offline. {} and {} go out when you’re back.", count(n, "1 change", "{n} changes"), count(k, "1 mail", "{n} mails"))),
         };
         if let Some(said) = said {
             return Some((said, Vec::new()));
@@ -545,8 +561,8 @@ fn state_line(v: &Main) -> Option<Foot> {
         return Some(l);
     }
     // (A build that stays so has nothing to turn off.)
-    if mailroom_gmail::stays_read_only() {
-        return Some((w("This version only reads. Nothing changes at Gmail.").into(), Vec::new()));
+    if mailroom_engine::guard::stays_read_only() {
+        return Some((w("This version only reads. Nothing changes in your accounts.").into(), Vec::new()));
     }
     if b.read_only {
         return Some((w("Read-only. Changes are off.").into(), vec![(w("Turn Off…"), "read-only:ask".into())]));
@@ -554,7 +570,7 @@ fn state_line(v: &Main) -> Option<Foot> {
     // One account that is, when this is about its mail.
     let here = v.on().first().map(|o| o.id.account.to_string()).or_else(|| v.at.account().map(str::to_owned));
     if let Some(a) = here.and_then(|a| b.account(&a)).filter(|a| a.read_only) {
-        return Some((of(a, w("read-only. Changes are off.").into()), vec![(w("Turn Off…"), format!("read-only:ask:{}", a.address))]));
+        return Some((of(a, w("read-only. Changes are off.").into()), vec![(w("Turn Off…"), format!("read-only:ask:{}", a.key))]));
     }
     // An offer comes last, and only where its buttons leave room for it.
     let Opens::Elsewhere(app) = &v.links else { return None };

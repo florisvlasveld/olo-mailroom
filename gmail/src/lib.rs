@@ -8,7 +8,7 @@ use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use mailroom_engine::{
     filter::{Filter, When},
     model::{Address, Category, Place, Rgb, Role, Shown},
-    provider::{Alias, Can, Changes, Cursor, Event, Fault, Found, Got, Hello, How, Mark, Message, Page, Provider, Raw, There, Which},
+    provider::{Alias, Can, Changes, Cursor, Event, Fault, Found, Got, Hello, How, Mark, Message, Page, Provider, Raw, There, Went, Which},
     search::Query,
 };
 use serde_json::{Value, json};
@@ -21,8 +21,9 @@ mod pace;
 pub mod standin;
 mod words;
 
+pub use mailroom_engine::guard::Mode;
 use net::Change;
-pub use net::{Api, Mode, Token, escape, only_label, only_later, read_only, stays_read_only};
+pub use net::{Api, Token, escape};
 pub use pace::Pace;
 
 /// The page that turns the Gmail API on.
@@ -375,12 +376,17 @@ impl Provider for Gmail {
         self.api.change(&Change { method: "DELETE", path: &format!("drafts/{}", escape(draft)), body: &Value::Null, mail: None }, 10).map(|_| ())
     }
 
-    fn send_draft(&self, draft: &str) -> Result<(String, String), Fault> {
+    fn send_draft(&self, draft: &str) -> Result<Went, Fault> {
         let said = self.api.change(&post("drafts/send", &json!({ "id": draft })), 100)?;
         match (text(&said, "id"), text(&said, "threadId")) {
             ("", _) | (_, "") => Err(Fault::Unreachable("an answer that names no message".into())),
-            (id, thread) => Ok((id.into(), thread.into())),
+            (id, thread) => Ok(Went::Yes(id.into(), thread.into())),
         }
+    }
+
+    /// Gmail sends the draft itself: while that is there the mail didn't go.
+    fn went(&self, there: &There) -> Result<Went, Fault> {
+        Ok(if self.draft(&there.draft)?.is_some() { Went::No } else { Went::Unsure })
     }
 
     fn aliases(&self) -> Result<Vec<Alias>, Fault> {

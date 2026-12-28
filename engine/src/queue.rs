@@ -8,7 +8,7 @@ use rusqlite::{OptionalExtension as _, params};
 use crate::{
     model::{Role, flag},
     provider::Mark,
-    store::{LOCAL, Places, Result, Store, Trouble, Work, numbers},
+    store::{LOCAL, Places, Result, Store, TO_MAKE, Trouble, Work, numbers},
 };
 
 /// The same change to some messages, by their number in the copy.
@@ -116,21 +116,27 @@ impl Store {
         let id = |n: i64| places.get(n).map(|p| p.id.clone());
         let role = |r: Role| places.role(r).map(|p| p.1.id.clone());
         let ids = |r: &[Role]| r.iter().filter_map(|r| role(*r)).collect::<Vec<String>>();
+        // Where the archive is a label, a mail that goes to a place of its
+        // own again loses it.
+        let archive = |to: Option<i64>| places.role(Role::Archive).filter(|a| !a.1.alone && to != Some(a.0)).map(|a| a.1.id.clone());
         let mark = match verb {
             Verb::Done => Mark { remove: ids(&[Role::Inbox, Role::Aside, Role::Snoozed]), unread: Some(false), ..Mark::default() },
-            Verb::ToInbox => Mark { add: ids(&[Role::Inbox]), remove: ids(&[Role::Trash, Role::Spam, Role::Aside, Role::Snoozed, Role::Muted]), ..Mark::default() },
+            Verb::ToInbox => {
+                let remove = ids(&[Role::Trash, Role::Spam, Role::Aside, Role::Snoozed, Role::Muted]);
+                Mark { add: ids(&[Role::Inbox]), remove: remove.into_iter().chain(archive(None)).collect(), ..Mark::default() }
+            }
             Verb::Star(yes) => Mark { starred: Some(*yes), ..Mark::default() },
             Verb::Read(yes) => Mark { unread: Some(!yes), ..Mark::default() },
             Verb::Label(n, true) => Mark { add: id(*n).into_iter().collect(), ..Mark::default() },
             Verb::Label(n, false) => Mark { remove: id(*n).into_iter().collect(), ..Mark::default() },
             Verb::Move { to, from } => {
                 let from = from.and_then(|n| places.get(n)).filter(|p| p.role == Role::Own).map(|p| p.id.clone());
-                Mark { add: id(*to).into_iter().collect(), remove: ids(&[Role::Inbox, Role::Aside, Role::Snoozed]).into_iter().chain(from).collect(), ..Mark::default() }
+                Mark { add: id(*to).into_iter().collect(), remove: ids(&[Role::Inbox, Role::Aside, Role::Snoozed]).into_iter().chain(from).chain(archive(Some(*to))).collect(), ..Mark::default() }
             }
             Verb::Trash => trashed(&places),
-            Verb::Spam => Mark { add: ids(&[Role::Spam]), remove: ids(&[Role::Inbox, Role::Aside, Role::Snoozed]), ..Mark::default() },
-            Verb::Aside => Mark { add: ids(&[Role::Aside]), remove: ids(&[Role::Inbox, Role::Snoozed]), ..Mark::default() },
-            Verb::Snooze => Mark { add: ids(&[Role::Snoozed]), remove: ids(&[Role::Inbox, Role::Aside]), ..Mark::default() },
+            Verb::Spam => away(&places, Role::Spam, &[Role::Inbox, Role::Aside, Role::Snoozed]),
+            Verb::Aside => Mark { add: ids(&[Role::Aside]), remove: ids(&[Role::Inbox, Role::Snoozed]).into_iter().chain(archive(None)).collect(), ..Mark::default() },
+            Verb::Snooze => Mark { add: ids(&[Role::Snoozed]), remove: ids(&[Role::Inbox, Role::Aside]).into_iter().chain(archive(None)).collect(), ..Mark::default() },
             Verb::Back => Mark { add: ids(&[Role::Inbox]), remove: ids(&[Role::Snoozed]), ..Mark::default() },
             Verb::Mute(true) => Mark { add: ids(&[Role::Muted]), remove: ids(&[Role::Inbox, Role::Aside, Role::Snoozed]), unread: Some(false), ..Mark::default() },
             Verb::Mute(false) => Mark { remove: ids(&[Role::Muted]), ..Mark::default() },
@@ -295,8 +301,22 @@ impl Store {
 
 /// To Trash, from wherever it is.
 pub(crate) fn trashed(places: &Places) -> Mark {
-    let ids = |r: &[Role]| r.iter().filter_map(|r| places.role(*r)).map(|p| p.1.id.clone()).collect::<Vec<String>>();
-    Mark { add: ids(&[Role::Trash]), remove: ids(&[Role::Inbox, Role::Spam, Role::Aside, Role::Snoozed]), ..Mark::default() }
+    away(places, Role::Trash, &[Role::Inbox, Role::Spam, Role::Aside, Role::Snoozed])
+}
+
+/// To Trash or Spam, and out of these. Where a mail with labels always has
+/// one, it leaves the others too: such a provider shows it at each label that
+/// it still has, also from Trash. (Gmail doesn't.)
+fn away(places: &Places, to: Role, from: &[Role]) -> Mark {
+    let id = |r: Role| places.role(r).map(|p| p.1.id.clone());
+    let add: Vec<String> = id(to).into_iter().collect();
+    let mut remove: Vec<String> = from.iter().filter_map(|r| id(*r)).collect();
+    if !add.is_empty() && places.role(Role::Archive).is_some_and(|a| !a.1.alone) {
+        let others = places.all.iter().map(|p| &p.1.id).filter(|p| !p.starts_with(TO_MAKE) && !add.contains(p) && !remove.contains(p));
+        let others: Vec<String> = others.cloned().collect();
+        remove.extend(others);
+    }
+    Mark { add, remove, ..Mark::default() }
 }
 
 /// Puts one change in the queue and lays it over the copy. The answer is its

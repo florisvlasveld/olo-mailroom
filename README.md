@@ -100,7 +100,7 @@ there.
 You work the same way in every account. A few things depend on the provider:
 
 - **Labels or folders.** At Gmail and Fastmail a mail can have several labels. On a mail server it is in one
-  folder, so a label moves it there.
+  folder, so a label moves it there. When you delete a label, what is nowhere else goes to Archive first.
 - **Done** takes a mail out of the inbox. At Fastmail and on a mail server it then stands in Archive, unless it has
   another label.
 - **What is set aside or snoozed** has a label “Mailroom/…”, or stands in a folder of that name. You find it
@@ -127,8 +127,8 @@ You work the same way in every account. A few things depend on the provider:
   them and has the choice.
 - **Search** (/) looks on your computer first and then at your provider. It reads what Gmail
   reads, such as `from:mona has:attachment`, for every account.
-- **Labels** that you use a lot can stand together under the mailboxes: right-click one and add
-  it to Favorites.
+- **Labels**: right-click one, or an account, to make, rename or delete them. No mail is deleted with
+  a label. Those that you use a lot can stand together under the mailboxes, with Add to Favorites.
 - **Copy as Markdown**, ⌥⌘C, takes a mail along to your notes, or only the part you selected.
 - **You answer under the mail**: R to the sender, A to everyone. Undo Send holds a mail for 10
   seconds. Send Later takes `friday 9`, in English, Dutch, German or Spanish.

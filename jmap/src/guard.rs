@@ -48,6 +48,7 @@ pub(crate) fn check(mode: &Mode, calls: &[(&str, Value)], knows: &dyn Knows) -> 
             ("Email", "set") => mails(mode, part(a, "update")?, knows),
             ("Email", "import") => kept(mode, part(a, "emails")?, knows),
             ("EmailSubmission", "set") => sent(mode, a, knows),
+            ("Mailbox", "set") if a.get("create").is_none() => label(mode, a, knows),
             ("Mailbox", "set") => labels(mode, part(a, "create")?, knows),
             _ => Err(UNKNOWN),
         }
@@ -208,6 +209,33 @@ fn mails(mode: &Mode, update: &Map<String, Value>, knows: &dyn Knows) -> Result<
     Ok(())
 }
 
+/// A label of the person's own gets another name, or goes. One goes alone,
+/// and the server is told to refuse it as long as mail has it.
+fn label(mode: &Mode, a: &Value, knows: &dyn Knows) -> Result<(), Fault> {
+    let all = a.as_object().ok_or(UNKNOWN)?;
+    let id = if all.contains_key("update") {
+        let (id, patch) = part(a, "update")?.iter().next().filter(|_| all["update"].as_object().is_some_and(|u| u.len() == 1)).ok_or(UNKNOWN)?;
+        let name = patch.as_object().filter(|p| p.len() == 1).and_then(|p| p.get("name")?.as_str()).ok_or(UNKNOWN)?;
+        if name.trim().is_empty() || name.contains('/') {
+            return Err(UNKNOWN);
+        }
+        id.as_str()
+    } else {
+        let known = all.keys().all(|k| matches!(k.as_str(), "accountId" | "destroy" | "onDestroyRemoveEmails"));
+        if !known || all.get("onDestroyRemoveEmails") != Some(&Value::Bool(false)) {
+            return Err(UNKNOWN);
+        }
+        match all.get("destroy").and_then(Value::as_array).map(Vec::as_slice) {
+            Some([one]) => one.as_str().ok_or(UNKNOWN)?,
+            _ => return Err(UNKNOWN),
+        }
+    };
+    if *mode != Mode::Everything {
+        return Err(LABELS);
+    }
+    if is_id(id) && knows.label(id)?.1 == Role::Own { Ok(()) } else { Err(Fault::Guarded("only a label of the person’s own changes")) }
+}
+
 fn labels(mode: &Mode, create: &Map<String, Value>, knows: &dyn Knows) -> Result<(), Fault> {
     for new in create.values() {
         let new = new.as_object().ok_or(NOTHING)?;
@@ -331,7 +359,26 @@ mod tests {
         for new in [json!({}), json!({ "name": "" }), json!({ "name": "x", "role": "inbox" }), json!({ "name": "x", "shareWith": {} })] {
             assert_eq!(make(new.clone()), "-----", "{new}");
         }
-        assert_eq!(who("Mailbox/set", json!({ "destroy": ["trial"], "onDestroyRemoveEmails": true })), "-----");
+        // One of the person's own gets a name or goes, and never with mail.
+        let set = |a: Value| who("Mailbox/set", a);
+        assert_eq!((set(json!({ "update": { "trial": { "name": "x" } } })), set(json!({ "destroy": ["trial"], "onDestroyRemoveEmails": false }))), ("----y".into(), "----y".into()));
+        for a in [
+            json!({ "destroy": ["trial"], "onDestroyRemoveEmails": true }),
+            json!({ "destroy": ["trial"] }),
+            json!({ "destroy": ["trial", "other"], "onDestroyRemoveEmails": false }),
+            json!({ "destroy": [], "onDestroyRemoveEmails": false }),
+            json!({ "destroy": ["inbox"], "onDestroyRemoveEmails": false }),
+            json!({ "destroy": ["trial"], "onDestroyRemoveEmails": false, "update": { "trial": { "name": "x" } } }),
+            json!({ "destroy": ["trial"], "onDestroyRemoveEmails": false, "create": { "a": { "name": "x" } } }),
+            json!({ "update": { "inbox": { "name": "x" } } }),
+            json!({ "update": { "trial": { "name": "" } } }),
+            json!({ "update": { "trial": { "name": "a/b" } } }),
+            json!({ "update": { "trial": { "name": "x", "parentId": null } } }),
+            json!({ "update": { "trial": { "role": "inbox" } } }),
+            json!({ "update": { "trial": { "name": "x" }, "other": { "name": "y" } } }),
+        ] {
+            assert_eq!(set(a.clone()), "-----", "{a}");
+        }
         // One that may go doesn't take another along.
         let two = [("Email/get", json!({})), ("Email/set", json!({ "destroy": ["in"] }))];
         assert!(check(&Mode::Everything, &two, &Some_).is_err());

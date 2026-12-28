@@ -3,6 +3,16 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## Labels of your own
+
+- You can make, rename and delete labels in Mailroom, at Gmail, at Fastmail and on a mail server, where they are
+  folders. Right-click a label or an account in the sidebar for New Label…, Rename… and Delete….
+- In the panel of Label… and Move…, type a name that doesn't exist yet. The mail gets the new label, or goes there. A
+  slash puts one in another: `Trips/Norway`.
+- Deleting a label never deletes mail. What is nowhere else goes to the archive first, and Mailroom tells you
+  how many mails that are before you choose.
+- Favorites, and the lists you set up for a label, go along with its new name.
+
 ## Fastmail, and any mail server
 
 - Mailroom isn't for Gmail alone any more. Accounts at Fastmail and on any server with IMAP and SMTP stand

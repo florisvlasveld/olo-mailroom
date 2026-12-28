@@ -111,6 +111,12 @@ impl Pool {
         }
     }
 
+    /// Lets go of the connections that nobody uses and that have one of these
+    /// folders open: it goes away, or gets another name.
+    pub fn leave(&self, folders: &[String]) {
+        self.held.lock().unwrap().free.retain(|w| !w.open.as_ref().is_some_and(|o| folders.contains(&o.folder)));
+    }
+
     /// Does something that only reads. When a connection turns out to be
     /// gone it is done once more, on a new one.
     pub fn read<T>(&self, folder: Option<&str>, f: impl Fn(&mut Wire) -> Result<T, Fault>) -> Result<T, Fault> {

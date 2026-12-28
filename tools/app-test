@@ -1179,6 +1179,171 @@ def a_label_by_its_name():
 
 
 @test
+def a_new_label_for_a_mail():
+    """A name that doesn't exist yet makes the label, and the mail gets it,
+    or goes there."""
+    t = yield T("label-new")
+    t.app()
+    labels = lambda: t.tell(own=STUDIO)
+    t.pick("Karim Aziz", "Proofs")
+    t.do("label")
+    t.wait("the field", lambda: t.d.window("Mailroom"))
+    t.type("Invoices")
+    t.wait("the label", lambda: any("Invoices" in n for n in t.pop()))
+    assert not any("New label" in n for n in t.pop()), t.pop()
+    t.type("/Paper")
+    t.wait("the new one", lambda: any("New label “Invoices / Paper”" in n for n in t.pop()))
+    t.key(ENTER)
+    t.wait("the label with the mail", lambda: labels().get("Invoices/Paper") == 1)
+    t.wait("it in the sidebar", lambda: t.node("ListItem", "Paper", "Mailroom"))
+    t.wait("it in the row", lambda: t.row("Karim Aziz", "Proofs", "Invoices / Paper"))
+    # Taken back, the mail has it no longer. The label stays.
+    t.do("undo")
+    t.wait("the label without the mail", lambda: labels().get("Invoices/Paper") == 0)
+    # Moving is the same, out of the inbox.
+    t.pick("Karim Aziz", "Proofs")
+    t.do("move")
+    t.type("Printers")
+    t.wait("the new one", lambda: any("New label “Printers”" in n for n in t.pop()))
+    t.key(ENTER)
+    t.wait("the mail there", lambda: labels().get("Printers") == 1 and "INBOX" not in t.at_gmail("Proofs are at the printer", STUDIO)["places"])
+    t.wait("it to be gone here", lambda: not t.row("Karim Aziz", "Proofs"))
+    # And from the window of one mail, where a menu asks for the name.
+    t.pick("Hanna Mulder", "Invoice 2026-114")
+    t.do("open-window")
+    title = t.wait("its window", lambda: next((n for n in t.titles() if n not in ("Mailroom", "Mail")), None))
+    t.do("add-new-label", title)
+    t.wait("the field", lambda: (n := t.node("TextInput", "Name", "New Label")) and n.get("focused"))
+    assert not t.node("ComboBox", "Account", "New Label"), "it is one of the account that has the mail"
+    t.type("January")
+    t.key(ENTER)
+    t.wait("the label with the mail", lambda: labels().get("January", 0) > 0)
+    t.wait("no window for it", lambda: "New Label" not in t.titles())
+
+
+def through_its_labels(t, own, name, at, mails):
+    """One label gets another name, one in it, and goes: `own` tells what the
+    provider has. `mails` of it are nowhere else."""
+    side = lambda: [n for n in t.nodes("Mailroom") if n["role"] == "ListItem" and n["x"] < 100]
+    names = lambda: [n.get("name") for n in side()]
+    offers = lambda: [n["name"] for n in t.over() if n["role"] == "MenuItem"]
+    def chooses(label, item):
+        """With a right-click on a label."""
+        t.click(t.still(label, lambda: next((n for n in side() if n.get("name") == label), None)), "Mailroom", "right")
+        said = t.wait("the menu", offers)
+        whole = {"Hulls": "The yard / Hulls"}.get(label, label)
+        assert said[-3:] == ["New Label…", f"Rename “{whole}”…", f"Delete “{whole}”…"], said
+        for _ in range(next(i for i, s in enumerate(said) if s.startswith(item)) + 1):
+            t.key(DOWN)
+        t.key(ENTER)
+    def field(title):
+        return t.wait("the field", lambda: (n := t.node("TextInput", "Name", title)) and n.get("focused") and n)
+    alone = lambda: t.wait("the window alone", lambda: t.titles() == ["Mailroom"])
+    had = own()[name]
+    # It is open, and a favorite, and stays both under its other name.
+    chooses(name, "Add")
+    t.wait("it twice", lambda: names().count(name) == 2)
+    t.click(t.still(name, lambda: next((n for n in side() if n.get("name") == name), None)), "Mailroom")
+    t.wait("its mail", lambda: t.node("Heading", name, "Mailroom"))
+    chooses(name, "Rename")
+    assert field("Rename Label")["value"] == name
+    t.sees(f"It changes at {at} too, for all your mail programs.", title="Rename Label")
+    t.type("The yard")
+    t.key(ENTER)
+    alone()
+    t.wait("the other name", lambda: names().count("The yard") == 2 and name not in names() and t.node("Heading", "The yard", "Mailroom"))
+    assert own().get("The yard") == had and name not in own(), own()
+    # A new one in it.
+    chooses("The yard", "New")
+    field("New Label")
+    assert t.node("ComboBox", "In", "New Label")["value"] == "The yard"
+    t.type("Hulls")
+    t.key(ENTER)
+    alone()
+    t.wait("the new one", lambda: "Hulls" in names() and own().get("The yard/Hulls") == 0)
+    # The same name again is one too many.
+    chooses("The yard", "New")
+    field("New Label")
+    t.type("hulls")
+    t.key(ENTER)
+    t.sees("There is a label with this name already.", title="New Label")
+    t.key(ESC)
+    alone()
+    # One with another in it stays.
+    chooses("The yard", "Delete")
+    t.sees("There are other labels in it. Delete those first.", title="Delete Label")
+    assert not t.node("Button", "Delete", "Delete Label")
+    t.press("Button", "OK", "Delete Label")
+    alone()
+    chooses("Hulls", "Delete")
+    t.wait("the question", lambda: (n := t.node("Button", "Delete", "Delete Label")) and n.get("enabled") is not False)
+    t.press("Button", "Delete", "Delete Label")
+    alone()
+    t.wait("it to be gone", lambda: "Hulls" not in names() and "The yard/Hulls" not in own())
+    # And it goes, with the inbox in its place and its mail in the archive.
+    chooses("The yard", "Delete")
+    t.sees("Delete the label “The yard”?", ["Its mail stays where it is, without this label.", "1 mail is nowhere else. It goes to the archive. No mail is deleted.", "2 mails are nowhere else. They go to the archive. No mail is deleted."][mails], title="Delete Label")
+    t.press("Button", "Delete", "Delete Label")
+    alone()
+    t.wait("it to be gone", lambda: "The yard" not in names() and "The yard" not in own())
+    t.wait("the inbox", lambda: t.node("Heading", "Inbox", "Mailroom"))
+    assert t.settings()["favorites"] == [], t.settings()["favorites"]
+
+
+@test
+def labels_at_gmail():
+    t = yield T("label-gmail")
+    t.app()
+    before = t.at_gmail("Invoice 2026-114", STUDIO)["places"]
+    through_its_labels(t, lambda: t.tell(own=STUDIO), "Invoices", "Gmail", 0)
+    assert t.at_gmail("Invoice 2026-114", STUDIO)["places"] == [p for p in before if p != "Label_4"], before
+    # Nothing is offered where nothing may change.
+    t.do(f"read-only:yes:{STUDIO}")
+    t.do(f"go:label:{STUDIO}:Label_3")
+    t.wait("the items to be off", lambda: (m := t.may()) and not [c for c in m if c.startswith(("rename-label", "delete-label", "new-label"))])
+    t.do(f"rename-label:{STUDIO}/Label_3", ok=False)
+    t.do("new-label")
+    t.wait("the field", lambda: t.node("TextInput", "Name", "New Label"))
+    assert t.node("ComboBox", "Account", "New Label")["value"] == PRIVATE, "one that may change"
+
+
+@test
+def labels_on_an_imap_server():
+    t = yield T("label-boat", "--accounts", "none+boat")
+    t.whole()
+    own = lambda: t.on_boat(own=BOAT)
+    # One that has another in it takes that along. Without the server nothing
+    # changes, and the window says so.
+    t.on_boat(closed=100000)
+    t.do(f"rename-label:imap:{BOAT}/Boat")
+    t.wait("the field", lambda: (n := t.node("TextInput", "Name", "Rename Label")) and n.get("focused"))
+    t.type("Ship")
+    t.key(ENTER)
+    t.wait("the reason", lambda: "imap.boat.example can’t be reached now." in t.text("Rename Label"), 40)
+    assert "Boat" in own()
+    t.on_boat(closed=0)
+    t.press("Button", "Rename", "Rename Label")
+    t.wait("the window alone", lambda: t.titles() == ["Mailroom"], 40)
+    assert {"Ship", "Ship/Papers"} <= set(own()) and "Boat" not in own(), own()
+    through_its_labels(t, own, "Winter work", "imap.boat.example", 2)
+    assert t.at_boat("Who takes the varnish?")["places"] == ["Archive"], t.at_boat("Who takes the varnish?")
+    assert t.changes() == [], "Gmail hears of nothing"
+
+
+@test
+def labels_at_fastmail():
+    t = yield T("label-fastmail", "--accounts", "none@boat")
+    t.whole()
+    # (The other of the two is in Sent as well.)
+    archive = lambda: t.on_fastmail(count={"account": BOAT, "place": "P3"})
+    before = archive()
+    through_its_labels(t, lambda: t.on_fastmail(own=BOAT), "Winter work", "Fastmail", 1)
+    assert archive() == before + 1, archive()
+    t.labelled("Who takes the varnish?", "Other")
+    assert t.changes() == [], "Gmail hears of nothing"
+
+
+@test
 def search_here_and_at_gmail():
     t = yield T("search")
     t.app()

@@ -76,6 +76,12 @@ ENTRIES = {
     "No Answer from Here": ("none@boat", ["reply"]),
     "Answer from a Mail Server": ("none+boat", ["reply"]),
     "Addresses to Write From": ("none+boat", ["accounts", "write-from:imap:sam@boat.example", "close"]),
+    "New Label": ("ordinary", ["new-label:sam@harbour.example/Label_3", "close"]),
+    "New Label for a Mail": ("ordinary", [COVER, "commands:label Printing/Covers"]),
+    "New Label from a Mail": ("ordinary", [COVER, "open-window", "close", "Cover, second round>add-new-label", "Cover, second round>close"]),
+    "Rename Label": ("none+boat", ["rename-label:imap:sam@boat.example/Winter work", "close"]),
+    "Delete Label": ("none+boat", ["delete-label:imap:sam@boat.example/Winter work", "close"]),
+    "Delete Label, Others in It": ("none+boat", ["delete-label:imap:sam@boat.example/Boat", "close"]),
     "Empty Inbox": ("empty", []),
     "Turned Off": ("off", []),
     "No Accounts": ("none", []),
@@ -122,7 +128,7 @@ ENTRIES = {
     "About": ("ordinary", ["about-app"]),
 }
 # These open a window of their own.
-WINDOWS = {"open-window", "keys", "about-app", "new-mail", "to-window", "signatures", "templates", "later-times", "task", "invite-note", "priority-people", "print", "show-both", "filters", "edit", "add-fastmail"}
+WINDOWS = {"open-window", "keys", "about-app", "new-mail", "to-window", "signatures", "templates", "later-times", "task", "invite-note", "priority-people", "print", "show-both", "filters", "edit", "add-fastmail", "add-new-label"}
 WORK = Path(tempfile.mkdtemp(prefix="ui-lint-", dir=desk.DESKS))
 STANDINS = []
 SIZES = {}
@@ -207,7 +213,7 @@ def begin(lint, pid):
         # (What it is about may still be on its way.)
         desk.until(f"a window that takes {c}", takes)
         # (Without a token that sends, an answer opens a question instead.)
-        if c in WINDOWS or c.startswith(("fastmail-token:", "write-from:")) or c == "reply" and not writes:
+        if c in WINDOWS or c.startswith(("fastmail-token:", "write-from:", "new-label:", "rename-label:", "delete-label:")) or c == "reply" and not writes:
             desk.until(f"the window of {c}", lambda: len(trees()) > 1)
         # (An answer needs the mail it answers.)
         if c.startswith("show:"):

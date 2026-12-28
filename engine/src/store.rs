@@ -34,6 +34,8 @@ use crate::{
 /// with the name of that one.
 const RENAMED: &str = "renamed";
 type Names = Vec<(String, String)>;
+/// The same for places whose IDs are their names.
+const CALLED: &str = "called";
 
 /// Two places that every account has and no provider names: all mail but
 /// Spam and Trash, and what has a star.
@@ -447,6 +449,36 @@ impl Store {
         // (The next list of theirs says what it is like, and where it stands.)
         all.push(Place { name: name.into(), role: Role::Own, ..p.clone() });
         self.keep_places(&all)
+    }
+
+    /// Places that have another ID now, before and after. What waits in the
+    /// queue names them by it too.
+    pub(crate) fn other_ids(&self, pairs: &[(String, String)]) -> Result<()> {
+        if pairs.is_empty() {
+            return Ok(());
+        }
+        let now = |id: &String| pairs.iter().find(|p| p.0 == *id).map_or_else(|| id.clone(), |p| p.1.clone());
+        self.write(|w| {
+            for (n, p) in w.places.all.clone() {
+                let id = now(&p.id);
+                if id != p.id {
+                    w.t.execute("UPDATE places SET id=?2, json=?3 WHERE n=?1", params![n, id, serde_json::to_string(&Place { id: id.clone(), ..p }).unwrap_or_default()])?;
+                }
+            }
+            let waiting: Vec<(i64, String)> = w.t.prepare("SELECT n, mark FROM changes")?.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?;
+            for (n, said) in waiting {
+                let Ok(m) = serde_json::from_str::<Mark>(&said) else { continue };
+                let m = Mark { add: m.add.iter().map(now).collect(), remove: m.remove.iter().map(now).collect(), ..m };
+                w.t.execute("UPDATE changes SET mark=?2 WHERE n=?1", params![n, serde_json::to_string(&m).unwrap_or_default()])?;
+            }
+            let mut all: Names = w.t.query_row("SELECT value FROM meta WHERE key=?1", [CALLED], |r| r.get::<_, String>(0)).optional()?.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+            all.extend(pairs.iter().cloned());
+            // (Who still names one by its first ID does so for a short time.)
+            let all = &all[all.len().saturating_sub(200)..];
+            w.t.execute("INSERT INTO meta VALUES(?1, ?2) ON CONFLICT DO UPDATE SET value=?2", [CALLED, &serde_json::to_string(all).unwrap_or_default()])?;
+            w.places = read_places(&w.t)?;
+            Ok(())
+        })
     }
 
     /// The provider's places, all of them.
@@ -941,6 +973,26 @@ impl Work<'_> {
         self.settle(n)?;
         self.sort(n)?;
         Ok(true)
+    }
+
+    /// The same change with the places as they are called now. One that is
+    /// gone is left out: nothing can go there or come from there any more.
+    pub(crate) fn as_now(&self, mark: &Mark) -> Result<Mark> {
+        let there = |id: &String| self.places.number(id).is_some();
+        if mark.add.iter().chain(&mark.remove).all(there) {
+            return Ok(mark.clone());
+        }
+        let all: Names = self.t.query_row("SELECT value FROM meta WHERE key=?1", [CALLED], |r| r.get::<_, String>(0)).optional()?.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        let now = |id: &String| {
+            let mut id = id.clone();
+            for (old, new) in &all {
+                if !there(&id) && *old == id {
+                    id.clone_from(new);
+                }
+            }
+            there(&id).then_some(id)
+        };
+        Ok(Mark { add: mark.add.iter().filter_map(now).collect(), remove: mark.remove.iter().filter_map(now).collect(), ..mark.clone() })
     }
 
     /// The conversation it belongs to, when that is another one than before:

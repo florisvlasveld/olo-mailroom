@@ -14,6 +14,7 @@ pub mod fill;
 pub mod filter;
 pub mod guard;
 pub mod invite;
+pub mod labels;
 pub mod later;
 pub mod list;
 pub mod mail;

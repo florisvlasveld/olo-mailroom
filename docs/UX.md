@@ -47,6 +47,15 @@ edges between them can be dragged.
 - Labels that Gmail hides in its own list are hidden here too.
 - A right click on a label adds it to Favorites or takes it out, and so does the Go menu for the label you
   look at. It also stays under its account.
+- **Labels themselves.** A right click on a label also has New Label…, Rename… and Delete…, with the name of the label. New Label…
+  begins in the label that was clicked, and on an account it begins in that account. The Go menu has them for the label
+  you look at. They ask the provider and wait for it, so they need a network. The window stays open with the reason when
+  it didn't go, and with what you typed.
+- **Delete…** looks first, and then says what becomes of the mail: “2 mails are nowhere else. They go to the archive. No mail is
+  deleted.” At Gmail a mail simply loses the label. A label with others in it has to be emptied of those first.
+- Inbox, Sent and the other mailboxes, and Mailroom's own two, have no Rename… or Delete…. In an account that is read-only
+  nothing of this can be chosen.
+- A label that you have open stays open under its new name. When it is deleted, here or elsewhere, the inbox comes.
 - ⌘S makes the sidebar a narrow strip of signs (section 4). View ▸ Sidebar also has Hidden.
 
 ### The list
@@ -250,6 +259,9 @@ Times are typed in English, Dutch, German or Spanish, as in Tickbox and Datebook
 field is behind Snooze, Send Later and No Answer. When the mail names a day, that is offered.
 
 **Move** offers the label where that sender's mail went before.
+
+A name after “label” or “move” that doesn't exist yet has a last row, New label “Trips / Norway”. It makes the label and
+puts the mail there. The menus of a mail in its own window have New Label… for it, which asks for the name.
 
 Commands answer to the names that other mail programs give them: “archive” finds Done, “bin”
 finds Delete, “junk” finds Spam and “folder” finds Move.
@@ -535,7 +547,8 @@ Later leaves everything as it was, and is what Return does.
 ## 12. Undo
 
 ⌘Z undoes each step: done, star, labels, move, delete, set aside, snooze, mute, a whole group
-at once. Sending can be undone for its 10 seconds. Delete moves to Trash, where Gmail keeps it
+at once. Making, renaming or deleting a label itself can't. What was done to mail before a label got its new name still
+can. Sending can be undone for its 10 seconds. Delete moves to Trash, where Gmail keeps it
 for 30 days, and another provider as long as its own settings say. Only Trash itself has Delete Forever, which asks first.
 
 ## 13. Menus and keys
@@ -550,7 +563,7 @@ for 30 days, and another provider as long as its own settings say. Only Trash it
   Save as File…, Print… ⌘P. While writing also Send and Done ⌘Return, Send ⇧⌘Return, Send Later ▸,
   Attach Files…, Templates ▸, Discard Draft. In the window of a letter they are in **Mail**
 - **Go**: Commands… ⌘K, Inbox ⌘1, Starred ⌘2, Set Aside ⌘3, Snoozed ⌘4, Drafts ⌘5, Sent ⌘6, All
-  Mail ⌘7, Spam, Trash, Label… ⌘L, Add to Favorites, Next, Previous, New Senders
+  Mail ⌘7, Spam, Trash, Label… ⌘L, Add to Favorites, New Label…, Rename…, Delete…, Next, Previous, New Senders
 - **Format**, while writing: Bold ⌘B, Italic ⌘I, Underline ⌘U, Strikethrough, Without Looks ⌘\,
   Always Show Fonts, Bulleted List ⇧⌘8, Numbered List ⇧⌘7, Quotation ⇧⌘9, Indent More ⌘], Indent Less ⌘[, Link… ⇧⌘K,
   Picture…

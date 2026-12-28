@@ -590,7 +590,7 @@ impl Talk<'_> {
                 out.extend_from_slice(format!("* CAPABILITY {}\r\n", self.abilities()).as_bytes());
                 Ok("Done".into())
             }
-            "NOOP" | "SUBSCRIBE" => Ok("Done".into()),
+            "NOOP" | "SUBSCRIBE" | "UNSUBSCRIBE" => Ok("Done".into()),
             "ID" => {
                 out.extend_from_slice(b"* ID NIL\r\n");
                 Ok("Done".into())
@@ -642,6 +642,33 @@ impl Talk<'_> {
                     true
                 });
                 if made == Some(true) { Ok("Done".into()) } else { no(if able.uses { "ALREADYEXISTS" } else { "" }, "It is there") }
+            }
+            // (What stands in it goes along, and nobody warns of mail that is
+            // thrown away.)
+            "RENAME" => {
+                let (old, new) = (self.here(&text(rest.first())), self.here(&text(rest.get(1))));
+                let done = self.with(|b, a| {
+                    if b.places.iter().any(|p| p.id == new) || !b.call(&old, &new, true) {
+                        return false;
+                    }
+                    let mine: Vec<String> = a.folders.keys().filter(|f| **f == old || f.starts_with(&format!("{old}/"))).cloned().collect();
+                    for f in mine {
+                        if let Some(k) = a.folders.remove(&f) {
+                            a.folders.insert(format!("{new}{}", &f[old.len()..]), k);
+                        }
+                    }
+                    true
+                });
+                if done == Some(true) { Ok("Done".into()) } else { no("", "No such folder, or that name is taken") }
+            }
+            "DELETE" => {
+                let name = self.here(&text(rest.first()));
+                let done = self.with(|b, _| {
+                    let there = b.places.iter().any(|p| p.id == name);
+                    b.drop_place(&name);
+                    there
+                });
+                if done == Some(true) { Ok("Done".into()) } else { no(if able.uses { "NONEXISTENT" } else { "" }, "No such folder") }
             }
             v if v.starts_with("UID ") => {
                 let Some((folder, to_read)) = self.open.clone() else { return Err("BAD No folder is open".into()) };
@@ -1151,5 +1178,5 @@ fn structure(raw: &[u8]) -> String {
 /// Who asks what, for a test that reads the list.
 pub fn is_change(command: &str) -> bool {
     let c = command.to_uppercase();
-    ["UID STORE", "UID MOVE", "UID COPY", "UID EXPUNGE", "CREATE", "SELECT", "SUBSCRIBE", "APPEND", "DELETE", "RENAME", "EXPUNGE", "CLOSE"].iter().any(|v| c.starts_with(v))
+    ["UID STORE", "UID MOVE", "UID COPY", "UID EXPUNGE", "CREATE", "SELECT", "SUBSCRIBE", "UNSUBSCRIBE", "APPEND", "DELETE", "RENAME", "EXPUNGE", "CLOSE"].iter().any(|v| c.starts_with(v))
 }

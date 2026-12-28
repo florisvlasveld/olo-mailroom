@@ -2234,3 +2234,81 @@ Mail Can’t Be Sent
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 {}のトークンは閲覧と整理専用です。Fastmailの設定で「Email submission」も含むトークンを作成してください。
+
+Asking {}…
+{}に問い合わせ中…
+
+Delete Label
+ラベルを削除
+
+Delete the label “{}”?
+ラベル「{}」を削除しますか？
+
+Delete “{}”…
+「{}」を削除…
+
+In:
+親ラベル:
+
+It changes at {} too, for all your mail programs.
+{}でも変更され、すべてのメールソフトに反映されます。
+
+It is made at {} too, for all your mail programs.
+{}にも作成され、すべてのメールソフトで使えます。
+
+Its mail comes out of it first…
+先に中のメールを取り出しています…
+
+Its mail stays where it is, without this label.
+メールは今の場所に残り、このラベルだけが外れます。
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroomはこのアカウントの処理中です。1分後にもう一度お試しください。
+
+Mailroom looks at the mail in it…
+中のメールを確認しています…
+
+New Label
+新規ラベル
+
+New Label…
+新規ラベル…
+
+New label “{}”
+新規ラベル「{}」
+
+No Other Label
+親ラベルなし
+
+Rename Label
+ラベル名を変更
+
+Rename “{}”…
+「{}」の名前を変更…
+
+There are other labels in it. Delete those first.
+中に別のラベルがあります。先にそれらを削除してください。
+
+There is a label with this name already.
+この名前のラベルはすでにあります。
+
+There is no mail in it.
+中にメールはありません。
+
+This can’t be the name of a label.
+この名前はラベルに使えません。
+
+{} can’t be reached now.
+現在、{}に接続できません。
+
+{} doesn’t allow this for your account.
+{}ではこのアカウントでこの操作が許可されていません。
+
+{} refused it and didn’t say why.
+{}に拒否されました。理由は示されていません。
+
+{} wants a pause. Try again in a minute.
+{}から少し待つよう求められました。1分後にもう一度お試しください。
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+other: {n}件のメールはほかの場所にありません。アーカイブに移動します。メールは削除されません。

@@ -19,6 +19,7 @@ mod forms;
 mod hub;
 mod invite;
 mod keys;
+mod labels;
 mod lacks;
 mod later;
 mod lay;

@@ -183,7 +183,11 @@ impl Mirror {
             }
         }
         for m in &there {
-            if !b.places.iter().any(|p| p.id == s(&m["id"])) {
+            if let Some(p) = b.places.iter_mut().find(|p| p.id == s(&m["id"])) {
+                if p.role == Role::Own {
+                    p.name = path(&there, m);
+                }
+            } else {
                 let one = b.places[0].clone();
                 b.places.push(Place { id: s(&m["id"]), name: path(&there, m), role: Role::Own, ..one });
             }
@@ -318,6 +322,15 @@ impl Provider for Failing {
     fn make_place(&self, name: &str) -> Result<Place, Fault> {
         self.go()?.make_place(name)
     }
+    fn rename_place(&self, id: &str, name: &str) -> Result<Vec<(String, String)>, Fault> {
+        self.go()?.rename_place(id, name)
+    }
+    fn alone_in(&self, id: &str) -> Result<usize, Fault> {
+        self.go()?.alone_in(id)
+    }
+    fn drop_place(&self, id: &str) -> Result<bool, Fault> {
+        self.go()?.drop_place(id)
+    }
     fn met(&self, email: &str, before: i64) -> Result<bool, Fault> {
         self.go()?.met(email, before)
     }
@@ -334,7 +347,9 @@ fn way(n: usize) -> (String, String) {
 fn desk(address: &str) -> Desk {
     static CLOCK: std::sync::Once = std::sync::Once::new();
     CLOCK.call_once(|| mailroom_engine::clock::set(&now()));
-    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    // (The first hundred are those of the tests with IMAP, which can run at
+    // the same time.)
+    static NEXT: AtomicUsize = AtomicUsize::new(100);
     // (Every test has an account of its own.)
     let (base, key) = way(NEXT.fetch_add(1, Ordering::Relaxed));
     let mirror = Mirror::begin(Plain::new(&base, &key), address);
@@ -380,18 +395,18 @@ fn a_search_reaches_behind_the_copy() {
 /// so nothing leaves it.)
 #[test]
 fn a_draft_goes_once() {
-    let [me, eva, secret] = [79, 78, 77].map(|n| {
+    let [me, eva, secret] = [146, 147, 148].map(|n| {
         let (base, key) = way(n);
         let p = Plain::new(&base, &key);
         let left: Vec<Value> = p.mails().iter().map(|m| m["id"].clone()).collect();
         p.ask("Email/set", json!({ "destroy": left }));
         p
     });
-    let (base, key) = way(79);
-    let api = Jmap::new(Api::new(&format!("{base}/jmap/session"), "t79@harbour.example", Box::new(move |_| Ok(Token::new(&key))), Box::new(|| Mode::Everything)));
+    let (base, key) = way(146);
+    let api = Jmap::new(Api::new(&format!("{base}/jmap/session"), "t146@harbour.example", Box::new(move |_| Ok(Token::new(&key))), Box::new(|| Mode::Everything)));
     let raw = |text: &str| {
         format!(
-            "Date: Wed, 14 Jan 2026 14:05:00 +0100\r\nFrom: Sam <t79@harbour.example>\r\nTo: Eva <t78@harbour.example>\r\nBcc: t77@harbour.example\r\nSubject: The mooring\r\nMessage-ID: <mooring-{}@harbour.example>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n{text}\r\n",
+            "Date: Wed, 14 Jan 2026 14:05:00 +0100\r\nFrom: Sam <t146@harbour.example>\r\nTo: Eva <t147@harbour.example>\r\nBcc: t148@harbour.example\r\nSubject: The mooring\r\nMessage-ID: <mooring-{}@harbour.example>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n{text}\r\n",
             std::process::id()
         )
         .into_bytes()
@@ -437,7 +452,7 @@ fn a_draft_goes_once() {
         assert_eq!(all.len(), 1, "at {who}");
         assert!(all[0]["bcc"].is_null(), "{}", all[0]);
         // (Whoever got it in secret can see that of themselves alone.)
-        assert!(who != "Eva" || !all[0].to_string().contains("t77@"), "Eva sees who got it in secret: {}", all[0]);
+        assert!(who != "Eva" || !all[0].to_string().contains("t148@"), "Eva sees who got it in secret: {}", all[0]);
         assert!(all[0]["bodyValues"].to_string().contains("Pier 5."), "{}", all[0]);
     }
 
@@ -446,5 +461,5 @@ fn a_draft_goes_once() {
     api.drop_draft(&gone.draft).unwrap();
     assert!(api.drafts().unwrap().is_empty() && api.drop_draft(&gone.draft) == Err(Fault::Unknown));
     let all = api.aliases().unwrap();
-    assert!(all.iter().any(|a| a.who.email == "t79@harbour.example" && a.usual), "{all:?}");
+    assert!(all.iter().any(|a| a.who.email == "t146@harbour.example" && a.usual), "{all:?}");
 }

@@ -188,6 +188,8 @@ pub enum Told {
     Drafts,
     /// Gmail's own filters changed, or the permission for them.
     Filters,
+    /// Labels themselves were changed, or that didn't go.
+    Labels,
 }
 
 /// What a person asks for: in the mail, and about senders.

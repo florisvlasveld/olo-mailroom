@@ -2263,3 +2263,82 @@ Impossibile inviare email
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 Il token di {} serve a leggere e ordinare. Nelle impostazioni di Fastmail creane uno che abbia anche “Email submission”.
+
+Asking {}…
+Richiesta a {}…
+
+Delete Label
+Elimina etichetta
+
+Delete the label “{}”?
+Eliminare l’etichetta “{}”?
+
+Delete “{}”…
+Elimina “{}”…
+
+In:
+In:
+
+It changes at {} too, for all your mail programs.
+Cambia anche su {}, per tutti i tuoi programmi di posta.
+
+It is made at {} too, for all your mail programs.
+Viene creata anche su {}, per tutti i tuoi programmi di posta.
+
+Its mail comes out of it first…
+Prima ne vengono tolte le email…
+
+Its mail stays where it is, without this label.
+Le email restano dove sono, senza questa etichetta.
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom è occupato con questo account. Riprova tra un minuto.
+
+Mailroom looks at the mail in it…
+Mailroom guarda le email che contiene…
+
+New Label
+Nuova etichetta
+
+New Label…
+Nuova etichetta…
+
+New label “{}”
+Nuova etichetta “{}”
+
+No Other Label
+Nessun’altra etichetta
+
+Rename Label
+Rinomina etichetta
+
+Rename “{}”…
+Rinomina “{}”…
+
+There are other labels in it. Delete those first.
+Contiene altre etichette. Elimina prima quelle.
+
+There is a label with this name already.
+Esiste già un’etichetta con questo nome.
+
+There is no mail in it.
+Non contiene email.
+
+This can’t be the name of a label.
+Un’etichetta non può chiamarsi così.
+
+{} can’t be reached now.
+{} non è raggiungibile al momento.
+
+{} doesn’t allow this for your account.
+{} non lo consente per il tuo account.
+
+{} refused it and didn’t say why.
+{} ha rifiutato e non ha detto perché.
+
+{} wants a pause. Try again in a minute.
+{} chiede una pausa. Riprova tra un minuto.
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+one: {n} email non è in nessun altro posto. Va nell’archivio. Nessuna email viene eliminata.
+other: {n} email non sono in nessun altro posto. Vanno nell’archivio. Nessuna email viene eliminata.

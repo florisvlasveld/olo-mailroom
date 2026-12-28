@@ -573,6 +573,12 @@ impl Finder {
                 all.retain(|r| r.does != Does::Command(format!("move-to:{id}")));
                 all.insert(0, self.went_row(id, name));
             }
+            // (Two that differ by their capitals alone don't exist anywhere.)
+            let new = mailroom_engine::labels::tidy(name).filter(|n| self.book.may(a) && !acts::labels(&self.book, a).iter().any(|l| l.1.name.to_lowercase() == n.to_lowercase()));
+            if let Some(n) = new {
+                let does = if does == "move-to" { "move-to-new" } else { "add-new-label" };
+                all.push(Row::command(Mark::Plus, words::fill(w("New label “{}”"), &[&spaced(&n)]), format!("{does}:{n}")));
+            }
             if all.is_empty() {
                 return vec![Line::Heading(w("No label with that name"))];
             }

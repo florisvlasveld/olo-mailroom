@@ -2228,3 +2228,81 @@ Mail Can’t Be Sent
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 {} 的令牌仅可用于阅读和整理。请在 Fastmail 的设置中创建一个还包含“Email submission”的令牌。
+
+Asking {}…
+正在询问 {}…
+
+Delete Label
+删除标签
+
+Delete the label “{}”?
+要删除标签“{}”吗？
+
+Delete “{}”…
+删除“{}”…
+
+In:
+上级标签：
+
+It changes at {} too, for all your mail programs.
+在 {} 上也会更改，对您的所有邮件程序都有效。
+
+It is made at {} too, for all your mail programs.
+在 {} 上也会创建，您的所有邮件程序都能使用。
+
+Its mail comes out of it first…
+正在先移出其中的邮件…
+
+Its mail stays where it is, without this label.
+邮件会留在原处，只是不再有这个标签。
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom 正在处理此账户。请一分钟后重试。
+
+Mailroom looks at the mail in it…
+正在查看其中的邮件…
+
+New Label
+新建标签
+
+New Label…
+新建标签…
+
+New label “{}”
+新建标签“{}”
+
+No Other Label
+无上级标签
+
+Rename Label
+重命名标签
+
+Rename “{}”…
+重命名“{}”…
+
+There are other labels in it. Delete those first.
+其中还有其他标签。请先删除那些标签。
+
+There is a label with this name already.
+已有同名的标签。
+
+There is no mail in it.
+其中没有邮件。
+
+This can’t be the name of a label.
+标签不能使用这个名称。
+
+{} can’t be reached now.
+目前无法连接 {}。
+
+{} doesn’t allow this for your account.
+{} 不允许您的账户执行此操作。
+
+{} refused it and didn’t say why.
+{} 拒绝了，但没有说明原因。
+
+{} wants a pause. Try again in a minute.
+{} 要求稍候。请一分钟后重试。
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+other: 有 {n} 封邮件不在其他任何地方。它们会移到归档。不会删除任何邮件。

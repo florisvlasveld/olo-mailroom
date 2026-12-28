@@ -546,8 +546,8 @@ impl Inner {
                 Ok(json!({ "accountId": account, "state": "1", "list": b.places.iter().map(|p| cut(mailbox(b, p), &a_)).collect::<Vec<_>>(), "notFound": [] }))
             }
             "Mailbox/set" => {
-                only(&["create"])?;
-                Ok(make(b, &a_))
+                only(&["create", "update", "destroy", "onDestroyRemoveEmails"])?;
+                Ok(if a_["create"].is_object() { make(b, &a_) } else { other(b, &a_) })
             }
             "Thread/get" => {
                 only(&["ids"])?;
@@ -727,6 +727,40 @@ fn make(b: &mut Mailbox, a: &Value) -> Value {
     json!({ "oldState": "1", "newState": "1", "created": yes, "notCreated": not })
 }
 
+/// Another name for a label, or none at all any more.
+fn other(b: &mut Mailbox, a: &Value) -> Value {
+    let (mut renamed, mut kept, mut gone, mut stay) = (Map::new(), Map::new(), Vec::new(), Map::new());
+    let whole = |b: &Mailbox, id: &str| b.places.iter().find(|p| p.id == id).map(|p| p.name.clone());
+    for (id, patch) in a["update"].as_object().into_iter().flatten() {
+        let Some(was) = whole(b, id) else {
+            kept.insert(id.clone(), no("notFound", ""));
+            continue;
+        };
+        let name = was.rsplit_once('/').map_or(String::new(), |w| format!("{}/", w.0)) + text(patch, "name");
+        if text(patch, "name").is_empty() || b.places.iter().any(|p| p.id != *id && p.name.eq_ignore_ascii_case(&name)) {
+            kept.insert(id.clone(), no("invalidProperties", "There is one with this name"));
+        } else {
+            b.call(id, &name, false);
+            renamed.insert(id.clone(), Value::Null);
+        }
+    }
+    for id in names(a, "destroy") {
+        let Some(was) = whole(b, &id) else {
+            stay.insert(id, no("notFound", ""));
+            continue;
+        };
+        if b.places.iter().any(|p| p.name.starts_with(&format!("{was}/"))) {
+            stay.insert(id, no("mailboxHasChild", ""));
+        } else if a["onDestroyRemoveEmails"] != true && b.messages.values().any(|k| k.places.contains(&id)) {
+            stay.insert(id, no("mailboxHasEmail", ""));
+        } else {
+            b.drop_place(&id);
+            gone.push(id);
+        }
+    }
+    json!({ "oldState": "1", "newState": "1", "updated": renamed, "notUpdated": kept, "destroyed": gone, "notDestroyed": stay })
+}
+
 /// Its headers as they are in the mail, each with the space before it.
 /// (With the line ends in them, as they are in the mail.)
 fn headers(raw: &[u8]) -> Vec<(String, String)> {
@@ -858,6 +892,7 @@ fn fits(b: &Mailbox, n: u64, m: &OnceCell<Mail>, f: &Value) -> Result<bool, Valu
         let yes = match key.as_str() {
             "inMailbox" if !b.places.iter().any(|p| p.id == word) => return Err(no("invalidArguments", "No such mailbox")),
             "inMailbox" => k.places.contains(word),
+            "inMailboxOtherThan" => k.places.iter().any(|p| !v.as_array().is_some_and(|o| o.iter().any(|o| o == p))),
             "after" => k.at >= at()?,
             "before" => k.at < at()?,
             "minSize" => k.size as u64 >= v.as_u64().unwrap_or(0),

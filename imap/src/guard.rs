@@ -21,6 +21,10 @@ pub struct At<'a> {
     pub between: &'a str,
 }
 
+/// The folder that the last look of this connection, just now, found to have
+/// no mail in it.
+pub type Bare<'a> = Option<&'a str>;
+
 const OFF: Fault = Fault::Guarded("changes are off");
 const UNKNOWN: Fault = Fault::Guarded("Mailroom doesn’t send such a command");
 const OTHERS: Fault = Fault::Guarded("this build changes only mail in one folder");
@@ -47,7 +51,7 @@ pub fn leaves(mode: &Mode, raw: &[u8], to: &BTreeSet<String>) -> Result<(), Faul
 
 /// `line`: the command without its tag, with a text that was counted left
 /// out. `folder`: the folder that it names, if it does.
-pub fn check(mode: &Mode, line: &str, folder: Option<&str>, at: Option<At>) -> Result<(), Fault> {
+pub fn check(mode: &Mode, line: &str, folder: Option<&str>, at: Option<At>, bare: Bare) -> Result<(), Fault> {
     let upper = line.to_ascii_uppercase();
     let mut words = upper.split(' ');
     let first = words.next().unwrap_or("");
@@ -60,6 +64,24 @@ pub fn check(mode: &Mode, line: &str, folder: Option<&str>, at: Option<At>) -> R
             return if plain.contains("BODY[") || plain.contains("BINARY[") || plain.contains("RFC822.TEXT") || plain.split(['(', ')', ' ']).any(|w| w == "RFC822") { Err(UNKNOWN) } else { Ok(()) };
         }
         "SELECT" | "UID STORE" | "UID MOVE" | "UID COPY" | "UID EXPUNGE" | "CREATE" | "SUBSCRIBE" => {}
+        // (Another name for the inbox means that all its mail moves.)
+        "RENAME" | "UNSUBSCRIBE" => {
+            return match (mode, folder) {
+                (Mode::ReadOnly, _) => Err(OFF),
+                (Mode::Everything, Some(f)) if !f.eq_ignore_ascii_case("INBOX") => Ok(()),
+                _ => Err(OTHERS),
+            };
+        }
+        // (A folder takes its mail along. So only one goes that was seen to
+        // have none.)
+        "DELETE" => {
+            return match (mode, folder) {
+                (Mode::ReadOnly, _) => Err(OFF),
+                (Mode::Everything, Some(f)) if bare == Some(f) && !f.eq_ignore_ascii_case("INBOX") => Ok(()),
+                (Mode::Everything, Some(_)) => Err(Fault::Guarded("there may be mail in this folder")),
+                _ => Err(OTHERS),
+            };
+        }
         // (What we put there is a draft, and nothing else.)
         "APPEND" => return if folder.is_some() && upper.contains(" (\\DRAFT \\SEEN) ") && upper.ends_with(" {}") { may_write(mode) } else { Err(UNKNOWN) },
         _ => return Err(UNKNOWN),
@@ -109,7 +131,7 @@ mod tests {
     fn what_may_leave() {
         let all = [Mode::ReadOnly, Mode::Only("Trial".into()), Mode::Later("Trial".into()), Mode::Label("Trial".into()), Mode::Everything];
         let at = |f| Some(At { folder: f, between: "/" });
-        let who = |line: &str, folder, open| all.iter().map(|m| if check(m, line, folder, open).is_ok() { 'y' } else { '-' }).collect::<String>();
+        let who = |line: &str, folder, open| all.iter().map(|m| if check(m, line, folder, open, None).is_ok() { 'y' } else { '-' }).collect::<String>();
         // Reading is always allowed, and never leaves a mark.
         for line in [
             "NOOP",
@@ -130,7 +152,6 @@ mod tests {
             "EXPUNGE",
             "CLOSE",
             "DELETE \"x\"",
-            "RENAME \"x\" \"y\"",
             "STORE 1 +FLAGS.SILENT (\\Seen)",
             "APPEND \"x\"",
             "APPEND \"x\" {}",
@@ -164,6 +185,14 @@ mod tests {
             (go("Trial", "Trial/a"), go("Trial", "Mailroom/Snoozed"), go("Mailroom/Snoozed", "Trial"), go("Trial", "INBOX"), go("INBOX", "Trial")),
             ("-yy-y".into(), "--y-y".into(), "--y-y".into(), "----y".into(), "----y".into())
         );
+        // Another name, and a folder that goes: seen to have no mail in it a
+        // moment ago, and never the inbox.
+        let name = |f| who("RENAME \"\" \"\"", Some(f), None);
+        assert_eq!((name("Trial"), name("x"), name("INBOX"), name("Inbox"), who("RENAME \"\" \"\"", None, None)), ("----y".into(), "----y".into(), "-----".into(), "-----".into(), "-----".into()));
+        assert_eq!((who("UNSUBSCRIBE \"\"", Some("x"), None), who("UNSUBSCRIBE \"\"", Some("INBOX"), None)), ("----y".into(), "-----".into()));
+        let drop = |f, bare| all.iter().map(|m| if check(m, "DELETE \"\"", f, None, bare).is_ok() { 'y' } else { '-' }).collect::<String>();
+        assert_eq!((drop(Some("x"), Some("x")), drop(Some("x"), Some("y")), drop(Some("x"), None)), ("----y".into(), "-----".into(), "-----".into()));
+        assert_eq!((drop(Some("INBOX"), Some("INBOX")), drop(Some("inbox"), Some("inbox")), drop(None, None)), ("-----".into(), "-----".into(), "-----".into()));
         let make = |f| who("CREATE \"\"", Some(f), None);
         assert_eq!((make("Trial"), make("Mailroom/Snoozed"), make("Mailroom/Muted"), make("x")), ("---yy".into(), "--y-y".into(), "----y".into(), "----y".into()));
     }

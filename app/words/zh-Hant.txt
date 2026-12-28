@@ -2240,3 +2240,81 @@ Mail Can’t Be Sent
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 {} 的權杖僅可用於閱讀和整理。請在 Fastmail 的設定中建立一個也包含「Email submission」的權杖。
+
+Asking {}…
+正在詢問 {}…
+
+Delete Label
+刪除標籤
+
+Delete the label “{}”?
+要刪除標籤「{}」嗎？
+
+Delete “{}”…
+刪除「{}」…
+
+In:
+上層標籤：
+
+It changes at {} too, for all your mail programs.
+在 {} 上也會變更，對您的所有郵件程式都有效。
+
+It is made at {} too, for all your mail programs.
+在 {} 上也會建立，您的所有郵件程式都能使用。
+
+Its mail comes out of it first…
+正在先移出其中的郵件…
+
+Its mail stays where it is, without this label.
+郵件會留在原處，只是不再有這個標籤。
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom 正在處理此帳號。請一分鐘後再試一次。
+
+Mailroom looks at the mail in it…
+正在查看其中的郵件…
+
+New Label
+新增標籤
+
+New Label…
+新增標籤…
+
+New label “{}”
+新增標籤「{}」
+
+No Other Label
+無上層標籤
+
+Rename Label
+重新命名標籤
+
+Rename “{}”…
+重新命名「{}」…
+
+There are other labels in it. Delete those first.
+其中還有其他標籤。請先刪除那些標籤。
+
+There is a label with this name already.
+已有同名的標籤。
+
+There is no mail in it.
+其中沒有郵件。
+
+This can’t be the name of a label.
+標籤不能使用這個名稱。
+
+{} can’t be reached now.
+目前無法連線到 {}。
+
+{} doesn’t allow this for your account.
+{} 不允許您的帳號執行此操作。
+
+{} refused it and didn’t say why.
+{} 拒絕了，但沒有說明原因。
+
+{} wants a pause. Try again in a minute.
+{} 要求稍候。請一分鐘後再試一次。
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+other: 有 {n} 封郵件不在其他任何地方。它們會移到封存。不會刪除任何郵件。

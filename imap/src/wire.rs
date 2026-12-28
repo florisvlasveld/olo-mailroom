@@ -190,6 +190,9 @@ pub struct Wire {
     pub open: Option<Open>,
     /// What a level of folders is written with, for the guard.
     pub between: String,
+    /// The folder that was just seen to have no mail in it, for the guard.
+    /// The next command forgets it.
+    bare: Option<String>,
     n: u32,
     pub used: Instant,
     /// An answer was cut off: what comes next can't be told apart.
@@ -264,7 +267,8 @@ impl Wire {
         socket.set_write_timeout(Some(ANSWER)).map_err(lost)?;
         _ = socket.set_nodelay(true);
         let stream = if door.plain { Stream::Plain(socket) } else { safe(&door.host, door.pinned.as_deref(), socket)? };
-        let mut w = Wire { stream: BufReader::with_capacity(1 << 16, stream), can: BTreeSet::new(), open: None, between: "/".into(), n: 0, used: Instant::now(), broken: false, fast: false };
+        let mut w =
+            Wire { stream: BufReader::with_capacity(1 << 16, stream), can: BTreeSet::new(), open: None, between: "/".into(), bare: None, n: 0, used: Instant::now(), broken: false, fast: false };
         let Said::Status { tag: None, how, code, words } = w.said()? else { return Err(lost("that isn't an IMAP server")) };
         match how {
             How::Ok | How::Already => {}
@@ -394,7 +398,7 @@ impl Wire {
             return Err(Fault::Guarded("a command of more than one line"));
         }
         let at = self.open.as_ref().map(|o| guard::At { folder: &o.folder, between: &self.between });
-        guard::check(mode, &line, folder, at)?;
+        guard::check(mode, &line, folder, at, self.bare.take().as_deref())?;
         self.used = Instant::now();
         _ = self.stream.get_ref().socket().set_read_timeout(Some(patience));
         let tag = self.tag();
@@ -546,6 +550,17 @@ impl Wire {
         open.mails = said.data.iter().rev().find(|d| d.get(1).is_some_and(|w| w.is("EXISTS"))).and_then(|d| d[0].number()).unwrap_or(0);
         self.open = Some(open.clone());
         Ok((open, said))
+    }
+
+    /// How many mails are in a folder, without those that are marked to be
+    /// thrown away. It isn't open afterwards, and with none in it, it may go.
+    pub fn held(&mut self, folder: &str) -> Result<usize, Fault> {
+        let read = &Mode::ReadOnly;
+        let open = self.enter(read, folder, true)?;
+        let n = if open.mails == 0 { 0 } else { crate::look::found(&self.ask(read, &[Part::Words("UID SEARCH UNDELETED")], None, SEARCH)?)?.len() };
+        self.enter(read, "INBOX", true)?;
+        self.bare = (n == 0).then(|| folder.to_owned());
+        Ok(n)
     }
 
     /// Puts a mail among the drafts, with the time `at` (in seconds). The

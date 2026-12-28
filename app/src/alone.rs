@@ -107,6 +107,20 @@ impl Alone {
                 let read = on.is_some_and(|o| o.is(flag::UNREAD));
                 self.run(if read { "read" } else { "unread" }, cx)
             }
+            // (It is for this mail, whatever becomes of the window meanwhile.)
+            "add-new-label" | "move-to-new" => {
+                let Some(on) = on.filter(|_| self.may()) else { return false };
+                let (moves, at, doer) = (name == "move-to-new", self.at.clone(), cx.doer());
+                let then = move |id: &str| {
+                    let act = if moves { Act::Move(id.to_owned()) } else { Act::Label(id.to_owned(), true) };
+                    acts::act(&act, vec![on], &at, &hub().book(), |_| {});
+                    if moves {
+                        doer.run(|_: &mut Alone, cx| cx.close_window());
+                    }
+                };
+                crate::labels::new(self.id.account.to_string(), None, Some(Box::new(then)));
+                true
+            }
             "undo" | "redo" => acts::again(if name == "undo" { Purpose::Undo } else { Purpose::Redo }),
             "open-link" => {
                 crate::apps::open_page(rest);
@@ -151,7 +165,10 @@ impl Alone {
             let command = if moves { format!("move-to:{}", l.id) } else { format!("{}:{}", if on { "remove-label" } else { "add-label" }, l.id) };
             menu = menu.item(spaced(&l.name), command).checked(on && !moves);
         }
-        if menu.items.is_empty() { menu.item(w("No labels in this account"), "").enabled(false) } else { menu }
+        if menu.items.is_empty() {
+            menu = menu.item(w("No labels in this account"), "").enabled(false);
+        }
+        menu.separator().item(w("New Label…"), if moves { "move-to-new" } else { "add-new-label" }).english("New Label…").enabled(self.may())
     }
 
     fn message_menu(&self, cx: &olo_kit::WindowCx) -> Menu {

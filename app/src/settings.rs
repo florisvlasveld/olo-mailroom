@@ -237,6 +237,34 @@ impl Settings {
         hub().settings();
     }
 
+    /// Labels that are known by another ID now, or are gone: what was chosen
+    /// for each goes along with it. Whether anything was.
+    pub fn follow(&mut self, f: &crate::labels::Followed) -> bool {
+        let was = serde_json::to_string(self).unwrap_or_default();
+        for (old, new) in &f.ids {
+            // (Two ways to write it: `account/ID`, and as a place to go to.)
+            let word = |id: &String| label_word(&f.account, id);
+            let place = |id: &String| crate::at::At::Label(f.account.clone(), id.clone()).word();
+            for (from, to) in [(word(old), new.as_ref().map(word)), (place(old), new.as_ref().map(place))] {
+                for all in [&mut self.favorites, &mut self.folded] {
+                    if let Some(i) = all.iter().position(|x| *x == from) {
+                        match &to {
+                            Some(to) => all[i].clone_from(to),
+                            None => _ = all.remove(i),
+                        }
+                    }
+                }
+                if let (Some(on), Some(to)) = (self.label.remove(&from), &to) {
+                    self.label.insert(to.clone(), on);
+                }
+                if let (Some(l), Some(to)) = (self.lists.remove(&from), &to) {
+                    self.lists.insert(to.clone(), l);
+                }
+            }
+        }
+        serde_json::to_string(self).unwrap_or_default() != was
+    }
+
     /// Whether this label stands in the rows of the list.
     pub fn lists(&self, account: &str, p: &Place) -> bool {
         self.labels && self.label.get(&label_word(account, &p.id)).copied().unwrap_or(!p.unlisted)
@@ -254,5 +282,33 @@ impl Settings {
 
     pub fn sizes(&self) -> Sizes {
         Sizes::new(self.text_size, Spacing::of(&self.spacing).unwrap_or(Spacing::Standard))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{at::At, labels::Followed};
+
+    /// On a mail server a label's ID is its name, and the settings have it in
+    /// four places.
+    #[test]
+    fn what_was_chosen_for_a_label_goes_along() {
+        let key = "imap:sam@boat.example";
+        let at = |id: &str| At::Label(key.into(), id.into()).word();
+        let mut s = Settings {
+            favorites: vec![label_word(key, "Boat"), label_word("sam@example.org", "Boat"), label_word(key, "Boat/Papers")],
+            folded: vec!["more".into(), at("Boat")],
+            label: [(label_word(key, "Boat"), false)].into(),
+            lists: [(at("Boat"), List::Simple), (at("Winter work"), List::Simple)].into(),
+            ..Settings::default()
+        };
+        let ids = vec![("Boat".into(), Some("Ship".into())), ("Boat/Papers".into(), Some("Ship/Papers".into())), ("Winter work".into(), None)];
+        assert!(s.follow(&Followed { account: key.into(), ids }));
+        assert_eq!(s.favorites, [label_word(key, "Ship"), label_word("sam@example.org", "Boat"), label_word(key, "Ship/Papers")]);
+        assert_eq!(s.folded, ["more".to_owned(), at("Ship")]);
+        assert_eq!(s.label, [(label_word(key, "Ship"), false)].into());
+        assert_eq!(s.lists.keys().collect::<Vec<_>>(), [&at("Ship")]);
+        assert!(!s.follow(&Followed { account: key.into(), ids: vec![("Boat".into(), None)] }));
     }
 }

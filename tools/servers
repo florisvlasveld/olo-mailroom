@@ -23,7 +23,7 @@ IMAGES = {DOVECOT: "docker.io/dovecot/dovecot:2.4.5", STALWART: "docker.io/stalw
 PASSWORD = "a stand-in for a password"
 # The accounts at Stalwart, one for each test: t0, t1 and so on. (Dovecot
 # takes any name.)
-ACCOUNTS = 80
+ACCOUNTS = 150
 
 
 def podman(*args, check=True):

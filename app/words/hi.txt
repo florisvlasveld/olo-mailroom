@@ -2260,3 +2260,82 @@ Mail Can’t Be Sent
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 {} का टोकन केवल पढ़ने और छाँटने के लिए है। Fastmail की सेटिंग में ऐसा टोकन बनाएँ जिसमें “Email submission” भी हो।
+
+Asking {}…
+{} से पूछा जा रहा है…
+
+Delete Label
+लेबल मिटाएँ
+
+Delete the label “{}”?
+लेबल “{}” मिटाएँ?
+
+Delete “{}”…
+“{}” मिटाएँ…
+
+In:
+इसके अंदर:
+
+It changes at {} too, for all your mail programs.
+यह {} पर भी बदलेगा, आपके सभी मेल प्रोग्राम के लिए।
+
+It is made at {} too, for all your mail programs.
+यह {} पर भी बनेगा, आपके सभी मेल प्रोग्राम के लिए।
+
+Its mail comes out of it first…
+पहले इसके मेल बाहर निकाले जा रहे हैं…
+
+Its mail stays where it is, without this label.
+इसके मेल जहाँ हैं वहीं रहेंगे, बस यह लेबल नहीं रहेगा।
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom इस खाते में व्यस्त है। एक मिनट में फिर कोशिश करें।
+
+Mailroom looks at the mail in it…
+Mailroom इसमें रखे मेल देख रहा है…
+
+New Label
+नया लेबल
+
+New Label…
+नया लेबल…
+
+New label “{}”
+नया लेबल “{}”
+
+No Other Label
+कोई और लेबल नहीं
+
+Rename Label
+लेबल का नाम बदलें
+
+Rename “{}”…
+“{}” का नाम बदलें…
+
+There are other labels in it. Delete those first.
+इसमें दूसरे लेबल हैं। पहले उन्हें मिटाएँ।
+
+There is a label with this name already.
+इस नाम का लेबल पहले से है।
+
+There is no mail in it.
+इसमें कोई मेल नहीं है।
+
+This can’t be the name of a label.
+यह लेबल का नाम नहीं हो सकता।
+
+{} can’t be reached now.
+अभी {} से संपर्क नहीं हो रहा।
+
+{} doesn’t allow this for your account.
+{} आपके खाते के लिए इसकी अनुमति नहीं देता।
+
+{} refused it and didn’t say why.
+{} ने इसे अस्वीकार किया और कारण नहीं बताया।
+
+{} wants a pause. Try again in a minute.
+{} ने थोड़ा रुकने को कहा है। एक मिनट में फिर कोशिश करें।
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+one: {n} मेल और कहीं नहीं है। वह आर्काइव में जाएगा। कोई मेल नहीं मिटेगा।
+other: {n} मेल और कहीं नहीं हैं। वे आर्काइव में जाएँगे। कोई मेल नहीं मिटेगा।

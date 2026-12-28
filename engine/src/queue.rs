@@ -198,7 +198,9 @@ impl Store {
             let mut done = Done::default();
             let mut back: BTreeMap<String, Edit> = BTreeMap::new();
             for e in edits {
-                done.changes.extend(queue(w, e, now, &mut back)?);
+                // (What takes something back was written down a while ago.)
+                let e = Edit { messages: e.messages.clone(), mark: w.as_now(&e.mark)? };
+                done.changes.extend(queue(w, &e, now, &mut back)?);
             }
             done.back = back.into_values().collect();
             Ok(done)

@@ -18,6 +18,7 @@ use olo_theme::mix;
 use crate::{
     acts::{Act, On},
     at::{At, Mailbox, spaced},
+    labels,
     marks::{self, Mark},
     settings::{self, Settings},
     sizes::sized,
@@ -472,18 +473,24 @@ fn menu(v: &mut Main, e: &MouseDownEvent, cx: &mut Cx<Main>) {
         Row::Search(n, name, _) => Menu::new(name.clone()).item(w("Remove Saved Search"), format!("forget-search:{n}")),
         Row::Heading(word, name, ..) if word.starts_with("account:") => {
             let address = word.trim_start_matches("account:");
-            Menu::new(name.clone()).item(w("Name and Colour…"), format!("name-account:{address}")).item(w("Accounts…"), "accounts")
+            of_account(v, name, address)
         }
-        Row::Inbox(address, name, _) => Menu::new(name.clone()).item(w("Name and Colour…"), format!("name-account:{address}")).item(w("Accounts…"), "accounts"),
+        Row::Inbox(address, name, _) => of_account(v, name, address),
         Row::Label { account, id, name, .. } => {
             let Some(p) = v.book.account(account).and_then(|a| a.places.all.iter().find(|p| p.1.id == *id)) else { return };
             let word = format!("label-in-list:{}", settings::label_word(account, id));
             let menu = Menu::new(name.clone()).item(w("Show in the List"), word).english("Show in the List").checked(v.settings.lists(account, &p.1)).enabled(v.settings.labels);
-            favorite_item(v, menu, account, id)
+            let menu = favorite_item(v, menu, account, id).separator();
+            labels::items(&v.book, labels::new_item(&v.book, menu, Some(account), Some(id)), account, id)
         }
         _ => return,
     };
     v.menu_at_point(menu, e.position, cx);
+}
+
+fn of_account(v: &Main, name: &SharedString, key: &str) -> Menu {
+    let menu = Menu::new(name.clone()).item(w("Name and Colour…"), format!("name-account:{key}")).item(w("Accounts…"), "accounts").separator();
+    labels::new_item(&v.book, menu, Some(key), None)
 }
 
 // ---- The strip ----
@@ -682,6 +689,7 @@ fn places_menu(v: &Main) -> Menu {
         }
         menu = menu.separator();
     }
+    menu = labels::new_item(&v.book, menu, None, None).separator();
     if !v.book.searches.is_empty() {
         menu = menu.heading(w("Saved Searches"));
         for x in &v.book.searches {

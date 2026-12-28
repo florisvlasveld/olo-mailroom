@@ -12,6 +12,7 @@ use std::{
 use mailroom_engine::{
     Fault, Provider as _, Role, Store, clean,
     filter::{Filter, When},
+    labels,
     mail::{At, Body, Leave, Mail},
     model::flag,
     own::Settings,
@@ -323,6 +324,32 @@ fn filters() {
     g.drop_filter(&there[0].id).unwrap();
     assert_eq!(plain.filters().unwrap().len(), 1);
     assert!(s.asked().iter().all(|a| a.clean));
+}
+
+/// Each label has its whole name there. When the connection goes halfway, the
+/// one that has the others in it still has its old name, and the same once more
+/// does the rest.
+#[test]
+fn a_name_that_stops_halfway() {
+    let s = server();
+    let d = with(s.clone(), "sam@harbour.example", Mode::Everything).full();
+    let now = d.seconds();
+    for n in ["Trips/Norway", "Trips/Sweden"] {
+        labels::make(&d.store, &*d.api, n, now).unwrap();
+    }
+    let trips = d.called("Trips");
+    let here = || {
+        let mut all: Vec<String> = d.store.places().unwrap().all.into_iter().map(|p| p.1.name).filter(|n| n.starts_with("Trip") || n.starts_with("Trav")).collect();
+        all.sort();
+        all
+    };
+    s.once(&format!("labels/{trips}"), standin::Fault::Drop);
+    assert!(labels::rename(&d.store, &*d.api, &trips, "Travel", now).is_err());
+    assert_eq!(here(), ["Travel/Norway", "Travel/Sweden", "Trips"]);
+    labels::rename(&d.store, &*d.api, &trips, "Travel", now).unwrap();
+    assert_eq!(here(), ["Travel", "Travel/Norway", "Travel/Sweden"]);
+    d.round().unwrap();
+    d.agree();
 }
 
 /// The filling keeps to its share, so Google never has to refuse, and what

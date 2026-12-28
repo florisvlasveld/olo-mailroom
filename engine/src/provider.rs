@@ -295,6 +295,26 @@ pub trait Provider: Send + Sync {
         Err(Fault::Unknown)
     }
 
+    /// Gives a place of the person's own another name: the whole of it, with
+    /// those it stands in. What stands in it goes along. The answer has the
+    /// places with another ID now, before and after. (At some providers the
+    /// name is the ID.)
+    fn rename_place(&self, _id: &str, _name: &str) -> Result<Vec<(String, String)>, Fault> {
+        Err(Fault::Unknown)
+    }
+
+    /// How many mails are in a place and in no other. None, where a mail
+    /// needs no place.
+    fn alone_in(&self, _id: &str) -> Result<usize, Fault> {
+        Ok(0)
+    }
+
+    /// Takes a place of the person's own away, and never a mail. False:
+    /// there is mail in it that would go along, so it stays.
+    fn drop_place(&self, _id: &str) -> Result<bool, Fault> {
+        Err(Fault::Unknown)
+    }
+
     /// Whether there was mail from or to this address before a moment, in
     /// seconds. A provider that can't tell says yes, so that nobody is taken
     /// for a stranger.
@@ -410,6 +430,15 @@ impl<P: Provider + ?Sized> Provider for std::sync::Arc<P> {
     }
     fn make_place(&self, name: &str) -> Result<Place, Fault> {
         (**self).make_place(name)
+    }
+    fn rename_place(&self, id: &str, name: &str) -> Result<Vec<(String, String)>, Fault> {
+        (**self).rename_place(id, name)
+    }
+    fn alone_in(&self, id: &str) -> Result<usize, Fault> {
+        (**self).alone_in(id)
+    }
+    fn drop_place(&self, id: &str) -> Result<bool, Fault> {
+        (**self).drop_place(id)
     }
     fn met(&self, email: &str, before: i64) -> Result<bool, Fault> {
         (**self).met(email, before)

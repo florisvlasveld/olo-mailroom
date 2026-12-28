@@ -347,6 +347,24 @@ impl State {
                 b.places.push(place.clone());
                 (200, label(&place))
             }
+            ("PATCH" | "DELETE", p) if p.starts_with("labels/") => {
+                let Some(old) = b.places.iter().find(|x| x.id == p["labels/".len()..]).cloned() else { return refusal(404, "notFound") };
+                if old.role != Role::Own {
+                    return refusal(400, "Invalid delete request");
+                }
+                if method == "DELETE" {
+                    b.drop_place(&old.id);
+                    return (204, Value::Null);
+                }
+                // (It has one name, and others keep theirs.)
+                let name = text(said, "name").trim().to_owned();
+                if name.is_empty() || b.places.iter().any(|x| x.id != old.id && x.name.eq_ignore_ascii_case(&name)) {
+                    return refusal(409, "Label name exists or conflicts");
+                }
+                let one = b.places.iter_mut().find(|x| x.id == old.id).expect("it is there");
+                one.name = name;
+                (200, label(one))
+            }
             _ => refusal(404, "notFound"),
         }
     }

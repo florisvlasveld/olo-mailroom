@@ -179,6 +179,24 @@ impl Provider for Folders {
         })
     }
 
+    fn rename_place(&self, id: &str, name: &str) -> Result<Vec<(String, String)>, Fault> {
+        self.ask("rename_place", |b| if b.call(id, name, false) { Ok(Vec::new()) } else { Err(Fault::Unknown) })
+    }
+
+    fn alone_in(&self, id: &str) -> Result<usize, Fault> {
+        self.ask("alone_in", |b| Ok(b.messages.values().filter(|k| k.places.iter().all(|p| p == id)).count()))
+    }
+
+    fn drop_place(&self, id: &str) -> Result<bool, Fault> {
+        self.ask("drop_place", |b| {
+            let empty = !b.messages.values().any(|k| k.places.contains(id));
+            if empty {
+                b.drop_place(id);
+            }
+            Ok(empty)
+        })
+    }
+
     fn met(&self, email: &str, before: i64) -> Result<bool, Fault> {
         self.ask("met", |b| {
             let junk = b.place(Role::Spam);

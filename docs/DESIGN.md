@@ -193,6 +193,22 @@ and what it was before.
 - Refused changes stay with their message until Retry or Discard Change, or until a later change about
   the same reached Gmail.
 
+**Labels themselves aren't in the queue** (`engine/src/labels.rs`). Making, renaming and deleting one asks the provider at once,
+on a thread of its own, under the same lock as a round. What waits is sent first, so a change never names a label that
+is gone. Then:
+
+- Where a label's ID is its name (IMAP), a new name gives a new ID, also to those in it. The copy, the queue, the settings and
+  the windows follow. The copy also keeps which became which, so that Undo finds the label, and leaves out
+  one that is gone.
+- At Gmail a label has its whole name, `Trips/Norway`. Those in it are renamed first and the label itself last: when it
+  stops halfway, the same once more does the rest.
+- A folder on a mail server takes its mail along when it is deleted, and at Fastmail a mail has to be somewhere. So the
+  mail goes out first: to Archive when it is nowhere else. Fastmail is told to refuse as long as any mail is in it. On
+  a mail server the guard lets `DELETE` through only for a folder that the same connection just saw empty. **Between that
+  look and `DELETE` is the time of one command**, in which another program could put a mail there. IMAP has no way to
+  close that gap.
+- The guard lets none of this through but with every change allowed: not read-only, and not in a trial with one label.
+
 ## 7. Sending
 
 A second mail to somebody is worse than a late one. Gmail has no way to say “only once”, so

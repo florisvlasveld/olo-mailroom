@@ -256,6 +256,28 @@ impl Imap {
         })
     }
 
+    /// A folder of the person's own, and all that stand in it. Those with a
+    /// task keep their name and stay.
+    fn with_those_in(&self, id: &str) -> Result<Vec<String>, Fault> {
+        let places = self.places_here()?;
+        let role = places.iter().find(|p| p.id == id).ok_or(Fault::Unknown)?.role;
+        if role != Role::Own {
+            return Err(Fault::Guarded("only a folder of the person’s own changes"));
+        }
+        let between = self.names_here()?.between;
+        let below = format!("{id}{between}");
+        Ok(places.into_iter().map(|p| p.id).filter(|p| p == id || !between.is_empty() && p.starts_with(&below)).collect())
+    }
+
+    /// Puts a folder on the list that other programs show, or takes it from
+    /// there. (Not every server has such a list, and nothing depends on it.)
+    fn lists(&self, mode: &Mode, verb: &str, folder: &str) {
+        let raw = olo_mail::utf7::encode(folder);
+        if let Err(f) = self.pool.change(None, |w| w.ask(mode, &[Part::Words(verb), Part::Text(&raw)], Some(folder), ANSWER)) {
+            tracing::info!("{verb}: {f}");
+        }
+    }
+
     /// Changes marks of mails in one folder.
     fn store(&self, w: &mut Wire, mode: &Mode, f: &Folder, uids: &[u32], mark: &Mark) -> Result<(), Fault> {
         let flags: [(Option<bool>, &str); 2] = [(mark.unread.map(|u| !u), "\\Seen"), (mark.starred, "\\Flagged")];
@@ -689,6 +711,73 @@ impl Provider for Imap {
             Ok(places)
         })?;
         Ok(places.into_iter().find(|p| p.id == there).unwrap_or(Place { id: there, name: name.to_owned(), role: Role::Own, alone: true, shown: Shown::Always, unlisted: false, colour: None }))
+    }
+
+    /// (Those that stand in it go along, and the name of each is its ID.)
+    fn rename_place(&self, id: &str, name: &str) -> Result<Vec<(String, String)>, Fault> {
+        let mode = (self.modes)();
+        let there = self.names_here()?.there(name);
+        let with = self.with_those_in(id)?;
+        if there == id {
+            return Ok(Vec::new());
+        }
+        let pairs: Vec<(String, String)> = with.iter().map(|f| (f.clone(), format!("{there}{}", &f[id.len()..]))).collect();
+        let _one = self.looking.lock().unwrap();
+        self.pool.leave(&with);
+        let raw = |name: &str| olo_mail::utf7::encode(name);
+        self.pool.change(None, |w| w.ask(&mode, &[Part::Words("RENAME"), Part::Text(&raw(id)), Part::Text(&raw(&there))], Some(id), ANSWER))?;
+        // It has the name now, whatever becomes of the rest.
+        let mut places = self.places_here()?;
+        let names = self.names_here()?;
+        for p in &mut places {
+            if let Some((_, new)) = pairs.iter().find(|x| x.0 == p.id) {
+                (p.id, p.name) = (new.clone(), names.shown(new));
+            }
+        }
+        self.index.write(|s| {
+            s.called(&pairs)?;
+            s.set_meta("places", &serde_json::to_string(&places).unwrap_or_default())
+        })?;
+        for (old, new) in &pairs {
+            self.lists(&mode, "SUBSCRIBE", new);
+            self.lists(&mode, "UNSUBSCRIBE", old);
+        }
+        Ok(pairs)
+    }
+
+    /// (All of them: what is in a folder goes to the archive, also when a
+    /// copy is in another one.)
+    fn alone_in(&self, id: &str) -> Result<usize, Fault> {
+        self.with_those_in(id)?;
+        self.pool.read(None, |w| w.held(id))
+    }
+
+    fn drop_place(&self, id: &str) -> Result<bool, Fault> {
+        let mode = (self.modes)();
+        let with = self.with_those_in(id)?;
+        if with.len() > 1 {
+            return Err(Fault::Refused(409, "There are other folders in it".into()));
+        }
+        self.pool.leave(&with);
+        // The look and the command that follows it are on one connection:
+        // the guard lets it go only then.
+        let gone = self.pool.change(None, |w| {
+            if w.held(id)? > 0 {
+                return Ok(false);
+            }
+            w.ask(&mode, &[Part::Words("DELETE"), Part::Text(&olo_mail::utf7::encode(id))], Some(id), ANSWER).map(|_| true)
+        });
+        match gone {
+            Ok(true) | Err(Fault::Unknown) => {}
+            // (There can be mail in it that nobody here has seen.)
+            Ok(false) => {
+                self.look_again()?;
+                return Ok(false);
+            }
+            Err(f) => return Err(f),
+        }
+        self.lists(&mode, "UNSUBSCRIBE", id);
+        Ok(true)
     }
 
     fn keep_draft(&self, draft: Option<&str>, _thread: Option<&str>, raw: &[u8]) -> Result<There, Fault> {

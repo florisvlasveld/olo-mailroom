@@ -1,13 +1,15 @@
 //! What a script can tell the invented accounts while they are in use, at
 //! whichever provider they are.
 
+use std::collections::BTreeMap;
+
 use serde_json::{Value, json};
 
 use super::{Letter, Mailbox, World};
 use crate::{
     clock,
     mail::{Body, Head, Mail},
-    model::Address,
+    model::{Address, Role},
     provider::Mark,
 };
 
@@ -40,12 +42,18 @@ fn list(v: &Value, k: &str) -> Vec<String> {
 ///   `{"count": {"account", "place"}}`: how many a place has.
 ///   `{"sent": "sam@boat.example"}`: who got each mail that was sent from
 ///   there, in the order in which they went.
+///   `{"own": "sam@boat.example"}`: its own labels by name, each with how
+///   many mails are in it.
 ///
 /// None: it is about none of these. `arrived` hears of each message that is
 /// delivered.
 pub fn told(world: &mut World, v: &Value, arrived: impl Fn(&mut Mailbox, u64)) -> Option<Value> {
     if let Some(p) = v.get("count") {
         return Some(json!(world.boxes.get(text(p, "account")).map(|b| b.messages.values().filter(|k| k.places.contains(text(p, "place"))).count())));
+    }
+    if let Some(a) = v["own"].as_str() {
+        let many = |b: &Mailbox, id: &str| b.messages.values().filter(|k| k.places.contains(id)).count();
+        return Some(json!(world.boxes.get(a).map(|b| b.places.iter().filter(|p| p.role == Role::Own).map(|p| (p.name.clone(), many(b, &p.id))).collect::<BTreeMap<_, _>>())));
     }
     if let Some(a) = v["sent"].as_str() {
         return Some(json!(world.boxes.get(a).map(|b| b.sent.iter().map(|s| &s.1).collect::<Vec<_>>())));

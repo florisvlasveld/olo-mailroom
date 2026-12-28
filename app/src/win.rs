@@ -38,6 +38,7 @@ use crate::{
     fastmail, filters, finder, forms,
     hub::{Book, Ear, Told, away, hub},
     keys,
+    labels::{self, Became},
     lay::{self, Ask, Away, Id, Laid, Line, Looking, Under},
     list, mailto,
     more::{self, One as More},
@@ -1056,6 +1057,7 @@ impl Main {
                 let was = std::mem::replace(&mut self.book, b);
                 self.now = clock::now();
                 side::lay(self);
+                self.still_there(cx);
                 let book = self.book.clone();
                 if self.welcomes() && was.choices == self.book.choices {
                     self.look_for_people(cx);
@@ -1096,6 +1098,26 @@ impl Main {
             }
             Told::Steps | Told::Filters => {}
             Told::Drafts => reader::told(self, &Told::Drafts, cx),
+            Told::Labels => self.still_there(cx),
+        }
+    }
+
+    /// The label that is open can have another ID, or be gone, here or on
+    /// another computer. Then the inbox comes.
+    fn still_there(&mut self, cx: &mut Cx<Self>) {
+        let At::Label(account, id) = &self.at else { return };
+        if self.at.label(&self.book).is_some() || self.book.account(account).is_none_or(|a| a.places.all.is_empty()) {
+            return;
+        }
+        match labels::became(account, id) {
+            // (It is the same list, so it stays where it is.)
+            Became::Other(new) => {
+                self.at = At::Label(account.clone(), new);
+                side::lay(self);
+                self.lay(cx);
+            }
+            Became::Gone => self.go(At::default(), cx),
+            Became::Wait => {}
         }
     }
 
@@ -1203,6 +1225,21 @@ impl Main {
         self.here.now();
         acts::act(&act, on, &self.at, &self.book.clone(), |_| {});
         cx.invalidate();
+        true
+    }
+
+    /// Makes a label, and then puts it on the mail that is chosen now, or
+    /// moves that there.
+    fn puts_in_new(&mut self, moves: bool, name: &str, cx: &mut Cx<Self>) -> bool {
+        let on = self.on();
+        let Some(account) = on.first().map(|o| o.id.account.to_string()).filter(|a| self.book.may(a) && on.iter().all(|o| *o.id.account == **a)) else { return false };
+        let doer = cx.doer();
+        labels::make(&account, name.to_owned(), move |made| {
+            doer.run(move |v: &mut Main, cx| match made {
+                Ok(id) => _ = v.act_on(if moves { Act::Move(id) } else { Act::Label(id, true) }, on, None, cx),
+                Err(e) => _ = olo_kit::widgets::open_alert(cx, &w("New Label"), "stop", &e, &[&w("OK")], |_, _| {}),
+            });
+        });
         true
     }
 
@@ -1834,6 +1871,8 @@ impl Main {
                 true
             }
             "colour" | "months" | "files" => welcome::set(self, name, rest),
+            "new-label" | "rename-label" | "delete-label" => labels::command(&self.book, name, rest),
+            "add-new-label" | "move-to-new" if !rest.is_empty() => self.puts_in_new(name == "move-to-new", rest, cx),
             "name-account" => {
                 forms::name_account(rest.to_owned(), self.book.account(rest).map(|a| a.set.clone()).unwrap_or_default());
                 true
@@ -2070,7 +2109,13 @@ impl Main {
             to = go(to, b, key);
         }
         let to = to.item(w("Label…"), "go-label").english("Label…").key("l").enabled(mail);
-        let to = if let At::Label(account, id) = &self.at { side::favorite_item(self, to, account, id) } else { to };
+        let to = match &self.at {
+            At::Label(account, id) => {
+                let to = side::favorite_item(self, to, account, id).separator();
+                labels::items(&self.book, labels::new_item(&self.book, to, Some(account), Some(id)), account, id)
+            }
+            at => labels::new_item(&self.book, to.separator(), at.account(), None),
+        };
         let to = to
             .separator()
             .item(w("Next"), "next")

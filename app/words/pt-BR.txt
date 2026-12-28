@@ -2260,3 +2260,82 @@ Não é possível enviar e-mails
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 O token de {} serve para ler e organizar. Nas configurações do Fastmail, crie um que também tenha “Email submission”.
+
+Asking {}…
+Consultando {}…
+
+Delete Label
+Excluir marcador
+
+Delete the label “{}”?
+Excluir o marcador “{}”?
+
+Delete “{}”…
+Excluir “{}”…
+
+In:
+Em:
+
+It changes at {} too, for all your mail programs.
+Ele também muda em {}, para todos os seus programas de e-mail.
+
+It is made at {} too, for all your mail programs.
+Ele também é criado em {}, para todos os seus programas de e-mail.
+
+Its mail comes out of it first…
+Primeiro os e-mails saem dele…
+
+Its mail stays where it is, without this label.
+Os e-mails ficam onde estão, sem este marcador.
+
+Mailroom is busy with this account. Try again in a minute.
+O Mailroom está ocupado com esta conta. Tente de novo daqui a um minuto.
+
+Mailroom looks at the mail in it…
+O Mailroom está vendo os e-mails que ele contém…
+
+New Label
+Novo marcador
+
+New Label…
+Novo marcador…
+
+New label “{}”
+Novo marcador “{}”
+
+No Other Label
+Nenhum outro marcador
+
+Rename Label
+Renomear marcador
+
+Rename “{}”…
+Renomear “{}”…
+
+There are other labels in it. Delete those first.
+Há outros marcadores nele. Exclua esses primeiro.
+
+There is a label with this name already.
+Já existe um marcador com esse nome.
+
+There is no mail in it.
+Não há e-mails nele.
+
+This can’t be the name of a label.
+Um marcador não pode ter esse nome.
+
+{} can’t be reached now.
+Não foi possível acessar {} agora.
+
+{} doesn’t allow this for your account.
+{} não permite isso para a sua conta.
+
+{} refused it and didn’t say why.
+{} recusou e não disse por quê.
+
+{} wants a pause. Try again in a minute.
+{} pede uma pausa. Tente de novo daqui a um minuto.
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+one: {n} e-mail não está em nenhum outro lugar. Ele vai para o arquivo. Nenhum e-mail é excluído.
+other: {n} e-mails não estão em nenhum outro lugar. Eles vão para o arquivo. Nenhum e-mail é excluído.

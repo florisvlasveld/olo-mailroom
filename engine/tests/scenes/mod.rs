@@ -3,9 +3,11 @@
 //! Gmail: `scenes!(desk)` makes a test of each.
 #![allow(dead_code, unused_imports)]
 
+mod labels;
 mod later;
 mod post;
 pub mod search;
+pub use labels::*;
 pub use later::*;
 pub use post::*;
 
@@ -476,6 +478,18 @@ impl Provider for Only<'_> {
     fn apply(&self, ids: &[String], mark: &Mark) -> Result<(), Fault> {
         if self.refuse { Err(Fault::Refused(400, "Not this one".into())) } else { self.api.apply(ids, mark) }
     }
+    fn make_place(&self, name: &str) -> Result<mailroom_engine::Place, Fault> {
+        self.api.make_place(name)
+    }
+    fn rename_place(&self, id: &str, name: &str) -> Result<Vec<(String, String)>, Fault> {
+        self.api.rename_place(id, name)
+    }
+    fn alone_in(&self, id: &str) -> Result<usize, Fault> {
+        self.api.alone_in(id)
+    }
+    fn drop_place(&self, id: &str) -> Result<bool, Fault> {
+        self.api.drop_place(id)
+    }
 }
 
 pub fn a_cursor_that_is_too_old(d: Desk) {
@@ -636,7 +650,7 @@ macro_rules! reading {
             new_mail_is_told_of_whoever_fetched_it what_waits_goes_before_what_they_say without_a_connection_it_waits a_refused_change_is_told a_cursor_that_is_too_old
             a_conversation_from_before_the_copy a_conversation_by_its_id the_person_decides_what_mail_is moves_and_what_they_leave
             a_snooze_comes_back_on_top a_snooze_without_a_connection a_label_that_was_made_elsewhere an_answer_to_what_waits who_writes_for_the_first_time
-            a_stranger_who_is_not_one nothing_is_changed_when_changes_are_off later_leaves_no_trace_in_all_mail undo_knows_the_time a_time_for_what_is_not_here }
+            a_stranger_who_is_not_one nothing_is_changed_when_changes_are_off later_leaves_no_trace_in_all_mail undo_knows_the_time a_time_for_what_is_not_here a_new_label a_label_with_another_name a_label_goes_and_its_mail_stays a_label_that_stays }
     };
 }
 
@@ -651,6 +665,6 @@ macro_rules! scenes {
             when_nobody_knows_the_person_is_asked a_draft_that_was_changed_elsewhere it_goes_to_whom_the_window_showed send_later send_later_goes_now the_program_ends
             a_draft_is_thrown_away files_go_along a_draft_of_another_program a_draft_known_by_its_message a_draft_with_two_names a_draft_that_was_renamed_between a_new_from_leaves_the_draft_of_another_program
             a_snooze_comes_back_on_top a_snooze_without_a_connection a_label_that_was_made_elsewhere an_answer_to_what_waits who_writes_for_the_first_time
-            a_stranger_who_is_not_one nothing_is_changed_when_changes_are_off later_leaves_no_trace_in_all_mail nobody_answers an_invitation_is_answered undo_knows_the_time a_time_for_what_is_not_here }
+            a_stranger_who_is_not_one nothing_is_changed_when_changes_are_off later_leaves_no_trace_in_all_mail nobody_answers an_invitation_is_answered undo_knows_the_time a_time_for_what_is_not_here a_new_label a_label_with_another_name a_label_goes_and_its_mail_stays a_label_that_stays }
     };
 }

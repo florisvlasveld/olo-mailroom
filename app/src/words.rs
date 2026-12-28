@@ -405,7 +405,8 @@ mod tests {
     /// “Forward” is the arrow there, “Mute” is about sound, and “From” is when
     /// something begins. “Full” is a battery, “File” the menu, and “Mail”
     /// the name of a program.
-    const OUR_MEANING: [&str; 24] = [
+    const OUR_MEANING: [&str; 25] = [
+        "In:",
         "Full",
         "File",
         "Mail",

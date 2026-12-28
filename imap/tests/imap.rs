@@ -193,6 +193,37 @@ fn reading_only() {
     });
 }
 
+/// A folder takes its mail along when it goes. So the server is asked for that
+/// only right after it said that there is none in it.
+#[test]
+fn a_folder_with_mail_in_it_stays() {
+    both(|t, own| {
+        let d = with(t.clone(), SAM, Mode::Everything, own).full();
+        let p = d.api.make_place("Norway").unwrap();
+        d.round().unwrap();
+        // Another program puts a mail there that nobody here has seen.
+        let mut letter = Letter::from("Mona Visser", "mona@harbour.example").subject("Boats");
+        letter.places = vec!["Norway".into()];
+        let n = d.there(|b| b.deliver(&letter));
+        t.server.asked();
+        assert_eq!((d.api.alone_in(&p.id), d.api.drop_place(&p.id)), (Ok(1), Ok(false)));
+        assert_eq!(changes(&t), Vec::<String>::new());
+        for id in ["INBOX", "Archive", "Sent"] {
+            let id = d.called(id);
+            assert!(d.api.drop_place(&id).is_err() && d.api.rename_place(&id, "Else").is_err() && d.api.alone_in(&id).is_err(), "{id}");
+        }
+        assert_eq!(changes(&t), Vec::<String>::new());
+        mailroom_engine::labels::delete(&d.store, &*d.api, &p.id, d.seconds()).unwrap();
+        let asked = t.server.asked();
+        let at = asked.iter().position(|a| a.starts_with("DELETE")).unwrap();
+        let before = &asked[at - 3..at];
+        assert!(before[2].starts_with("EXAMINE") && before[2].contains("INBOX") && before.iter().any(|a| a.starts_with("EXAMINE") && a.contains("Norway")), "{before:?}");
+        assert!(!before.iter().any(|a| standin::is_change(a)), "{before:?}");
+        assert_eq!(asked.iter().filter(|a| a.starts_with("DELETE")).count(), 1);
+        assert!(d.there(|b| b.messages[&n].places.iter().eq(["Archive"])));
+    });
+}
+
 /// The server gives all mails of a folder other numbers, which it may do at
 /// any time. Nothing is new, nothing is gone, and a change still reaches the
 /// right mail.
@@ -616,7 +647,8 @@ fn who_gets_it_in_secret() {
         let all = t.world.lock().unwrap();
         let b = &all.boxes["archive@harbour.example"];
         let raw = String::from_utf8(b.raw(b.about("The mooring").unwrap()).unwrap()).unwrap();
-        assert!(!raw.to_lowercase().contains("bcc") && !raw.contains("archive@"), "{raw}");
+        // (An ID can have these letters in it by chance.)
+        assert!(!raw.to_lowercase().contains("\nbcc") && !raw.contains("archive@"), "{raw}");
     });
 }
 

@@ -575,6 +575,29 @@ impl Step<'_> {
         Ok(())
     }
 
+    /// Folders with another name: what is in them is the same, and what was
+    /// written down for the engine names them as they are called now.
+    pub fn called(&mut self, pairs: &[(String, String)]) -> Kept<()> {
+        for (old, new) in pairs {
+            self.t.execute("DELETE FROM folders WHERE name=?1 AND NOT EXISTS(SELECT 1 FROM mails WHERE folder=n)", [new])?;
+            self.t.execute("UPDATE folders SET name=?2 WHERE name=?1", [old, new])?;
+        }
+        let now = |name: &String| pairs.iter().find(|p| p.0 == *name).map_or_else(|| name.clone(), |p| p.1.clone());
+        let marks: Vec<(i64, String)> = self.t.prepare("SELECT n, mark FROM log WHERE kind=2")?.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Kept<_>>()?;
+        for (n, said) in marks {
+            let Ok(m) = serde_json::from_str::<Mark>(&said) else { continue };
+            let m = Mark { add: m.add.iter().map(now).collect(), remove: m.remove.iter().map(now).collect(), ..m };
+            self.t.execute("UPDATE log SET mark=?2 WHERE n=?1", params![n, serde_json::to_string(&m).unwrap_or_default()])?;
+        }
+        let lost: Vec<(String, String)> = self.t.prepare("SELECT id, was FROM lost")?.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Kept<_>>()?;
+        for (id, was) in lost {
+            let Ok(s) = serde_json::from_str::<State>(&was) else { continue };
+            let s = State { places: s.places.iter().map(now).collect(), ..s };
+            self.t.execute("UPDATE lost SET was=?2 WHERE id=?1", params![id, serde_json::to_string(&s).unwrap_or_default()])?;
+        }
+        Ok(())
+    }
+
     /// Nothing is known of what is in a folder any more.
     pub fn empty(&mut self, folder: i64) -> Kept<()> {
         let ids: Vec<String> = self.t.prepare_cached("SELECT DISTINCT id FROM mails WHERE folder=?1")?.query_map([folder], |r| r.get(0))?.collect::<Kept<_>>()?;

@@ -2225,3 +2225,81 @@ Mail Can’t Be Sent
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 {}의 토큰은 읽기와 정리용입니다. Fastmail 설정에서 ‘Email submission’도 선택한 토큰을 만드세요.
+
+Asking {}…
+{}에 확인하는 중…
+
+Delete Label
+라벨 삭제
+
+Delete the label “{}”?
+라벨 ‘{}’을(를) 삭제할까요?
+
+Delete “{}”…
+‘{}’ 삭제…
+
+In:
+상위 라벨:
+
+It changes at {} too, for all your mail programs.
+{}에서도 바뀌며, 모든 메일 프로그램에 적용됩니다.
+
+It is made at {} too, for all your mail programs.
+{}에도 만들어지며, 모든 메일 프로그램에서 쓸 수 있습니다.
+
+Its mail comes out of it first…
+먼저 안에 있는 메일을 꺼내는 중…
+
+Its mail stays where it is, without this label.
+메일은 지금 있는 곳에 그대로 있고 이 라벨만 없어집니다.
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom이 이 계정을 처리하는 중입니다. 1분 후 다시 시도하세요.
+
+Mailroom looks at the mail in it…
+안에 있는 메일을 확인하는 중…
+
+New Label
+새 라벨
+
+New Label…
+새 라벨…
+
+New label “{}”
+새 라벨 ‘{}’
+
+No Other Label
+상위 라벨 없음
+
+Rename Label
+라벨 이름 바꾸기
+
+Rename “{}”…
+‘{}’ 이름 바꾸기…
+
+There are other labels in it. Delete those first.
+안에 다른 라벨이 있습니다. 그 라벨을 먼저 삭제하세요.
+
+There is a label with this name already.
+이 이름의 라벨이 이미 있습니다.
+
+There is no mail in it.
+안에 메일이 없습니다.
+
+This can’t be the name of a label.
+라벨에 쓸 수 없는 이름입니다.
+
+{} can’t be reached now.
+지금은 {}에 연결할 수 없습니다.
+
+{} doesn’t allow this for your account.
+{}에서 이 계정에는 이 작업을 허용하지 않습니다.
+
+{} refused it and didn’t say why.
+{}이(가) 거부했지만 이유는 알려 주지 않았습니다.
+
+{} wants a pause. Try again in a minute.
+{}이(가) 잠시 기다려 달라고 합니다. 1분 후 다시 시도하세요.
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+other: 메일 {n}개는 다른 곳에 없습니다. 보관함으로 옮겨집니다. 메일은 삭제되지 않습니다.

@@ -2266,3 +2266,82 @@ No se puede enviar correo
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 El token de {} es para leer y ordenar. Crea en los ajustes de Fastmail uno que tenga también «Email submission».
+
+Asking {}…
+Preguntando a {}…
+
+Delete Label
+Eliminar etiqueta
+
+Delete the label “{}”?
+¿Eliminar la etiqueta «{}»?
+
+Delete “{}”…
+Eliminar «{}»…
+
+In:
+En:
+
+It changes at {} too, for all your mail programs.
+También cambia en {}, para todos tus programas de correo.
+
+It is made at {} too, for all your mail programs.
+También se crea en {}, para todos tus programas de correo.
+
+Its mail comes out of it first…
+Primero se sacan sus correos…
+
+Its mail stays where it is, without this label.
+Sus correos se quedan donde están, sin esta etiqueta.
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom está ocupado con esta cuenta. Vuelve a intentarlo dentro de un minuto.
+
+Mailroom looks at the mail in it…
+Mailroom mira los correos que contiene…
+
+New Label
+Nueva etiqueta
+
+New Label…
+Nueva etiqueta…
+
+New label “{}”
+Nueva etiqueta «{}»
+
+No Other Label
+Ninguna otra etiqueta
+
+Rename Label
+Renombrar etiqueta
+
+Rename “{}”…
+Renombrar «{}»…
+
+There are other labels in it. Delete those first.
+Contiene otras etiquetas. Elimínalas primero.
+
+There is a label with this name already.
+Ya hay una etiqueta con este nombre.
+
+There is no mail in it.
+No contiene ningún correo.
+
+This can’t be the name of a label.
+Una etiqueta no puede llamarse así.
+
+{} can’t be reached now.
+Ahora no se puede conectar con {}.
+
+{} doesn’t allow this for your account.
+{} no lo permite para tu cuenta.
+
+{} refused it and didn’t say why.
+{} lo rechazó y no dijo por qué.
+
+{} wants a pause. Try again in a minute.
+{} pide una pausa. Vuelve a intentarlo dentro de un minuto.
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+one: {n} correo no está en ningún otro sitio. Va al archivo. No se elimina ningún correo.
+other: {n} correos no están en ningún otro sitio. Van al archivo. No se elimina ningún correo.

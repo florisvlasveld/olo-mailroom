@@ -2263,3 +2263,82 @@ Senden nicht möglich
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 Der Token für {} ist nur zum Lesen und Ordnen. Erstellen Sie in den Einstellungen von Fastmail einen, der auch „Email submission“ hat.
+
+Asking {}…
+{} wird gefragt …
+
+Delete Label
+Label löschen
+
+Delete the label “{}”?
+Label „{}“ löschen?
+
+Delete “{}”…
+„{}“ löschen …
+
+In:
+In:
+
+It changes at {} too, for all your mail programs.
+Es ändert sich auch bei {}, für alle Ihre Mailprogramme.
+
+It is made at {} too, for all your mail programs.
+Es wird auch bei {} erstellt, für alle Ihre Mailprogramme.
+
+Its mail comes out of it first…
+Zuerst werden die E-Mails herausgenommen …
+
+Its mail stays where it is, without this label.
+Die E-Mails bleiben, wo sie sind, ohne dieses Label.
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom ist mit diesem Konto beschäftigt. Versuchen Sie es in einer Minute erneut.
+
+Mailroom looks at the mail in it…
+Mailroom sieht sich die E-Mails darin an …
+
+New Label
+Neues Label
+
+New Label…
+Neues Label …
+
+New label “{}”
+Neues Label „{}“
+
+No Other Label
+Kein anderes Label
+
+Rename Label
+Label umbenennen
+
+Rename “{}”…
+„{}“ umbenennen …
+
+There are other labels in it. Delete those first.
+Darin sind andere Labels. Löschen Sie diese zuerst.
+
+There is a label with this name already.
+Es gibt schon ein Label mit diesem Namen.
+
+There is no mail in it.
+Es sind keine E-Mails darin.
+
+This can’t be the name of a label.
+So kann ein Label nicht heißen.
+
+{} can’t be reached now.
+{} ist gerade nicht erreichbar.
+
+{} doesn’t allow this for your account.
+{} erlaubt das für Ihr Konto nicht.
+
+{} refused it and didn’t say why.
+{} hat es abgelehnt und keinen Grund genannt.
+
+{} wants a pause. Try again in a minute.
+{} braucht eine Pause. Versuchen Sie es in einer Minute erneut.
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+one: {n} E-Mail ist nirgendwo sonst. Sie kommt ins Archiv. Es wird keine E-Mail gelöscht.
+other: {n} E-Mails sind nirgendwo sonst. Sie kommen ins Archiv. Es wird keine E-Mail gelöscht.

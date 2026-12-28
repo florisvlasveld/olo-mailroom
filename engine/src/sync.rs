@@ -129,6 +129,11 @@ impl Store {
 /// the places too.
 pub fn round(store: &Store, api: &dyn Provider, now: i64, thorough: bool, stop: &dyn Fn() -> bool) -> Result<Report, Failure> {
     let Some(_turn) = store.lock("sync")? else { return Ok(Report { skipped: true, ..Report::default() }) };
+    held_round(store, api, now, thorough, stop)
+}
+
+/// The same, for whoever has the lock.
+pub(crate) fn held_round(store: &Store, api: &dyn Provider, now: i64, thorough: bool, stop: &dyn Fn() -> bool) -> Result<Report, Failure> {
     let state = store.state()?;
     if state.until > now && !thorough {
         return Ok(Report { skipped: true, ..Report::default() });

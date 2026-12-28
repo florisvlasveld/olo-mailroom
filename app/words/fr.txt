@@ -2260,3 +2260,82 @@ Envoi impossible
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 Le jeton de {} sert à lire et à trier. Dans les réglages de Fastmail, créez-en un qui a aussi « Email submission ».
+
+Asking {}…
+Interrogation de {}…
+
+Delete Label
+Supprimer le libellé
+
+Delete the label “{}”?
+Supprimer le libellé « {} » ?
+
+Delete “{}”…
+Supprimer « {} »…
+
+In:
+Dans :
+
+It changes at {} too, for all your mail programs.
+Il change aussi chez {}, pour tous vos logiciels de messagerie.
+
+It is made at {} too, for all your mail programs.
+Il est aussi créé chez {}, pour tous vos logiciels de messagerie.
+
+Its mail comes out of it first…
+Ses e-mails en sont d’abord retirés…
+
+Its mail stays where it is, without this label.
+Ses e-mails restent où ils sont, sans ce libellé.
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom est occupé avec ce compte. Réessayez dans une minute.
+
+Mailroom looks at the mail in it…
+Mailroom regarde les e-mails qu’il contient…
+
+New Label
+Nouveau libellé
+
+New Label…
+Nouveau libellé…
+
+New label “{}”
+Nouveau libellé « {} »
+
+No Other Label
+Aucun autre libellé
+
+Rename Label
+Renommer le libellé
+
+Rename “{}”…
+Renommer « {} »…
+
+There are other labels in it. Delete those first.
+Il contient d’autres libellés. Supprimez-les d’abord.
+
+There is a label with this name already.
+Il existe déjà un libellé de ce nom.
+
+There is no mail in it.
+Il ne contient aucun e-mail.
+
+This can’t be the name of a label.
+Un libellé ne peut pas porter ce nom.
+
+{} can’t be reached now.
+{} est injoignable pour le moment.
+
+{} doesn’t allow this for your account.
+{} ne le permet pas pour votre compte.
+
+{} refused it and didn’t say why.
+{} a refusé sans dire pourquoi.
+
+{} wants a pause. Try again in a minute.
+{} demande une pause. Réessayez dans une minute.
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+one: {n} e-mail n’est nulle part ailleurs. Il va dans les archives. Aucun e-mail n’est supprimé.
+other: {n} e-mails ne sont nulle part ailleurs. Ils vont dans les archives. Aucun e-mail n’est supprimé.

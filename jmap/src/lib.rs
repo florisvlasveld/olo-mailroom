@@ -115,6 +115,11 @@ fn page(p: Option<&str>) -> Result<Option<(u64, &str)>, Fault> {
     p.map(|p| p.split_once(' ').and_then(|(n, id)| Some((n.parse().ok()?, id))).ok_or(Fault::Unknown)).transpose()
 }
 
+/// Why one thing of a change wasn't done.
+fn refused(why: &Value) -> Fault {
+    Fault::Refused(400, [text(why, "description"), text(why, "type")].into_iter().find(|t| !t.is_empty()).unwrap_or("no reason").to_owned())
+}
+
 impl Jmap {
     pub fn new(api: Api) -> Jmap {
         Jmap { api, found: Mutex::default(), sends: Mutex::default(), steady: AtomicBool::new(false) }
@@ -217,7 +222,7 @@ impl Jmap {
             match text(why, "type") {
                 "notFound" => gone = true,
                 "rateLimit" => return Err(Fault::Wait(None)),
-                kind => return Err(Fault::Refused(400, [text(why, "description"), kind].into_iter().find(|t| !t.is_empty()).unwrap_or("no reason").to_owned())),
+                _ => return Err(refused(why)),
             }
         }
         if gone { Err(Fault::Unknown) } else { Ok(()) }
@@ -447,10 +452,41 @@ impl Provider for Jmap {
         let said = self.api.one("Mailbox/set", json!({ "create": { "new": { "name": last, "parentId": above, "isSubscribed": true } } }))?;
         let id = text(&said["created"]["new"], "id").to_owned();
         if id.is_empty() {
-            let why = &said["notCreated"]["new"];
-            return Err(Fault::Refused(400, [text(why, "description"), text(why, "type")].into_iter().find(|t| !t.is_empty()).unwrap_or("no reason").to_owned()));
+            return Err(refused(&said["notCreated"]["new"]));
         }
         self.api.read_places()?.iter().find(|p| p.id == id).cloned().ok_or_else(|| Fault::Unreachable("a label that isn’t there".into()))
+    }
+
+    /// (Each has a name of its own there, so those below need nothing.)
+    fn rename_place(&self, id: &str, name: &str) -> Result<Vec<(String, String)>, Fault> {
+        let last = name.rsplit('/').next().unwrap_or(name);
+        let said = self.api.one("Mailbox/set", json!({ "update": { id: { "name": last } } }))?;
+        if said["updated"].get(id).is_none() {
+            return Err(refused(&said["notUpdated"][id]));
+        }
+        self.api.read_places()?;
+        Ok(Vec::new())
+    }
+
+    fn alone_in(&self, id: &str) -> Result<usize, Fault> {
+        let elsewhere = json!({ "operator": "NOT", "conditions": [{ "inMailboxOtherThan": [id] }] });
+        let said = self.api.one("Email/query", json!({ "filter": { "operator": "AND", "conditions": [{ "inMailbox": id }, elsewhere] }, "limit": 1, "calculateTotal": true }))?;
+        said["total"].as_u64().map(|n| n as usize).ok_or_else(|| Fault::Unreachable("an answer without a number".into()))
+    }
+
+    /// (The server is told to refuse it as long as any mail has it.)
+    fn drop_place(&self, id: &str) -> Result<bool, Fault> {
+        let said = self.api.one("Mailbox/set", json!({ "destroy": [id], "onDestroyRemoveEmails": false }))?;
+        if !names(&said, "destroyed").iter().any(|d| d == id) {
+            let why = &said["notDestroyed"][id];
+            match text(why, "type") {
+                "mailboxHasEmail" => return Ok(false),
+                "notFound" => {}
+                _ => return Err(refused(why)),
+            }
+        }
+        self.api.read_places()?;
+        Ok(true)
     }
 
     fn met(&self, email: &str, before: i64) -> Result<bool, Fault> {

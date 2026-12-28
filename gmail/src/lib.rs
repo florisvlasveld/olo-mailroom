@@ -330,6 +330,27 @@ impl Provider for Gmail {
         place(&json!({ "id": said["id"], "name": said["name"], "type": "user" })).ok_or_else(|| Fault::Unreachable("a label that can't be read".into()))
     }
 
+    /// (A label has its whole name at Gmail, so those that stand in it get
+    /// theirs one by one. They go first: when it stops halfway, the same
+    /// once more does the rest.)
+    fn rename_place(&self, id: &str, name: &str) -> Result<Vec<(String, String)>, Fault> {
+        let all = self.places()?;
+        let was = format!("{}/", all.iter().find(|p| p.id == id && p.role == Role::Own).ok_or(Fault::Unknown)?.name);
+        let below = all.iter().filter(|p| p.role == Role::Own).filter_map(|p| Some((p.id.as_str(), format!("{name}/{}", p.name.strip_prefix(&was)?))));
+        for (id, name) in below.chain([(id, name.to_owned())]) {
+            self.api.change(&Change { method: "PATCH", path: &format!("labels/{}", escape(id)), body: &json!({ "name": name }), mail: None }, 5)?;
+        }
+        Ok(Vec::new())
+    }
+
+    /// (A mail needs no label at Gmail.)
+    fn drop_place(&self, id: &str) -> Result<bool, Fault> {
+        match self.api.change(&Change { method: "DELETE", path: &format!("labels/{}", escape(id)), body: &Value::Null, mail: None }, 5) {
+            Ok(_) | Err(Fault::Unknown) => Ok(true),
+            Err(f) => Err(f),
+        }
+    }
+
     fn met(&self, email: &str, before: i64) -> Result<bool, Fault> {
         let who = email.replace(['"', ' ', '(', ')', '{', '}'], "");
         let q = format!("{{from:{who} to:{who} cc:{who} bcc:{who}}} -in:spam before:{before}");

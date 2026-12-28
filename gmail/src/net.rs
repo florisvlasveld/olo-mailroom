@@ -167,6 +167,7 @@ fn guard(mode: &Mode, c: &Change, knows: &dyn Knows) -> Result<(), Fault> {
     let own = |to: &BTreeSet<String>| if trial && to.iter().any(|a| a != knows.me()) { Err(Fault::Guarded("this build writes to its owner only")) } else { Ok(()) };
     let id = |s: &str| !s.is_empty() && s.len() < 200 && s.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'));
     let draft = c.path.strip_prefix("drafts/").filter(|d| id(d) && *d != "send");
+    let label = c.path.strip_prefix("labels/").filter(|l| id(l) && l.starts_with("Label_"));
     match (c.method, c.path, c.mail) {
         ("POST", "drafts", Some(mail)) if !mail.is_empty() => return own(&recipients(mail)),
         ("PUT", _, Some(mail)) if draft.is_some() && !mail.is_empty() => return own(&recipients(mail)),
@@ -179,6 +180,13 @@ fn guard(mode: &Mode, c: &Change, knows: &dyn Knows) -> Result<(), Fault> {
             };
         }
         ("DELETE", p, None) if *mode == Mode::Everything && body.is_null() && p.strip_prefix(FILTERS).and_then(|p| p.strip_prefix('/')).is_some_and(id) => return Ok(()),
+        // (One of the person's own labels gets a name, and nothing else, or
+        // goes. Its mail stays either way.)
+        ("PATCH", _, None) if *mode == Mode::Everything && label.is_some() => {
+            let named = body.as_object().is_some_and(|b| b.len() == 1) && body["name"].as_str().is_some_and(|n| !n.trim().is_empty());
+            return if named { Ok(()) } else { Err(Fault::Guarded("a label's name, and nothing else")) };
+        }
+        ("DELETE", _, None) if *mode == Mode::Everything && label.is_some() && body.is_null() => return Ok(()),
         ("DELETE", _, None) if draft.is_some() && body.is_null() => return if trial { own(&knows.to(draft.unwrap_or_default())?) } else { Ok(()) },
         ("POST", "drafts/send", None) => {
             let which = body.as_object().filter(|o| o.len() == 1).and_then(|o| o.get("id")?.as_str()).filter(|i| id(i)).ok_or(Fault::Guarded("a mail to send that isn't named"))?;
@@ -472,6 +480,26 @@ mod tests {
         }
         for (method, path) in [("DELETE", "settings/filters"), ("DELETE", "settings/filters/"), ("DELETE", "settings/filters/a/b"), ("DELETE", "settings/filtersx"), ("PUT", "settings/filters/a")] {
             assert!(!any(&Mode::Everything, method, path, &none, None), "{method} {path}");
+        }
+        // A label of the person's own: its name, and that it goes.
+        let name = json!({ "name": "Fairs" });
+        for (mode, may) in [(&Mode::Everything, true), (&only, false), (&later, false), (&make, false), (&Mode::ReadOnly, false)] {
+            assert_eq!((any(mode, "PATCH", "labels/Label_1", &name, None), any(mode, "DELETE", "labels/Label_1", &none, None)), (may, may), "{mode:?}");
+        }
+        for (method, path, body) in [
+            ("PATCH", "labels/INBOX", &name),
+            ("PATCH", "labels/", &name),
+            ("PATCH", "labels/Label_1/x", &name),
+            ("PATCH", "labels/Label_1", &json!({ "name": " " })),
+            ("PATCH", "labels/Label_1", &json!({ "name": "x", "messageListVisibility": "hide" })),
+            ("PUT", "labels/Label_1", &name),
+            ("DELETE", "labels/Label_1", &name),
+            ("DELETE", "labels/INBOX", &none),
+            ("DELETE", "labels/TRASH", &none),
+            ("DELETE", "labels", &none),
+            ("DELETE", "labels/", &none),
+        ] {
+            assert!(!any(&Mode::Everything, method, path, body, None), "{method} {path} {body}");
         }
         // Kinds it doesn't know, whatever the mode; and a change of nothing.
         for path in ["messages/send", "drafts", "messages/a/trash", "messages/batchDelete", "settings/filters", "messages/batchModify/", "labels/Label_1"] {

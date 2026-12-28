@@ -189,6 +189,37 @@ impl Mailbox {
         true
     }
 
+    /// Gives a place another name, and those that stand in it theirs.
+    /// `named`: their IDs are their names.
+    pub fn call(&mut self, id: &str, name: &str, named: bool) -> bool {
+        let Some(was) = self.places.iter().find(|p| p.id == id).map(|p| p.name.clone()) else { return false };
+        for p in &mut self.places {
+            let Some(rest) = p.name.strip_prefix(&was).filter(|r| r.is_empty() || r.starts_with('/')) else { continue };
+            p.name = format!("{name}{rest}");
+            if named {
+                let old = std::mem::replace(&mut p.id, p.name.clone());
+                for k in self.messages.values_mut().filter(|k| k.places.contains(&old)) {
+                    k.places.remove(&old);
+                    k.places.insert(p.id.clone());
+                }
+            }
+        }
+        true
+    }
+
+    /// Takes a place away, and for good each mail that is in no other one.
+    pub fn drop_place(&mut self, id: &str) {
+        let on: Vec<u64> = self.messages.iter().filter(|m| m.1.places.contains(id)).map(|m| *m.0).collect();
+        for n in on {
+            if !self.gmail && self.messages[&n].places.len() == 1 {
+                self.remove(n);
+            } else {
+                self.mark(n, &Mark { remove: vec![id.to_owned()], ..Mark::default() });
+            }
+        }
+        self.places.retain(|p| p.id != id);
+    }
+
     /// Deletes a message for good.
     pub fn remove(&mut self, n: u64) -> bool {
         let Some(k) = self.messages.remove(&n) else { return false };

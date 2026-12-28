@@ -270,6 +270,7 @@ impl Mirror {
             }
         }
         assert!(all.is_empty());
+        b.places.retain(|p| folders.iter().any(|f| f.0 == p.id));
         for (name, _) in folders {
             if !b.places.iter().any(|p| p.id == name) {
                 let one = b.places.iter().find(|p| p.alone).unwrap().clone();
@@ -384,6 +385,15 @@ impl Provider for Failing {
     fn make_place(&self, name: &str) -> Result<Place, Fault> {
         self.go()?.make_place(name)
     }
+    fn rename_place(&self, id: &str, name: &str) -> Result<Vec<(String, String)>, Fault> {
+        self.go()?.rename_place(id, name)
+    }
+    fn alone_in(&self, id: &str) -> Result<usize, Fault> {
+        self.go()?.alone_in(id)
+    }
+    fn drop_place(&self, id: &str) -> Result<bool, Fault> {
+        self.go()?.drop_place(id)
+    }
     fn met(&self, email: &str, before: i64) -> Result<bool, Fault> {
         self.go()?.met(email, before)
     }
@@ -480,7 +490,7 @@ mod stalwart {
 /// what would go.)
 fn a_draft_goes_once(name: &str) {
     let s = server(name);
-    let [me, eva, secret] = [76, 75, 74].map(|n| format!("t{n}@harbour.example"));
+    let [me, eva, secret] = [99, 98, 97].map(|n| format!("t{n}@harbour.example"));
     let folder = tempfile::Builder::new().prefix("mailroom-").tempdir_in("/var/tmp").unwrap();
     let door = Door { host: "127.0.0.1".into(), port: s.tls, pinned: Some(s.pinned.clone()), plain: false, user: me.clone(), password: s.password.clone() };
     let taken: Arc<Mutex<Vec<(Vec<String>, String)>>> = Arc::default();

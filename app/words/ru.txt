@@ -2301,3 +2301,83 @@ Mail Can’t Be Sent
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 Токен для {} позволяет только читать и разбирать почту. Создайте в настройках Fastmail токен, в котором отмечено и «Email submission».
+
+Asking {}…
+Запрос к {}…
+
+Delete Label
+Удаление ярлыка
+
+Delete the label “{}”?
+Удалить ярлык «{}»?
+
+Delete “{}”…
+Удалить «{}»…
+
+In:
+Внутри:
+
+It changes at {} too, for all your mail programs.
+Он изменится и в {}, для всех ваших почтовых программ.
+
+It is made at {} too, for all your mail programs.
+Он будет создан и в {}, для всех ваших почтовых программ.
+
+Its mail comes out of it first…
+Сначала из него убираются письма…
+
+Its mail stays where it is, without this label.
+Письма останутся на своих местах, но без этого ярлыка.
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom сейчас занят этой учётной записью. Попробуйте снова через минуту.
+
+Mailroom looks at the mail in it…
+Mailroom смотрит, какие в нём письма…
+
+New Label
+Новый ярлык
+
+New Label…
+Новый ярлык…
+
+New label “{}”
+Новый ярлык «{}»
+
+No Other Label
+Без другого ярлыка
+
+Rename Label
+Переименование ярлыка
+
+Rename “{}”…
+Переименовать «{}»…
+
+There are other labels in it. Delete those first.
+В нём есть другие ярлыки. Сначала удалите их.
+
+There is a label with this name already.
+Ярлык с таким названием уже есть.
+
+There is no mail in it.
+В нём нет писем.
+
+This can’t be the name of a label.
+Ярлык не может так называться.
+
+{} can’t be reached now.
+{} сейчас недоступен.
+
+{} doesn’t allow this for your account.
+{} не разрешает это для вашей учётной записи.
+
+{} refused it and didn’t say why.
+{} отклонил запрос и не сообщил причину.
+
+{} wants a pause. Try again in a minute.
+{} просит подождать. Попробуйте снова через минуту.
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+one: {n} письма больше нигде нет. Оно попадёт в архив. Ни одно письмо не удаляется.
+few: {n} писем больше нигде нет. Они попадут в архив. Ни одно письмо не удаляется.
+many: {n} писем больше нигде нет. Они попадут в архив. Ни одно письмо не удаляется.

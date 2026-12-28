@@ -2263,3 +2263,82 @@ Kan geen mail verzenden
 
 The token for {} is for reading and sorting. Make one in Fastmail’s settings that has “Email submission” too.
 Het token voor {} is alleen om te lezen en te ordenen. Maak in de instellingen van Fastmail een token dat ook ‘Email submission’ heeft.
+
+Asking {}…
+{} wordt gevraagd…
+
+Delete Label
+Label verwijderen
+
+Delete the label “{}”?
+Het label ‘{}’ verwijderen?
+
+Delete “{}”…
+‘{}’ verwijderen…
+
+In:
+In:
+
+It changes at {} too, for all your mail programs.
+Het verandert ook bij {}, voor al je mailprogramma’s.
+
+It is made at {} too, for all your mail programs.
+Het wordt ook bij {} aangemaakt, voor al je mailprogramma’s.
+
+Its mail comes out of it first…
+Eerst gaat de mail eruit…
+
+Its mail stays where it is, without this label.
+De mail blijft waar die is, zonder dit label.
+
+Mailroom is busy with this account. Try again in a minute.
+Mailroom is bezig met dit account. Probeer het over een minuut opnieuw.
+
+Mailroom looks at the mail in it…
+Mailroom bekijkt de mail die erin zit…
+
+New Label
+Nieuw label
+
+New Label…
+Nieuw label…
+
+New label “{}”
+Nieuw label ‘{}’
+
+No Other Label
+Geen ander label
+
+Rename Label
+Label hernoemen
+
+Rename “{}”…
+‘{}’ hernoemen…
+
+There are other labels in it. Delete those first.
+Er zitten andere labels in. Verwijder die eerst.
+
+There is a label with this name already.
+Er is al een label met deze naam.
+
+There is no mail in it.
+Er zit geen mail in.
+
+This can’t be the name of a label.
+Dit kan niet de naam van een label zijn.
+
+{} can’t be reached now.
+{} is nu niet bereikbaar.
+
+{} doesn’t allow this for your account.
+{} staat dit niet toe voor je account.
+
+{} refused it and didn’t say why.
+{} weigerde het en zei niet waarom.
+
+{} wants a pause. Try again in a minute.
+{} vraagt om een pauze. Probeer het over een minuut opnieuw.
+
+{n} mails are nowhere else. They go to the archive. No mail is deleted.
+one: {n} mail staat nergens anders. Die gaat naar het archief. Er wordt geen mail verwijderd.
+other: {n} mails staan nergens anders. Die gaan naar het archief. Er wordt geen mail verwijderd.

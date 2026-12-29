@@ -15,6 +15,7 @@ mod filled;
 mod filters;
 mod finder;
 mod first;
+mod float;
 mod forms;
 mod hub;
 mod invite;

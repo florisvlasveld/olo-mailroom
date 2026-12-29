@@ -35,7 +35,7 @@ use crate::{
     acts::{self, Act, On},
     apps,
     at::{At, Mailbox},
-    fastmail, filters, finder, forms,
+    fastmail, filters, finder, float, forms,
     hub::{Book, Ear, Told, away, hub},
     keys,
     labels::{self, Became},
@@ -224,6 +224,8 @@ pub struct Main {
     pub ticking: bool,
     /// The seconds at the foot go on by themselves.
     ticks: bool,
+    /// The panel with Undo, while a letter leaves.
+    pub float: float::Float,
     /// Opened from elsewhere: the list still has to show where it is.
     reveal: Option<Id>,
     /// Something was done here a moment ago: what changes may move.
@@ -323,6 +325,7 @@ impl Main {
             by_itself: false,
             ticking: false,
             ticks: false,
+            float: float::Float::default(),
             reveal: None,
             here: Here::default(),
             spot: saved.on.map(|(a, thread)| Spot::Mail(Id { account: a.into(), thread })),
@@ -384,6 +387,11 @@ impl Main {
     /// A mail opens over the list, for want of room or by choice.
     pub fn over_list(&self) -> bool {
         self.settings.over || self.wide < BESIDE
+    }
+
+    /// The mail is in the window, beside the list or over it.
+    pub fn shows_mail(&self) -> bool {
+        !self.over_list() || self.mail && !self.over
     }
 
     pub fn row(&self, id: &Id) -> Option<&Arc<Row>> {

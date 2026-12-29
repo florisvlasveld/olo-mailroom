@@ -3,8 +3,15 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
-## An Olo that you built from source, and Escape is always Cancel
+## Undo where you see it, and an Olo that you built from source
 
+- After Send, a panel over the mail says what is going, with Undo and a bar that shows how long you still have. That was a
+  grey line at the foot of the window. The keyboard stays where it was, so you can go on with the next mail.
+- Send Later says in the same panel when your mail goes, with Undo.
+- While you write another letter in that window, the line at the foot is still there instead: the panel would lie over
+  your text. It is so in a very small window too.
+- The signature stands right under your text, as others will see it. A short answer had a lot of empty room there. A click
+  on the signature goes on where your text ends.
 - Mailroom now finds out by itself which release is in an Olo that you built from source, and offers the Mailroom for it,
   as it does for an Olo that you installed. Up to now it only said that there was one, and you had to fetch it by hand.
 - Where it can't find out, Install asks you first whether your Olo includes that release.

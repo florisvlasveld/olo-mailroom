@@ -131,7 +131,7 @@ You work the same way in every account. A few things depend on the provider:
   a label. Those that you use a lot can stand together under the mailboxes, with Add to Favorites.
 - **Copy as Markdown**, ⌥⌘C, takes a mail along to your notes, or only the part you selected.
 - **You answer under the mail**: R to the sender, A to everyone. Undo Send holds a mail for 10
-  seconds. Send Later takes `friday 9`, in English, Dutch, German or Spanish.
+  seconds, and a panel over the mail has Undo until then. Send Later takes `friday 9`, in English, Dutch, German or Spanish.
 - **Signatures** begin as the ones that Gmail or Fastmail has. Mail ▸ Signatures… makes others, as a text
   or as HTML with a preview. Under your letter they look as they will be sent.
 - Mailroom warns you before a mail goes without the file it speaks of, when a link leads

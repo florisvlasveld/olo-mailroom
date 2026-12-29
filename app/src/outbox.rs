@@ -23,6 +23,8 @@ use crate::{
 
 /// So many seconds a draft that was thrown away can come back.
 const THROWN: i64 = 60;
+/// Most letters are sent within so many seconds.
+const MOMENT: i64 = 3;
 
 /// The last letter that was given a moment, and until when the foot says so.
 static LATER: Mutex<Option<(i64, i64)>> = Mutex::new(None);
@@ -174,37 +176,90 @@ pub fn refused(why: &str, account: &str) -> String {
     }
 }
 
-/// The line at the foot: what is worth it most, with what can be done.
-pub fn line(errands: &[Errand], now: i64, offline: bool) -> Option<(String, Vec<(SharedString, String)>)> {
+type Line = (String, Vec<(SharedString, String)>);
+
+/// The line at the foot about a letter that needs the person.
+pub fn trouble(errands: &[Errand]) -> Option<Line> {
     let of = |s: State| errands.iter().find(move |e| e.state == s);
     if let Some(e) = of(State::Unsure) {
         return Some((say!("Did this go? {}", name(&e.subject)), vec![(w("Show"), format!("draft:{}", e.n)), (w("Check"), format!("look-again:{}", e.n))]));
     }
-    if let Some(e) = of(State::Refused).or_else(|| of(State::Late)) {
-        return Some((say!("Not sent: {}", name(&e.subject)), vec![(w("Show"), format!("draft:{}", e.n))]));
-    }
-    // (The last one that was sent is the one that a person wants back.)
-    let going = errands.iter().rfind(|e| e.state == State::Waiting && !e.later && e.due > now);
-    if let Some(e) = going {
-        let left = e.due - now;
-        return Some((say!("Sending “{}” in {}", name(&e.subject), left), vec![(w("Undo"), format!("hold:{}", e.n)), (w("Send Now"), format!("hurry:{}", e.n))]));
-    }
-    if let Some(e) = just_later(errands, now) {
-        let z = clock::now();
-        let when = words::ahead(&words::at(e.due * 1000, &z), &z);
-        return Some((say!("“{}” goes {}", name(&e.subject), when), vec![(w("Undo"), format!("hold:{}", e.n))]));
-    }
-    if offline {
-        return None;
-    }
-    let late = errands.iter().find(|e| matches!(e.state, State::Waiting | State::Going) && e.due <= now);
+    let e = of(State::Refused).or_else(|| of(State::Late))?;
+    Some((say!("Not sent: {}", name(&e.subject)), vec![(w("Show"), format!("draft:{}", e.n))]))
+}
+
+/// The line about one that is going. `but`: another place tells of that one.
+pub fn going(errands: &[Errand], now: i64, but: Option<i64>) -> Option<Line> {
+    let late = errands.iter().find(|e| matches!(e.state, State::Waiting | State::Going) && e.due <= now && Some(e.n) != but);
     late.map(|e| (say!("Sending “{}”…", name(&e.subject)), Vec::new()))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum How {
+    /// The seconds of Undo Send.
+    Counts,
+    /// Send Later was chosen a moment ago.
+    Later,
+    /// It can't be stopped any more: it goes.
+    Goes,
+}
+
+/// A letter that can still be stopped, or could until a moment ago.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Leaves {
+    pub n: i64,
+    pub how: How,
+    /// Until when it can be stopped with one click.
+    pub until: i64,
+    subject: String,
+    due: i64,
+}
+
+/// The one that a person may want back.
+pub fn leaves(errands: &[Errand], now: i64, offline: bool) -> Option<Leaves> {
+    let of = |e: &Errand, how, until| Leaves { n: e.n, how, until, subject: e.subject.clone(), due: e.due };
+    // (The last one that was sent.)
+    if let Some(e) = errands.iter().rfind(|e| e.state == State::Waiting && !e.later && e.due > now) {
+        return Some(of(e, How::Counts, e.due));
+    }
+    if let Some((e, until)) = just_later(errands, now) {
+        return Some(of(e, How::Later, until));
+    }
+    let went = |e: &&Errand| matches!(e.state, State::Waiting | State::Going) && !e.later && (e.due..e.due + MOMENT).contains(&now);
+    errands.iter().rfind(went).filter(|_| !offline).map(|e| of(e, How::Goes, e.due))
+}
+
+impl Leaves {
+    pub fn said(&self) -> String {
+        match self.how {
+            How::Later => {
+                let z = clock::now();
+                say!("“{}” goes {}", name(&self.subject), words::ahead(&words::at(self.due * 1000, &z), &z))
+            }
+            _ => say!("Sending “{}”…", name(&self.subject)),
+        }
+    }
+
+    /// What can be done, as a command.
+    pub fn undo(&self) -> Option<String> {
+        (self.how != How::Goes).then(|| format!("hold:{}", self.n))
+    }
+
+    pub fn hurry(&self) -> Option<String> {
+        (self.how == How::Counts).then(|| format!("hurry:{}", self.n))
+    }
+
+    /// The same at the foot, which has no bar that shows the time.
+    pub fn line(&self, now: i64) -> Line {
+        let said = if self.how == How::Counts { say!("Sending “{}” in {}", name(&self.subject), self.until - now) } else { self.said() };
+        (said, self.undo().map(|c| (w("Undo"), c)).into_iter().chain(self.hurry().map(|c| (w("Send Now"), c))).collect())
+    }
+}
+
 /// The one that Send Later was chosen for a moment ago.
-fn just_later(errands: &[Errand], now: i64) -> Option<&Errand> {
+fn just_later(errands: &[Errand], now: i64) -> Option<(&Errand, i64)> {
     let (n, until) = (*LATER.lock().unwrap())?;
-    errands.iter().find(|e| e.n == n && now < until && e.state == State::Waiting && e.later && e.due > now)
+    errands.iter().find(|e| e.n == n && now < until && e.state == State::Waiting && e.later && e.due > now).map(|e| (e, until))
 }
 
 /// When a letter goes, and what it needs.
@@ -212,11 +267,6 @@ pub fn goes(at: &Zoned, now: &Zoned) -> String {
     let when = words::ahead(at, now);
     // (Without the service it is this program that has to be there.)
     if Settings::shared().background { say!("Goes {}, if this computer is on.", when) } else { say!("Goes {}, if Mailroom is open.", when) }
-}
-
-/// How long until the line says something else, in seconds.
-pub fn counts(errands: &[Errand], now: i64) -> bool {
-    just_later(errands, now).is_some() || errands.iter().any(|e| e.state == State::Waiting && !e.later && e.due > now)
 }
 
 // ---- Send Later, and Snooze ----

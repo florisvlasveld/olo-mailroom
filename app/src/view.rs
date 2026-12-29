@@ -17,12 +17,15 @@ use olo_theme::Palette;
 use crate::{
     acts,
     at::{At, Mailbox},
+    float,
     hub::Acc,
     lay::Looking,
     list,
     mailto::Opens,
     marks::{self, Mark},
-    more, outbox, reader,
+    more,
+    outbox::{self, Leaves},
+    reader,
     settings::{List, Side},
     side,
     update::{Doing, Offer},
@@ -514,14 +517,25 @@ type Foot = (String, Vec<(SharedString, String)>);
 /// The least width of a window that offers to open email links.
 const OFFER: f32 = 560.0;
 
-/// The one thing that is worth a line now.
-fn state_line(v: &Main) -> Option<Foot> {
+fn is_offline(v: &Main) -> bool {
+    !olo_net::online() || v.book.accounts.iter().filter(|a| a.allowed).any(|a| a.state.why == Why::Offline)
+}
+
+/// The one thing that is worth a line now. `floats`: the panel tells of the
+/// letter that leaves.
+fn state_line(v: &Main, leaves: Option<&Leaves>, floats: bool) -> Option<Foot> {
     let b = &v.book;
     let waiting: usize = b.accounts.iter().map(|a| a.waiting.changes).sum();
     let refused: usize = b.accounts.iter().map(|a| a.waiting.refused.len()).sum();
-    let offline = !olo_net::online() || b.accounts.iter().filter(|a| a.allowed).any(|a| a.state.why == Why::Offline);
+    let offline = is_offline(v);
     let now = clock::seconds();
-    if let Some(l) = outbox::line(&b.errands, now, offline) {
+    if let Some(l) = outbox::trouble(&b.errands) {
+        return Some(l);
+    }
+    if let Some(l) = leaves.filter(|_| !floats) {
+        return Some(l.line(now));
+    }
+    if let Some(l) = outbox::going(&b.errands, now, leaves.map(|l| l.n)).filter(|_| !offline) {
         return Some(l);
     }
     if refused > 0 {
@@ -643,6 +657,21 @@ fn side_width(v: &Main, wide: f32) -> (f32, bool) {
 /// The list and a mail need this much beside the sidebar.
 const LEAST_REST: f32 = 700.0;
 
+/// How wide the list is beside a mail.
+fn list_width(v: &Main, rest: f32) -> f32 {
+    match v.list_pane.panes(rest, MAIL) {
+        Panes::Both(w) => w,
+        _ => rest - MAIL,
+    }
+}
+
+/// Where a mail stands: from where, and how wide.
+fn mail_part(v: &Main, wide: f32) -> (f32, f32) {
+    let at = side_width(v, wide).0;
+    let list = if v.over_list() { 0.0 } else { list_width(v, wide - at) };
+    (at + list, wide - at - list)
+}
+
 fn columns(v: &mut Main, (wide, high): (f32, f32), cx: &mut Cx<Main>) -> Element {
     let p = theme::palette();
     let (at, full) = side_width(v, wide);
@@ -658,15 +687,12 @@ fn columns(v: &mut Main, (wide, high): (f32, f32), cx: &mut Cx<Main>) -> Element
     let mut list_wide = rest;
     // (While the sidebar lies over it a mail doesn't show: the page would lie
     // over the sidebar.)
-    if over && v.mail && !v.over {
+    if over && v.shows_mail() {
         row = row.child(div().flex_1().min_w_0().h_full().child(mail(v, rest, cx)));
     } else if over {
         row = row.child(div().flex_1().min_w_0().h_full().child(list_part(v, rest, cx)));
     } else {
-        list_wide = match v.list_pane.panes(rest, MAIL) {
-            Panes::Both(w) => w,
-            _ => rest - MAIL,
-        };
+        list_wide = list_width(v, rest);
         row = row
             .child(div().w(px(list_wide)).flex_shrink_0().h_full().child(list_part(v, list_wide, cx)))
             .child(div().flex_1().min_w_0().h_full().child(mail(v, rest - list_wide, cx)))
@@ -727,6 +753,7 @@ pub fn body(v: &mut Main, cx: &mut Cx<Main>) -> Element {
         }
     }
     v.focused = v.focus.is_focused(cx) && cx.is_window_active();
+    let mut floating = None;
     let main = if let Some(t) = &v.book.trouble {
         EmptyState::new(w("Mailroom’s own file can’t be used")).icon("warning").detail(t.to_string()).action(w("Try Again"), does(cx, "sync")).into_element()
     } else if !v.book.loaded {
@@ -734,17 +761,24 @@ pub fn body(v: &mut Main, cx: &mut Cx<Main>) -> Element {
     } else if v.welcomes() {
         welcome::view(v, wide, high, cx)
     } else {
-        let counts = outbox::counts(&v.book.errands, clock::seconds());
-        v.count_down(counts, cx);
-        let foot = state_line(v).filter(|_| high >= LOW || counts);
+        let leaves = outbox::leaves(&v.book.errands, clock::seconds(), is_offline(v));
+        v.count_down(leaves.is_some(), cx);
+        let part = mail_part(v, wide);
+        let floats = high >= LOW && leaves.as_ref().is_some_and(|l| float::fits(v, l, part.1));
+        let foot = state_line(v, leaves.as_ref(), floats).filter(|_| high >= LOW || leaves.is_some());
         let room = high - olo_kit::menu::BAR_HEIGHT - if foot.is_some() { FOOT } else { 0.0 };
         let row = columns(v, (wide, room), cx);
         let mut all = div().relative().size_full().flex().flex_col().child(row);
+        // (A mail has its buttons at its foot, and a list has nothing there.)
+        let under = if foot.is_some() { FOOT } else { 0.0 } + if v.shows_mail() { reader::ANSWERS } else { 0.0 };
+        floating = leaves.filter(|_| floats).map(|l| (l, part, f32::from(vs.height) - under));
         if let Some(f) = foot {
             all = all.child(foot_line(f, cx));
         }
         all.into_element()
     };
+    let (leaves, part, end) = floating.map_or((None, (0.0, 0.0), 0.0), |(l, part, end)| (Some(l), part, end));
+    float::keep(v, leaves, part, end, cx);
     // (The menus last: they are checked as things show now.)
     let bar = MenuBar::of(v, cx, |v, cx| v.menus(cx));
     let focus = v.focus.clone();

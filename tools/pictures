@@ -209,7 +209,7 @@ later() {
     shot s14 later-times go:inbox later-times
     shot s14 set-aside "Times for Later>close" "show:19b0000000001505" set-aside go:aside
     # (The mail goes after the time for Undo.)
-    shot s14 no-answer reply "=Hello, is there a price yet?" remind:4 send
+    shot s14 undo-send reply "=Hello, is there a price yet?" remind:4 send
     sleep 11
     shot s14 no-answer go:no-answer
     # Four days later.

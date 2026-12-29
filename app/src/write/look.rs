@@ -43,7 +43,8 @@ const BESIDE: f32 = 6.0;
 const FOOT: f32 = 46.0;
 /// The text is never lower than this, and is this high when it is empty.
 const LEAST: f32 = 52.0;
-/// The same where even that isn't there: one line.
+/// The same where even that isn't there, and over a signature, which stands
+/// as far below the last line as others will see it: one line.
 const ONE: f32 = 42.0;
 /// An answer with less room than this for its rows has them on one line.
 const FEW: f32 = 100.0;
@@ -156,7 +157,7 @@ fn quiet(said: impl Into<SharedString>) -> StringView {
 }
 
 /// Words that do something, without a button around them.
-fn quiet_button(id: impl Into<SharedString>, said: SharedString, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Control {
+pub(crate) fn quiet_button(id: impl Into<SharedString>, said: SharedString, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Control {
     let name = said.clone();
     control(id.into(), wide(&said, style::PLAIN_SIZE) + 8.0, 22.0, move |g, b, s: ControlState| {
         let p = theme::palette();
@@ -765,6 +766,13 @@ impl Write {
         if html.is_empty() { 0.0 } else { signature(html, across, &mut |_, _, _, _, _| {}).ceil() }
     }
 
+    /// A click below the text goes on where it ends.
+    fn after_the_end(&mut self, _: &MouseDownEvent, cx: &mut Cx<Self>) {
+        let end = self.doc.text().len();
+        self.editor.select(self.doc.text(), end..end);
+        self.take_keys(cx);
+    }
+
     fn sign_view(&self, across: f32, high: f32, cx: &Cx<Self>) -> Element {
         let l = self.letter.as_ref().map(|l| &l.draft.sign);
         let (html, words) = l.map(|s| (s.html.clone(), s.text.clone())).unwrap_or_default();
@@ -804,7 +812,7 @@ impl Write {
             .w_full()
             .h(px(high))
             .flex_shrink_0()
-            .child(div().absolute().left(px(INSET.0)).top(px(0.0)).child(drawn))
+            .child(div().absolute().inset_0().pl(px(INSET.0)).on_mouse_down(MouseButton::Left, cx.listener(Self::after_the_end)).child(drawn))
             .children(turn.map(|t| div().absolute().left(px(INSET.0 + beside + 12.0)).top(px(((high - 22.0) / 2.0).max(m::TIGHT).round())).child(t)))
             .into_element()
     }
@@ -1062,7 +1070,7 @@ impl Write {
         let head = if self.full { self.rows(room, cx).1 } else { self.people_line(room, cx).1 };
         let across = room - 2.0 * INSET.0;
         let sign = self.sign_high(across, cx);
-        let text = self.text_high(room).max(if sign > 0.0 { USUAL - 24.0 } else { USUAL });
+        let text = self.text_high(room).max(if sign > 0.0 { ONE } else { USUAL });
         head + if Settings::has_fonts() { TOOLS } else { 0.0 } + text + sign + self.quote_high() + UNDER + self.files(room, cx).1 + self.strip_view(room, cx).1 + FOOT
     }
 
@@ -1166,7 +1174,10 @@ impl Write {
         let files = files.filter(|_| left - files_high >= LEAST);
         left -= if files.is_some() { files_high } else { 0.0 };
         let (quote_high, sign_high) = (self.quote_high(), self.sign_high(across, cx));
-        let holds = |left: f32, high: f32| left - UNDER - high >= LEAST;
+        let natural = self.text_high(room);
+        // (One line needs no more than that.)
+        let need = natural.clamp(ONE, LEAST);
+        let holds = |left: f32, high: f32| left - UNDER - high >= need;
         let below = |left: f32| if quote_high > 0.0 && holds(left, quote_high) { quote_high } else { 0.0 };
         let sign = sign_high > 0.0 && holds(left, below(left) + sign_high);
         let short = sign_high > 0.0 && !sign;
@@ -1176,21 +1187,19 @@ impl Write {
         left -= if own { SIGN_LINE } else { 0.0 };
         let quote = below(left) > 0.0;
         left -= UNDER + below(left) + if sign { sign_high } else { 0.0 };
-        let natural = self.text_high(room);
-        let least = if self.card { USUAL - if sign { 24.0 } else { 0.0 } } else { 0.0 };
-        let text_high = natural.max(least).min(left).max(LEAST.min(left)).max(0.0);
+        let least = match (sign, self.card) {
+            (true, _) => ONE,
+            (false, true) => USUAL,
+            (false, false) => LEAST,
+        };
+        let text_high = natural.max(least).min(left).max(0.0);
 
         self.beside = None;
         let beside = if fits && !tools { self.tools_beside((head_high, text_high), (room, high), cx) } else { None };
         let text = self.text_view(natural, text_high, cx);
         let sign = if sign { Some(self.sign_view(across, sign_high, cx)) } else { own.then(|| div().w_full().flex_shrink_0().px(px(INSET.0)).flex().child(self.sign_words()).into_element()) };
         let quote = quote.then(|| self.quote_view(one.then(|| self.sign_words()), cx));
-        let below = cx.listener(|v: &mut Write, _: &MouseDownEvent, cx| {
-            let end = v.doc.text().len();
-            v.editor.select(v.doc.text(), end..end);
-            v.take_keys(cx);
-        });
-        let empty = div().flex_1().min_h_0().w_full().on_mouse_down(MouseButton::Left, below);
+        let empty = div().flex_1().min_h_0().w_full().on_mouse_down(MouseButton::Left, cx.listener(Self::after_the_end));
         let hints = under.filter(|u| u.0 == self.hints.at && !self.hints.list.is_empty()).map(|(_, x, y)| self.hints_list((x, y), room, cx));
         div()
             .relative()

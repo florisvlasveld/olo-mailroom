@@ -37,6 +37,7 @@ PRIVATE, STUDIO = "sam@example.org", "sam@harbour.example"
 BOAT = "sam@boat.example"
 # The field of a letter, and that of a signature or a template.
 TEXT = ("Message", "Text")
+PANEL = "Undo Send"
 
 
 def all_clean(asked):
@@ -137,7 +138,10 @@ class T:
         return next((n for n in self.nodes(title) if n["role"] == role and name in (n.get("name") or "")), None)
 
     def text(self, title=""):
-        return "\n".join(f"{n.get('name') or ''} {n.get('value') or ''}" for n in self.nodes(title))
+        """What the window says, with its panel about a letter that leaves."""
+        w = self.d.window(title)
+        more = self.panel() if w and w["title"] == "Mailroom" else []
+        return "\n".join(f"{n.get('name') or ''} {n.get('value') or ''}" for n in self.nodes(title) + more)
 
     def sees(self, *words, title=""):
         for said in words:
@@ -384,13 +388,30 @@ class T:
 
     def pop(self):
         """What the pop-up over the window says, line by line."""
-        w = self.d.window("Mailroom")
-        return [f"{n.get('name') or ''} {n.get('value') or ''}" for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] != w["title"] for n in t["nodes"]]
+        return [f"{n.get('name') or ''} {n.get('value') or ''}" for n in self.over()]
 
     def over(self):
-        """The parts of the pop-up over the window."""
+        """The parts of the pop-up over the window. (The panel isn't one that
+        somebody opened.)"""
         w = self.d.window("Mailroom")
-        return [n for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] != w["title"] for n in t["nodes"]]
+        return [n for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] not in (w["title"], PANEL) for n in t["nodes"]]
+
+    def panel(self):
+        """The parts of the panel about a letter that leaves."""
+        w = self.d.window("Mailroom")
+        return [n for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] == PANEL for n in t["nodes"]] if w else []
+
+    def panel_at(self):
+        """Where it is on the screen, and where the window is."""
+        w = next(v for v in json.loads(self.ts("ipc", json.dumps({"type": "list_windows"})))["windows"] if v["title"] == "Mailroom")
+        return next((p for p in w["popups"] if p["height"] == 48), None), w["content"]
+
+    def stops(self, name):
+        """Presses a button in it. The window isn't brought to the front
+        first: a person doesn't do that either."""
+        n = self.still(f"{name} in the panel", lambda: next((n for n in self.panel() if n["role"] == "Button" and n["name"] == name), None))
+        at = self.wait("its place", lambda: self.panel_at()[0])
+        self.ts("click", at["x"] + n["x"] + n["width"] / 2, at["y"] + n["y"] + n["height"] / 2)
 
     def pops(self, title):
         """The same over another window."""
@@ -2349,8 +2370,11 @@ def undo_brings_the_letter_back():
     t.whole()
     t.answers("Mona Visser", "Cover, second round", text="Too quick.")
     t.press("Button", "Send and Done")
-    t.press("Button", "Undo")
+    t.stops("Undo")
     t.wait("the letter", lambda: "Too quick." in (t.written() or ""))
+    # The keyboard is in it, and the panel has gone.
+    t.writes(" Again.")
+    t.wait("no panel", lambda: not t.panel())
     t.wait("the row", lambda: t.row("Mona Visser", "Cover, second round"))
     # It is a draft again, and later than it would have gone.
     t.do("sync")
@@ -2538,6 +2562,8 @@ def send_later_waits_for_its_time():
     t.key(ESC)
     t.do("send-at:1799935500")
     t.sees("goes tomorrow at")
+    said = [n["name"] for n in t.panel() if n["role"] == "Button"]
+    assert said == ["Undo"], said
     t.do("go:drafts")
     t.wait("its row", lambda: t.row("Mona Visser", "Cover, second round"))
     t.pick("Mona Visser", "Cover, second round")
@@ -2568,6 +2594,77 @@ def what_is_too_late_asks_first():
     t.do("send")
     t.wait("it to be sent", lambda: "SENT" in t.at_gmail("Cover, second round", STUDIO)["places"])
     assert t.went() == 1
+
+
+@test
+def the_panel_with_undo_is_in_nobodys_way():
+    """It lies over the mail, above the buttons that answer, and the keyboard
+    stays with the list. While another letter is open the line at the foot
+    says it: the panel would lie over what is typed."""
+    t = yield T("panel", "--set", '{"undo_send": 30}')
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="Too quick")
+    t.key(CTRL, ENTER)
+    t.wait("the panel", t.panel)
+    foot = lambda: any("Sending “Re: Cover, second round” in " in (n.get("name") or "") for n in t.nodes("Mailroom"))
+    assert not foot(), t.text("Mailroom")
+    at, w = t.wait("its place", lambda: (p := t.panel_at())[0] and p)
+    mail = t.node("Document", "Conversation", "Mailroom")
+    middle = w["x"] + mail["x"] + mail["width"] / 2
+    assert abs(at["x"] + at["width"] / 2 - middle) < 12, (at, w, mail)
+    answers = w["y"] + t.node("Button", "Reply to", "Mailroom")["y"]
+    assert answers - 30 < at["y"] + at["height"] < answers, (at, answers)
+    # The next key is for the list.
+    t.reads("Plan the spring fair")
+    t.key(J)
+    t.reads("Saturday: who drives?")
+    # And a click elsewhere leaves it there.
+    t.pick("Karim Aziz", "Proofs")
+    t.reads("Proofs are at the printer")
+    assert t.panel()
+    # Another letter, and away with it.
+    t.key(R)
+    t.wait("the line at the foot", lambda: t.written() is not None and foot() and not t.panel())
+    t.do("discard")
+    t.wait("the panel again", lambda: t.panel() and not foot())
+    t.stops("Undo")
+    t.wait("the letter", lambda: "Too quick" in (t.written() or ""))
+    t.writes(", so not yet.")
+    t.wait("no panel", lambda: not t.panel())
+    assert t.went() == 0
+
+
+@test
+def a_menu_stays_open_while_a_letter_goes():
+    """The desktop ends a program that takes its pop-ups away in the wrong
+    order, and the panel leaves by itself."""
+    t = yield T("panel-menu", *SOON)
+    t.whole()
+    t.answers("Mona Visser", "Cover, second round", text="On its way.")
+    t.key(CTRL, ENTER)
+    t.wait("the panel", t.panel)
+    t.press("MenuBarItem", "View")
+    offers = lambda: any(n["role"] == "MenuItem" and n["name"] == "Animations" for n in t.over())
+    t.wait("the menu", offers)
+    assert t.panel()
+    t.wait("it to be sent", lambda: t.went() == 1, 30)
+    t.wait("no panel", lambda: not t.panel())
+    assert offers(), t.over()
+    t.key(ESC)
+    t.wait("no menu", lambda: not t.over())
+    t.reads("Plan the spring fair")
+
+
+@test
+def a_low_window_says_at_its_foot_what_leaves():
+    t = yield T("panel-low", "--set", '{"undo_send": 30}', size="1800x620")
+    t.app()
+    t.answers("Mona Visser", "Cover, second round", text="Too quick.")
+    t.key(CTRL, ENTER)
+    t.wait("the line", lambda: t.node("Button", "Undo", "Mailroom"))
+    assert not t.panel(), t.panel()
+    t.press("Button", "Undo", "Mailroom")
+    t.wait("the letter", lambda: "Too quick." in (t.written() or ""))
 
 
 @test
@@ -2617,7 +2714,7 @@ def a_letter_on_its_way_stays_one_letter():
     # It goes, and once.
     t.tell(clear=True)
     t.key(CTRL, SHIFT, ENTER)
-    t.press("Button", "Send Now")
+    t.stops("Send Now")
     t.wait("it to be sent", lambda: t.went() == 1, 40)
     t.sync()
     assert t.written() is None and t.went() == 1, t.written()
@@ -2748,6 +2845,29 @@ def a_signature_of_ones_own():
     t.sees("Harbour Studio")
     t.press("Button", "Another Signature")
     t.sees("Sam, by the water")
+
+
+@test
+def a_signature_follows_the_text():
+    """As far below it as others will see it, however short the text is. And a
+    click on it goes on where the text ends."""
+    t = yield T("sign-near")
+    t.app()
+    t.answers("Mona Visser", "Cover, second round", text="Yes, I will.")
+    text = lambda: next(n for n in t.nodes("Mailroom") if n["role"] == "TextInput" and n.get("name") in TEXT)
+    sign = lambda: next((n for n in t.nodes("Mailroom") if n.get("name") == "Signature" and n["height"] > 25), None)
+    near = lambda: (s := sign()) and abs(text()["y"] + text()["height"] - s["y"]) < 1
+    t.wait("the signature below it", near)
+    one = text()["height"]
+    assert one < 50, one
+    for line in ("Two.", "Three.", "Four."):
+        t.key(ENTER)
+        t.type(line)
+    t.wait("room for four lines", lambda: text()["height"] > one + 40 and near())
+    t.key(UP)
+    t.click(sign(), "Mailroom")
+    t.type(" The end.")
+    t.wait("the end", lambda: (t.written() or "").endswith("Four. The end."))
 
 
 @test

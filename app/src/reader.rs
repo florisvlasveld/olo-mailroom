@@ -61,7 +61,7 @@ use crate::{
 
 /// The line under a mail, and the same with buttons in it.
 pub const FOOT: f32 = 30.0;
-const ANSWERS: f32 = 42.0;
+pub const ANSWERS: f32 = 42.0;
 pub const BAR: f32 = 36.0;
 /// So long a mail shows before it counts as read.
 const READ_AFTER: Duration = Duration::from_millis(900);

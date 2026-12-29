@@ -387,13 +387,14 @@ mod tests {
 
     /// Roles in a window's tree, names that are the same in every language,
     /// and what only the log says.
-    const NO_WORDS: [&str; 24] = [
+    const NO_WORDS: [&str; 25] = [
         // (A name.)
         "Gmail",
         // (What the installer says.)
         "To show mail as it was made, Mailroom needs something that isn't on this computer: {}",
         "ListItem",
         "MenuItem",
+        "ProgressBar",
         "SearchInput",
         "TextInput",
         "Sidebar",

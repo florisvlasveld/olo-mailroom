@@ -326,7 +326,9 @@ window, straight from the GPU's memory.
   is there at the next frame of 60 a second.
 - **The mail lies over everything that the window draws.** The desktop puts it there. So the scroll
   bar has a strip of 12 points beside it, and nothing of ours can float over a mail unless it is a
-  window or a menu of its own.
+  window or a menu of its own. The panel of Undo Send (`app/src/float.rs`) is one: a tip of the kit's that takes
+  the pointer. It grabs nothing, so the keyboard stays with the window, and a menu can open and close beside it. The
+  desktop doesn't move it when the window gets another size, so it is opened again once that rests.
 - **When the engine stops**, the same mail is tried once more, and it comes back at the same place. A
   mail that stops it twice isn't tried again until another one was opened. It shows as plain text.
 - **Which GPU.** From v2026.12.25 on Olo says which one the desktop draws with, and the engine takes the

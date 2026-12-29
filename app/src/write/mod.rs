@@ -7,6 +7,8 @@ pub mod people;
 mod sign;
 mod text;
 
+pub(crate) use look::quiet_button;
+
 use std::{
     cell::Cell,
     collections::{BTreeSet, HashMap},

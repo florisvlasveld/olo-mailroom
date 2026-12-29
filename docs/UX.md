@@ -355,7 +355,7 @@ C or ⌘N. **New Mail from Anywhere** in the Mail menu has keys that work in eve
 | Font | The one chosen last for that account, with its size. For chosen words it is about those words only |
 | Text | Fonts, sizes, bold, lists, quotes, links ⇧⌘K, tables, pictures in the text and spelling. Return is one line, without room of its own. “- ” and “1. ” start a list, Return in an empty item ends it, and ⇧⌘V pastes without a look |
 | Templates | Your own, with blanks such as [name]. Mailroom doesn't send while a blank is empty |
-| Signature | The one that Gmail or Fastmail has, at first. Signatures… makes others, and says which address has which. While you write, it stands under the text as it will be sent, with its pictures and its layout. On a dark desktop its colours are turned, as those of a mail are |
+| Signature | The one that Gmail or Fastmail has, at first. Signatures… makes others, and says which address has which. While you write, it stands under the text as it will be sent, with its pictures and its layout, and one line below the last word, however short the text is. A click on it goes on where the text ends. On a dark desktop its colours are turned, as those of a mail are |
 | Files | Drop them anywhere. Gmail takes 35 MB in all, another provider what it says itself, and the window tells you before you send |
 | Saved | Every pause on this computer, and shortly after that in Drafts at your provider |
 
@@ -369,12 +369,21 @@ Signature, in the menu Mail there, begins with a copy of the one that Gmail has.
 **Before it goes** Mailroom asks only when something looks wrong: “attached” in the text and
 no file, no subject, an empty blank, or an address that is new and looks like one you know.
 
-**Undo Send.** A line at the foot counts 10 seconds, with Undo and Send Now. View ▸ Undo Send
-has 5, 10, 20 and 30. Undo, or ⌘Z, puts you back in the text where you were.
+**Undo Send.** A panel over the foot of the mail says what is going, with Undo and Send Now, and a bar runs out
+in 10 seconds. View ▸ Undo Send has 5, 10, 20 and 30. Undo, or ⌘Z, puts you back in the text where you were.
+
+- It stands above the buttons that answer, and over a list alone at its end. It takes clicks and never the
+  keyboard: the next key is for the list. A menu or a click elsewhere leaves it where it is.
+- Send Now is quieter than Undo, because it can't be taken back.
+- When the time is over it says for a moment that the mail goes. When that takes longer, the foot says it.
+- With Animations off, or Olo's Reduce motion on, the bar goes down once a second.
+- While you write another letter in that window, and in a window too low or too narrow, a line at the foot says the
+  same and counts the seconds: the panel would lie over what you type. A letter in a window of its own counts in that
+  window.
 
 **Send Later** keeps it as a draft at your provider and sends it from this computer. The window says
 “Goes tomorrow at 08:00, if this computer is on.” Without Check with No Window Open it says “if
-Mailroom is open”. Another Time… reads words such as “friday 9”. The foot confirms it with
+Mailroom is open”. Another Time… reads words such as “friday 9”. The same panel confirms it with
 Undo, and the list says “Goes Fri”. The mail itself then has Edit and Send Now.
 
 After up to two hours of delay it still goes. After more than that it comes back as a letter that

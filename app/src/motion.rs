@@ -44,8 +44,17 @@ fn slower() -> f32 {
     *BY.get_or_init(|| std::env::var("MAILROOM_MOTION").ok().and_then(|n| n.parse().ok()).unwrap_or(1.0))
 }
 
+/// Olo's Reduce motion (Preferences ▸ Appearance), from v2026.12.29 on. The
+/// kit keeps up with it, and draws the windows again when it changes.
+fn reduced() -> bool {
+    #[cfg(olo_reduces_motion)]
+    return olo_kit::reduce_motion();
+    #[cfg(not(olo_reduces_motion))]
+    false
+}
+
 pub fn moves() -> bool {
-    ON.load(Ordering::Relaxed) && slower() > 0.0
+    ON.load(Ordering::Relaxed) && !reduced() && slower() > 0.0
 }
 
 /// How far what began at `since` is, from 0 to 1.

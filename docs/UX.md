@@ -665,7 +665,8 @@ repainting goes wrong too often. The moon in More darkens that one mail.
 
 ## 17. What moves
 
-It takes a fifth of a second, and View ▸ Animations turns it off.
+It takes a fifth of a second, and View ▸ Animations turns it off. From Olo 2026.12.29 on nothing moves
+either while Reduce motion is on in Olo's Preferences ▸ Appearance.
 
 - A conversation that is done slides out and the rows below it close up. ⌘Z slides it back.
 - A group opens and folds in its place.

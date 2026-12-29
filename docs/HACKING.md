@@ -310,8 +310,12 @@ The top part of `NEWS.md` stands at the top of each release, where What’s New 
 before you publish one. Only the part under the first heading goes there: what is new since the last release
 has to stand under that one.
 
-Olo's kit changes between releases. Mailroom builds for v2026.12.23 and v2026.12.25, and `app/build.rs`
-looks in the kit's source for what only a newer one has.
+Olo's kit changes between releases. Mailroom builds for v2026.12.23, v2026.12.25 and v2026.12.29, and
+`app/build.rs` looks in the kit's source for what only a newer one has.
+
+Don't change a file here while `tools/build` compiles. It copies them with their times, so what was saved before that
+build ended counts as built, and the next one leaves it out without a word. `touch` the file and build again. (A change
+in `app/build.rs` was missed that way on 2026-12-29. The only sign was the warning “unexpected `cfg` condition name”.)
 
 The engine is made apart, by `.github/workflows/engine.yml`, and kept as the release
 `engine-VERSION` of the repository. That has to be there before `build.yml` can work. For a new

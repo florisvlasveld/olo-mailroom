@@ -30,7 +30,10 @@ mv "$PREFIX/lib/.mailroom.new" "$PREFIX/lib/mailroom"
 # (The icon before the entry that names it: who doesn't find it remembers that.)
 cp "$HERE/share/icons/hicolor/scalable/apps/$ID.svg" "$PREFIX/share/icons/hicolor/scalable/apps/$ID.svg"
 # (By its path: Olo's session has only Olo's own folder on PATH.)
-sed "s|^Exec=mailroom|Exec=$PREFIX/bin/mailroom|" "$HERE/share/applications/$ID.desktop" > "$PREFIX/share/applications/$ID.desktop"
+# (Renamed too: Olo's programs read their list again when the folder changes, and not when a file in it does.
+# The Shelf went on opening a Mailroom that was somewhere else before.)
+sed "s|^Exec=mailroom|Exec=$PREFIX/bin/mailroom|" "$HERE/share/applications/$ID.desktop" > "$PREFIX/share/applications/.$ID.desktop.new"
+mv -f "$PREFIX/share/applications/.$ID.desktop.new" "$PREFIX/share/applications/$ID.desktop"
 # (Last: a service that runs sees it, and starts again as the new one.)
 mv -f "$PREFIX/bin/.mailroom.new" "$PREFIX/bin/mailroom"
 rm -rf "$PREFIX/lib/.mailroom.old"

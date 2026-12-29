@@ -510,6 +510,27 @@ def done_and_back():
 
 
 @test
+def nothing_moves_while_olo_reduces_motion():
+    # (So slow that rows on their way don't arrive while this looks.)
+    t = yield T("reduced", motion=500)
+    kept = json.loads(t.ts("ipc", '{"type":"get_settings"}'))["settings"]
+    if "reduce_motion" not in kept["appearance"]:
+        raise NotHere("this Olo has no Reduce motion")
+    t.app()
+    t.pick("Karim Aziz", "Proofs")
+    mail, below = lambda: t.row("Karim Aziz", "Proofs"), lambda: t.row("Lotte Smit", "A name for the new boat")["y"]
+    high, was = mail()["height"], below()
+    t.do("done")
+    t.wait("the rows on their way", lambda: not mail() and was - below() < high / 2)
+    # What is on its way is there as soon as Olo says so.
+    kept["appearance"]["reduce_motion"] = True
+    t.ts("ipc", json.dumps({"type": "set_settings", "settings": kept}))
+    t.wait("the rows in their place", lambda: abs(was - below() - high) < 1)
+    t.do("undo")
+    t.wait("the mail back in its place", lambda: (m := mail()) and abs(m["height"] - high) < 1 and abs(below() - was) < 1)
+
+
+@test
 def every_menu_is_in_every_language():
     """What the program shows, however its code puts a menu together: the
     test beside the catalogs reads the code, and could miss a word that is

@@ -3,6 +3,11 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## Nothing moves when you don't want it to
+
+- With Reduce motion on in Olo's Preferences ▸ Appearance, rows in Mailroom are in their place at once. Olo has that
+  setting from 2026.12.29 on. View ▸ Animations still turns off the movements in Mailroom alone.
+
 ## Labels of your own
 
 - You can make, rename and delete labels in Mailroom, at Gmail, at Fastmail and on a mail server, where they are

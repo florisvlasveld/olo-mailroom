@@ -116,11 +116,12 @@ elif sys.argv[1:2] == ["--answer"]:
 
 def stubs(apps, asked):
     """A Tickbox, a Datebook and a browser that only write down what they are asked,
-    and an opener, which hears what would open a file.
+    and an opener, which hears what would open a file. Olo's own programs for
+    files are there by name: which one opens a kind goes by what is installed.
     Datebook ends with the number in the file `datebook-ends`, and one that
     is `old` there knows neither --answer nor --title."""
     apps.mkdir()
-    for app in ("tickbox", "datebook", "browser", "opener"):
+    for app in ("tickbox", "datebook", "browser", "opener", "olo-viewer", "olo-styled-edit"):
         (apps / app).write_text(f"#!/usr/bin/python3 -I\nimport json, sys\nopen({str(asked)!r}, 'a').write(json.dumps([{app!r}, *sys.argv[1:]]) + '\\n')\n" + (STUB if app == "datebook" else ""))
         (apps / app).chmod(0o700)
 
@@ -164,6 +165,8 @@ class Desk:
         e["OLO_CUPS_SOCKET"] = str(self.dir / "cups")
         # (Never the person's own Tickbox and Datebook.)
         e["MAILROOM_APPS"] = str(self.dir / "apps")
+        # (Nor whether this computer has Olo's programs for files.)
+        e["PATH"] = f"{self.dir / 'apps'}:{e.get('PATH', '')}"
         return e
 
     def ask(self, pid, question, seconds=10):

@@ -29,6 +29,10 @@ const MOMENT: i64 = 3;
 /// The last letter that was given a moment, and until when the foot says so.
 static LATER: Mutex<Option<(i64, i64)>> = Mutex::new(None);
 
+/// The letters that were written in a window of their own. Who takes one
+/// back goes on with it there.
+static APART: Mutex<Vec<i64>> = Mutex::new(Vec::new());
+
 /// The seconds that Undo Send can have.
 pub const WAITS: [u8; 4] = [5, 10, 20, 30];
 
@@ -64,6 +68,7 @@ pub fn send(go: Go, then: impl FnOnce(Result<(), String>) + Send + 'static) {
         match done {
             Ok(Some(k)) => {
                 *LATER.lock().unwrap() = go.later.map(|_| (go.n, now + wait));
+                remember(go.n, go.window);
                 let letter = Reply { n: go.n, account: go.account, thread: k.thread(), window: go.window };
                 let name = if go.later.is_some() { w("Send Later") } else { w("Send") };
                 match go.done {
@@ -80,6 +85,28 @@ pub fn send(go: Go, then: impl FnOnce(Result<(), String>) + Send + 'static) {
         }
         hub().refresh();
     });
+}
+
+fn remember(n: i64, window: bool) {
+    let mut all = APART.lock().unwrap();
+    all.retain(|m| *m != n);
+    if window {
+        all.push(n);
+    }
+}
+
+/// Whether this one was written in a window of its own.
+pub fn is_apart(n: i64) -> bool {
+    APART.lock().unwrap().contains(&n)
+}
+
+/// Whether this command brings a letter to the window that it is given in.
+pub fn comes_here(what: &str, n: &str) -> bool {
+    match what {
+        "draft" => true,
+        "hold" => !n.parse().is_ok_and(is_apart),
+        _ => false,
+    }
 }
 
 /// Holds one that waits, or takes one back that was thrown away, and shows
@@ -145,7 +172,7 @@ pub fn command(errands: &[Errand], what: &str, n: &str) -> bool {
     let Some(e) = n.parse().ok().and_then(|n: i64| errands.iter().find(|e| e.n == n)) else { return false };
     match what {
         "draft" => open(e.n, &e.account, &e.thread, false),
-        "hold" => hold(Reply { n: e.n, account: e.account.clone(), thread: e.thread.clone(), window: false }),
+        "hold" => hold(Reply { n: e.n, account: e.account.clone(), thread: e.thread.clone(), window: is_apart(e.n) }),
         "hurry" => hurry(e.n),
         _ => look_again(e.n),
     }

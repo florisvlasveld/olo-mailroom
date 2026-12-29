@@ -116,6 +116,10 @@ mail came from. Show Both says which address you know, with Trust This Address. 
 pictures of that mail wait, whatever the setting. The card of a new sender has the sign too, and
 Accept All leaves them out. It isn't there for lists, notifications and newsletters.
 
+**Files** stand at the end of the message, each with a sign for its kind, and pictures as pictures. One click chooses a
+file. Two open it in the program that Olo has for its kind, which is Viewer for a PDF. Return opens the one that is
+chosen, and a right click has the rest. A program isn't opened from a mail: save it if you trust the sender.
+
 **Copy as Markdown**, ⌥⌘C, copies the words that you chose with their headings, lists, tables and links, for
 notes and for programs that read Markdown. When you chose nothing, it copies the messages that are open, each
 with who, when and the names of its files. Quoted text that stands above it already is left out, and says so.
@@ -336,7 +340,9 @@ there: it can be deleted, and no more.
 - **The tick of Done** is green, on the button, on a mail in the list and beside a heading: it finishes something. The
   button itself isn't filled, because Done stands above every mail. A tick that says how something is, such as Seen,
   has the colour of its words.
-- The arrows beside the signature go through your signatures.
+- **The arrows beside the signature** open a menu with your signatures and No Signature, and a tick at the one that is
+  there. Without a signature “No Signature” stands in its place, with the same arrows, so that you can choose one again.
+  Where the row From shows the menu Signature, the arrows aren't there: one place to choose is enough.
 - **The row of fonts** can be hidden with the arrow at its end. It then comes back beside text that you
   select, once you let go of the button, and goes when nothing is selected. Format ▸ Always Show Fonts, or
   the arrow in that small bar, brings the row back. In a new mail it is the same.
@@ -356,7 +362,7 @@ C or ⌘N. **New Mail from Anywhere** in the Mail menu has keys that work in eve
 | Text | Fonts, sizes, bold, lists, quotes, links ⇧⌘K, tables, pictures in the text and spelling. Return is one line, without room of its own. “- ” and “1. ” start a list, Return in an empty item ends it, and ⇧⌘V pastes without a look |
 | Templates | Your own, with blanks such as [name]. Mailroom doesn't send while a blank is empty |
 | Signature | The one that Gmail or Fastmail has, at first. Signatures… makes others, and says which address has which. While you write, it stands under the text as it will be sent, with its pictures and its layout, and one line below the last word, however short the text is. A click on it goes on where the text ends. On a dark desktop its colours are turned, as those of a mail are |
-| Files | Drop them anywhere. Gmail takes 35 MB in all, another provider what it says itself, and the window tells you before you send |
+| Files | Drop them anywhere. One click chooses a file, two open it, and the cross takes it away. Gmail takes 35 MB in all, another provider what it says itself, and the window tells you before you send |
 | Saved | Every pause on this computer, and shortly after that in Drafts at your provider |
 
 **A signature in HTML.** Edit as HTML, in the window Signatures, shows the HTML of the chosen one with
@@ -370,11 +376,14 @@ Signature, in the menu Mail there, begins with a copy of the one that Gmail has.
 no file, no subject, an empty blank, or an address that is new and looks like one you know.
 
 **Undo Send.** A panel over the foot of the mail says what is going, with Undo and Send Now, and a bar runs out
-in 10 seconds. View ▸ Undo Send has 5, 10, 20 and 30. Undo, or ⌘Z, puts you back in the text where you were.
+in 10 seconds. View ▸ Undo Send has 5, 10, 20 and 30. Undo, or ⌘Z, puts you back in the text where you were: in a
+window of its own if you wrote the mail in one, and else in Mailroom's window.
 
 - It stands above the buttons that answer, and over a list alone at its end. It takes clicks and never the
   keyboard: the next key is for the list. A menu or a click elsewhere leaves it where it is.
 - Send Now is quieter than Undo, because it can't be taken back.
+- After you send a mail from Drafts, the list has nothing chosen. The next draft is another letter, and it would look as
+  if that is the one you sent. ↓ or a click chooses one, and Drafts opens with its first one the next time.
 - When the time is over it says for a moment that the mail goes. When that takes longer, the foot says it.
 - With Animations off, or Olo's Reduce motion on, the bar goes down once a second.
 - While you write another letter in that window, and in a window too low or too narrow, a line at the foot says the

@@ -260,6 +260,11 @@ impl Alone {
             self.reader.pane.leaf(!k.shift);
             return true;
         }
+        if key == "enter"
+            && let Some(file) = self.reader.pane.chosen().map(str::to_owned)
+        {
+            return self.command(&file, cx);
+        }
         let Some(command) = self.settings.single().and_then(|k| k.command(e.keystroke.key_char.as_deref().unwrap_or(key))) else { return false };
         let command = match command {
             "back" => "close",

@@ -93,6 +93,8 @@ pub enum Mark {
     Moon,
     Copy,
     Page,
+    /// The page of a PDF, which has a band across it ([`pdf`]).
+    Pdf,
     Files,
     Window,
     Settings,
@@ -195,6 +197,7 @@ const DRAWN: &[(Mark, &[P])] = &[
         )],
     ),
     (Mark::Page, &[P::Line(1.2, "M3.5 1 L8 1 L11 4 L11 11 C11 11.6 10.6 12 10 12 L3.5 12 C2.9 12 2.5 11.6 2.5 11 L2.5 2 C2.5 1.4 2.9 1 3.5 1 Z M8 1 L8 4 L11 4")]),
+    (Mark::Pdf, &[P::Line(1.0, "M2.5 5 L2.5 2 C2.5 1.4 2.9 1 3.5 1 L8 1 L11 4 L11 5 M8 1 L8 4 L11 4 M2.5 11.5 L2.5 12 L11 12 L11 11.5")]),
     (Mark::Files, &[P::Line(1.2, "M1 3 C1 2.4 1.4 2 2 2 L4.5 2 L6 3.5 L11 3.5 C11.6 3.5 12 3.9 12 4.5 L12 10 C12 10.6 11.6 11 11 11 L2 11 C1.4 11 1 10.6 1 10 Z")]),
     (Mark::Window, &[P::Line(1.2, "M2 2 L11 2 C11.6 2 12 2.4 12 3 L12 10 C12 10.6 11.6 11 11 11 L2 11 C1.4 11 1 10.6 1 10 L1 3 C1 2.4 1.4 2 2 2 Z M1 4.75 L12 4.75")]),
     (
@@ -299,6 +302,16 @@ pub fn mark_of(g: &mut Painter, k: Mark, middle: Point<Pixels>, across: f32, ink
             }
         }
     }
+}
+
+/// A PDF: a page with a red band across it, as Olo draws one, and what it is
+/// in the band. (The same as in a mail: `sign` in `page/src/web.rs`.)
+pub fn pdf(g: &mut Painter, middle: Point<Pixels>, ink: Hsla) {
+    mark_of(g, Mark::Pdf, middle, 20.0, ink);
+    let band = Bounds { origin: point(middle.x - px(10.0), middle.y - px(3.0)), size: size(px(20.0), px(9.0)) };
+    let band = style::snap(g, band);
+    g.paint_quad(olo_kit::fill(band, style::c([0xd8, 0x32, 0x2c, 0xff])));
+    style::label(g, band.center().x, band.center().y, style::Align::Center, "PDF", 7.0, bold(), style::c([0xff, 0xff, 0xff, 0xff]));
 }
 
 /// The colours an account can have. They are for the ring around a letter

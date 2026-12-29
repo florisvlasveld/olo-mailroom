@@ -212,6 +212,11 @@ fn stroke() -> Element {
     canvas(|g, b| style::vline(g, b.center().x, b.top(), b.bottom(), marks::line(&theme::palette()))).paint_key(23).w(px(3.0)).h(px(18.0)).flex_shrink_0()
 }
 
+/// A file that goes along, as one of a mail.
+pub(super) fn as_file(a: &mailroom_engine::post::Along) -> mailroom_engine::mail::File {
+    mailroom_engine::mail::File { name: a.name.clone(), kind: a.kind.clone(), size: a.size, at: mailroom_engine::mail::At::Here(0) }
+}
+
 /// Words that open a menu, as wide as the button that they become under the
 /// pointer.
 fn menu_words(id: &'static str, said: SharedString, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Control {
@@ -495,7 +500,8 @@ impl Write {
         let one = PAD * 2.0 + LINE;
         let (from, signs) = (self.sender_field(room < 480.0, cx), self.signs());
         let now = self.letter.as_ref().and_then(|l| l.draft.signature);
-        let sign = (!signs.is_empty() && room > 480.0).then(|| {
+        self.sign_above = !signs.is_empty() && room > 480.0;
+        let sign = self.sign_above.then(|| {
             let at = signs.iter().position(|s| s.0 == now).unwrap_or(signs.len() - 1);
             let keys: Vec<Option<i64>> = signs.iter().map(|s| s.0).collect();
             let field = MenuField::new("signature", signs.into_iter().map(|s| s.1).collect(), at).name(w("Signature")).opens_below().on_change(cx.listener(move |v: &mut Write, n: &usize, cx| {
@@ -757,13 +763,49 @@ impl Write {
         sign::picture(html, across, cx.scale_factor(), move || _ = to.send(()))
     }
 
-    /// The signature: its height, when there is one.
+    /// The signature: its height, when there is one. Without one it is the
+    /// line that says so, where another can be chosen.
     fn sign_high(&self, across: f32, cx: &Cx<Self>) -> f32 {
         if let Some(shot) = self.sign_shot(across, cx) {
             return shot.high.ceil();
         }
-        let html = self.letter.as_ref().map_or("", |l| l.draft.sign.html.as_str());
-        if html.is_empty() { 0.0 } else { signature(html, across, &mut |_, _, _, _, _| {}).ceil() }
+        match self.letter.as_ref() {
+            Some(l) if !l.draft.sign.html.is_empty() => signature(&l.draft.sign.html, across, &mut |_, _, _, _, _| {}).ceil(),
+            _ if self.sign_turns() => SIGN_LINE,
+            _ => 0.0,
+        }
+    }
+
+    /// Whether another signature is chosen where this one stands. (Not when
+    /// the menu for it is in the row above.)
+    fn sign_turns(&self) -> bool {
+        !self.sign_above && !self.signs().is_empty()
+    }
+
+    fn is_signed(&self) -> bool {
+        self.letter.as_ref().is_some_and(|l| !l.draft.sign.html.is_empty())
+    }
+
+    /// The arrows beside the signature, with a menu of all there are. `none`:
+    /// they stand behind the words that there is none.
+    fn sign_control(&self, none: bool, cx: &Cx<Self>) -> Control {
+        let said = none.then(|| w("No Signature"));
+        let now = self.letter.as_ref().and_then(|l| l.draft.signature);
+        let name = self.signs().into_iter().find(|s| s.0 == now).map_or_else(|| w("No Signature"), |s| s.1);
+        let across = 22.0 + said.as_ref().map_or(0.0, |s| (wide(s, sized().plain()) + GAP).ceil());
+        let key = said.clone();
+        let sign = control("sign-menu", across, 22.0, move |g, b, s: ControlState| {
+            let p = theme::palette();
+            let ink = if s.hovered || s.pressed { style::c(p.document_text) } else { marks::quiet(&p, p.document_background) };
+            if let Some(said) = &said {
+                style::label(g, b.left(), b.center().y, style::Align::Left, said.clone(), sized().plain(), marks::plain(), ink);
+            }
+            if s.focused {
+                style::frame_rect(g, style::snap(g, b), style::c(p.control_highlight));
+            }
+            marks::mark(g, Mark::UpDown, point(b.right() - px(11.0), b.center().y), ink);
+        });
+        sign.look((24, key)).focusable().agent_value("Button", w("Choose a Signature"), name).tip(w("Choose a Signature")).on_click(drops(cx, Write::sign_menu))
     }
 
     /// A click below the text goes on where it ends.
@@ -774,6 +816,10 @@ impl Write {
     }
 
     fn sign_view(&self, across: f32, high: f32, cx: &Cx<Self>) -> Element {
+        if !self.is_signed() {
+            let below = div().absolute().inset_0().on_mouse_down(MouseButton::Left, cx.listener(Self::after_the_end));
+            return div().relative().w_full().h(px(high)).flex_shrink_0().child(below).child(div().absolute().left(px(INSET.0)).top_0().child(self.sign_control(true, cx))).into_element();
+        }
         let l = self.letter.as_ref().map(|l| &l.draft.sign);
         let (html, words) = l.map(|s| (s.html.clone(), s.text.clone())).unwrap_or_default();
         let shot = self.sign_shot(across, cx);
@@ -793,18 +839,7 @@ impl Write {
         .paint_key(key)
         .w(px(across))
         .h(px(high));
-        let several = self.card && self.signs().len() > 1;
-        let turn = several.then(|| {
-            let sign = control("sign-next", 22.0, 22.0, |g, b, s: ControlState| {
-                let p = theme::palette();
-                let ink = if s.hovered { style::c(p.document_text) } else { marks::quiet(&p, p.document_background) };
-                if s.focused {
-                    style::frame_rect(g, style::snap(g, b), style::c(p.control_highlight));
-                }
-                marks::mark(g, Mark::UpDown, b.center(), ink);
-            });
-            sign.look(24).focusable().agent("Button", w("Another Signature"), None).tip(w("Another Signature")).on_click(does(cx, "sign-next"))
-        });
+        let turn = self.sign_turns().then(|| self.sign_control(false, cx));
         let said = || SIGNED.with_borrow(|s| s.as_ref().map_or(0.0, |s| s.1.text().lines().map(|l| wide(l, sized().plain())).fold(0.0, f32::max)));
         let beside = shown.unwrap_or_else(said).min(across - 30.0);
         div()
@@ -891,6 +926,13 @@ impl Write {
         row.h(px(self.quote_high())).child(line(pill.into_element())).children(words).into_element()
     }
 
+    fn choose_file(&mut self, file: Option<String>, cx: &mut Cx<Self>) {
+        if self.file_on != file {
+            self.file_on = file;
+            cx.invalidate();
+        }
+    }
+
     /// The files that go along. (A picture in the text isn't one.)
     fn files(&self, room: f32, cx: &Cx<Self>) -> (Option<Element>, f32) {
         let all: Vec<_> = self.along.iter().filter(|a| a.cid.is_empty()).collect();
@@ -901,22 +943,29 @@ impl Write {
         let wides: Vec<f32> = all.iter().map(|a| (name(a).0 + name(a).1 + 74.0).min(280.0).min(room - 2.0 * INSET.0)).collect();
         let (places, n) = flow(&wides, 8.0, room - 2.0 * INSET.0);
         let boxes = all.into_iter().zip(places).zip(wides).map(|((a, (x, line)), across)| {
-            let k = match crate::mail::sign(&mailroom_engine::mail::File { name: a.name.clone(), kind: a.kind.clone(), size: a.size, at: mailroom_engine::mail::At::Here(0) }) {
+            let k = match crate::mail::sign(&as_file(a)) {
                 "image" => Mark::Picture,
+                "pdf" => Mark::Pdf,
                 "event" => Mark::Invite,
                 "box" => Mark::Files,
                 _ => Mark::Page,
             };
             let (said, much, file) = (a.name.clone(), words::size(a.size), a.file.clone());
+            let chosen = self.file_on.as_ref() == Some(&a.file);
             let shown = control(format!("along-{file}"), across, FILE, move |g, b, s: ControlState| {
                 let p = theme::palette();
                 let b = style::snap(g, b);
-                if s.hovered || s.pressed {
+                // (Chosen as a file in a mail is.)
+                let accent = marks::accent(&p, p.document_background);
+                if chosen {
+                    style::fill_rect(g, b, style::c(olo_theme::mix(p.document_background, accent, 0.12)));
+                } else if s.hovered || s.pressed {
                     style::fill_rect(g, b, style::c(olo_theme::mix(p.document_background, p.document_text, 0.05)));
                 }
-                style::frame_rect(g, b, if s.focused { style::c(p.control_highlight) } else { marks::line(&p) });
+                style::frame_rect(g, b, if s.focused { style::c(p.control_highlight) } else if chosen { style::c(accent) } else { marks::line(&p) });
                 let (cy, soft) = (b.center().y, marks::quiet(&p, p.document_background));
-                marks::mark(g, k, point(b.left() + px(18.0), cy), soft);
+                let at = point(b.left() + px(18.0), cy);
+                if k == Mark::Pdf { marks::pdf(g, at, soft) } else { marks::mark(g, k, at, soft) }
                 let end = b.right() - px(32.0);
                 let size = wide(&much, style::PLAIN_SIZE);
                 let x = b.left() + px(33.0);
@@ -924,13 +973,21 @@ impl Write {
                 style::label(g, at.right() + px(6.0), cy, style::Align::Left, much.clone(), style::PLAIN_SIZE, marks::plain(), soft);
                 marks::mark_of(g, Mark::Cross, point(b.right() - px(16.0), cy), 10.0, soft);
             })
-            .look((a.name.clone(), a.size, k))
+            .look((a.name.clone(), a.size, k, chosen))
             .focusable()
             .agent_value("Button", a.name.clone(), words::size(a.size))
-            .tip(w("Open. The cross takes it away."))
+            .tip(w("Double-click to open. The cross takes it away."))
             .on_click(cx.listener(move |v: &mut Write, e: &ClickEvent, cx| {
-                let away = e.position().x > cx.listener_bounds().right() - px(28.0);
-                _ = v.run(&format!("{}:{file}", if away { "along-drop" } else { "along-open" }), cx);
+                // (One click chooses it, as in a mail. After the cross the
+                // next file is under the pointer, and stays.)
+                let away = e.mouse_position().is_some_and(|at| at.x > cx.listener_bounds().right() - px(28.0));
+                let what = match (e, e.click_count()) {
+                    (ClickEvent::Keyboard(_), _) => "along-open",
+                    (_, 1) if away => "along-drop",
+                    (_, 2) if !away => "along-open",
+                    _ => return v.choose_file(Some(file.clone()), cx),
+                };
+                _ = v.run(&format!("{what}:{file}"), cx);
             }));
             div().absolute().left(px(INSET.0 + x)).top(px(6.0 + line as f32 * (FILE + 6.0))).child(shown)
         });
@@ -1067,6 +1124,7 @@ impl Write {
         if self.trouble.is_some() || self.away.is_some() {
             return 72.0;
         }
+        self.sign_above = false;
         let head = if self.full { self.rows(room, cx).1 } else { self.people_line(room, cx).1 };
         let across = room - 2.0 * INSET.0;
         let sign = self.sign_high(across, cx);
@@ -1116,6 +1174,9 @@ impl Write {
                 // (The bar is over the text, and is no part of it.)
                 let on_bar = v.beside.is_some_and(|(x, y, wide)| (x..x + wide).contains(&at.0) && (y..y + TOOLS).contains(&at.1));
                 v.pressed = e.button == MouseButton::Left && b.contains(&e.position) && !on_bar;
+                if e.click_count == 1 {
+                    v.choose_file(None, cx);
+                }
             }))
             .on_window_mouse_up(cx.listener(|v: &mut Write, _: &MouseUpEvent, cx| {
                 if std::mem::take(&mut v.pressed) {
@@ -1161,6 +1222,7 @@ impl Write {
             let all = self.rows(room, cx);
             if all.1 <= most { all } else { self.rows_scrolled(room, most.max(PAD * 2.0 + LINE), cx) }
         } else {
+            self.sign_above = false;
             let (row, high, under) = self.people_line(room, cx);
             (vec![row], high, under)
         };
@@ -1180,7 +1242,7 @@ impl Write {
         let holds = |left: f32, high: f32| left - UNDER - high >= need;
         let below = |left: f32| if quote_high > 0.0 && holds(left, quote_high) { quote_high } else { 0.0 };
         let sign = sign_high > 0.0 && holds(left, below(left) + sign_high);
-        let short = sign_high > 0.0 && !sign;
+        let short = sign_high > 0.0 && !sign && self.is_signed();
         // (The two stand on one line when they can.)
         let one = short && !self.quote_shown && below(left) > 0.0;
         let own = short && !one && holds(left, SIGN_LINE);

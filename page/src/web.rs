@@ -53,6 +53,8 @@ struct Page {
     /// What changed before that: the title, with how many stood together in
     /// it, and messages.
     late: (Option<usize>, BTreeSet<usize>),
+    /// The file that is chosen, by what a click on it does.
+    chosen: Option<String>,
 }
 
 /// A button of the mouse on the page. What it was pressed on has to be there
@@ -343,8 +345,15 @@ fn secret() -> String {
 
 const TAG: &str = r#"<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 3h8.500L21 12.500 12.500 21 3 11.500z"/><path d="M7.500 7.500h.01" stroke-linecap="round" stroke-width="3.200"/></svg>"#;
 
+/// A PDF: a page with a red band across it, as Olo draws one, and what it is
+/// in the band. Without the letters it looks like a printer.
+const PDF: &str = r##"<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.350" stroke-linejoin="round" stroke-linecap="round"><path d="M5.500 9V3.500C5.500 2.700 6.200 2 7 2h8.500l5 5v2M15.500 2v5h5M5.500 21v.500c0 .300.200.500.500.500h14c.300 0 .500-.200.500-.500V21"/><path d="M1 10h22v10H1z" fill="#d8322c" stroke="none"/><path d="M5 17.700v-5.400h2.300a1.700 1.700 0 0 1 0 3.400H5M10.600 12.300v5.400h1.200a2.700 2.700 0 0 0 0-5.400zM16.800 17.700v-5.400h3.200M16.800 15.100h2.600" stroke="#fff"/></svg>"##;
+
 /// The sign of a kind of file.
 fn sign(name: &str) -> String {
+    if name == "pdf" {
+        return PDF.into();
+    }
     let path = match name {
         "image" => r#"<path d="M3 4h18v16H3z"/><path d="m3 16 5-5 5 5 3-3 5 5"/><path d="M15.500 8.500h.01" stroke-width="3"/>"#,
         "text" => r#"<path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h8M8 7h4"/>"#,
@@ -425,13 +434,15 @@ fn stack(page: &Page) -> String {
     }
 }
 
-fn papers(word: &str, at: usize, all: &[Paper], look: &Look) -> String {
+fn papers(word: &str, at: usize, all: &[Paper], chosen: Option<&str>, look: &Look) -> String {
     if all.is_empty() {
         return String::new();
     }
     let mut out = String::from("<div class=papers>");
     for (i, p) in all.iter().enumerate() {
-        let _ = write!(out, "{}", act(word, &format!("file:{at}:{i}"), if p.preview { "paper shot" } else { "paper" }, &p.name));
+        let what = format!("file:{at}:{i}");
+        let class = format!("paper{}{}", if p.preview { " shot" } else { "" }, if chosen == Some(&*what) { " chosen" } else { "" });
+        out += &act(word, &what, &class, &p.name);
         out += &if p.preview { format!("<img src=\"cid:olo-file-{at}-{i}\" alt=\"\">") } else { sign(&p.sign) };
         let _ = write!(out, "<span><b>{}</b><em>{}</em></span></a>", escape(&p.name), escape(&p.size));
     }
@@ -489,7 +500,7 @@ fn article(page: &mut Page, at: usize, look: &Look) -> String {
         if let Some(n) = &part.note {
             let _ = write!(out, "<p class=note>{}</p>", escape(n));
         }
-        out += &papers(word, at, &part.papers, look);
+        out += &papers(word, at, &part.papers, page.chosen.as_deref(), look);
     }
     out + "</article>"
 }
@@ -995,6 +1006,10 @@ pub fn ask(ask: Ask, files: Vec<std::os::fd::OwnedFd>) {
         }
         // SAFETY: a live view.
         Ask::Focus { on } => unsafe { if on { wpe_view_focus_in(wpe()) } else { wpe_view_focus_out(wpe()) } },
+        Ask::Choose { act } => {
+            run(&format!("choose({})", serde_json::Value::from(act.clone())));
+            PAGE.with_borrow_mut(|p| p.chosen = act);
+        }
         Ask::SelectAll | Ask::Copy => {
             let command = if ask == Ask::Copy { c"Copy" } else { c"SelectAll" };
             if ask == Ask::SelectAll {

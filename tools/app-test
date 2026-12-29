@@ -221,6 +221,37 @@ class T:
         c = next(v for v in f["windows"] if v["id"] == w["id"])["content"]
         self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2, *button)
 
+    def clicks(self, n, times=2, title="Mailroom"):
+        """The same, so many times at once: as one press after the other of
+        a person who is quick."""
+        w = self.d.window(title)
+        self.drawn(w)
+        self.ts("ipc", json.dumps({"type": "activate", "id": w["id"]}))
+        c = next(v for v in json.loads(self.ts("ipc", json.dumps({"type": "list_windows"})))["windows"] if v["id"] == w["id"])["content"]
+        self.ts("move", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2)
+        self.ts("ipc", json.dumps({"type": "synthetic", "events": [{"type": "button", "button": 0x110, "pressed": p} for p in (True, False) * times]}))
+
+    def opened(self):
+        """The files that were opened: with what, and which."""
+        return [(o[1], Path(o[2])) for o in self.others() if o[0] == "opener"]
+
+    def signs(self, name):
+        """Chooses a signature in the menu beside the one that shows."""
+        self.press("Button", "Choose a Signature", "Mailroom")
+        said = self.wait("the signatures", self.menu)
+        for _ in range(said.index(name) + 1):
+            self.key(DOWN)
+        self.key(ENTER)
+        self.wait("no menu", lambda: not self.menu())
+        return said
+
+    def draft(self, subject, text, to="mona@harbour.example"):
+        """One that was begun in a window of its own, and closed."""
+        self.do(f"new-mail:mailto:{to}?subject={urllib.parse.quote(subject)}&body={urllib.parse.quote(text)}")
+        self.wait("its words", lambda: text in (self.written(subject) or ""))
+        self.do("close", subject)
+        self.wait("its window to close", lambda: not self.d.window(subject))
+
     def drag(self, a, b, title=""):
         """From the middle of the node `a` to the place `b` in the window."""
         w = self.d.window(title)
@@ -418,10 +449,10 @@ class T:
         w = self.d.window(title)
         return [f"{n.get('name') or ''} {n.get('value') or ''}" for t in self.d.ask(w["pid"], {"tree": True}) for n in t["nodes"] if n["role"] == "MenuItem"]
 
-    def reads(self, subject):
+    def reads(self, subject, title=""):
         """The mail beside the list is this one."""
         def shows():
-            n = self.node("Document", "Conversation")
+            n = self.node("Document", "Conversation", title)
             return n and (n.get("value") or "").startswith(subject)
         return self.wait(f"“{subject}” to read", shows)
 
@@ -2384,6 +2415,133 @@ def undo_brings_the_letter_back():
 
 
 @test
+def undo_opens_the_window_that_it_was_written_in():
+    """And what is sent once more from there shows no other draft."""
+    t = yield T("undo-window", "--set", '{"undo_send": 20}')
+    t.app()
+    t.draft("Other draft", "I am another one.")
+    t.do("go:drafts")
+    t.wait("its row", lambda: t.row("Other draft"))
+    t.do("go:inbox")
+    t.pick("Mona Visser", "Cover, second round")
+    t.reads("Cover, second round")
+    t.do("new-mail:mailto:karim@harbour.example?subject=Oars&body=Bring%20the%20oars.")
+    t.wait("the words", lambda: "Bring the oars." in (t.written("Oars") or ""))
+    letter = lambda: next((w for w in t.titles() if w != "Mailroom"), None)
+    for more in (" Four.", " Or five."):
+        t.do("send", letter())
+        t.wait("the window to close", lambda: t.titles() == ["Mailroom"])
+        t.stops("Undo")
+        t.wait("the letter in its window", lambda: letter() and "Bring the oars." in (t.written(letter()) or ""))
+        t.reads("Cover, second round", "Mailroom")
+        assert t.written("Mailroom") is None
+        t.writes(more, letter())
+    t.do("send", letter())
+    t.wait("the window to close", lambda: t.titles() == ["Mailroom"])
+    t.wait("the panel", t.panel)
+    time.sleep(1)
+    t.reads("Cover, second round")
+    assert t.written("Mailroom") is None and "I am another one." not in t.text("Mailroom")
+    assert t.went() == 0
+
+
+@test
+def a_draft_that_was_sent_leaves_nothing_open():
+    """The next one in Drafts is another letter."""
+    t = yield T("sent-draft", *SOON)
+    t.app()
+    t.draft("Oars", "Bring the oars.", "karim@harbour.example")
+    t.draft("Ropes", "Bring the ropes.", "karim@harbour.example")
+    t.draft("Other draft", "I am another one.")
+    t.do("go:drafts")
+    chosen = lambda: [n for n in t.nodes("Mailroom") if n["role"] == "ListItem" and n["x"] > 40 and n.get("selected")]
+    nothing = lambda: t.written("Mailroom") is None and not chosen() and t.row("Other draft")
+    def goes(subject):
+        """Also once it has gone, and its row with it."""
+        t.wait("the end of its row", lambda: not t.row(subject))
+        for _ in range(8):
+            assert nothing() and not t.node("Document", "Conversation", "Mailroom"), t.text("Mailroom")
+            time.sleep(0.2)
+    t.pick("Oars")
+    t.wait("the letter", lambda: "Bring the oars." in (t.written("Mailroom") or ""))
+    t.do("send", "Mailroom")
+    t.wait("a list with nothing chosen", nothing)
+    # Undo brings it back here, where it was written.
+    t.stops("Undo")
+    t.wait("the letter again", lambda: "Bring the oars." in (t.written("Mailroom") or ""))
+    assert t.titles() == ["Mailroom"]
+    t.writes(" Four.")
+    t.do("send", "Mailroom")
+    t.wait("a list with nothing chosen", nothing)
+    goes("Oars")
+    # The keys of the list go on from there.
+    t.key(DOWN)
+    t.wait("one of them", chosen)
+    # The same for one from its own window, with this list behind it.
+    t.pick("Ropes")
+    t.wait("the letter", lambda: "Bring the ropes." in (t.written("Mailroom") or ""))
+    t.do("to-window", "Mailroom")
+    t.wait("its window", lambda: len(t.titles()) == 2)
+    # (Its title is the subject, once the letter is there.)
+    t.wait("the letter there", lambda: "Ropes" in t.titles() and "Bring the ropes." in (t.written("Ropes") or ""))
+    t.do("send", "Ropes")
+    t.wait("the window to close", lambda: t.titles() == ["Mailroom"])
+    goes("Ropes")
+    # Who comes back later finds the first one open, as ever.
+    t.do("go:inbox")
+    t.do("go:drafts")
+    t.wait("the first draft", lambda: chosen() and "I am another one." in (t.written("Mailroom") or ""))
+
+
+@test
+def one_click_chooses_a_file_and_two_open_it():
+    t = yield T("open-file", *SOON)
+    t.whole()
+    t.pick("Mona Visser", "Cover, second round")
+    t.reads("Cover, second round")
+    file = lambda name="Cover A.pdf", title="Mailroom": next((n for n in t.nodes(title) if n["role"] == "Button" and n.get("name") == name), None)
+    chosen = lambda: [n["name"] for n in t.nodes("Mailroom") if n["role"] == "Button" and n.get("selected")]
+    t.click(t.still("the file", file), "Mailroom")
+    t.wait("the choice", lambda: chosen() == ["Cover A.pdf"])
+    time.sleep(1)
+    assert not t.opened(), t.opened()
+    # Two clicks open it, once, in the program that Olo has for it.
+    for name in ("Cover B.pdf", "Cover A.pdf"):
+        n = len(t.opened())
+        t.clicks(t.still("the file", lambda: file(name)))
+        t.wait("it to open", lambda: len(t.opened()) > n)
+        time.sleep(0.7)
+        assert [p.name for _, p in t.opened()[n:]] == [name], t.opened()
+        assert chosen() == [name]
+    app, path = t.opened()[-1]
+    assert "viewer" in app and path.read_bytes().startswith(b"%PDF"), (app, path)
+    # So does Return, as long as it is chosen. After that it is the mail's.
+    n = len(t.opened())
+    t.key(ENTER)
+    t.wait("it once more", lambda: len(t.opened()) == n + 1)
+    t.click(t.still("another mail", lambda: t.row("Karim Aziz", "Proofs")), "Mailroom")
+    t.reads("Proofs are at the printer")
+    assert not chosen()
+    t.key(ENTER)
+    t.wait("the mail’s window", lambda: len(t.titles()) == 2)
+    assert len(t.opened()) == n + 1
+    t.do("close", next(w for w in t.titles() if w != "Mailroom"))
+    # A file of a letter is no other.
+    f = t.d.dir / "Plan of the stand.pdf"
+    f.write_bytes(b"%PDF-1.4 two tables")
+    t.answers("Mona Visser", "Cover, second round", text="See the plan.")
+    t.do(f"attach:{f}")
+    t.click(t.still("the file", lambda: file(f.name)), "Mailroom")
+    time.sleep(1)
+    assert len(t.opened()) == n + 1 and file(f.name), t.opened()
+    t.clicks(t.still("the file", lambda: file(f.name)))
+    t.wait("it to open", lambda: [p.name for _, p in t.opened()[n + 1:]] == [f.name])
+    # The source is a text to read.
+    t.do("source")
+    t.wait("the source", lambda: t.opened()[-1][1].suffix == ".txt")
+
+
+@test
 def a_new_mail_in_a_window():
     t = yield T("new", *SOON)
     t.whole()
@@ -2843,8 +3001,26 @@ def a_signature_of_ones_own():
     t.wait("the window to close", lambda: not t.d.window(w))
     t.answers("Mona Visser", "Cover, second round", text="Hello.")
     t.sees("Harbour Studio")
-    t.press("Button", "Another Signature")
+    choice = lambda: next((n.get("value") for n in t.nodes("Mailroom") if n.get("name") == "Choose a Signature"), None)
+    assert choice() == "Gmail’s"
+    assert t.signs("Short") == ["Gmail’s", "Short", "No Signature"]
     t.sees("Sam, by the water")
+    # Without one the choice is still there, and the way back with it.
+    t.signs("No Signature")
+    t.misses("Sam, by the water")
+    n = t.wait("that there is none", lambda: (n := t.node("Button", "Choose a Signature", "Mailroom")) and n.get("value") == "No Signature" and n)
+    assert n["width"] > 60, n
+    t.signs("Short")
+    t.sees("Sam, by the water")
+    # With the menu in the row above there is one place to choose it, here
+    # and in a window.
+    t.do("addresses", "Mailroom")
+    menu = lambda title: next((n for n in t.nodes(title) if n.get("name") == "Signature" and n["role"] not in ("Label", "Image")), None)
+    t.wait("the menu above", lambda: menu("Mailroom"))
+    t.wait("only that one", lambda: not choice())
+    t.do("new-mail")
+    t.wait("the letter’s window", lambda: menu("New Mail"))
+    assert not t.node("Button", "Choose a Signature", "New Mail")
 
 
 @test
@@ -2976,10 +3152,7 @@ def a_signature_in_html():
     t.do("signatures")
     t.wait("its HTML again", lambda: "By the water" in source())
     t.answers("Mona Visser", "Cover, second round", text="Hello.")
-    for _ in range(3):
-        if "By the water" not in t.text():
-            t.press("Button", "Another Signature")
-            time.sleep(0.3)
+    t.signs("Studio")
     t.sees("By the water")
     # And looks there as it will be sent, once it is drawn.
     t.wait("its picture under the letter", lambda: any(n["role"] == "Image" and n.get("name") == "Signature" and "By the water" in (n.get("value") or "") for n in t.nodes()))

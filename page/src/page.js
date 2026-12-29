@@ -92,6 +92,11 @@ if (window === top) {
     frames[0]?.contentWindow.focus();
   };
 
+  // The file that was clicked.
+  window.choose = (act) => {
+    for (const e of document.querySelectorAll(".paper")) e.classList.toggle("chosen", e.dataset.act === act);
+  };
+
   window.pan = (part, to) => {
     const mail = articles()[part]?.querySelector(".mail");
     if (!mail) return;

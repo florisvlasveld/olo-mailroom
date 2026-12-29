@@ -1026,6 +1026,9 @@ Preparing the pages…
 “{}” can’t be opened: {}
 无法打开“{}”：{}
 
+There’s no program for it on this computer.
+这台电脑上没有适用的程序。
+
 Saved {n} files in {}.
 other: 已将 {n} 个文件保存到“{}”。
 
@@ -1770,8 +1773,8 @@ Quotation
 Picture…
 图片…
 
-Another Signature
-其他签名
+Choose a Signature
+选择签名
 
 Quote the Original
 引用原邮件
@@ -1791,8 +1794,8 @@ Show the Original
 Turn into Text
 转为文本
 
-Open. The cross takes it away.
-点击即可打开。点叉号可移除。
+Double-click to open. The cross takes it away.
+双击即可打开。点叉号可移除。
 
 Another program changed this draft.
 其他应用更改了此草稿。

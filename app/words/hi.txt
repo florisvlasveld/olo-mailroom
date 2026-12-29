@@ -1038,6 +1038,9 @@ Preparing the pages…
 “{}” can’t be opened: {}
 “{}” को खोला नहीं जा सका: {}
 
+There’s no program for it on this computer.
+इस कंप्यूटर पर इसके लिए कोई प्रोग्राम नहीं है।
+
 Saved {n} files in {}.
 one: {n} फ़ाइल {} में सहेजी गई।
 other: {n} फ़ाइलें {} में सहेजी गईं।
@@ -1804,8 +1807,8 @@ Quotation
 Picture…
 तस्वीर…
 
-Another Signature
-दूसरा हस्ताक्षर
+Choose a Signature
+हस्ताक्षर चुनें
 
 Quote the Original
 मूल मेल उद्धृत करें
@@ -1825,8 +1828,8 @@ Show the Original
 Turn into Text
 सादे टेक्स्ट में बदलें
 
-Open. The cross takes it away.
-खोलें। क्रॉस से यह हट जाएगी।
+Double-click to open. The cross takes it away.
+डबल-क्लिक से खोलें। क्रॉस से यह हट जाएगी।
 
 Another program changed this draft.
 किसी दूसरे प्रोग्राम ने इस ड्राफ़्ट को बदला है।

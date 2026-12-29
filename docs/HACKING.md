@@ -317,8 +317,9 @@ The top part of `NEWS.md` stands at the top of each release, where What’s New 
 before you publish one. Only the part under the first heading goes there: what is new since the last release
 has to stand under that one.
 
-Olo's kit changes between releases. Mailroom builds for v2026.12.23, v2026.12.25 and v2026.12.29, and
-`app/build.rs` looks in the kit's source for what only a newer one has.
+Olo's kit changes between releases. A new version of Mailroom goes out for the newest release of Olo only. What came out
+for an older one stays there and works on. `app/build.rs` looks in the kit's source for what an older Olo doesn't have:
+the source still builds for v2026.12.25.
 
 Don't change a file here while `tools/build` compiles. It copies them with their times, so what was saved before that
 build ended counts as built, and the next one leaves it out without a word. `touch` the file and build again. (A change

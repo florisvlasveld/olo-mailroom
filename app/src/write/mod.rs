@@ -168,6 +168,10 @@ pub struct Write {
     row_on: Cell<Option<usize>>,
     /// Where the rows of people and the subject are.
     spans: Vec<(f32, f32)>,
+    /// The menu with the signatures stands in the row above the text.
+    sign_above: bool,
+    /// The file under the text that was clicked.
+    file_on: Option<String>,
 }
 
 /// The kit's editor has no name for agents, so its window gives it one.
@@ -290,6 +294,8 @@ impl Write {
             rows_scroll: ScrollHandle::new(),
             row_on: Cell::default(),
             spans: Vec::new(),
+            sign_above: false,
+            file_on: None,
         }
     }
 
@@ -1349,16 +1355,21 @@ impl Write {
 
     fn open_along(&mut self, file: &str, cx: &mut Cx<Self>) {
         let (Some(n), Some(a)) = (self.n(), self.along.iter().find(|a| a.file == file).cloned()) else { return };
+        // (What is passed on came from someone else.)
+        if let Some(why) = crate::reader::is_program(&look::as_file(&a)) {
+            self.note = Some(why);
+            return cx.invalidate();
+        }
         let doer = cx.doer();
         hub().read(move |desk| {
             let to = crate::reader::looked_at().join(format!("draft-{n}")).join(crate::mail::safe_name(&a.name));
             let done = desk.own().map_err(|e| e.to_string()).and_then(|o| {
                 let copy = || -> std::io::Result<()> {
                     std::fs::create_dir_all(to.parent().unwrap_or(&to))?;
-                    std::fs::copy(o.draft_folder(n).join(&a.file), &to)?;
-                    olo_kit::tracker::open(&to)
+                    std::fs::copy(o.draft_folder(n).join(&a.file), &to).map(|_| ())
                 };
-                copy().map_err(|e| e.to_string())
+                copy().map_err(|e| e.to_string())?;
+                crate::apps::open_file(&to)
             });
             if let Err(e) = done {
                 doer.run(move |v: &mut Write, cx| {
@@ -1400,6 +1411,15 @@ impl Write {
             l.draft.sign = begin::sign(to, &alias, &l.signatures);
             self.touched(cx);
         }
+    }
+
+    /// The signatures to choose from, in a menu.
+    fn sign_menu(&self) -> Menu {
+        let now = self.letter.as_ref().and_then(|l| l.draft.signature);
+        self.signs().into_iter().fold(Menu::new(w("Signature")), |menu, (n, name)| {
+            let menu = if n.is_none() { menu.separator() } else { menu };
+            menu.item(name, n.map_or_else(|| "sign:".into(), |n| format!("sign:{n}"))).checked(n == now)
+        })
     }
 
     /// The signatures that this address can have, with none at the end.
@@ -1512,16 +1532,6 @@ impl Write {
             }
             "sign" => {
                 self.resign(rest.parse().ok(), cx);
-                true
-            }
-            "sign-next" | "sign-previous" => {
-                let all = self.signs();
-                let now = self.letter.as_ref().and_then(|l| l.draft.signature);
-                let at = all.iter().position(|s| s.0 == now).unwrap_or(0);
-                let to = if name == "sign-next" { at + 1 } else { at + all.len().max(1) - 1 };
-                if !all.is_empty() {
-                    self.resign(all[to % all.len()].0, cx);
-                }
                 true
             }
             "from" => {

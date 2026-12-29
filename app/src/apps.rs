@@ -4,12 +4,13 @@
 
 use std::{
     os::unix::process::CommandExt as _,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
     time::{Duration, Instant},
 };
 
 use olo_kit::links::{self, Policy};
+use olo_xdg::open::{self, Target};
 
 use mailroom_engine::{
     account, clock,
@@ -54,6 +55,18 @@ pub fn show(name: &str, args: &[&str]) -> bool {
             false
         }
     }
+}
+
+/// Opens a file in the program for its kind: Viewer for a PDF. (With a
+/// stand-in for Gmail it is the test's own, which hears what would open it.)
+pub fn open_file(path: &Path) -> Result<(), String> {
+    let none = || w("There’s no program for it on this computer.").to_string();
+    let target = Target::Path(path.to_owned());
+    if account::standin() {
+        let with = open::handler(&target.mime()).as_ref().and_then(open::handler_id).ok_or_else(none)?;
+        return if show("opener", &[&with, &path.to_string_lossy()]) { Ok(()) } else { Err(none()) };
+    }
+    open::open(&target).map_err(|e| if e.kind() == std::io::ErrorKind::NotFound { none() } else { e.to_string() })
 }
 
 /// Opens a page of the web in the browser. (With a stand-in for Gmail that is

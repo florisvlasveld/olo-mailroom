@@ -23,7 +23,8 @@ of Olo either, and Olo's authors don't make it.
 ## Install
 
 Each Mailroom release is built for one Olo release. Install the one for the Olo you run
-(Preferences ▸ About Olo shows its version).
+(Preferences ▸ About Olo shows its version). New versions come for the newest
+Olo only. On an older Olo the Mailroom you have works on.
 
 1. Download `mailroom-VERSION-x86_64.tar.zst` from the
    [releases](https://github.com/florisvlasveld/olo-mailroom/releases) for your Olo

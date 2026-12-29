@@ -1038,6 +1038,9 @@ Preparazione delle pagine…
 “{}” can’t be opened: {}
 Impossibile aprire “{}”: {}
 
+There’s no program for it on this computer.
+Su questo computer non c’è un programma adatto.
+
 Saved {n} files in {}.
 one: {n} file salvato in {}.
 other: {n} file salvati in {}.
@@ -1804,8 +1807,8 @@ Citazione
 Picture…
 Immagine…
 
-Another Signature
-Altra firma
+Choose a Signature
+Scegli una firma
 
 Quote the Original
 Cita l’originale
@@ -1825,8 +1828,8 @@ Mostra l’originale
 Turn into Text
 Converti in testo semplice
 
-Open. The cross takes it away.
-Apri. La crocetta lo toglie.
+Double-click to open. The cross takes it away.
+Doppio clic per aprire. La crocetta lo toglie.
 
 Another program changed this draft.
 Un altro programma ha modificato questa bozza.

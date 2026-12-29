@@ -115,11 +115,12 @@ elif sys.argv[1:2] == ["--answer"]:
 
 
 def stubs(apps, asked):
-    """A Tickbox, a Datebook and a browser that only write down what they are asked.
+    """A Tickbox, a Datebook and a browser that only write down what they are asked,
+    and an opener, which hears what would open a file.
     Datebook ends with the number in the file `datebook-ends`, and one that
     is `old` there knows neither --answer nor --title."""
     apps.mkdir()
-    for app in ("tickbox", "datebook", "browser"):
+    for app in ("tickbox", "datebook", "browser", "opener"):
         (apps / app).write_text(f"#!/usr/bin/python3 -I\nimport json, sys\nopen({str(asked)!r}, 'a').write(json.dumps([{app!r}, *sys.argv[1:]]) + '\\n')\n" + (STUB if app == "datebook" else ""))
         (apps / app).chmod(0o700)
 
@@ -188,8 +189,10 @@ def said(english, code=None):
     code = code or os.environ.get("OLO_LANGUAGE") or "en"
     for words in [HERE / f"app/words/{code}.txt", TREE / f"data/words/{code}.txt"]:
         lines = words.read_text().split("\n") if code != "en" else []
-        if english in lines[:-1] and english:
-            return lines[lines.index(english) + 1]
+        # (The words stand after an empty line or a comment. In German “Text” is a translation too.)
+        for before, line, its in zip(["", *lines], lines, lines[1:]):
+            if line == english and its and (not before or before.startswith("#")):
+                return its
     return english
 
 

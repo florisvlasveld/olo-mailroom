@@ -1038,6 +1038,9 @@ Pagina’s klaarmaken…
 “{}” can’t be opened: {}
 ‘{}’ kan niet worden geopend: {}
 
+There’s no program for it on this computer.
+Er staat geen programma voor op deze computer.
+
 Saved {n} files in {}.
 one: {n} bestand opgeslagen in {}.
 other: {n} bestanden opgeslagen in {}.
@@ -1804,8 +1807,8 @@ Citaat
 Picture…
 Afbeelding…
 
-Another Signature
-Andere handtekening
+Choose a Signature
+Handtekening kiezen
 
 Quote the Original
 Origineel citeren
@@ -1825,8 +1828,8 @@ Origineel tonen
 Turn into Text
 Omzetten in platte tekst
 
-Open. The cross takes it away.
-Openen. Het kruisje haalt de bijlage weg.
+Double-click to open. The cross takes it away.
+Dubbelklik om te openen. Het kruisje haalt de bijlage weg.
 
 Another program changed this draft.
 Een ander programma heeft dit concept gewijzigd.

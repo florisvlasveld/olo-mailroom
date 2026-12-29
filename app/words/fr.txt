@@ -1038,6 +1038,9 @@ Préparation des pages…
 “{}” can’t be opened: {}
 Impossible d’ouvrir « {} » : {}
 
+There’s no program for it on this computer.
+Aucun programme de cet ordinateur ne peut l’ouvrir.
+
 Saved {n} files in {}.
 one: {n} fichier enregistré dans {}.
 other: {n} fichiers enregistrés dans {}.
@@ -1804,8 +1807,8 @@ Citation
 Picture…
 Image…
 
-Another Signature
-Autre signature
+Choose a Signature
+Choisir une signature
 
 Quote the Original
 Citer l’original
@@ -1825,8 +1828,8 @@ Afficher l’original
 Turn into Text
 Convertir en texte brut
 
-Open. The cross takes it away.
-Ouvrir. La croix retire le fichier.
+Double-click to open. The cross takes it away.
+Double-cliquez pour ouvrir. La croix retire le fichier.
 
 Another program changed this draft.
 Un autre programme a modifié ce brouillon.

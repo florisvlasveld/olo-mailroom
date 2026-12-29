@@ -102,7 +102,7 @@ pub struct Paper {
     pub name: String,
     /// Its size, in words.
     pub size: String,
-    /// One of `image`, `text`, `sheet`, `event`, `box` and `file`.
+    /// One of `image`, `pdf`, `text`, `sheet`, `event`, `box` and `file`.
     pub sign: String,
     /// A picture that can be shown: it is asked for as `cid:olo-file-PART-N`.
     pub preview: bool,
@@ -239,6 +239,10 @@ pub enum Ask {
     },
     Focus {
         on: bool,
+    },
+    /// The file that is chosen, by what a click on it does. None: no file.
+    Choose {
+        act: Option<String>,
     },
     SelectAll,
     Copy,

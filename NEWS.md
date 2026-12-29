@@ -3,6 +3,19 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## Files open with two clicks, and Undo goes back to where you wrote
+
+- A PDF has a sign of its own, in a mail and in what you attach. It looked like a text file.
+- One click on a file chooses it, and two open it in the program for its kind: a PDF in Viewer. Until now one click opened
+  Tracker, with the file in it. Return opens the file that is chosen. In your own mail it is the same.
+- Show Source opens the original as a text to read. It only showed the file in Tracker.
+- Undo in the panel after Send brings your mail back in the window where you wrote it. It put a mail from a window of its
+  own in the main window, among your drafts.
+- After you send a mail from Drafts, no other draft opens in its place. The list has nothing chosen until you choose.
+- The arrows beside the signature open a menu with all your signatures and No Signature. A click used to take the next one,
+  and after No Signature there was nothing left to click. The arrows are there only where the menu Signature at the top isn't.
+- More kinds of programs, such as `.lnk` and `.hta`, aren't opened from a mail. You can still save them.
+
 ## Undo where you see it, and an Olo that you built from source
 
 - After Send, a panel over the mail says what is going, with Undo and a bar that shows how long you still have. That was a

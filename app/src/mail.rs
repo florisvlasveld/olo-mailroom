@@ -295,7 +295,8 @@ pub fn sign(f: &File) -> &'static str {
         (k, "xlsx" | "xls" | "ods" | "csv") if !k.starts_with("text/calendar") => "sheet",
         ("text/calendar", _) | (_, "ics") => "event",
         (_, "zip" | "gz" | "tar" | "7z" | "rar") => "box",
-        (k, "pdf" | "doc" | "docx" | "odt" | "txt" | "md" | "rtf") if !k.is_empty() => "text",
+        ("application/pdf", _) | (_, "pdf") => "pdf",
+        (k, "doc" | "docx" | "odt" | "txt" | "md" | "rtf") if !k.is_empty() => "text",
         (k, _) if k.starts_with("text/") => "text",
         _ => "file",
     }
@@ -323,6 +324,15 @@ pub fn safe_name(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pdf_looks_like_one() {
+        let of = |name: &str, kind: &str| sign(&File { name: name.into(), kind: kind.into(), size: 1, at: Where::Here(0) });
+        // (Some programs send every file as this second kind.)
+        assert_eq!([of("Close H1.pdf", "application/pdf"), of("Close H1.PDF", "application/octet-stream"), of("Close H1", "application/pdf")], ["pdf"; 3]);
+        assert_eq!([of("Close H1.docx", "application/octet-stream"), of("pdf.txt", "text/plain")], ["text"; 2]);
+        assert_eq!(of("Close H1", "application/octet-stream"), "file");
+    }
 
     #[test]
     fn a_name_stays_where_it_is_put() {

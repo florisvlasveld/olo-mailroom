@@ -646,6 +646,32 @@ mod tests {
         assert_eq!(p.whole(1)[0].height.round(), 72.);
     }
 
+    /// A file that is chosen has the accent round it, also once its message
+    /// was folded and is open again.
+    #[test]
+    fn a_file_that_is_chosen_shows_it() {
+        let mut p = Page::new();
+        let paper = |name: &str| Paper { name: name.into(), size: "2.1 MB".into(), sign: "pdf".into(), preview: false };
+        let heading = Some(Heading { initials: "M".into(), colour: "purple".into(), letters: "white".into(), name: "Mona".into(), ..Heading::default() });
+        let open = Part { heading, papers: vec![paper("Cover A.pdf"), paper("Cover B.pdf")], ..part(NEW) };
+        p.ask(Ask::Show { page: 1, title: Title::default(), parts: vec![open.clone()] });
+        p.whole(1);
+        let edges = [p.thing("file:0:0"), p.thing("file:0:1")].map(|(x, y)| (x, y - 19.));
+        // (Blue is the accent of these tests.)
+        let blue = |f: &(Frame, Vec<OwnedFd>), (x, y)| point(f, x, y) == [0, 0, 255];
+        let mut sees = |ask: Ask, wanted: [bool; 2]| {
+            p.ask(ask);
+            while !p.pictures.last().is_some_and(|f| edges.map(|at| blue(f, at)) == wanted) {
+                p.until(|t| matches!(t, Told::Frame(_)).then_some(()));
+            }
+        };
+        sees(Ask::Choose { act: Some("file:0:1".into()) }, [false, true]);
+        sees(Ask::Part { page: 1, at: 0, part: Part { folded: true, ..open.clone() } }, [false, false]);
+        sees(Ask::Part { page: 1, at: 0, part: open }, [false, true]);
+        sees(Ask::Choose { act: Some("file:0:0".into()) }, [true, false]);
+        sees(Ask::Choose { act: None }, [false, false]);
+    }
+
     /// What is clicked of ours is told by its name, and a mail that has our
     /// addresses in it can't pretend.
     #[test]

@@ -1026,6 +1026,9 @@ Preparing the pages…
 “{}” can’t be opened: {}
 ‘{}’을(를) 열 수 없습니다: {}
 
+There’s no program for it on this computer.
+이 컴퓨터에는 이 파일을 여는 프로그램이 없습니다.
+
 Saved {n} files in {}.
 other: {}에 파일 {n}개를 저장했습니다.
 
@@ -1770,8 +1773,8 @@ Quotation
 Picture…
 그림…
 
-Another Signature
-다른 서명
+Choose a Signature
+서명 선택
 
 Quote the Original
 원본 인용
@@ -1791,8 +1794,8 @@ Show the Original
 Turn into Text
 텍스트로 변환
 
-Open. The cross takes it away.
-열기. X 표시를 누르면 제거됩니다.
+Double-click to open. The cross takes it away.
+두 번 클릭하면 열립니다. X 표시를 누르면 제거됩니다.
 
 Another program changed this draft.
 다른 프로그램에서 이 임시보관 메일을 변경했습니다.

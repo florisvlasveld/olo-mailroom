@@ -1050,6 +1050,9 @@ Preparing the pages…
 “{}” can’t be opened: {}
 Не удалось открыть «{}»: {}
 
+There’s no program for it on this computer.
+На этом компьютере нет программы для него.
+
 Saved {n} files in {}.
 one: {n} файл сохранён в папке «{}».
 few: {n} файла сохранены в папке «{}».
@@ -1838,8 +1841,8 @@ Quotation
 Picture…
 Изображение…
 
-Another Signature
-Другая подпись
+Choose a Signature
+Выбрать подпись
 
 Quote the Original
 Цитировать исходное письмо
@@ -1859,8 +1862,8 @@ Show the Original
 Turn into Text
 Преобразовать в текст
 
-Open. The cross takes it away.
-Открыть. Крестик уберёт файл.
+Double-click to open. The cross takes it away.
+Двойной щелчок открывает файл. Крестик уберёт его.
 
 Another program changed this draft.
 Другая программа изменила этот черновик.

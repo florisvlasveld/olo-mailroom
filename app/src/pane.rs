@@ -95,7 +95,14 @@ pub struct Pane {
     pub engine_name: Option<String>,
     /// What the page copies next goes on the clipboard as Markdown.
     as_markdown: bool,
+    /// The file that was clicked, by what a click on it does.
+    chosen: Option<String>,
+    /// How many clicks the last press was. 0: it has done something already.
+    clicks: usize,
 }
+
+/// What a click on a file is called: `file:MESSAGE:FILE`.
+const FILE: &str = "file:";
 
 fn css(c: olo_theme::Rgba) -> String {
     format!("rgb({} {} {})", c[0], c[1], c[2])
@@ -166,6 +173,8 @@ impl Pane {
             trouble: None,
             engine_name: None,
             as_markdown: false,
+            chosen: None,
+            clicks: 0,
         }
     }
 
@@ -192,7 +201,7 @@ impl Pane {
 
     fn set(&mut self, title: Title, parts: Vec<Part>) {
         self.page += 1;
-        (self.title, self.parts, self.again) = (title, parts, false);
+        (self.title, self.parts, self.again, self.chosen) = (title, parts, false, None);
         self.start_anew();
         self.ask_page();
     }
@@ -300,8 +309,33 @@ impl Pane {
         if std::mem::replace(&mut self.again, true) {
             return false;
         }
-        (self.back_to, self.top) = (Some(self.top), 0.);
+        (self.back_to, self.top, self.chosen) = (Some(self.top), 0., None);
         true
+    }
+
+    /// The file that is chosen, as the command that opens it.
+    pub fn chosen(&self) -> Option<&str> {
+        self.chosen.as_deref()
+    }
+
+    /// Chooses a file, or none.
+    pub fn choose(&mut self, file: Option<String>) {
+        if self.chosen != file {
+            self.chosen = file;
+            self.ask(Ask::Choose { act: self.chosen.clone() });
+        }
+    }
+
+    /// Whether a click on this file opens it: the second one does, and the
+    /// first chooses it. (The page tells of a click a moment later. When the
+    /// second press is there before that, both are told after it, and one of
+    /// them opens it.)
+    fn opens(&mut self, act: &str) -> bool {
+        if std::mem::take(&mut self.clicks) == 2 {
+            return true;
+        }
+        self.choose(Some(act.to_owned()));
+        false
     }
 
     pub fn select_all(&self) {
@@ -430,7 +464,11 @@ pub fn heard<V: Holds>(v: &mut V, said: Said, cx: &mut Cx<V>) {
             }
             // (It went there by itself.)
             Told::At { page, to } if page == p.page => p.top = to.clamp(0., (p.height - p.shown()).max(0.)),
-            Told::Acted { page, act } if page == p.page => return v.on_page(OnPage::Act(act), cx),
+            Told::Acted { page, act } if page == p.page => {
+                if !act.starts_with(FILE) || p.opens(&act) {
+                    return v.on_page(OnPage::Act(act), cx);
+                }
+            }
             Told::Found { count } => return v.on_page(OnPage::Found(count), cx),
             Told::Seek { page, to } if page == p.page => p.scroll_to(to),
             // (Looked at once more here: what the page process says is no
@@ -518,12 +556,13 @@ pub fn body<V: Holds>(v: &mut V, cx: &mut Cx<V>) -> Element {
         let there =
             |[left, top, wide, high]: [f64; 4]| Bounds { origin: point(whole.left() + px(left as f32), whole.top() + px((top - p.top) as f32)), size: olo_kit::size(px(wide as f32), px(high as f32)) };
         for t in &p.things {
+            let selected = t.act.starts_with(FILE).then(|| p.chosen.as_ref() == Some(&t.act));
             let at = there(t.at);
             let seen = at.intersect(&whole);
             if seen.size.width > px(1.) && seen.size.height > px(1.) {
                 // (Who a mail is from and to are words in a line.)
                 let role = if t.act.starts_with("who:") || t.act.starts_with("people:") { "Link" } else { "Button" };
-                agent::record(g, agent::Node { role, name: Some(t.name.clone().into()), bounds: seen, enabled: true, clickable: true, ..Default::default() });
+                agent::record(g, agent::Node { role, name: Some(t.name.clone().into()), bounds: seen, enabled: true, clickable: true, selected, ..Default::default() });
             }
         }
         // And the links of the mail, each with where it really leads. Those
@@ -552,6 +591,7 @@ pub fn body<V: Holds>(v: &mut V, cx: &mut Cx<V>) -> Element {
             if e.button == MouseButton::Right && v.pane().at.get().contains(&e.position) {
                 let p = v.pane();
                 let (link, thing) = (p.over.clone(), p.thing_at(e.position).map(|t| t.act.clone()));
+                p.choose(thing.clone().filter(|t| t.starts_with(FILE)));
                 v.on_page(OnPage::Menu(e.position, link, thing), cx);
                 cx.stop_propagation();
                 return;
@@ -559,6 +599,10 @@ pub fn body<V: Holds>(v: &mut V, cx: &mut Cx<V>) -> Element {
             // (Not the scroll bar's.)
             if let Some((button, bit)) = number(e.button).filter(|_| v.pane().at.get().contains(&e.position)) {
                 let p = v.pane();
+                p.clicks = e.click_count;
+                if p.thing_at(e.position).is_none_or(|t| !t.act.starts_with(FILE)) {
+                    p.choose(None);
+                }
                 p.ask(p.pointer(Pointer::Down, e.position, button, e.click_count, e.modifiers));
                 p.held |= bit;
                 v.touched(cx);
@@ -590,6 +634,28 @@ pub fn body<V: Holds>(v: &mut V, cx: &mut Cx<V>) -> Element {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One click chooses a file and the second opens it, also when the page
+    /// tells of the first one late.
+    #[test]
+    fn a_file_opens_with_two_clicks() {
+        let mut p = Pane::new();
+        p.clicks = 1;
+        assert!(!p.opens("file:0:1"));
+        assert_eq!(p.chosen(), Some("file:0:1"));
+        p.clicks = 2;
+        assert!(p.opens("file:0:1"));
+        // A third does nothing more.
+        p.clicks = 3;
+        assert!(!p.opens("file:0:1"));
+        // Both clicks are told after the second press: it opens once.
+        p.clicks = 2;
+        assert_eq!([p.opens("file:0:0"), p.opens("file:0:0")], [true, false]);
+        assert_eq!(p.chosen(), Some("file:0:0"));
+        // Another conversation has nothing chosen.
+        p.show(Title::default(), Vec::new());
+        assert_eq!(p.chosen(), None);
+    }
 
     #[test]
     fn an_old_picture_is_never_squeezed() {

@@ -16,6 +16,7 @@ use mailroom_engine::{
     list::Row,
     model::{Address, Group, Role, flag},
     own::{self, Choice, Hold},
+    post::Errand,
     search::{Field, Query},
     sync::{self, Failure},
 };
@@ -219,6 +220,12 @@ pub struct Main {
     /// What shows was not chosen by the person: the first of the list, or
     /// what came in the place of a mail that went elsewhere.
     by_itself: bool,
+    /// A draft was sent from here, and nobody chose another one: nothing
+    /// shows until somebody does.
+    rests: bool,
+    /// The letters that went last, by account and conversation: their rows
+    /// leave Drafts at about that moment.
+    sent: Vec<(String, String)>,
     /// X was pressed: going on keeps what is marked, and a frame shows where
     /// the keys are.
     pub ticking: bool,
@@ -323,6 +330,8 @@ impl Main {
             gone: Laid::default(),
             finds: Finds::default(),
             by_itself: false,
+            rests: false,
+            sent: Vec::new(),
             ticking: false,
             ticks: false,
             float: float::Float::default(),
@@ -502,7 +511,8 @@ impl Main {
             let there = self.laid.item_of(&id).is_some();
             if next.is_some() || !there {
                 self.by_itself = true;
-                self.spot = next.map(Spot::Mail);
+                self.rests = self.was_sent(&id);
+                self.spot = next.filter(|_| !self.rests).map(Spot::Mail);
                 if self.over_list() && self.spot.is_none() {
                     self.mail = false;
                 }
@@ -516,6 +526,7 @@ impl Main {
             self.scroll.set_offset_once_laid_out(cx, point(px(0.0), y));
         }
         self.reveal(cx);
+        self.rests &= self.spot.is_none();
         if self.spot.is_none() && !self.over_list() && !self.at.is_search() {
             self.spot_first();
         }
@@ -550,9 +561,19 @@ impl Main {
         self.lay(cx);
     }
 
+    /// A draft that left Drafts because it is on its way.
+    fn was_sent(&self, id: &Id) -> bool {
+        let is = |r: &Row, (account, thread): (&str, &str)| *account == *id.account && *thread == *r.id;
+        let sent = |r: &Arc<Row>| self.book.errands.iter().map(|e| (&*e.account, &*e.thread)).chain(self.sent.iter().map(|s| (&*s.0, &*s.1))).any(|s| is(r, s));
+        matches!(self.at, At::Mailbox(Mailbox::Drafts, _)) && self.row(id).is_some_and(sent)
+    }
+
     /// Shows the first mail in a window that has nothing chosen. The person
     /// didn't ask for it, so it isn't marked as read.
     fn spot_first(&mut self) {
+        if self.rests {
+            return;
+        }
         self.spot = (0..self.laid.lines.len()).find_map(|l| self.laid.id_at(l)).map(Spot::Mail);
         self.by_itself = true;
     }
@@ -605,6 +626,7 @@ impl Main {
     pub fn choose(&mut self, spot: Option<Spot>, cx: &mut Cx<Self>) {
         self.marked.clear();
         self.ticking = false;
+        self.reader.pane.choose(None);
         let cards = self.list_kind() == List::Cards;
         let changed = self.spot != spot;
         self.spot = spot;
@@ -815,6 +837,7 @@ impl Main {
         (self.open, self.all, self.seen) = (Vec::new(), Vec::new(), false);
         (self.only, self.above) = (None, None);
         (self.spot, self.mail, self.slide, self.hover) = (None, false, None, None);
+        self.rests = false;
         self.marked.clear();
         self.at = at;
         self.scroll.set_offset(cx, point(px(0.0), px(0.0)));
@@ -1108,6 +1131,12 @@ impl Main {
                 let places = self.at.places(&self.book);
                 // (That a mail couldn't go is only in the outbox.)
                 let errands = was.errands != self.book.errands;
+                if errands {
+                    // (One that was taken back wasn't due yet.)
+                    let now = clock::seconds();
+                    let went = |e: &&Errand| e.due <= now && !self.book.errands.iter().any(|b| b.n == e.n);
+                    self.sent = was.errands.iter().filter(went).map(|e| (e.account.clone(), e.thread.clone())).collect();
+                }
                 if !was.loaded || errands || was.accounts.len() != self.book.accounts.len() || was.choices != self.book.choices || places.iter().any(|(n, _)| changed(&self.book.accounts[*n].key)) {
                     self.lay(cx);
                 }
@@ -1427,7 +1456,11 @@ impl Main {
                 self.step(false, s, cx);
                 true
             }
-            ("enter", false) => self.does_it("open", cx),
+            // (A file in the mail that was clicked, else the mail.)
+            ("enter", false) => {
+                let file = self.reader.pane.chosen().map(str::to_owned);
+                self.does_it(file.as_deref().unwrap_or("open"), cx)
+            }
             ("space", s) => {
                 self.reader.pane.leaf(!s);
                 self.asked_for(cx);
@@ -1565,7 +1598,7 @@ impl Main {
             "undo-send" => set_undo_send(rest),
             "draft" | "hold" | "hurry" | "look-again" => {
                 let did = outbox::command(&self.book.errands, name, rest);
-                if did && matches!(name, "draft" | "hold") {
+                if did && outbox::comes_here(name, rest) {
                     self.reader.expects();
                 }
                 did
@@ -2843,6 +2876,12 @@ impl Shows for Main {
     }
 
     fn went(&mut self, done: bool, cx: &mut Cx<Self>) {
+        // (A draft leaves Drafts as it is sent. The next one there is
+        // another letter, which nobody asked for.)
+        if matches!(self.at, At::Mailbox(Mailbox::Drafts, _)) {
+            (self.spot, self.mail, self.rests) = (None, false, true);
+            return self.show_spot(cx);
+        }
         // (The conversation leaves the list, and the next one shows.)
         if done
             && Act::Done.leaves(&self.at)

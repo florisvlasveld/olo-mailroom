@@ -1189,15 +1189,16 @@ pub fn downloads() -> PathBuf {
 fn open_file<V: Shows>(v: &mut V, rest: &str, cx: &mut Cx<V>) {
     let Some((id, (n, message, f))) = v.reader_ref().conv.as_ref().and_then(|c| Some((c.id.clone(), file_named(c, rest)?))) else { return };
     let messenger = cx.messenger();
-    if runs(&f) {
-        v.reader().note = Some(say!("“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.", f.name));
+    if let Some(why) = is_program(&f) {
+        v.reader().note = Some(why);
         return cx.invalidate();
     }
     let (name, account) = (mail::safe_name(&f.name), id.account.clone());
     contents(&id, n, message, f.at, move |bytes| {
         let opened = bytes.map_err(|e| why_not(&e, &account)).and_then(|b| {
             let dir = looked_at().join(format!("{n}"));
-            std::fs::create_dir_all(&dir).and_then(|()| olo_xdg::replace_file(&dir.join(&name), &b)).and_then(|()| olo_kit::tracker::open(&dir.join(&name))).map_err(|e| e.to_string())
+            std::fs::create_dir_all(&dir).and_then(|()| olo_xdg::replace_file(&dir.join(&name), &b)).map_err(|e| e.to_string())?;
+            crate::apps::open_file(&dir.join(&name))
         });
         if let Err(why) = opened {
             messenger.send(V::heard(Msg::Note(say!("“{}” can’t be opened: {}", name, why))));
@@ -1205,12 +1206,17 @@ fn open_file<V: Shows>(v: &mut V, rest: &str, cx: &mut Cx<V>) {
     });
 }
 
+/// Why this one isn't opened, when it is a program.
+pub fn is_program(f: &File) -> Option<String> {
+    runs(f).then(|| say!("“{}” is a program, so it isn’t opened from a mail. Save it if you trust the sender.", f.name))
+}
+
 /// A file that would do something by itself when it is opened.
 fn runs(f: &File) -> bool {
     let end = f.name.rsplit('.').next().unwrap_or_default().to_ascii_lowercase();
     matches!(
         end.as_str(),
-        "desktop" | "appimage" | "sh" | "run" | "bash" | "py" | "pl" | "exe" | "msi" | "bat" | "cmd" | "com" | "scr" | "js" | "vbs" | "jar" | "rpm" | "deb" | "flatpakref" | "flatpakrepo" | "ps1"
+        "desktop" | "appimage" | "sh" | "run" | "bash" | "zsh" | "ksh" | "csh" | "fish" | "py" | "pl" | "rb" | "exe" | "msi" | "bat" | "cmd" | "com" | "scr" | "pif" | "lnk" | "hta" | "js" | "vbs" | "ps1" | "jar" | "rpm" | "deb" | "snap" | "flatpak" | "flatpakref" | "flatpakrepo"
     ) || matches!(f.kind.as_str(), "application/x-desktop" | "application/x-executable" | "application/x-sh" | "application/x-shellscript")
 }
 
@@ -1449,9 +1455,12 @@ fn keep<V: Shows>(v: &mut V, look: bool, cx: &mut Cx<V>) {
                 return;
             };
             let done = to.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|()| olo_xdg::replace_file(&to, &raw));
-            let done = done.and_then(|()| if look { olo_kit::tracker::open(&to) } else { Ok(()) });
             match done {
-                Ok(()) if look => {}
+                Ok(()) if look => {
+                    if let Err(why) = crate::apps::open_file(&to) {
+                        messenger.send(V::heard(Msg::Note(say!("“{}” can’t be opened: {}", name, why))));
+                    }
+                }
                 Ok(()) => _ = messenger.send(V::heard(Msg::Note(say!("Saved “{}”.", name)))),
                 Err(e) => _ = messenger.send(V::heard(Msg::Note(say!("“{}” wasn’t saved: {}", name, e)))),
             }

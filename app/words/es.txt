@@ -1038,6 +1038,9 @@ Preparando las páginas…
 “{}” can’t be opened: {}
 No se puede abrir «{}»: {}
 
+There’s no program for it on this computer.
+No hay ningún programa para él en este ordenador.
+
 Saved {n} files in {}.
 one: Se guardó {n} archivo en {}.
 other: Se guardaron {n} archivos en {}.
@@ -1804,8 +1807,8 @@ Cita
 Picture…
 Imagen…
 
-Another Signature
-Otra firma
+Choose a Signature
+Elegir una firma
 
 Quote the Original
 Citar el original
@@ -1825,8 +1828,8 @@ Mostrar el original
 Turn into Text
 Convertir en texto sin formato
 
-Open. The cross takes it away.
-Abrir. La cruz lo quita.
+Double-click to open. The cross takes it away.
+Doble clic para abrir. La cruz lo quita.
 
 Another program changed this draft.
 Otro programa cambió este borrador.

@@ -2085,14 +2085,14 @@ You have the newest Mailroom for your Olo ({}).
 There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
 Olo {}用のMailroomはまだありません。お使いのものはOlo {}用です。
 
-Mailroom {} is for Olo {}. Your Olo was built from source.
-Mailroom {}はOlo {}用です。お使いのOloはソースからビルドされています。
+Does your Olo include release {}?
+お使いのOloにはリリース{}が含まれていますか？
+
+Mailroom {} is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release, Mailroom may not work properly.
+Mailroom {}はそのリリース用です。お使いのOloはソースからビルドされているため、Mailroomでは判別できません。そのリリースがないと、Mailroomが正しく動作しないことがあります。
 
 Asking GitHub…
 GitHubに問い合わせ中…
-
-Mailroom {} is available for Olo {}.
-Olo {1}用のMailroom {0}があります。
 
 Mailroom {} is ready to install.
 Mailroom {}をインストールする準備ができました。

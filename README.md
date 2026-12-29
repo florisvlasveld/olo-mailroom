@@ -56,10 +56,10 @@ system's updates don't reach that one, so a fault in it is mended by a new Mailr
 When you upgrade Olo, you need the Mailroom built for the new release: one built for an older
 Olo may not work with a newer one. Mailroom sees that Olo was upgraded and offers the right
 one once it is there, usually within a day. If it doesn't open any more, run
-`mailroom --update`, or install it as above. An Olo that you built from source doesn't say
-which release it is. Mailroom then offers what is newer for the Olo it was built for itself,
-and tells you once of each version for a newer Olo. A Mailroom that you built from source
-never looks.
+`mailroom --update`, or install it as above. When you built Olo from source, Mailroom asks
+`git` which release is in the folder you built it in. If that doesn't tell, because the folder
+is gone for example, Install asks you first whether your Olo includes the release. A Mailroom
+that you built from source never looks.
 
 ### Your accounts
 

@@ -2110,14 +2110,14 @@ Vous avez le Mailroom le plus récent pour votre Olo ({}).
 There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
 Il n’y a pas encore de Mailroom pour Olo {}. Le vôtre a été conçu pour Olo {}.
 
-Mailroom {} is for Olo {}. Your Olo was built from source.
-Mailroom {} est pour Olo {}. Votre Olo a été compilé à partir du code source.
+Does your Olo include release {}?
+Votre Olo contient-il la version {} ?
+
+Mailroom {} is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release, Mailroom may not work properly.
+Mailroom {} est conçu pour elle. Mailroom ne peut pas le savoir, car votre Olo a été compilé à partir du code source. Sans cette version, Mailroom risque de ne pas fonctionner correctement.
 
 Asking GitHub…
 Interrogation de GitHub…
-
-Mailroom {} is available for Olo {}.
-Mailroom {} est disponible pour Olo {}.
 
 Mailroom {} is ready to install.
 Mailroom {} est prêt à être installé.

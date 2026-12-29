@@ -2150,14 +2150,14 @@ You have the newest Mailroom for your Olo ({}).
 There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
 Для Olo {} ещё нет Mailroom. Ваш сделан для Olo {}.
 
-Mailroom {} is for Olo {}. Your Olo was built from source.
-Mailroom {} предназначен для Olo {}. Ваш Olo собран из исходного кода.
+Does your Olo include release {}?
+Ваш Olo включает выпуск {}?
+
+Mailroom {} is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release, Mailroom may not work properly.
+Mailroom {} сделан для него. Mailroom не может это определить, потому что ваш Olo собран из исходного кода. Без этого выпуска Mailroom может работать неправильно.
 
 Asking GitHub…
 Запрос к GitHub…
-
-Mailroom {} is available for Olo {}.
-Доступен Mailroom {} для Olo {}.
 
 Mailroom {} is ready to install.
 Mailroom {} готов к установке.

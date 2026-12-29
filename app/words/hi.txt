@@ -2110,14 +2110,14 @@ You have the newest Mailroom for your Olo ({}).
 There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
 Olo {} के लिए अभी कोई Mailroom नहीं है। आपका Mailroom Olo {} के लिए बना है।
 
-Mailroom {} is for Olo {}. Your Olo was built from source.
-Mailroom {} Olo {} के लिए है। आपका Olo सोर्स कोड से बनाया गया है।
+Does your Olo include release {}?
+क्या आपके Olo में संस्करण {} शामिल है?
+
+Mailroom {} is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release, Mailroom may not work properly.
+Mailroom {} उसी के लिए बना है। Mailroom यह पता नहीं लगा सकता, क्योंकि आपका Olo सोर्स कोड से बनाया गया है। उस संस्करण के बिना Mailroom शायद ठीक से काम न करे।
 
 Asking GitHub…
 GitHub से पूछा जा रहा है…
-
-Mailroom {} is available for Olo {}.
-Mailroom {} Olo {} के लिए उपलब्ध है।
 
 Mailroom {} is ready to install.
 Mailroom {} इंस्टॉल होने के लिए तैयार है।

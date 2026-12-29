@@ -528,7 +528,7 @@ window is open. It comes before Read-only and the offer for email links, because
 | State | Line |
 | --- | --- |
 | There is one | “Mailroom 2026.12.25-7 is available.” with Later, What’s New and Install. Later is until the next day |
-| There is one for a newer Olo, and this Olo was built from source | “Mailroom 2026.12.30-1 is available for Olo 2026.12.30.” with OK and What’s New, once for each version |
+| There is one, and nothing tells whether this Olo is the one it was made for | The same line. Install asks first, see below |
 | It looks, because someone asked | “Asking GitHub…” with Stop |
 | It comes | “Getting Mailroom 2026.12.25-7… 40%” with Stop, then “Installing Mailroom 2026.12.25-7…” |
 | It is there | The window goes on as the new one. Where it can't: “Mailroom 2026.12.25-7 is installed. Quit Mailroom and start it again.” |
@@ -540,9 +540,15 @@ Mail ▸ Check for Updates… looks at once and answers in a note, also when the
 can't be reached. Check for Updates Automatically, below it, is the switch. A Mailroom that was built from source has
 neither. One that its installer didn't put there has no Install.
 
+An Olo that was built from source is known by its source, so nobody is asked anything. Only where nothing tells does
+Install, in the line and in the note, ask first: “Does your Olo include release 2026.12.30?” and under it “Mailroom
+2026.12.30-1 is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release,
+Mailroom may not work properly.” The buttons are Install and Cancel. Return, Escape and closing the question are all
+Cancel, and Cancel leaves the line as it was.
+
 When the new version's engine needs something that this computer lacks, a note says what, with the command
 that installs it, before anything has changed. Install Anyway goes on without it: mail then shows as plain text.
-Later leaves everything as it was, and is what Return does.
+Cancel leaves everything as it was, and is what Return, Escape and closing the note do.
 
 ## 12. Undo
 

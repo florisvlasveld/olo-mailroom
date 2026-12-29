@@ -1823,8 +1823,9 @@ fn show_both<V: Shows>(v: &V, cx: &mut Cx<V>) -> bool {
         say!("You write to {} at {}. This mail came from {}. Ask them another way if you aren’t sure.", o.short(), o.email, from.email)
     };
     let me = cx.view_ref();
-    // (Escape takes the first button when none is called “Cancel”.)
-    open_alert(cx, &w("Two Addresses"), "warning", &said, &[&w("Trust This Address"), &w("Cancel")], move |n, cx| {
+    // (Escape takes the first button when none is called “Cancel”, and that
+    // in English: Olo says it in the person's language.)
+    open_alert(cx, &w("Two Addresses"), "warning", &said, &[&w("Trust This Address"), "Cancel"], move |n, cx| {
         if *n == Some(0) {
             me.update(cx, |v: &mut V, cx| v.does("accept", cx));
         }

@@ -2079,14 +2079,14 @@ You have the newest Mailroom for your Olo ({}).
 There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
 目前还没有适用于 Olo {} 的 Mailroom。你现有的版本适用于 Olo {}。
 
-Mailroom {} is for Olo {}. Your Olo was built from source.
-Mailroom {} 适用于 Olo {}。你的 Olo 由源代码构建。
+Does your Olo include release {}?
+你的 Olo 包含 {} 版本吗？
+
+Mailroom {} is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release, Mailroom may not work properly.
+Mailroom {} 适用于该版本。你的 Olo 由源代码构建，因此 Mailroom 无法判断。如果不包含该版本，Mailroom 可能无法正常工作。
 
 Asking GitHub…
 正在询问 GitHub…
-
-Mailroom {} is available for Olo {}.
-适用于 Olo {1} 的 Mailroom {0} 现已推出。
 
 Mailroom {} is ready to install.
 Mailroom {} 已可以安装。

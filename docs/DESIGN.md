@@ -552,6 +552,9 @@ looks for them, fetches one, tries it and puts it in place. Its `SPEC.md` says h
 
 - It asks GitHub once a day, on a round of the service or when the window opens or comes to the front. What was found is in
   `~/.local/state/mailroom`, so the service and the window ask once between them.
+- Which Olo is here is in its `release.json`. One that was built from source has only the folder there in which it was
+  built, and the crate asks `git` which releases are in that source. Where that doesn't tell, a Mailroom for a newer
+  Olo is offered too, and Install first asks whether that release is in it: only the person can know.
 - An archive has to fit the SHA-256 that is published beside it, hold what it should and no links, and its program has
   to say its version on this computer. Only then does anything change. The program is renamed last.
 - The checksum finds a damaged download. It doesn't protect from someone who can publish as us: that person
@@ -569,7 +572,7 @@ looks for them, fetches one, tries it and puts it in place. Its `SPEC.md` says h
 | `mailroom --new [ADDRESS] [TEXT]` | Opens a new mail. It never sends. A `mailto:` link does the same, and what it says to attach is left out |
 | `mailroom --sync` | One round, and what happened |
 | `mailroom --check-update` | What there is, as JSON |
-| `mailroom --update` | Installs it, and an open window goes on as it |
+| `mailroom --update` | Installs it, and an open window goes on as it. It can’t ask, so it never installs one `for_a_newer_olo` |
 
 An agent reads the window as Olo's tree of what it shows (`olo-screen tree`), and clicks there. A mail is a
 picture to the window, so Mailroom adds what is in it: its text, our own buttons, and each link of the

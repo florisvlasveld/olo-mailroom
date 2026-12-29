@@ -2113,14 +2113,14 @@ U hebt de nieuwste Mailroom voor uw Olo ({}).
 There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
 Er is nog geen Mailroom voor Olo {}. Die van u is gemaakt voor Olo {}.
 
-Mailroom {} is for Olo {}. Your Olo was built from source.
-Mailroom {} is voor Olo {}. Uw Olo is uit de broncode gebouwd.
+Does your Olo include release {}?
+Zit release {} in uw Olo?
+
+Mailroom {} is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release, Mailroom may not work properly.
+Mailroom {} is daarvoor gemaakt. Mailroom kan het niet zien, omdat uw Olo uit de broncode is gebouwd. Zonder die release werkt Mailroom misschien niet goed.
 
 Asking GitHub…
 GitHub wordt gevraagd…
-
-Mailroom {} is available for Olo {}.
-Mailroom {} is beschikbaar voor Olo {}.
 
 Mailroom {} is ready to install.
 Mailroom {} staat klaar om te installeren.

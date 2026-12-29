@@ -3,6 +3,16 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## An Olo that you built from source, and Escape is always Cancel
+
+- Mailroom now finds out by itself which release is in an Olo that you built from source, and offers the Mailroom for it,
+  as it does for an Olo that you installed. Up to now it only said that there was one, and you had to fetch it by hand.
+- Where it can't find out, Install asks you first whether your Olo includes that release.
+- With Olo in another language than English, Escape in the question about two addresses trusted the new address, and after
+  a mailing list that refused to let you go it blocked the sender. It is Cancel now.
+- Escape no longer installs a new Mailroom when a note says that your computer lacks something for it.
+- In French, the button to install a new version from Check for Updates… now says “Installer”.
+
 ## Nothing moves when you don't want it to
 
 - With Reduce motion on in Olo's Preferences ▸ Appearance, rows in Mailroom are in their place at once. Olo has that

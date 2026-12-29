@@ -123,8 +123,12 @@ label only (with `MAILROOM_ONLY_LATER=yes` only snoozing, setting aside and Done
 
 A debug build says that it is a release with `MAILROOM_VERSION=2026.12.25-5`, and then looks for new ones at
 `MAILROOM_UPDATES_FROM`, never at GitHub. `MAILROOM_LACKS=libavif.so.16` makes the computer lack something.
-The class `Releases` in `tools/app-test` has such a place, and a Mailroom that was installed from it. A
+The class `Releases` in `tools/app-test` has such a place, and a Mailroom that was installed from it. The Olo
+that it finds is one of its own: built from a clone with the release `olo` in it, or one that tells nothing. A
 release build does none of this, so GitHub leaves those tests out.
+
+In an alert, Escape takes the button that says “Cancel” in English, and the first one where none does. Olo translates
+the buttons itself. So a Cancel behind another button goes there as `"Cancel"`, never as `w("Cancel")`.
 
 `tools/app-test` runs the whole program on such desktops, several at once. After each test it looks
 for a token in the log, the copy and the settings. A test that has to do with time or the keyboard
@@ -269,6 +273,9 @@ Each word a person reads is an English literal in `w("…")`, `say!("…")` or
 each of the twelve files in `app/words`. `app/src/words.rs` has the format. The app's tests name every
 word that a language lacks, and every translation that lost a `{}`.
 `every-menu-is-in-every-language` looks up what the menus show.
+
+The app's own name is never translated. It is Mailroom in every language, with nothing added to it, and a test
+looks at that.
 
 Our own files come first, and Olo's own words after them. When Olo has a word with another meaning
 (its “Full” is a battery), ours needs a line of its own, and a place in `OUR_MEANING` in the tests. When

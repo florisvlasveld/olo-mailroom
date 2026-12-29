@@ -596,11 +596,10 @@ fn update_line(v: &Main) -> Option<Foot> {
         Doing::Nothing if v.wide < OFFER => return None,
         Doing::Nothing => match v.update? {
             // (Where its installer didn't put it, the person knows how it came there.)
-            Offer::New(r) => {
+            Offer::New(r) | Offer::NewerOlo(r) => {
                 let get = v.can_update.then(|| of("Install", "update:install"));
                 (say!("Mailroom {} is available.", r), [of("Later", "update:later"), of("What’s New", "update:news")].into_iter().chain(get).collect())
             }
-            Offer::NewerOlo(r) => (say!("Mailroom {} is available for Olo {}.", r, r.olo), vec![of("OK", "update:seen"), of("What’s New", "update:news")]),
         },
     })
 }

@@ -275,8 +275,9 @@ fn left<V: Shows>(v: &mut V, who: Address, done: bool, rest: usize, cx: &mut Cx<
     let doer = cx.doer();
     if !done {
         let said = say!("“{}” didn’t take the request. You can try again later, or block this sender: then its mail goes to Trash.", name);
-        // (Escape takes the first button when none is called “Cancel”.)
-        open_alert(cx, &w("Still on the List"), "warning", &said, &[&w("Block"), &w("Cancel")], move |n, _| {
+        // (Escape takes the first button when none is called “Cancel”, and
+        // that in English: Olo says it in the person's language.)
+        open_alert(cx, &w("Still on the List"), "warning", &said, &[&w("Block"), "Cancel"], move |n, _| {
             if *n == Some(0) {
                 let email = who.email.clone();
                 doer.run(move |v: &mut V, cx| v.does(&format!("block:{email}"), cx));

@@ -1481,7 +1481,7 @@ read-only. Changes are off.
 schreibgeschützt. Änderungen sind ausgeschaltet.
 
 Mailroom’s own file can’t be used
-Mailrooms eigene Datei kann nicht verwendet werden
+Die eigene Datei von Mailroom kann nicht verwendet werden
 
 Opening your mail
 Ihre E-Mails werden geöffnet
@@ -2113,14 +2113,14 @@ Sie haben das neueste Mailroom für Ihr Olo ({}).
 There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.
 Für Olo {} gibt es noch kein Mailroom. Ihres wurde für Olo {} gemacht.
 
-Mailroom {} is for Olo {}. Your Olo was built from source.
-Mailroom {} ist für Olo {}. Ihr Olo wurde aus dem Quelltext gebaut.
+Does your Olo include release {}?
+Enthält Ihr Olo die Version {}?
+
+Mailroom {} is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release, Mailroom may not work properly.
+Mailroom {} ist dafür gemacht. Mailroom kann das nicht erkennen, weil Ihr Olo aus dem Quelltext gebaut wurde. Ohne diese Version funktioniert Mailroom möglicherweise nicht richtig.
 
 Asking GitHub…
 GitHub wird gefragt …
-
-Mailroom {} is available for Olo {}.
-Mailroom {} ist für Olo {} verfügbar.
 
 Mailroom {} is ready to install.
 Mailroom {} ist zur Installation bereit.

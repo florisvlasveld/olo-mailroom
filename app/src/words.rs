@@ -335,6 +335,21 @@ mod tests {
         assert_eq!(list(&["Mona".into(), "Eva".into(), "Karim".into()]), "Mona, Eva and Karim");
     }
 
+    /// Escape takes the button that says “Cancel” in English, else the first.
+    /// So where another one comes first, Cancel isn't handed over translated.
+    #[test]
+    fn escape_is_cancel_in_every_language() {
+        let mut left = vec![std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/src"))];
+        while let Some(path) = left.pop() {
+            if path.is_dir() {
+                left.extend(std::fs::read_dir(&path).unwrap().map(|f| f.unwrap().path()));
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap();
+            assert!(!text.contains(concat!(", &w(", "\"Cancel\")")), "{} has an alert with a translated Cancel behind another button", path.display());
+        }
+    }
+
     /// The string that begins at `at`, and where it ends.
     fn literal(text: &str, at: usize) -> Option<(String, usize)> {
         let rest = text.get(at..)?.strip_prefix('"')?;
@@ -498,6 +513,22 @@ mod tests {
             missing.extend(counted.iter().filter(|p| !own.contains_key(p.as_str())).map(|p| format!("{code}, counted: {p}")));
         }
         assert!(missing.is_empty(), "{}", missing.join("\n"));
+    }
+
+    /// The app is called Mailroom in every language, with nothing added to
+    /// the name. (Japanese, Korean and Chinese can leave out who does it.)
+    #[test]
+    fn the_name_of_the_app_is_never_translated() {
+        let times = |s: &str| s.matches("Mailroom").count();
+        for (code, text) in CATALOGS {
+            for (english, forms) in read(text) {
+                for f in forms.iter().filter(|_| times(english) > 0) {
+                    let kept = times(f) >= times(english) || ["ja", "ko", "zh-Hans", "zh-Hant"].contains(&code);
+                    let longer = f.split("Mailroom").skip(1).any(|after| after.starts_with(|c: char| c.is_alphabetic() && c < '\u{0900}'));
+                    assert!(kept && !longer, "{code}: {f}");
+                }
+            }
+        }
     }
 
     /// A sentence that loses the name in it, or has one form of a count

@@ -164,7 +164,9 @@ pub struct Main {
     /// It is where its installer put it.
     pub can_update: bool,
     /// What Check for Updates… found.
-    asked_update: Option<update::Release>,
+    asked_update: Option<update::Offer>,
+    /// The question whether the Olo here is the one it is for.
+    which_olo: Option<olo_kit::LocalWindow<olo_kit::widgets::Alert>>,
     stops_update: update::Stop,
     /// It waits for an answer. Dropped, it is gone.
     ready: Option<update::Prepared>,
@@ -285,6 +287,7 @@ impl Main {
             doing: update::Doing::default(),
             can_update: false,
             asked_update: None,
+            which_olo: None,
             stops_update: update::Stop::default(),
             ready: None,
             not_now: false,
@@ -901,14 +904,13 @@ impl Main {
         use update::{Doing, Offer, Told};
         let Some(u) = update::updates() else { return false };
         let free = matches!(self.doing, Doing::Nothing | Doing::Failed(..));
-        // (Which one the line is about, or else the alert.)
-        let there = match (&self.doing, &self.update) {
-            (Doing::Failed(r, _), _) | (_, Some(Offer::New(r) | Offer::NewerOlo(r))) => Some(*r),
-            _ => self.asked_update,
-        };
-        let seen = |v: &mut Self, r, cx: &mut Cx<Self>| {
-            v.update = None;
-            v.with_updates(cx, move |u, tell| update::offer(u, || u.tell(r), tell));
+        // (Which one the line is about, or else the alert. What failed was
+        // said yes to before.)
+        let (there, unsure) = match (&self.doing, self.update.or(self.asked_update)) {
+            (Doing::Failed(r, _), _) => (Some(*r), false),
+            (_, Some(Offer::New(r))) => (Some(r), false),
+            (_, Some(Offer::NewerOlo(r))) => (Some(r), true),
+            _ => (None, false),
         };
         match (what, there) {
             ("look", _) if free => {
@@ -928,19 +930,17 @@ impl Main {
                 (self.update, self.doing) = (None, Doing::Nothing);
                 self.with_updates(cx, |u, tell| update::offer(u, || u.later(), tell));
             }
-            ("seen", Some(r)) => seen(self, r, cx),
             ("stop", _) => self.stops_update.stop(),
-            ("news", Some(r)) => {
-                crate::apps::open_page(&u.page(r));
-                if matches!(self.update, Some(Offer::NewerOlo(_))) {
-                    seen(self, r, cx);
+            ("news", Some(r)) => crate::apps::open_page(&u.page(r)),
+            ("install", Some(r)) if free && self.can_update => {
+                if unsure {
+                    self.ask_which_olo(r, cx);
+                } else {
+                    self.install_update(r, cx);
                 }
             }
-            ("install", Some(r)) if free && self.can_update => {
-                (self.doing, self.stops_update) = (Doing::Gets(r, 0), update::Stop::default());
-                let stop = self.stops_update.clone();
-                self.with_updates(cx, move |u, tell| update::install(u, r, &stop, tell));
-            }
+            // What lies ready is given up. The line offers it again.
+            ("cancel", _) => (self.ready, self.doing) = (None, Doing::Nothing),
             // It waited for the answer about what the computer lacks.
             ("place", _) => {
                 let Some(ready) = self.ready.take() else { return false };
@@ -953,8 +953,38 @@ impl Main {
         true
     }
 
+    fn install_update(&mut self, r: update::Release, cx: &mut Cx<Self>) {
+        use update::Doing;
+        if !matches!(self.doing, Doing::Nothing | Doing::Failed(..)) {
+            return;
+        }
+        (self.doing, self.stops_update) = (Doing::Gets(r, 0), update::Stop::default());
+        let stop = self.stops_update.clone();
+        self.with_updates(cx, move |u, tell| update::install(u, r, &stop, tell));
+        cx.invalidate();
+    }
+
+    /// Nothing tells whether the Olo here is the one that this Mailroom was
+    /// made for: only the person knows. With another one it may not work, so
+    /// all but a click on Install is Cancel.
+    fn ask_which_olo(&mut self, r: update::Release, cx: &mut Cx<Self>) {
+        // (It is open, as after a double click on Install.)
+        if self.which_olo.as_ref().is_some_and(|asks| asks.with(cx, |c| c.activate_window()).is_some()) {
+            return;
+        }
+        let why = say!("Mailroom {} is made for it. Mailroom can’t tell, because your Olo was built from source. Without that release, Mailroom may not work properly.", r);
+        let said = format!("{}\n\n{why}", say!("Does your Olo include release {}?", r.olo));
+        let doer = cx.doer();
+        // (In English: `update_alert` says why.)
+        self.which_olo = olo_kit::widgets::open_alert(cx, &w("Check for Updates"), "info", &said, &["Install", "Cancel"], move |n, _| {
+            if *n == Some(0) {
+                _ = doer.run(move |v: &mut Main, cx| v.install_update(r, cx));
+            }
+        });
+    }
+
     fn update_told(&mut self, told: update::Told, cx: &mut Cx<Self>) {
-        use update::{Answer, Doing, Told};
+        use update::{Answer, Doing, Offer, Told};
         match told {
             // (Turned off, only the answer to the person's own question tells of it.)
             Told::Offer(offer, can) => (self.update, self.can_update) = (offer.filter(|_| self.settings.updates), can),
@@ -973,7 +1003,7 @@ impl Main {
                     Some(c) => say!("To show mail as it was made, the new Mailroom needs something that isn’t on this computer. Install it in Terminal first, with: {}", c),
                     None => say!("To show mail as it was made, the new Mailroom needs something that isn’t on this computer: {}", lacks.what.join(", ")),
                 };
-                self.update_alert(&said, &[("Install Anyway", "place"), ("Later", "later")], cx);
+                self.update_alert(&said, &[("Install Anyway", "place"), ("Cancel", "cancel")], cx);
             }
             Told::Answer(answer) => {
                 if self.doing == Doing::Asks {
@@ -981,13 +1011,16 @@ impl Main {
                 }
                 let own = update::updates().map(update::Updates::own);
                 let news = |r: &update::Release| say!("Mailroom {} is available.", r);
-                self.asked_update = if let Ok(Answer::New(r) | Answer::Beyond(r)) = &answer { Some(*r) } else { None };
+                self.asked_update = match &answer {
+                    Ok(Answer::New(r)) => Some(Offer::New(*r)),
+                    Ok(Answer::Beyond(r)) => Some(Offer::NewerOlo(*r)),
+                    _ => None,
+                };
                 match (&answer, own) {
-                    (Ok(Answer::New(r)), _) if self.can_update => self.update_alert(&news(r), &[("Later", "later"), ("What’s New", "news"), ("Install", "install")], cx),
-                    (Ok(Answer::New(r)), _) => self.update_alert(&news(r), &[("Later", "later"), ("What’s New", "news")], cx),
+                    (Ok(Answer::New(r) | Answer::Beyond(r)), _) if self.can_update => self.update_alert(&news(r), &[("Later", "later"), ("What’s New", "news"), ("Install", "install")], cx),
+                    (Ok(Answer::New(r) | Answer::Beyond(r)), _) => self.update_alert(&news(r), &[("Later", "later"), ("What’s New", "news")], cx),
                     (Ok(Answer::Newest), Some(own)) => self.update_alert(&say!("You have the newest Mailroom for your Olo ({}).", own), &[("OK", "")], cx),
                     (Ok(Answer::NotYet(olo)), Some(own)) => self.update_alert(&say!("There is no Mailroom for Olo {} yet. The one you have was made for Olo {}.", olo, own.olo), &[("OK", "")], cx),
-                    (Ok(Answer::Beyond(r)), _) => self.update_alert(&say!("Mailroom {} is for Olo {}. Your Olo was built from source.", r, r.olo), &[("What’s New", "news"), ("OK", "seen")], cx),
                     (Err(e), _) => {
                         // (Nothing is said to who stopped it.)
                         if let Some(why) = update::why(e) {
@@ -1002,18 +1035,19 @@ impl Main {
     }
 
     /// The buttons with what each does; the last is the one that Return
-    /// presses. Closed without one of them, it is Later where there is one.
+    /// presses. Escape and closing it are Cancel or Later, where there is one.
+    ///
+    /// Olo looks each button up as if it were English. Our own translations
+    /// pass as they are, but Olo's of Install doesn't: in French that is
+    /// “Installer”, which is also English for a program that installs. And by
+    /// “Cancel” Olo knows which one is Escape's, else it is the first. So
+    /// those two go in English, and Olo translates them.
     fn update_alert(&self, said: &str, does: &'static [(&'static str, &'static str)], cx: &mut Cx<Self>) {
-        let (doer, words) = (cx.doer(), does.iter().map(|d| w(d.0)).collect::<Vec<_>>());
+        let (doer, words) = (cx.doer(), does.iter().map(|d| if matches!(d.0, "Install" | "Cancel") { d.0.into() } else { w(d.0) }).collect::<Vec<_>>());
         olo_kit::widgets::open_alert(cx, &w("Check for Updates"), "info", said, &words.iter().map(|x| x.as_ref()).collect::<Vec<&str>>(), move |n, _| {
-            let what = n.and_then(|n| does.get(n)).map_or(if does.iter().any(|d| d.1 == "later") { "later" } else { "" }, |d| d.1);
-            _ = doer.run(move |v: &mut Main, cx| {
-                // (An answer of Later gives up what lies ready.)
-                if what == "later" {
-                    v.ready = None;
-                }
-                v.updates(what, cx);
-            });
+            let closed = || does.iter().map(|d| d.1).find(|d| ["cancel", "later"].contains(d)).unwrap_or("");
+            let what = n.and_then(|n| does.get(n)).map_or_else(closed, |d| d.1);
+            _ = doer.run(move |v: &mut Main, cx| _ = v.updates(what, cx));
         });
     }
 

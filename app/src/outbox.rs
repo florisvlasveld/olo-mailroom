@@ -356,10 +356,11 @@ const MONTHS: [&[&str]; 12] = [
 ];
 
 /// Reads a moment as a person types it: “tomorrow 8”, “fri 14:30”, “in 2
-/// hours”, “14 jan 9:00”, “18:00”. None: not a moment, or one that has gone.
+/// hours”, “14 jan 9:00”, “Jan 12, 2027”, “18:00”. None: not a moment, or one
+/// that has gone.
 pub fn moment(said: &str, now: &Zoned, times: &Times) -> Option<Zoned> {
     let said = said.to_lowercase().replace([',', '@'], " ");
-    let small = ["at", "on", "next", "the", "om", "op", "de", "volgende", "um", "am", "den", "nächsten", "a", "las", "el", "de", "la", "por", "próximo", "uur", "uhr"];
+    let small = ["at", "on", "of", "next", "the", "om", "op", "de", "volgende", "um", "am", "den", "nächsten", "a", "las", "el", "de", "la", "por", "próximo", "uur", "uhr"];
     // (“3. März”, and “fr.”)
     let mut words: Vec<&str> = said.split_whitespace().map(|x| x.trim_end_matches('.')).collect();
     if let ["in" | "over" | "en", n, unit] = words.as_slice() {
@@ -377,6 +378,7 @@ pub fn moment(said: &str, now: &Zoned, times: &Times) -> Option<Zoned> {
     words = words.iter().enumerate().filter(|(n, x)| !small.contains(x) || **x == "am" && *n > 0 && words[n - 1].parse::<i8>().is_ok()).map(|x| *x.1).collect();
     let named = |word: &str, all: &[&[&str]]| all.iter().position(|names| names.iter().any(|d| word.chars().count() >= 3 && d.starts_with(word) || *d == word));
     let mut date = None;
+    let (mut day, mut month, mut year): (Option<i8>, Option<i8>, Option<i16>) = (None, None, None);
     let mut time = None;
     let mut number: Option<i8> = None;
     let mut late = false;
@@ -387,13 +389,15 @@ pub fn moment(said: &str, now: &Zoned, times: &Times) -> Option<Zoned> {
             (date, time, late) = (Some(now.date()), time.or(Some((20, 0))), true);
         } else if matches!(word, "tomorrow" | "tom" | "mañana" | "manana") || word == "morgen" && date.is_none() {
             date = now.date().tomorrow().ok();
-        } else if let Some(d) = named(word, &WEEKDAYS) {
+        } else if let Some(d) = named(word, &WEEKDAYS).filter(|_| word != "mar" || number.is_none() && olo_kit::words::current().code == "es") {
+            // (“mar” is a Tuesday in Spanish alone, and not in “3 mar”.)
             let to = (1..=7).find(|n| now.date().checked_add(n.days()).is_ok_and(|x| x.weekday().to_monday_zero_offset() as usize == d))?;
             date = now.date().checked_add(to.days()).ok();
         } else if let Some(m) = named(word, &MONTHS) {
-            let day = number.take()?;
-            let d = jiff::civil::Date::new(now.year(), m as i8 + 1, day).ok()?;
-            date = Some(if d < now.date() { d.checked_add(1.years()).ok()? } else { d });
+            month = Some(m as i8 + 1);
+            if day.is_none() {
+                day = number.take();
+            }
         } else if matches!(word, "morning" | "ochtend" | "morgen" | "vormittag" | "früh") {
             time = time.or(Some(hour(times.morning)));
         } else if matches!(word, "noon" | "mittag" | "mediodía") {
@@ -405,6 +409,10 @@ pub fn moment(said: &str, now: &Zoned, times: &Times) -> Option<Zoned> {
         } else if word == "am" || word == "pm" {
             let (h, m) = number.take().map(|n| (n, 0)).or(time)?;
             time = Some(half(h, m, word == "pm")?);
+        } else if let Some(d) = ["st", "nd", "rd", "th"].iter().find_map(|end| word.strip_suffix(end)?.parse().ok()) {
+            day = Some(d);
+        } else if word.len() == 4 && word.bytes().all(|b| b.is_ascii_digit()) {
+            year = word.parse().ok();
         } else {
             let (digits, half_day) = word.strip_suffix("pm").map(|d| (d, Some(true))).or_else(|| word.strip_suffix("am").map(|d| (d, Some(false)))).unwrap_or((word, None));
             let (h, m) = match digits.split_once([':', '.']) {
@@ -414,11 +422,22 @@ pub fn moment(said: &str, now: &Zoned, times: &Times) -> Option<Zoned> {
             match (half_day, m) {
                 (Some(pm), m) => time = Some(half(h, m.unwrap_or(0), pm)?),
                 (None, Some(m)) => time = Some((h, m)),
+                // (“jan 12”.)
+                (None, None) if month.is_some() && day.is_none() => day = Some(h),
                 // (A day of a month, or an hour: the next word tells.)
                 (None, None) if number.is_none() => number = Some(h),
                 _ => return None,
             }
         }
+    }
+    match (day, month) {
+        (Some(d), Some(m)) => {
+            let on = jiff::civil::Date::new(year.unwrap_or(now.year()), m, d).ok()?;
+            // (Without a year it is the next one with that date.)
+            date = Some(if year.is_none() && on < now.date() { on.checked_add(1.years()).ok()? } else { on });
+        }
+        (None, None) if year.is_none() => {}
+        _ => return None,
     }
     let (mut h, m) = match (number, time) {
         (Some(n), _) => (n, 0),
@@ -545,6 +564,21 @@ mod tests {
             ("in 3 days", "2027-01-16T14:05"),
             ("3 march 10:00", "2027-03-03T10:00"),
             ("2 jan", "2028-01-02T08:00"),
+            ("14 january 2027", "2027-01-14T08:00"),
+            ("January 14, 2027", "2027-01-14T08:00"),
+            ("jan 14 2027", "2027-01-14T08:00"),
+            ("Thu, Jan 14, 2027, 12:00", "2027-01-14T12:00"),
+            ("jan 14 2028 9", "2028-01-14T09:00"),
+            ("29 feb 2028", "2028-02-29T08:00"),
+            ("jan 14", "2027-01-14T08:00"),
+            ("jan 14 9", "2027-01-14T09:00"),
+            ("jan 14 at 5 pm", "2027-01-14T17:00"),
+            ("jan 2", "2028-01-02T08:00"),
+            ("14th of January", "2027-01-14T08:00"),
+            ("March 3rd 10:00", "2027-03-03T10:00"),
+            ("mar 3", "2027-03-03T08:00"),
+            ("3 mar 10:00", "2027-03-03T10:00"),
+            ("14 de enero de 2027", "2027-01-14T08:00"),
             ("morgen 9:00", "2027-01-14T09:00"),
             ("morgenochtend", ""),
             ("vrijdagmiddag", ""),
@@ -563,7 +597,9 @@ mod tests {
         ] {
             assert_eq!(moment(said, &now, &Times::default()).map(|z| z.strftime("%Y-%m-%dT%H:%M").to_string()).unwrap_or_default(), is, "{said}");
         }
-        for said in ["", "soon", "today 9:00", "in 0 hours", "25:00", "31 feb", "8 9", "13pm", "tomorrow 8 cows"] {
+        for said in
+            ["", "soon", "today 9:00", "in 0 hours", "25:00", "31 feb", "8 9", "13pm", "tomorrow 8 cows", "jan", "jan 2027", "friday 2027", "friday 9th", "12 jan 2027", "jan 12 2026", "jan 14 9 8"]
+        {
             assert_eq!(moment(said, &now, &Times::default()), None, "{said}");
         }
         // The day that a mail names, sent on Tuesday.

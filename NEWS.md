@@ -3,6 +3,13 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## Snooze and Send Later read a date with its year
+
+- Snooze and Send Later understand a date with a year, and one with the month first: `12 january 2027`, `jan 12 2027`,
+  `Tue, Jan 12, 2027, 12:00`, `January 12th`. They said “This isn’t a moment ahead.” to all of these.
+- `mar 12` and `12 mar` are in March. They were read as a Tuesday, which `mar` is in Spanish only. With Olo in Spanish,
+  `mar 9` is still Tuesday at 9.
+
 ## Files open with two clicks, and Undo goes back to where you wrote
 
 - A PDF has a sign of its own, in a mail and in what you attach. It looked like a text file.

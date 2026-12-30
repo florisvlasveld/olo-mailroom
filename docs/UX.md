@@ -295,10 +295,11 @@ What came back stands on top, at the time that it came back, and has the sign of
 A new answer brings a snoozed conversation back at once.
 
 **One panel asks when**, after B, the clock in the header or the clock in a row. Its field reads a moment as
-you type it, such as “friday 9”, and says when the mail comes back. Under it are the choices, each with
-its time: This Evening, Tomorrow Morning, Tomorrow Afternoon, This Weekend and Monday Morning. The first
-is the day that the mail names, if that is still to come. The mail then comes back in the morning of that
-day, or two hours before the time beside it. What you type also finds a choice by its name.
+you type it, such as “friday 9” or “jan 12 2027”, and says when the mail comes back. Under it are the
+choices, each with its time: This Evening, Tomorrow Morning, Tomorrow Afternoon, This Weekend and Monday
+Morning. The first is the day that the mail names, if that is still to come. The mail then comes back in
+the morning of that day, or two hours before the time beside it. What you type also finds a choice by its
+name.
 
 Times… at the end of the panel has the hours of a morning, an afternoon, an evening and the weekend. They
 are 8:00, 13:00, 18:00 and 9:00 at the start. Send Later has the same choices and the same times.

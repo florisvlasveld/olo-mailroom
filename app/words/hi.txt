@@ -2342,3 +2342,6 @@ This can’t be the name of a label.
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 one: {n} मेल और कहीं नहीं है। वह आर्काइव में जाएगा। कोई मेल नहीं मिटेगा।
 other: {n} मेल और कहीं नहीं हैं। वे आर्काइव में जाएँगे। कोई मेल नहीं मिटेगा।
+
+Colour
+रंग

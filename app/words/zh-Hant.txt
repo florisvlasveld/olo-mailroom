@@ -2321,3 +2321,6 @@ This can’t be the name of a label.
 
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 other: 有 {n} 封郵件不在其他任何地方。它們會移到封存。不會刪除任何郵件。
+
+Colour
+顏色

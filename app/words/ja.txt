@@ -2315,3 +2315,6 @@ This can’t be the name of a label.
 
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 other: {n}件のメールはほかの場所にありません。アーカイブに移動します。メールは削除されません。
+
+Colour
+色

@@ -2306,3 +2306,6 @@ This can’t be the name of a label.
 
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 other: 메일 {n}개는 다른 곳에 없습니다. 보관함으로 옮겨집니다. 메일은 삭제되지 않습니다.
+
+Colour
+색상

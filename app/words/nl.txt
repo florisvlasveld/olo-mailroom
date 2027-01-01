@@ -2345,3 +2345,6 @@ Dit kan niet de naam van een label zijn.
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 one: {n} mail staat nergens anders. Die gaat naar het archief. Er wordt geen mail verwijderd.
 other: {n} mails staan nergens anders. Die gaan naar het archief. Er wordt geen mail verwijderd.
+
+Colour
+Kleur

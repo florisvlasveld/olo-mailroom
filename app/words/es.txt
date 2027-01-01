@@ -2348,3 +2348,6 @@ Ahora no se puede conectar con {}.
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 one: {n} correo no está en ningún otro sitio. Va al archivo. No se elimina ningún correo.
 other: {n} correos no están en ningún otro sitio. Van al archivo. No se elimina ningún correo.
+
+Colour
+Color

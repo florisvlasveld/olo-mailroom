@@ -2345,3 +2345,6 @@ So kann ein Label nicht heißen.
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 one: {n} E-Mail ist nirgendwo sonst. Sie kommt ins Archiv. Es wird keine E-Mail gelöscht.
 other: {n} E-Mails sind nirgendwo sonst. Sie kommen ins Archiv. Es wird keine E-Mail gelöscht.
+
+Colour
+Farbe

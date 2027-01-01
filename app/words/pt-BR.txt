@@ -2342,3 +2342,6 @@ Não foi possível acessar {} agora.
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 one: {n} e-mail não está em nenhum outro lugar. Ele vai para o arquivo. Nenhum e-mail é excluído.
 other: {n} e-mails não estão em nenhum outro lugar. Eles vão para o arquivo. Nenhum e-mail é excluído.
+
+Colour
+Cor

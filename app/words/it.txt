@@ -2345,3 +2345,6 @@ Un’etichetta non può chiamarsi così.
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 one: {n} email non è in nessun altro posto. Va nell’archivio. Nessuna email viene eliminata.
 other: {n} email non sono in nessun altro posto. Vanno nell’archivio. Nessuna email viene eliminata.
+
+Colour
+Colore

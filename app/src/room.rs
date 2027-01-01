@@ -109,7 +109,7 @@ fn layouts() -> (Vec<u64>, Option<u64>) {
     let format = u32::from_le_bytes(*b"XR24");
     #[cfg(olo_names_the_gpu)]
     {
-        let olo_kit::ExternalLayouts { modifiers, gpu } = olo_kit::external_layouts(format);
+        let olo_kit::ExternalLayouts { modifiers, gpu, .. } = olo_kit::external_layouts(format);
         (modifiers, gpu)
     }
     #[cfg(not(olo_names_the_gpu))]

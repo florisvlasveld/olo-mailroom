@@ -2342,3 +2342,6 @@ Un libellé ne peut pas porter ce nom.
 {n} mails are nowhere else. They go to the archive. No mail is deleted.
 one: {n} e-mail n’est nulle part ailleurs. Il va dans les archives. Aucun e-mail n’est supprimé.
 other: {n} e-mails ne sont nulle part ailleurs. Ils vont dans les archives. Aucun e-mail n’est supprimé.
+
+Colour
+Couleur

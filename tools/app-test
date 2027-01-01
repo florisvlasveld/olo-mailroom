@@ -331,7 +331,7 @@ class T:
         self.wait(f"{subject} with {names}", lambda: at() == set(names))
 
     def gives_token(self, token, title="API Token for Fastmail"):
-        self.wait("the field", lambda: (n := self.node("TextInput", "API token", title)) and n.get("focused"))
+        self.wait("the field", lambda: (n := self.node("PasswordInput", "API token", title)) and n.get("focused"))
         self.type(token)
         assert token not in self.text(title), "the token can be read in the window"
         self.key(ENTER)

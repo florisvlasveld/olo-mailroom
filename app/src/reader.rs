@@ -1222,7 +1222,7 @@ fn runs(f: &File) -> bool {
 
 /// Writes a file under its own name, or one beside it when there is one.
 fn put(dir: &std::path::Path, name: &str, bytes: &[u8]) -> std::io::Result<PathBuf> {
-    let path = olo_kit::save_folder::free_name(&dir.join(name), &[]);
+    let path = olo_kit::save_folder::free_name(&dir.join(name), &[])?;
     olo_xdg::replace_file(&path, bytes)?;
     Ok(path)
 }

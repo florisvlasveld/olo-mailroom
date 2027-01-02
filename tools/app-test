@@ -212,13 +212,25 @@ class T:
         self.wait("the window's place", placed)
         self.wait(f"the picture of “{w['title']}”", lambda: self.d.ask(w["pid"], {"window_picture": w["surface"]}).get("ready"))
 
-    def click(self, n, title="", *button):
+    def front(self, title=""):
+        """Puts the window in front, and says where its content is."""
         w = self.d.window(title)
         self.drawn(w)
         self.ts("ipc", json.dumps({"type": "activate", "id": w["id"]}))
         self.wait("the window in front", lambda: self.d.window(title)["focused"])
         f = json.loads(self.ts("ipc", json.dumps({"type": "list_windows"})))
-        c = next(v for v in f["windows"] if v["id"] == w["id"])["content"]
+        return next(v for v in f["windows"] if v["id"] == w["id"])["content"]
+
+    def click(self, n, title="", *button):
+        c = self.front(title)
+        self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2, *button)
+
+    def hit(self, what, read, title="", *button):
+        """Clicks on what `read` finds. Its place is read last: a window
+        takes a second to come in front on a busy computer, and what was
+        read before can have moved by then."""
+        self.wait("the window", lambda: self.d.window(title))
+        c, n = self.front(title), self.still(what, read)
         self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2, *button)
 
     def clicks(self, n, times=2, title="Mailroom"):
@@ -260,8 +272,7 @@ class T:
         self.ts("drag", c["x"] + a["x"] + min(a["width"] / 2, 80), c["y"] + a["y"] + a["height"] / 2, c["x"] + b[0], c["y"] + b[1])
 
     def press(self, role, name, title=""):
-        self.drawn(self.wait("the window", lambda: self.d.window(title)))
-        self.click(self.still(f"{role} {name}", lambda: self.node(role, name, title)), title)
+        self.hit(f"{role} {name}", lambda: self.node(role, name, title), title)
 
     def type(self, text):
         self.ts("type", text)
@@ -408,14 +419,25 @@ class T:
         self.reads(words[-1])
         self.key(A)
         self.writes(text)
+        self.wait("the mail above it to fold", self.folded)
+
+    def folded(self):
+        """The messages over an answer are a line each. Until the mail's own
+        program has drawn them so, the answer stands lower. (In a low window
+        it has all the room, and no message is over it.)"""
+        ns = self.nodes("Mailroom")
+        mail = next((n for n in ns if n["role"] == "Document" and n.get("name") == "Conversation"), None)
+        if not mail:
+            return True
+        heads = [n["height"] for n in ns if n["role"] == "Button" and n["width"] > mail["width"] * 0.9]
+        return heads and max(heads) < 40
 
     def row(self, *words):
         """A mail in the list, by words in its name or its value."""
         return next((n for n in self.nodes("Mailroom") if n["role"] == "ListItem" and n["x"] > 40 and all(w in f"{n.get('name') or ''} {n.get('value') or ''}" for w in words)), None)
 
     def pick(self, *words):
-        self.drawn(self.wait("the window", lambda: self.d.window("Mailroom")))
-        self.click(self.still(f"the mail {words}", lambda: self.row(*words)), "Mailroom")
+        self.hit(f"the mail {words}", lambda: self.row(*words), "Mailroom")
 
     def pop(self):
         """What the pop-up over the window says, line by line."""
@@ -993,7 +1015,7 @@ def filters_are_written_at_gmail():
     n = len(t.changes())
     t.press("Button", "Edit…", "Filters")
     t.sees("Invoices", title="Edit Filter")
-    t.click(t.still("the subject", lambda: t.node("TextInput", "Subject", "Edit Filter")), "Edit Filter")
+    t.hit("the subject", lambda: t.node("TextInput", "Subject", "Edit Filter"), "Edit Filter")
     t.type("sale")
     t.key(ENTER)
     t.sees("From news@shop.example, Subject: sale", title="Filters")
@@ -1044,7 +1066,7 @@ def without_the_permission_no_filter():
     t.tell(consent="yes")
     t.press("Button", "Add…", "Filters")
     t.goes_to_google()
-    t.click(t.still("the sender", lambda: t.node("TextInput", "From", "New Filter")), "New Filter")
+    t.hit("the sender", lambda: t.node("TextInput", "From", "New Filter"), "New Filter")
     t.type("news@shop.example")
     t.press("CheckBox", "Star it", "New Filter")
     t.tell(**{"consent": "no", "end-tokens": True})
@@ -1318,7 +1340,7 @@ def through_its_labels(t, own, name, at, mails):
     offers = lambda: [n["name"] for n in t.over() if n["role"] == "MenuItem"]
     def chooses(label, item):
         """With a right-click on a label."""
-        t.click(t.still(label, lambda: next((n for n in side() if n.get("name") == label), None)), "Mailroom", "right")
+        t.hit(label, lambda: next((n for n in side() if n.get("name") == label), None), "Mailroom", "right")
         said = t.wait("the menu", offers)
         whole = {"Hulls": "The yard / Hulls"}.get(label, label)
         assert said[-3:] == ["New Label…", f"Rename “{whole}”…", f"Delete “{whole}”…"], said
@@ -1332,7 +1354,7 @@ def through_its_labels(t, own, name, at, mails):
     # It is open, and a favorite, and stays both under its other name.
     chooses(name, "Add")
     t.wait("it twice", lambda: names().count(name) == 2)
-    t.click(t.still(name, lambda: next((n for n in side() if n.get("name") == name), None)), "Mailroom")
+    t.hit(name, lambda: next((n for n in side() if n.get("name") == name), None), "Mailroom")
     t.wait("its mail", lambda: t.node("Heading", name, "Mailroom"))
     chooses(name, "Rename")
     assert field("Rename Label")["value"] == name
@@ -2200,7 +2222,7 @@ def an_answer_from_the_list():
     t.sync()
     offers = lambda: [n["name"] for n in t.over() if n["role"] == "MenuItem"]
     row = lambda: t.row("Mona Visser", "Cover, second round")
-    t.click(t.still("the mail", row), "Mailroom", "right")
+    t.hit("the mail", row, "Mailroom", "right")
     said = t.wait("the menu", offers)
     assert said == ["Reply", "Reply to All", "Forward", "Done", "Star", "Set Aside", "Snooze", "Mark as Read", "Label…", "Move…", "Make a Task…", "New Event…", "Sender", "More", "Spam", "Delete"], said
     assert not [n["name"] for n in t.over() if n["role"] == "MenuItem" and n.get("enabled") is False], t.over()
@@ -2212,7 +2234,7 @@ def an_answer_from_the_list():
     t.wait("no letter", lambda: t.written() is None)
     t.key(ESC)
     # The question comes with the mail.
-    t.click(t.still("the other mail", lambda: t.row("Plans for the quay")), "Mailroom", "right")
+    t.hit("the other mail", lambda: t.row("Plans for the quay"), "Mailroom", "right")
     t.wait("the menu", offers)
     for key in (DOWN, DOWN, ENTER):
         t.key(key)
@@ -2246,7 +2268,7 @@ def a_link_can_be_found_without_looking():
     for _ in range(4):
         t.key(SPACE)
     t.wait("the second one", lambda: not at("The west quay").get("offscreen"))
-    t.click(t.still("the link", lambda: at("The west quay")), "Mailroom", "right")
+    t.hit("the link", lambda: at("The west quay"), "Mailroom", "right")
     t.wait("what can be done with it", lambda: "Copy Link" in t.menu())
     t.key(ESC)
     t.do("reply")
@@ -2295,7 +2317,7 @@ def the_filled_button_is_what_command_return_does():
     t.press("RadioButton", "Like Spark", "Single Keys")
     t.do("close", "Single Keys")
     t.wait("the one for Spark's", lambda: filled() == ["Send"])
-    t.click(t.still("its text", lambda: next((n for n in t.nodes("Mailroom") if n["role"] == "TextInput" and n.get("name") in TEXT), None)), "Mailroom")
+    t.hit("its text", lambda: next((n for n in t.nodes("Mailroom") if n["role"] == "TextInput" and n.get("name") in TEXT), None), "Mailroom")
     t.key(CTRL, ENTER)
     # (Only sent: with the other one its row goes.)
     t.wait("it to be sent", lambda: t.went() == 1, 30)
@@ -2528,7 +2550,7 @@ def one_click_chooses_a_file_and_two_open_it():
     t.reads("Cover, second round")
     file = lambda name="Cover A.pdf", title="Mailroom": next((n for n in t.nodes(title) if n["role"] == "Button" and n.get("name") == name), None)
     chosen = lambda: [n["name"] for n in t.nodes("Mailroom") if n["role"] == "Button" and n.get("selected")]
-    t.click(t.still("the file", file), "Mailroom")
+    t.hit("the file", file, "Mailroom")
     t.wait("the choice", lambda: chosen() == ["Cover A.pdf"])
     time.sleep(1)
     assert not t.opened(), t.opened()
@@ -2546,7 +2568,7 @@ def one_click_chooses_a_file_and_two_open_it():
     n = len(t.opened())
     t.key(ENTER)
     t.wait("it once more", lambda: len(t.opened()) == n + 1)
-    t.click(t.still("another mail", lambda: t.row("Karim Aziz", "Proofs")), "Mailroom")
+    t.hit("another mail", lambda: t.row("Karim Aziz", "Proofs"), "Mailroom")
     t.reads("Proofs are at the printer")
     assert not chosen()
     t.key(ENTER)
@@ -2558,7 +2580,7 @@ def one_click_chooses_a_file_and_two_open_it():
     f.write_bytes(b"%PDF-1.4 two tables")
     t.answers("Mona Visser", "Cover, second round", text="See the plan.")
     t.do(f"attach:{f}")
-    t.click(t.still("the file", lambda: file(f.name)), "Mailroom")
+    t.hit("the file", lambda: file(f.name), "Mailroom")
     time.sleep(1)
     assert len(t.opened()) == n + 1 and file(f.name), t.opened()
     t.clicks(t.still("the file", lambda: file(f.name)))
@@ -3459,7 +3481,7 @@ def a_mail_copied_as_markdown():
         """What was copied, in a new letter that goes away again."""
         t.do("new-mail")
         t.wait("the letter", lambda: t.d.window("New Mail") and t.written("New Mail") is not None)
-        t.click(t.still("its text", lambda: next((n for n in t.nodes("New Mail") if n["role"] == "TextInput" and n.get("name") in TEXT), None)), "New Mail")
+        t.hit("its text", lambda: next((n for n in t.nodes("New Mail") if n["role"] == "TextInput" and n.get("name") in TEXT), None), "New Mail")
         t.wait("the keyboard there", lambda: any(n.get("focused") for n in t.nodes("New Mail") if n["role"] == "TextInput" and n.get("name") in TEXT))
         t.do("paste-plain", "New Mail")
         said = t.wait("what was copied", lambda: t.written("New Mail"))
@@ -3660,7 +3682,7 @@ def a_new_mailroom_takes_the_place_of_the_old_one():
     t.misses(OFFER)
     t.do("new-mail")
     t.wait("the letter", lambda: t.d.window(letter) and t.written(letter) is not None)
-    t.click(t.still("its text", lambda: next((n for n in t.nodes(letter) if n["role"] == "TextInput" and n.get("name") in TEXT), None)), letter)
+    t.hit("its text", lambda: next((n for n in t.nodes(letter) if n["role"] == "TextInput" and n.get("name") in TEXT), None), letter)
     t.writes("The oars are in the boathouse.", letter)
     assert r.whole()
     t.do("update:look", main)
@@ -4417,7 +4439,7 @@ def everyone_in_a_mail_can_be_clicked():
     t.wait("who it is to", line)
     assert not t.node("Link", eva)
     # The line shows every address, and hides them again.
-    t.click(t.still("the line", line))
+    t.hit("the line", line)
     t.wait("the addresses", lambda: t.node("Link", eva) and t.node("Link", "sam@harbour.example"))
     t.press("Link", eva)
     t.wait("the card", lambda: any("eva@harbour.example" in s for s in t.pop()))
@@ -4433,7 +4455,7 @@ def everyone_in_a_mail_can_be_clicked():
     t.wait("the letter to them", lambda: "Eva de Wit" in t.text("New Mail"))
     t.do("discard", "New Mail")
     t.wait("no letter", lambda: not t.d.window("New Mail"))
-    t.click(t.still("the line", line))
+    t.hit("the line", line)
     t.wait("only the line", lambda: not t.node("Link", eva))
     # Who wrote it, and nothing to decide about oneself.
     t.press("Link", "Mona Visser mona@harbour.example")

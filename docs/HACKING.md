@@ -155,9 +155,11 @@ the Tickbox and the Datebook of the test (`account::standin`), never the real on
 Olo can be links to the installed ones in `~/.local/bin`: that shows whether Mailroom works with an Olo that
 is newer than its last release. Don't ask `olo-session` for its `--version`: it begins a session.
 
-`tools/ui-lint` is Olo's layout lint with 62 states of our windows. Its beginning says which runs
-to do before a release. What we do on purpose stands in `meant()`, with the reason. Two notes stay:
-at 1.25× and 1.75× a title and the button beside it can round to different device pixels.
+`tools/ui-lint` is Olo's layout lint with the states of our windows that are worth a look. Its beginning
+says which runs to do before a release. What we do on purpose stands in `meant()`, with the reason. Two notes
+stay: at 1.25× and 1.75× a title and the button beside it can round to different device pixels. Each state
+has a stand-in of its own, only while it is looked at: all of them at once took 4 GB. Without `work/engine`
+no mail is drawn, and every state that waits for one fails with “the mail didn't come”.
 
 `tools/pictures` takes the pictures in `docs/screens/`. Look at each of them after a change in the
 drawing: tests and lint don't see a wrong colour or an empty place. `tools/pictures FOLDER writing`

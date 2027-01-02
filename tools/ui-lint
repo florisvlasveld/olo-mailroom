@@ -130,30 +130,24 @@ ENTRIES = {
 # These open a window of their own.
 WINDOWS = {"open-window", "keys", "about-app", "new-mail", "to-window", "signatures", "templates", "later-times", "task", "invite-note", "priority-people", "print", "show-both", "filters", "edit", "add-fastmail", "add-new-label"}
 WORK = Path(tempfile.mkdtemp(prefix="ui-lint-", dir=desk.DESKS))
-# By entry and folder, only while an entry is looked at: each takes about 50 MB.
+# By the entry's folder, only while it is looked at: each takes about 50 MB.
 STANDINS = {}
 SIZES = {}
 TO_DO = {}
 
 
-def stop(key):
-    if server := STANDINS.pop(key, None):
-        server.terminate()
+def stop(lint, here, work):
+    if server := STANDINS.pop(here, None):
+        lint.helper_ended(work, server)
         server.wait(10)
-    shutil.rmtree(key[1], ignore_errors=True)
+    shutil.rmtree(here, ignore_errors=True)
 
 
-def end():
-    for key in list(STANDINS):
-        stop(key)
-    shutil.rmtree(WORK)
-
-
-def entry(name):
+def entry(lint, name, here, work):
+    """An entry's variables. Its stand-in is one of the helpers of Olo's lint
+    (`work` is its folder), which ends them however the run ends."""
     accounts, then = ENTRIES[name]
     accounts, strangers, others, filters = accounts.rstrip("+!="), accounts.endswith("+"), accounts.endswith("!"), accounts.endswith("=")
-    # (An entry that is looked at on two screens has a folder for each.)
-    here = Path(tempfile.mkdtemp(prefix=name.lower().replace(" ", "-").replace(",", "") + "-", dir=WORK))
     (here / "google").mkdir(mode=0o700)
     (here / "config/mailroom").mkdir(parents=True)
     # (No service: it would outlive the window that is looked at.)
@@ -166,7 +160,8 @@ def entry(name):
         (here / "config/mimeapps.list").write_text("[Default Applications]\nx-scheme-handler/mailto=letterbox.desktop\n")
     log = open(here / "standin.log", "w")
     server = subprocess.Popen([desk.BIN / "examples/standin", accounts, str(desk.free_port()), here / "google", here / "data/datebook"], env=os.environ | {"MAILROOM_NOW": desk.NOW}, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
-    STANDINS[name, here] = server
+    STANDINS[here] = server
+    lint.helper_started(work, server)
     desk.until("the stand-in", lambda: server.poll() is not None or "}" in (here / "standin.log").read_text())
     env = json.loads((here / "standin.log").read_text().splitlines()[0]) | {
         "XDG_DATA_HOME": str(here / "data"), "XDG_CONFIG_HOME": str(here / "config"), "XDG_CACHE_HOME": str(here / "cache"),
@@ -189,7 +184,7 @@ def entry(name):
             f.unlink()
     if then:
         TO_DO[env["OLO_GOOGLE_API"]] = then
-    return env, (name, here)
+    return env
 
 
 def begin(lint, pid):
@@ -247,19 +242,20 @@ def main():
     lint.__spec__.loader.exec_module(lint)
     # (Olo's own results, in the person's home, stay as they are.)
     lint.CACHE = str(WORK / "cache.json")
-    atexit.register(end)
+    atexit.register(shutil.rmtree, WORK, ignore_errors=True)
     said = [a for a in sys.argv[1:] if a in ENTRIES]
     names = said or list(ENTRIES)
     listed = {"--list", "--help", "-h"} & set(sys.argv)
     lint.apps = lambda home: [(n, ["mailroom"], {}, False) for n in (ENTRIES if listed else names)]
     drawn, lint_one = lint.drawn, lint.lint_one
 
-    def with_standin(spec, *rest, **more):
+    def with_standin(spec, slot, master, screen, scales, show_review, work, *rest, **more):
         """One entry, with a stand-in that is there as long as it is."""
-        key = None
+        # (An entry that is looked at on two screens has a folder for each.)
+        here = Path(tempfile.mkdtemp(prefix=spec[0].lower().replace(" ", "-").replace(",", "") + "-", dir=WORK))
         try:
-            env, key = entry(spec[0])
-            return lint_one((*spec[:2], env, *spec[3:]), *rest, **more)
+            env = entry(lint, spec[0], here, work)
+            return lint_one((*spec[:2], env, *spec[3:]), slot, master, screen, scales, show_review, work, *rest, **more)
         except SystemExit as x:
             # (What doesn't come in one entry is an error of that one. It would
             # end all of them, and say nothing of the others.)
@@ -267,8 +263,7 @@ def main():
                 raise RuntimeError(str(x)) from x
             raise
         finally:
-            if key:
-                stop(key)
+            stop(lint, here, work)
 
     lint.lint_one = with_standin
 

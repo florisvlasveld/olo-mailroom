@@ -435,7 +435,7 @@ class T:
     def panel_at(self):
         """Where it is on the screen, and where the window is."""
         w = next(v for v in json.loads(self.ts("ipc", json.dumps({"type": "list_windows"})))["windows"] if v["title"] == "Mailroom")
-        return next((p for p in w["popups"] if p["height"] == 48), None), w["content"]
+        return next((p for p in w["popups"] if p["height"] == 52), None), w["content"]
 
     def stops(self, name):
         """Presses a button in it. The window isn't brought to the front

@@ -9,6 +9,7 @@ Mailroom leads.
   Mailroom say “sign in again”, while you were signed in. With Fastmail they said that it doesn't accept the API token any
   more. Now only that window says what is wrong: there is no login keyring, or it is locked.
 - It no longer holds up your other windows either, when they check for mail, send what waits or fetch older mail.
+- After you send a mail, Undo no longer stands so close to the top of its panel.
 
 ## Snooze and Send Later read a date with its year
 

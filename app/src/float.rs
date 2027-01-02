@@ -25,7 +25,8 @@ use crate::{
     write::quiet_button,
 };
 
-const HIGH: f32 = 48.0;
+/// Undo has 12 points above it, as Olo asks at the edge of a window.
+const HIGH: f32 = 52.0;
 /// The bar that runs out, at the foot of the panel.
 const BAR: f32 = 3.0;
 /// Above the buttons that answer, or the end of the list. (The desktop adds 4.)

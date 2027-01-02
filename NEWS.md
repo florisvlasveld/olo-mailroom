@@ -3,6 +3,13 @@
 The newest first. The top part also stands with each release, where What’s New in
 Mailroom leads.
 
+## One window without your keyring no longer signs the others out
+
+- A Mailroom that can't reach your keyring, such as one that an agent opens on a screen of its own, made every other
+  Mailroom say “sign in again”, while you were signed in. With Fastmail they said that it doesn't accept the API token any
+  more. Now only that window says what is wrong: there is no login keyring, or it is locked.
+- It no longer holds up your other windows either, when they check for mail, send what waits or fetch older mail.
+
 ## Snooze and Send Later read a date with its year
 
 - Snooze and Send Later understand a date with a year, and one with the month first: `12 january 2027`, `jan 12 2027`,

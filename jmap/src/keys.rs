@@ -46,10 +46,13 @@ fn kept(address: &str) -> Result<Token, Fault> {
         Some(f) => std::fs::read(f).ok(),
         None => olo_system::secrets::lookup(&attributes(&address)).map_err(|e| {
             tracing::warn!("the keyring: {e}");
-            Fault::Unreachable("the keyring didn’t give the key".into())
+            match account::no_sign_in() {
+                Fault::SignIn => Fault::Unreachable("the keyring didn’t give the key".into()),
+                ours => ours,
+            }
         })?,
     };
-    let v: serde_json::Value = json.and_then(|j| serde_json::from_slice(&j).ok()).ok_or(Fault::SignIn)?;
+    let v: serde_json::Value = json.and_then(|j| serde_json::from_slice(&j).ok()).ok_or_else(account::no_sign_in)?;
     v["token"].as_str().and_then(typed).ok_or(Fault::SignIn)
 }
 

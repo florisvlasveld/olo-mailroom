@@ -306,6 +306,9 @@ struct Talk {
     /// The copy was brought up to date: the outbox looks whether its drafts
     /// are still there.
     look: bool,
+    /// Why this program can't sign in, when that is its own trouble. The
+    /// copy doesn't say it: another program may keep that up to date.
+    ours: Option<Why>,
 }
 
 struct Shared {
@@ -686,6 +689,9 @@ impl Hub {
                 tracing::warn!("reading a copy: {e}");
                 acc.trouble = Some(e);
             }
+            if let Some(why) = self.shared.lock().unwrap().talks.get(&a.key).and_then(|t| t.ours) {
+                acc.state.why = why;
+            }
             // (The same one again where nothing changed.)
             book.accounts.push(match was.account(&a.key) {
                 Some(o) if **o == acc => o.clone(),
@@ -898,6 +904,10 @@ impl Hub {
                 let usual = if s.front > 0 { IN_FRONT } else { BEHIND };
                 let Some(t) = s.talks.get_mut(address).filter(|_| !over.load(Ordering::Relaxed)) else { return };
                 (t.running, t.last) = (false, Some(Instant::now()));
+                // (A round that another program had says nothing about this one.)
+                if !done.as_ref().is_ok_and(|r| r.skipped) {
+                    t.ours = done.as_ref().err().and_then(ours);
+                }
                 if other {
                     t.ask = true;
                     self.bell.notify_all();
@@ -971,7 +981,13 @@ impl Hub {
                     let api = self.api(address);
                     aliases(own, store, &*api);
                     let done = post::round(own, store, &*api, clock::seconds(), asked, &|| over.load(Ordering::Relaxed));
-                    let busy = done.as_ref().is_ok_and(|r| r.skipped);
+                    // (At once for another program of ours, a while for
+                    // what the person has to put right.)
+                    let wait = match &done {
+                        Ok(r) if r.skipped => 2,
+                        Err(e) if ours(e).is_some() => 60,
+                        _ => 1,
+                    };
                     if let Err(e) = done {
                         tracing::info!("the outbox: {e}");
                     }
@@ -983,7 +999,7 @@ impl Hub {
                         self.tell_datebook();
                     }
                     let next = next(own, address, off);
-                    next.map(|n| n.max(clock::seconds() + if busy { 2 } else { 1 }))
+                    next.map(|n| n.max(clock::seconds() + wait))
                 }
                 None => Some(clock::seconds() + 60),
             };
@@ -1045,6 +1061,15 @@ impl Hub {
             }
             seen = s.fill;
         }
+    }
+}
+
+/// What keeps this program from signing in, and maybe no other one.
+fn ours(e: &Failure) -> Option<Why> {
+    match e {
+        Failure::There(Fault::NoKeyring) => Some(Why::NoKeyring),
+        Failure::There(Fault::Locked) => Some(Why::Locked),
+        _ => None,
     }
 }
 

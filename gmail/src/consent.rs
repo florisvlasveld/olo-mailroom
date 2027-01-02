@@ -15,7 +15,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use mailroom_engine::provider::Fault;
+use mailroom_engine::{account, provider::Fault};
 use olo_google::{
     SignIn,
     accounts::{self, Secret},
@@ -127,7 +127,10 @@ pub(crate) fn token(address: &str, fresh: bool) -> Result<Token, Fault> {
     if !fresh && let Some(t) = held(|h| h.iter().find(|t| t.0 == address && Instant::now() < t.2).map(|t| Token::new(&t.1))) {
         return Ok(t);
     }
-    let secret = kept(&address).ok_or(Fault::NotAllowed)?;
+    let secret = kept(&address).ok_or_else(|| match account::no_sign_in() {
+        Fault::SignIn => Fault::NotAllowed,
+        ours => ours,
+    })?;
     let (token, lasts) = olo_google::access_token(&olo_google::agent(AGENT), &accounts::endpoints(), &secret.client, &secret.refresh_token).map_err(|e| {
         if olo_google::unreachable(&e) || e.starts_with("Google said 5") {
             Fault::Unreachable(e)

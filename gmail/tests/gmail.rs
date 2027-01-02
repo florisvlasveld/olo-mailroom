@@ -10,12 +10,14 @@ use std::{
 };
 
 use mailroom_engine::{
-    Fault, Provider as _, Role, Store, clean,
+    Address, Fault, Own, Provider as _, Role, Store, clean,
+    fill,
     filter::{Filter, When},
     labels,
     mail::{At, Body, Leave, Mail},
     model::flag,
     own::Settings,
+    post::{self, Draft},
     provider::Mark,
     queue::Verb,
     search::Query,
@@ -276,6 +278,47 @@ fn signing() {
         assert!(d.round().is_err());
         assert_eq!(d.store.state().unwrap().why, why);
         s.clear_faults();
+    }
+}
+
+/// A program that can't reach the keyring says so to whoever asked, and
+/// writes nothing of it where the others look: not that the account has to
+/// sign in, no later moment for a mail that waits, and not that it is
+/// fetching.
+#[test]
+fn without_a_keyring_the_others_go_on() {
+    for fault in [Fault::NoKeyring, Fault::Locked] {
+        let s = server();
+        let d = with(s.clone(), "sam@harbour.example", Mode::Everything);
+        let (f, none) = (fault.clone(), Failure::There(fault));
+        let bare = Gmail::new(Api::at(&s.url(), "sam@harbour.example", Box::new(move |_| Err(f.clone())), Box::new(|| Mode::Everything), quick()));
+        d.round().unwrap();
+        // (The IDs are here, and the mail itself is next.)
+        let all = Settings { months: 0, ..Settings::default() };
+        while d.store.progress().unwrap().coming == 0 {
+            assert!(!d.fill(&all, 1));
+        }
+        _ = std::fs::remove_file(d.folder.join("copy/filling"));
+        assert_eq!(fill::step(&d.store, &bare, &all, &d.now), Err(none.clone()));
+        assert!(!d.folder.join("copy/filling").exists());
+        assert!(d.fill(&all, 2000));
+
+        let own = Own::open(&d.folder.join("own")).unwrap();
+        let letter = Draft { from: Address::new("", &d.store.me), to: vec![Address::new("", "mona@harbour.example")], subject: "Oars".into(), ..Draft::default() };
+        let n = own.new_draft(&d.store.key, &letter, d.seconds()).unwrap();
+        assert!(own.post_draft(n, d.seconds(), false, &letter.everyone()).unwrap());
+        d.act(&Verb::Star(true), d.about("cover"));
+        let said = || (d.store.state().unwrap(), d.store.waiting().unwrap().changes, format!("{:?}", own.draft(n).unwrap()));
+        let was = said();
+        assert_eq!((was.0.why, was.1), (Why::Fine, 1));
+        assert_eq!(sync::round(&d.store, &bare, d.seconds() + 5, true, &|| false), Err(none.clone()));
+        assert_eq!(post::round(&own, &d.store, &bare, d.seconds() + 5, true, &|| false).err(), Some(none));
+        assert_eq!(said(), was);
+
+        // Who has the keyring does all of it, at once.
+        d.round().unwrap();
+        post::round(&own, &d.store, &*d.api, d.seconds() + 5, false, &|| false).unwrap();
+        assert_eq!((d.store.waiting().unwrap().changes, d.there(|b| b.sent.len())), (0, 1));
     }
 }
 

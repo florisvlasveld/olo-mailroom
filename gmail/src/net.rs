@@ -5,6 +5,7 @@
 use std::{collections::BTreeSet, time::Duration};
 
 use mailroom_engine::{
+    account,
     compose::recipients,
     guard::{Mode, Modes},
     mail::Head,
@@ -74,7 +75,7 @@ fn ask_olo(address: &str, fresh: bool) -> Result<Token, Fault> {
     match accounts::token(address, fresh, AGENT) {
         Ok(t) if t.bytes().all(|b| b.is_ascii_graphic()) => Ok(Token(t)),
         Ok(_) => Err(Fault::Unreachable("an access token that can't be used".into())),
-        Err(NoToken::NotConnected) => Err(Fault::SignIn),
+        Err(NoToken::NotConnected) => Err(account::no_sign_in()),
         Err(NoToken::Network(e)) => Err(Fault::Unreachable(e)),
         // (A fault of Google's own comes here too, and that is no reason
         // to sign in again.)

@@ -1963,6 +1963,33 @@ def a_token_that_ends():
 
 
 @test
+def a_program_without_a_keyring_keeps_that_to_itself():
+    """One that an agent starts on a desktop of its own finds no keyring. Its
+    window says so. The copies, which all of ours look in, don't."""
+    t = yield T("no-keyring", "--accounts", "ordinary@boat")
+    whys = lambda: [json.loads(m["state"])["why"] for m in t.metas()]
+    p = t.app()
+    t.wait("the first round", lambda: set(whys()) == {"Fine"})
+    p.kill()
+    p.wait(10)
+    t.more = {"OLO_GOOGLE_SECRETS": str(t.d.dir / "none"), "MAILROOM_SECRETS": str(t.d.dir / "none")}
+    p = t.app()
+    t.sees("There is no login keyring.")
+    t.deliver("Wim", "Oars for sale", "Two pairs, as good as new.")
+    t.do("sync")
+    t.sees("There is no login keyring.")
+    t.misses("ign in again")
+    t.misses("API token")
+    assert set(whys()) == {"Fine"}, whys()
+    p.kill()
+    p.wait(10)
+    t.more = {}
+    t.app()
+    t.sees("Oars for sale")
+    t.misses("There is no login keyring.")
+
+
+@test
 def a_token_that_only_reads():
     """The first account of all, and its token may change nothing: Mailroom
     leaves it read-only by itself."""

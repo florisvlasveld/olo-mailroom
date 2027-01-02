@@ -633,6 +633,10 @@ pub fn round(own: &Own, store: &Store, api: &dyn Provider, now: i64, thorough: b
             _ => p.thrown(k),
         };
         if let Err(e) = done {
+            // (What this program can't do may be done by another one now.)
+            if matches!(&e, Failure::There(f) if f.is_ours()) {
+                return Err(e);
+            }
             // It is tried again: later each time, and at once when the
             // person asks or the connection is back.
             if own.draft(n)?.is_some_and(|k| k.state != State::Refused) {
@@ -778,6 +782,11 @@ impl Post<'_> {
                 self.say(k.n, State::Refused, why::OFF)?;
                 return Ok(None);
             }
+            // (Nothing left from here, so what was tried before still counts.)
+            Err(f) if f.is_ours() => {
+                self.own.set_rows("UPDATE drafts SET tried=?2 WHERE n=?1", params![k.n, k.tried])?;
+                return Err(f.into());
+            }
             other => other?,
         };
         self.own.set_rows("UPDATE drafts SET draft=?2, message=?3, thread=?4, saved=?5, tries=0 WHERE n=?1", params![k.n, t.draft, t.message, t.thread, k.version])?;
@@ -857,7 +866,7 @@ impl Post<'_> {
             // It didn't, for certain.
             Err(Fault::Guarded(_)) => self.say(k.n, State::Refused, why::OFF),
             Err(Fault::Refused(_, words)) => self.say(k.n, State::Refused, &words),
-            Err(e @ (Fault::Wait(_) | Fault::SignIn | Fault::Off(_) | Fault::NotAllowed)) => {
+            Err(e @ (Fault::Wait(_) | Fault::SignIn | Fault::Off(_) | Fault::NotAllowed | Fault::NoKeyring | Fault::Locked)) => {
                 self.own.set_state(k.n, State::Waiting, "", self.now)?;
                 Err(e.into())
             }

@@ -231,10 +231,17 @@ pub fn step(store: &Store, api: &dyn Provider, set: &Settings, now: &Zoned) -> R
     if let Some(wait) = store.taken_over()? {
         return Ok(Step::Wait(wait));
     }
+    let fetch = |ids: &[String], how: How| {
+        api.fetch(ids, how).inspect_err(|f| {
+            if f.is_ours() {
+                store.not_taken();
+            }
+        })
+    };
     let some: Vec<String> = next.iter().take_while(|n| n.1 == *how).take(if *how == 0 { HEADS } else { WHOLE }).map(|n| n.0.clone()).collect();
     let mut oldest = i64::MAX;
     if *how == 0 {
-        store.keep(&api.fetch(&some, How::Head)?)?;
+        store.keep(&fetch(&some, How::Head)?)?;
     } else {
         let is_big = |id: &String| -> Kept_<bool> { Ok(store.db.lock().unwrap().prepare_cached("SELECT EXISTS(SELECT 1 FROM big WHERE id=?1)")?.query_row([id], |r| r.get(0))?) };
         let (mut big, mut small) = (Vec::new(), Vec::new());
@@ -245,7 +252,7 @@ pub fn step(store: &Store, api: &dyn Provider, set: &Settings, now: &Zoned) -> R
             if ids.is_empty() {
                 continue;
             }
-            let got = api.fetch(&ids, how)?;
+            let got = fetch(&ids, how)?;
             oldest = got.iter().filter_map(|g| if let crate::provider::Got::Here(m) = g { Some(m.at / 1000) } else { None }).fold(oldest, i64::min);
             store.keep(&got)?;
         }

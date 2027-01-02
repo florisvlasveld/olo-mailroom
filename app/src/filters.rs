@@ -34,6 +34,7 @@ use crate::{
     hub::{Acc, Book, Ear, Told, hub},
     more,
     reader::Shows,
+    view::no_keyring,
     win::{LEAST, first_items},
     words::{self, w},
     write,
@@ -68,6 +69,7 @@ fn why(address: &str, fault: &Fault) -> String {
             w("Google doesn’t give this permission any more. Try again to ask for it.").into()
         }
         Fault::SignIn => w("Google doesn’t accept this account’s sign-in any more. You can sign in again in Preferences, under Integrations.").into(),
+        f if f.is_ours() => no_keyring(*f == Fault::Locked).into(),
         Fault::Off(_) => w("The Gmail API is off for this account.").into(),
         Fault::Guarded(_) => w("Mailroom is read-only now.").into(),
         Fault::Refused(_, said) if !said.is_empty() => say!("Gmail’s answer: {}", said),

@@ -2,12 +2,13 @@
 //! are Olo's, from Preferences, Integrations. Those lists are read here and
 //! never written. The ones at Fastmail are Mailroom's own ([`crate::ours`]).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use olo_google::accounts::{self, Service};
 use olo_mail::servers;
+use olo_system::secrets;
 
-use crate::ours;
+use crate::{ours, provider::Fault};
 
 pub const APP_ID: &str = "io.github.florisvlasveld.Mailroom";
 
@@ -141,6 +142,23 @@ const SERVERS: usize = 4;
 /// A stand-in is on this computer.
 fn is_here(server: &str) -> bool {
     server.strip_prefix("http://").unwrap_or(server).strip_prefix("127.0.0.1:").is_some_and(|port| port.parse::<u16>().is_ok())
+}
+
+/// Why there is no sign-in for an account. A program that can't reach the
+/// keyring finds none either, and that is no reason to sign in again. It asks
+/// the session bus, so not on a window's thread.
+pub fn no_sign_in() -> Fault {
+    // (A test has a folder for its keyring, and without that folder none.)
+    if let Some(folder) = std::env::var_os(SECRETS) {
+        return if Path::new(&folder).is_dir() { Fault::SignIn } else { Fault::NoKeyring };
+    }
+    if !secrets::present() {
+        Fault::NoKeyring
+    } else if secrets::locked() {
+        Fault::Locked
+    } else {
+        Fault::SignIn
+    }
 }
 
 /// Whether this program may start. A test has all of [`TESTS`], or none: a

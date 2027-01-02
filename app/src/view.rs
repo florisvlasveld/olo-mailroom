@@ -480,6 +480,11 @@ fn list_part(v: &mut Main, wide: f32, cx: &mut Cx<Main>) -> Element {
     div().size_full().flex().flex_col().bg(style::c(p.document_background)).child(head).child(div().flex_1().min_h_0().w_full().child(list::view(v, cx))).into_element()
 }
 
+/// Why this program can't look up a sign-in, in the words that Olo has for it.
+pub fn no_keyring(locked: bool) -> SharedString {
+    if locked { w("The login keyring is locked.") } else { w("There is no login keyring.") }
+}
+
 /// What is wrong with an account, in a few words, and what helps.
 pub fn wrong(a: &Acc) -> Option<(String, Option<(SharedString, String)>)> {
     let integrations = || Some((w("Open Integrations"), "integrations".to_owned()));
@@ -496,6 +501,7 @@ pub fn wrong(a: &Acc) -> Option<(String, Option<(SharedString, String)>)> {
         Why::SignIn if a.is_fastmail() => (w("Fastmail doesn’t accept the API token any more.").into(), token()),
         Why::NotAllowed if a.is_fastmail() => (w("the API token opens no mail.").into(), token()),
         Why::SignIn => (w("sign in again.").into(), integrations()),
+        why @ (Why::NoKeyring | Why::Locked) => (no_keyring(why == Why::Locked).into(), Some((w("Try Now"), "sync".into()))),
         Why::NotAllowed => (w("Olo may not read this account’s mail.").into(), integrations()),
         Why::Off => (w("the Gmail API is off for this account.").into(), Some((w("Turn On…"), format!("turn-on:{}", a.key)))),
         Why::Later => {
@@ -563,6 +569,10 @@ fn state_line(v: &Main, leaves: Option<&Leaves>, floats: bool) -> Option<Foot> {
         let last = b.accounts.iter().map(|a| a.state.synced).max().unwrap_or(0);
         let said = if last > 0 { say!("Offline. Last checked at {}.", words::moment(last, &v.now)) } else { w("Offline.").into() };
         return Some((said, Vec::new()));
+    }
+    // (This is about the window, and not about one account.)
+    if let Some((said, act)) = b.accounts.iter().filter(|a| a.allowed).find(|a| matches!(a.state.why, Why::NoKeyring | Why::Locked)).and_then(|a| wrong(a)) {
+        return Some((said, act.into_iter().collect()));
     }
     // (One that was never allowed is on the page with the accounts, not
     // here for ever.)

@@ -53,7 +53,7 @@ use crate::{
     room::{Engine, Said},
     settings::{self, Settings},
     sizes::sized,
-    view::{signed, tool},
+    view::{no_keyring, signed, tool},
     win::alt,
     words::{self, count, figure, w},
     write::{Event, Write},
@@ -967,6 +967,7 @@ pub fn why_not(e: &Failure, account: &str) -> String {
             w("Fastmail doesn’t accept the API token any more. Under Mail ▸ Accounts… you can give another one.").into()
         }
         Failure::There(Fault::SignIn | Fault::NotAllowed) => say!("{} doesn’t accept the sign-in. Sign in again in Integrations.", at),
+        Failure::There(f) if f.is_ours() => no_keyring(*f == Fault::Locked).into(),
         Failure::There(f) => say!("{} didn’t send this: {}", at, f),
         Failure::Here(t) => say!("The copy on this computer can’t be used: {}", t),
     }

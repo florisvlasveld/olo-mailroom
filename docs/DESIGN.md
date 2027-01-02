@@ -455,6 +455,12 @@ Mailroom reads Olo's list of Google accounts and asks `olo_google::accounts::tok
 token. It never writes to that list or to those keyring entries. An account is used when mail was
 **allowed** at sign-in, whether or not Mail is ticked.
 
+A program that can't reach the keyring finds no sign-in, and that says nothing about the account. An Agent Screen has a
+session bus of its own without the person's keyring, and a keyring can be locked. `account::no_sign_in` tells these
+from a sign-in that is gone. `Fault::NoKeyring` and `Fault::Locked` stay with the program that met them: the state of the
+account in the copy, the next try of a mail that waits and who is filling the copy stay as they were, because every program
+of ours goes by those. Only its own windows say it.
+
 A token lives in memory only. Its type prints as `(token)`. It goes in one header to Google's API
 host, and a redirect elsewhere is refused. The page process never has one.
 

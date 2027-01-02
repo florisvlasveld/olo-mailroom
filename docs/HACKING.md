@@ -114,6 +114,9 @@ write for the first time. What was there at the first sync is never from someone
 only writes down which page it was asked for, so a test answers for Google: `{"consent": "yes"}`, `"no"`,
 `"without"` (without the tick for filters) or another account's address.
 
+A desktop's keyring is the folders in `OLO_GOOGLE_SECRETS` and `MAILROOM_SECRETS`. A program that gets names of folders that
+aren't there finds no keyring, like one on an Agent Screen.
+
 `MAILROOM_REST=metered` or `battery` lets older mail wait, `MAILROOM_NOW` sets the clock (`2027-01-13T14:05:00+01:00[Europe/Amsterdam]`;
 without the zone in brackets the real clock counts), `MAILROOM_MOTION=20` makes
 everything move twenty times slower, `MAILROOM_ONLY_LABEL=ID` lets changes through for mail with that

@@ -74,6 +74,10 @@ pub enum Why {
     Off,
     NotAllowed,
     Other,
+    /// These two are about one program ([`Fault::is_ours`]). Only its own
+    /// windows say so, and they are never in the copy.
+    NoKeyring,
+    Locked,
 }
 
 /// How the last round of an account went. It is in the copy, where every
@@ -142,6 +146,8 @@ pub(crate) fn held_round(store: &Store, api: &dyn Provider, now: i64, thorough: 
     let next = match &out {
         Ok(_) => State { synced: now, ..State::default() },
         Err(Failure::There(Fault::Stopped)) | Err(Failure::Here(_)) => state,
+        // (Another program may get in, and the next round is as much its own.)
+        Err(Failure::There(f)) if f.is_ours() => state,
         Err(Failure::There(f)) => {
             // Twice as long each time, up to a quarter of an hour. Without
             // a connection nothing is asked for: the window and the service

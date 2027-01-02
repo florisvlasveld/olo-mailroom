@@ -530,6 +530,7 @@ it is about: Fastmail, or the server, such as imap.boat.example.
 | Offline, changes waiting | “Offline. 6 changes and 1 mail go to Gmail when you’re back.” |
 | One account fails | “Harbour Studio: Gmail can’t be reached. Trying again in 1 minute.” with Try Now |
 | Sign-in no longer accepted | “Harbour Studio: sign in again.” with Open Integrations |
+| No keyring for this window, as on an Agent Screen, or a locked one | “There is no login keyring.” or “The login keyring is locked.” with Try Now. Other windows say nothing |
 | The provider asks to slow down | Nothing for reading. “Older mail follows more slowly.” in Accounts |
 | The provider refuses a change | What it was and why, with Try Again and Discard Change |
 | Mail refused | “Not sent: Quote for the signs.” with Show |

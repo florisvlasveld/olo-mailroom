@@ -62,10 +62,19 @@ fn draft(i: In) -> Draft {
     Draft { name: if i.message_id.is_empty() { format!("#{}", i.id) } else { i.message_id }, uid: i.uid, id: i.id, thread: i.thread }
 }
 
+/// What our own way out says when it can't look up the password.
+pub(crate) const NO_KEYRING: &str = "this program finds no keyring";
+pub(crate) const LOCKED: &str = "the keyring is locked";
+
 /// Why a mail wasn't taken, for certain. Olo says it in words alone: the ones
 /// that are known mean that the way there was closed, and all others are for
 /// the person to read.
 fn refused(words: String) -> Fault {
+    match words.as_str() {
+        NO_KEYRING => return Fault::NoKeyring,
+        LOCKED => return Fault::Locked,
+        _ => {}
+    }
     // (A code is where a server's answer begins.)
     let begins = std::iter::once(0).chain(words.match_indices('(').map(|m| m.0 + 1));
     let code = begins.filter_map(|i| words.get(i..i + 3)).find(|w| w.bytes().all(|b| b.is_ascii_digit()) && matches!(w.as_bytes()[0], b'4' | b'5')).map(str::to_owned);
@@ -355,6 +364,8 @@ mod tests {
             ("the message is 40.0 MB, and smtp.boat.example takes at most 25.0 MB", Fault::Refused(400, String::new())),
             ("smtp.boat.example can’t send to or from an address with letters outside ASCII (it has no SMTPUTF8)", Fault::Refused(400, String::new())),
             ("smtp.boat.example didn’t take the account’s sign-in for sending (535 5.7.8)", Fault::SignIn),
+            (NO_KEYRING, Fault::NoKeyring),
+            (LOCKED, Fault::Locked),
             ("421 Too many connections", Fault::Wait(None)),
             ("someone@else.example was refused (450 4.2.0 Greylisted, come back later)", Fault::Wait(None)),
             ("smtp.boat.example couldn’t be reached (timed out)", Fault::Unreachable(String::new())),

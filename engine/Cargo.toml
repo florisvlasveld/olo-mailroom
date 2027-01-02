@@ -16,6 +16,7 @@ olo-fastmail.workspace = true
 olo-google.workspace = true
 olo-mail.workspace = true
 olo-sync.workspace = true
+olo-system.workspace = true
 olo-xdg.workspace = true
 rusqlite = { version = "0.39", features = ["bundled"] }
 serde.workspace = true

@@ -331,6 +331,14 @@ impl Store {
         Ok(None)
     }
 
+    /// This program fetches nothing after all, so nobody has to wait for it.
+    pub(crate) fn not_taken(&self) {
+        let file = self.folder.join("filling");
+        if std::fs::read_to_string(&file).is_ok_and(|who| who == std::process::id().to_string()) {
+            _ = std::fs::remove_file(file);
+        }
+    }
+
     pub fn meta(&self, key: &str) -> Result<Option<String>> {
         Ok(self.db.lock().unwrap().prepare_cached("SELECT value FROM meta WHERE key=?1")?.query_row([key], |r| r.get(0)).optional()?)
     }

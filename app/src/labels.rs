@@ -26,6 +26,7 @@ use crate::{
     forms,
     hub::{Acc, Book, Told, hub},
     settings::Settings,
+    view::no_keyring,
     words::{count, w},
 };
 
@@ -125,6 +126,7 @@ fn why(key: &str, no: &No) -> String {
             _ if !hub().book().may(key) => w("Mailroom is read-only now.").into(),
             Fault::SignIn => say!("{} doesn’t accept the sign-in. Sign in again in Integrations.", at),
             Fault::NotAllowed => say!("{} doesn’t allow this for your account.", at),
+            f if f.is_ours() => no_keyring(*f == Fault::Locked).into(),
             Fault::Refused(_, said) if !said.is_empty() => say!("The answer of {}: {}", at, said),
             Fault::Refused(..) | Fault::Guarded(_) | Fault::Unknown => say!("{} refused it and didn’t say why.", at),
             Fault::Wait(_) => say!("{} wants a pause. Try again in a minute.", at),

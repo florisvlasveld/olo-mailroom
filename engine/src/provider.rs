@@ -28,6 +28,11 @@ pub enum Fault {
     Off(String),
     /// Mail wasn't allowed when the account signed in.
     NotAllowed,
+    /// This program can't reach the keyring with the sign-ins, as on a
+    /// desktop of an agent's own.
+    NoKeyring,
+    /// The keyring is there and locked.
+    Locked,
     /// They don't have it.
     Unknown,
     /// The cursor is too old.
@@ -37,6 +42,14 @@ pub enum Fault {
     /// Any other refusal, in their words.
     Refused(u16, String),
     Stopped,
+}
+
+impl Fault {
+    /// It is about this program, and says nothing about the account: another
+    /// program of ours may well get in. So it goes in no file that they share.
+    pub fn is_ours(&self) -> bool {
+        matches!(self, Fault::NoKeyring | Fault::Locked)
+    }
 }
 
 impl std::fmt::Display for Fault {
@@ -49,6 +62,8 @@ impl std::fmt::Display for Fault {
             Fault::SignIn => f.write_str("the sign-in isn't accepted"),
             Fault::Off(_) => f.write_str("the way in for programs is off for this account"),
             Fault::NotAllowed => f.write_str("mail wasn't allowed at sign-in"),
+            Fault::NoKeyring => f.write_str("this program finds no keyring"),
+            Fault::Locked => f.write_str("the keyring is locked"),
             Fault::Unknown => f.write_str("not found"),
             Fault::Expired => f.write_str("the cursor is too old"),
             Fault::Guarded(why) => f.write_str(why),
